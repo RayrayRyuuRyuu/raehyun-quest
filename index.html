@@ -75,6 +75,8 @@ body.mom .hdr{background:rgba(247,246,251,.97)}
 .g-bot{display:flex;align-items:center;gap:8px;font-size:11.5px;font-weight:800;opacity:.95}
 .g-bot #gPct{background:rgba(255,255,255,.2);padding:2px 8px;border-radius:99px}
 .g-bot #gLeft{margin-right:auto}
+.g-note{font-size:11.5px;font-weight:800;color:#111827;background:#ffffff;border:1px solid rgba(255,255,255,.5);border-radius:11px;padding:6px 9px;margin:7px 0 6px;line-height:1.3;letter-spacing:-.2px;word-break:keep-all;text-align:center;display:none;box-shadow:0 2px 8px rgba(20,10,60,.12)}
+.g-note.on{display:block}
 .ghist{font-size:11px;font-weight:800;background:rgba(255,255,255,.18);padding:4px 9px;border-radius:99px}
 .redeem{width:100%;margin-top:9px;padding:11px;border-radius:14px;background:linear-gradient(90deg,#ffe27a,#ffb020);color:#5a2d00;font-weight:900;font-size:15px;box-shadow:0 6px 16px rgba(255,170,30,.45);animation:pop .5s ease}
 .redeem b{font-size:12px;opacity:.75;margin-left:4px}
@@ -86,6 +88,7 @@ body.mom .hdr{background:rgba(247,246,251,.97)}
 .hcard.path{background:linear-gradient(140deg,#3b6bff,#6a3df5 62%,#9161ff)}
 .hcard.rp{background:linear-gradient(140deg,#12b981,#0f9d7a 62%,#0aa089)}
 .hcard.mission{background:linear-gradient(140deg,#2a1a72,#5533dd 60%,#9a49f0)}
+.hcard.hanja{background:linear-gradient(140deg,#7a3a06,#c47a0e 58%,#f5b93a)}
 .hcard.praise{background:linear-gradient(140deg,#ff9a3d,#ff5c9d 62%,#ff3d8a)}
 .hcard:after{content:"";position:absolute;inset:auto -30% -60% auto;width:150px;height:150px;background:radial-gradient(circle,rgba(255,255,255,.22),rgba(255,255,255,0) 70%);pointer-events:none}
 .hc-top{display:flex;align-items:center;gap:6px}
@@ -211,6 +214,11 @@ main{padding:10px 12px 0}
 .wbtns .btn.ghost{flex:0 0 auto;font-size:12.5px;padding:11px 11px}
 
 /* ── 한자 ─────────────────────────── */
+.hanjacard{background:linear-gradient(135deg,#fffaf0,#fff1d8);border:2px solid #f3d9a4;border-radius:24px;padding:16px 16px 14px;text-align:center;box-shadow:var(--shadow);margin-bottom:10px}
+.hj-top{display:flex;align-items:center;gap:8px;justify-content:center}
+.hj-num{margin-left:auto;font-size:11px;font-weight:800;color:#a8894f;white-space:nowrap}
+.hj-char{font-size:86px;font-weight:900;color:#3a2408;line-height:1.12;margin:6px 0 2px;font-family:"Apple SD Gothic Neo","Malgun Gothic","Noto Serif KR",serif}
+.hj-ask{font-size:12.5px;font-weight:800;color:#8a6d3b;margin-bottom:12px}
 .hstats{display:flex;gap:8px;margin-bottom:10px}
 .hstat{flex:1;background:#fff;border-radius:16px;padding:10px;text-align:center;box-shadow:var(--shadow-s);border:1.5px solid var(--line)}
 .hstat b{display:block;font-size:19px;font-weight:900;color:var(--ink)}
@@ -429,6 +437,7 @@ main{padding:10px 12px 0}
           <div class="g-num"><span id="gPts">0</span><small>P</small></div>
         </div>
         <div class="bar"><div class="barfill" id="gFill"></div></div>
+        <div class="g-note" id="gNote">💬 엄마의 한마디: 오늘도 끝까지 해내는 멋진 래현이!</div>
         <div class="g-bot"><span id="gPct">0%</span><span id="gLeft">남은 300P</span><button class="ghist" id="btnHist">📜 내역</button></div>
         <button class="redeem" id="btnRedeem" hidden>🎁 건담 교환하기 <b>-300P</b></button>
       </div>
@@ -448,12 +457,12 @@ main{padding:10px 12px 0}
           <div class="hc-bar"><i id="rpBar"></i></div>
           <div class="hc-foot"><span id="rpProg">0개</span><span class="arr">→</span></div>
         </button>
-        <button class="hcard mission" data-act="go" data-view="missions">
-          <div class="hc-top"><span class="hc-emoji">🕵️</span><span class="hc-tag">비밀</span></div>
-          <div class="hc-title">비밀미션</div>
-          <div class="hc-sub">지령 깨고<br>포인트 모으기</div>
-          <div class="hc-bar"><i id="msBar"></i></div>
-          <div class="hc-foot"><span id="msProg">오늘 0 / 5</span><span class="arr">→</span></div>
+        <button class="hcard hanja" data-act="go" data-view="hanja">
+          <div class="hc-top"><span class="hc-emoji">🀄</span><span class="hc-tag">8·준7·7급</span></div>
+          <div class="hc-title">한자 7급 복습</div>
+          <div class="hc-sub">랜덤 한자<br>하나씩 풀기</div>
+          <div class="hc-bar"><i id="hnBar"></i></div>
+          <div class="hc-foot"><span id="hnProg">이번 바퀴 0 / 150</span><span class="arr">→</span></div>
         </button>
         <button class="hcard praise" data-act="praise">
           <div class="hc-top"><span class="hc-emoji">🌟</span><span class="hc-tag">엄마</span></div>
@@ -465,7 +474,7 @@ main{padding:10px 12px 0}
       </div>
 
       <div class="hsub">
-        <button class="sbtn" id="btnHanjaHome">🀄 한자 7급 <b id="hanjaMini">0</b></button>
+        <button class="sbtn" id="btnMissionHome">🕵️ 비밀미션 <b id="msMini">0 / 5</b></button>
         <button class="sbtn" id="btnMomHome">👩‍🏫 엄마 모드 · 설정</button>
       </div>
 
@@ -516,8 +525,10 @@ main{padding:10px 12px 0}
 
     <!-- ══ 한자 ══ -->
     <section id="pane-hanja" class="pane" hidden>
-      <div class="pane-head"><h2>🀄 한자 7급</h2><span class="pane-sub">어문회 150자</span></div>
-      <div class="hstats">
+      <div class="pane-head"><h2>🀄 한자 7급 복습</h2><span class="pane-sub" id="hanjaCount">어문회 150자</span></div>
+      <div id="hanjaRoundBox"></div>
+      <div id="hanjaCardBox"></div>
+      <div class="hstats" style="margin-top:10px">
         <div class="hstat"><b id="hOk">0</b><span>오늘 맞힌 한자</span></div>
         <div class="hstat"><b id="hNeed">0</b><span>복습 필요</span></div>
         <div class="hstat"><b id="hMastered">0</b><span>외운 한자</span></div>
@@ -526,18 +537,6 @@ main{padding:10px 12px 0}
         <span class="rb-i">⚡</span>
         <span><b>틈틈이 복습 보너스</b><span id="hanjaReviewSub">외운 한자로 5문제 → 문제마다 +1P</span></span>
       </button>
-      <div class="chips" id="hanjaChips"></div>
-      <div class="startcard">
-        <div class="big">🀄</div>
-        <h3 id="startTitle">한자 퀴즈 시작!</h3>
-        <p id="startSub">4개 중에 맞는 훈음을 골라 봐</p>
-        <div class="rowseg" id="countSeg">
-          <button class="seg on" data-n="10">10문제</button>
-          <button class="seg" data-n="20">20문제</button>
-          <button class="seg" data-n="0">전체</button>
-        </div>
-        <button class="btn blue wide" id="btnStartHanja">▶️ 시작!</button>
-      </div>
       <div class="linkrow"><button id="btnHanjaList">📚 150자 전체 보기</button></div>
     </section>
 
@@ -856,6 +855,7 @@ function defaultState(){
     v:2,
     goal:{ title:"🏝️ 오키나와 포인트", target:300 },
     wordPts:10,                       /* 단어 1개 통과 보상 (엄마 모드에서 수정) */
+    momNote:"💬 엄마의 한마디: 오늘도 끝까지 해내는 멋진 래현이!",
     points:0, earned:0, redeemed:0,
     history:[],
     missions: PRESETS.map(m=>({id:uid(), title:m.t, pts:m.p, openAt:null, clearedAt:null})),
@@ -865,6 +865,7 @@ function defaultState(){
     hp: {},
     /* Pathways 말하기 바퀴 — 이번 바퀴에 통과한 단어를 표시하고, 완주하면 다음 바퀴(20단어)로 돌립니다 */
     rounds: {pathways:{round:1, done:{}}},
+    hanjaRound: {round:1, done:{}},
     day: todayStr(), dayOk:0, dayNo:0, dayReview:0,
     sound:true, mode:"kid", mom:{pin:""}
   };
@@ -906,6 +907,7 @@ function load(){
   if(!st || typeof st !== "object") st = defaultState();
   st.goal = Object.assign({title:"🏝️ 오키나와 포인트", target:300}, st.goal||{});
   st.wordPts = normWordPts(st.wordPts);
+  if(typeof st.momNote !== "string") st.momNote = "💬 엄마의 한마디: 오늘도 끝까지 해내는 멋진 래현이!";
   if(!st.goal.title || st.goal.title === "건담") st.goal.title = "🏝️ 오키나와 포인트";   // v1의 건담 목표는 오키나와로
   if(typeof st.points !== "number" || isNaN(st.points)) st.points = 0;
   if(!Array.isArray(st.history)) st.history = [];
@@ -915,6 +917,9 @@ function load(){
   if(!st.rounds.pathways || typeof st.rounds.pathways !== "object") st.rounds.pathways = {round:1, done:{}};
   if(typeof st.rounds.pathways.round !== "number" || st.rounds.pathways.round < 1) st.rounds.pathways.round = 1;
   if(!st.rounds.pathways.done || typeof st.rounds.pathways.done !== "object") st.rounds.pathways.done = {};
+  if(!st.hanjaRound || typeof st.hanjaRound !== "object") st.hanjaRound = {round:1, done:{}};
+  if(typeof st.hanjaRound.round !== "number" || st.hanjaRound.round < 1) st.hanjaRound.round = 1;
+  if(!st.hanjaRound.done || typeof st.hanjaRound.done !== "object") st.hanjaRound.done = {};
   if(!st.mom || typeof st.mom !== "object") st.mom = {pin:""};
   if(st.day !== todayStr()){ st.day = todayStr(); st.dayOk = 0; st.dayNo = 0; st.dayReview = 0; }
   if(typeof st.earned !== "number") st.earned = st.history.reduce((a,h)=>h.delta>0?a+h.delta:a,0);
@@ -932,6 +937,7 @@ function normWordPts(v){
 }
 function wordPts(){ return normWordPts(S && S.wordPts); }
 function hintPts(){ return Math.max(1, Math.round(wordPts()/2)); }   /* 힌트를 보면 절반 */
+function fmtP(n){ return Math.round(Number(n) || 0).toLocaleString("ko-KR"); }   /* 100,000P 처럼 */
 /* 포인트 내역에 어느 책·묶음·세트에서 받았는지 남깁니다 — 🎤 Pathways (UNIT 7 · A세트) · Be Called */
 function wordScopeLabel(w){
   if(!w) return "";
@@ -969,26 +975,32 @@ function renderGauge(){
   const gtitle = S.goal.title || "🏝️ 오키나와 포인트";
   $("#gTitle").textContent = gtitle;
   $("#gEmoji").textContent = /오키나와/.test(gtitle) ? "🏝️" : (/건담|로봇/.test(gtitle) ? "🤖" : "🎯");
-  $("#gPrice").textContent = "목표 " + t + "P 모으는 중";
+  $("#gPrice").textContent = "목표 " + fmtP(t) + "P 모으는 중";
   $("#gFill").style.width = p2 + "%";
   $("#gPct").textContent = p2 + "%";
   const left = Math.max(0, t - S.points);
-  $("#gLeft").textContent = left>0 ? "남은 " + left + "P" : "목표 달성! 🎉";
+  $("#gLeft").textContent = left>0 ? "남은 " + fmtP(left) + "P" : "목표 달성! 🎉";
   countTo($("#gPts"), S.points);
+  const gn = $("#gNote");
+  if(gn){
+    const note = String(S.momNote || "").trim();
+    gn.textContent = note;
+    gn.classList.toggle("on", !!note);
+  }
   const rb = $("#btnRedeem");
-  if(S.points >= t){ rb.hidden = false; rb.innerHTML = "🎁 " + esc(S.goal.title||"오키나와 포인트") + " 교환하기 <b>-"+t+"P</b>"; }
+  if(S.points >= t){ rb.hidden = false; rb.innerHTML = "🎁 " + esc(S.goal.title||"오키나와 포인트") + " 교환하기 <b>-"+fmtP(t)+"P</b>"; }
   else rb.hidden = true;
 }
 let countRaf = null;
 function countTo(el, to){
   if(!el) return;
   const from = Number(el.textContent.replace(/[^0-9-]/g,"")) || 0;
-  if(from === to){ el.textContent = to; return; }
+  if(from === to){ el.textContent = fmtP(to); return; }
   cancelAnimationFrame(countRaf);
   const t0 = performance.now();
   const step = now => {
     const k = Math.min(1, (now - t0)/420);
-    el.textContent = Math.round(from + (to-from) * (1-Math.pow(1-k,3)));
+    el.textContent = fmtP(from + (to-from) * (1-Math.pow(1-k,3)));
     if(k < 1) countRaf = requestAnimationFrame(step);
   };
   countRaf = requestAnimationFrame(step);
@@ -1106,14 +1118,17 @@ function renderHome(){
 
   const today = todayStr();
   const mDone = S.missions.filter(m=>m.clearedAt === today).length;
-  $("#msProg").textContent = "오늘 " + mDone + " / " + S.missions.length + " 클리어";
-  $("#msBar").style.width = pct(mDone, S.missions.length) + "%";
+  const msMini = $("#msMini");
+  if(msMini) msMini.textContent = mDone + " / " + S.missions.length;
 
-  $("#prProg").textContent = "지금 " + S.points + "P";
+  const hs = hanjaStat();
+  const hnP = $("#hnProg"), hnB = $("#hnBar");
+  if(hnP) hnP.textContent = "이번 바퀴 " + hs.done + " / " + hs.total;
+  if(hnB) hnB.style.width = pct(hs.done, hs.total) + "%";
+
+  $("#prProg").textContent = "지금 " + fmtP(S.points) + "P";
   $("#prBar").style.width = Math.min(100, pct(S.points, Math.max(1, Number(S.goal.target)||300))) + "%";
 
-  const mastered = HANJA_DATA.filter(h=>hp(h.c).ok > 0 && !hp(h.c).need).length;
-  $("#hanjaMini").textContent = mastered + "자 외움";
   $("#rpNotice").hidden = bookWords("reading_planet").length > 0;
 }
 
@@ -1403,12 +1418,34 @@ function renderWordPane(book){
 }
 /* ── 한자 ───────────────────────────── */
 function hp(c){ return S.hp[c] || {ok:0,no:0,need:false}; }
-function hanjaPool(filter){
-  if(filter === "review") return HANJA_DATA.filter(h=>hp(h.c).need);
-  if(filter === "g8")  return HANJA_DATA.filter(h=>h.g==="8급");
-  if(filter === "g72") return HANJA_DATA.filter(h=>h.g==="7급Ⅱ");
-  if(filter === "g7")  return HANJA_DATA.filter(h=>h.g==="7급");
-  return HANJA_DATA.slice();
+
+/* ── 한자 7급 복습: 랜덤 1자씩 · 바퀴(round) ─────────────── */
+function hanjaRoundObj(){
+  if(!S.hanjaRound || typeof S.hanjaRound !== "object") S.hanjaRound = {round:1, done:{}};
+  if(typeof S.hanjaRound.round !== "number" || S.hanjaRound.round < 1) S.hanjaRound.round = 1;
+  if(!S.hanjaRound.done || typeof S.hanjaRound.done !== "object") S.hanjaRound.done = {};
+  return S.hanjaRound;
+}
+function hanjaDone(c){ return !!hanjaRoundObj().done[c]; }
+function hanjaMarkDone(c){ hanjaRoundObj().done[c] = true; }
+function hanjaPool(){ return HANJA_DATA.slice(); }               /* 8급 + 7급Ⅱ(준7급) + 7급 = 150자 */
+function hanjaStat(){
+  const all = hanjaPool();
+  const done = all.filter(h=>hanjaDone(h.c)).length;
+  return {total:all.length, done, left:Math.max(0, all.length - done), round:hanjaRoundObj().round,
+          all: all.length > 0 && done >= all.length};
+}
+const hq = {ids:[], key:"all"};
+function hanjaQueue(){
+  const poolIds = hanjaPool().filter(h=>!hanjaDone(h.c)).map(h=>h.c);
+  if(hq.key !== "all"){ hq.key = "all"; hq.ids = shuffle(poolIds); }
+  else {
+    hq.ids = hq.ids.filter(c=>poolIds.indexOf(c) >= 0);
+    poolIds.forEach(c=>{ if(hq.ids.indexOf(c) < 0) hq.ids.push(c); });
+    if(!hq.ids.length && poolIds.length) hq.ids = shuffle(poolIds);
+  }
+  if(!hq.ids.length && !poolIds.length && !hanjaDone.length) hq.ids = shuffle(hanjaPool().map(h=>h.c));
+  return hq.ids;
 }
 function renderHanja(){
   const need = HANJA_DATA.filter(h=>hp(h.c).need).length;
@@ -1417,30 +1454,56 @@ function renderHanja(){
   $("#hNeed").textContent = need;
   $("#hMastered").textContent = mastered;
 
-  const chips = [
-    {k:"all", t:"전체 150"},
-    {k:"g8",  t:"8급 50"},
-    {k:"g72", t:"7급Ⅱ 50"},
-    {k:"g7",  t:"7급 50"},
-    {k:"review", t:"🔁 복습 " + need}
-  ];
-  $("#hanjaChips").innerHTML = chips.map(c =>
-    '<button class="chip' + (hanjaFilter===c.k?" on":"") + '" data-act="hanjaFilter" data-k="' + c.k + '">' + c.t + '</button>'
-  ).join("");
+  const st = hanjaStat();
+  const cnt = $("#hanjaCount");
+  if(cnt) cnt.textContent = "이번 바퀴 " + st.done + " / " + st.total;
 
-  const n = hanjaPool(hanjaFilter).length;
-  const cnt = hanjaCount ? Math.min(hanjaCount, n) : n;
-  $("#startTitle").textContent = n ? "한자 퀴즈 " + cnt + "문제!" : "복습할 한자가 없어요";
-  $("#startSub").textContent = n
-    ? (hanjaFilter==="review" ? "복습 필요 한자만 모았어" : "4개 중에 맞는 훈음을 골라 봐")
-    : "다른 급수를 골라 봐";
-  $("#btnStartHanja").disabled = n === 0;
+  /* 바퀴 카드 */
+  const box = $("#hanjaRoundBox");
+  if(box){
+    box.innerHTML = '<div class="roundcard' + (st.all ? " done" : "") + '">'
+      + '<div class="rc-top"><b>한자 8·준7·7급 ' + st.total + '자</b>'
+      + '<button class="rc-sh" data-act="hanjaShuffle">🔀 순서 섞기</button>'
+      + '<span>' + st.round + '바퀴째</span></div>'
+      + (st.all
+          ? '<div class="rc-cele">🎉 한 바퀴 완주!</div>'
+            + '<button class="btn primary wide" data-act="hanjaNextRound">🔄 다시 시작 (' + st.total + '자 다시 도전)</button>'
+          : '<div class="rc-bar"><i style="width:' + pct(st.done, st.total) + '%"></i></div>'
+            + '<div class="rc-line">이번 바퀴 <b>' + st.done + ' / ' + st.total + '</b> 완료 · 남은 <b>' + st.left + '</b>자</div>')
+      + '</div>';
+  }
+
+  /* 랜덤 1자 카드 */
+  const cbox = $("#hanjaCardBox");
+  if(!cbox) return;
+  const ids = hanjaQueue();
+  const cur = ids.length ? HANJA_DATA.find(h=>h.c === ids[0]) : null;
+  const bar = '<div class="singlebar">'
+    + (cur ? '<button class="chip" data-act="hanjaPass">⏭️ 패스 (나중에)</button>' : '')
+    + '</div>';
+  if(!cur){
+    cbox.innerHTML = '<div class="empty">🎉 ' + st.total + '자를 모두 맞혔어!<br>엄마한테 자랑해 봐 💪</div>';
+    return;
+  }
+  cbox.innerHTML = bar
+    + '<div class="hanjacard">'
+    +   '<div class="hj-top"><span class="qgtag">' + esc(cur.g) + '</span><span class="hj-num">남은 ' + st.left + '자</span></div>'
+    +   '<div class="hj-char">' + esc(cur.c) + '</div>'
+    +   '<div class="hj-ask">이 한자의 훈음은?</div>'
+    +   '<button class="btn blue wide" data-act="hanjaSolve">▶️ 이 한자 풀기</button>'
+    + '</div>';
 
   const masteredAny = mastered > 0;
   $("#hanjaReview").disabled = !masteredAny;
   $("#hanjaReviewSub").textContent = masteredAny
     ? "외운 한자 " + mastered + "자로 5문제 → 문제마다 +1P"
     : "한자를 맞히면 복습 보너스가 열려요";
+}
+function startHanjaQuiz(){
+  const ids = hanjaQueue();
+  const cur = ids.length ? HANJA_DATA.find(h=>h.c === ids[0]) : null;
+  if(!cur){ toast("한자를 다 맞혔어요!"); return; }
+  startQuiz({kind:"hanja", items:[cur], single:true});
 }
 
 /* ── 객관식 퀴즈(복습·한자) ─────────── */
@@ -1479,6 +1542,7 @@ function startQuiz(cfg){
   const items = (cfg.items||[]).slice();
   if(!items.length){ toast("문제가 없어요"); return; }
   Q = { kind: cfg.kind, items, i:0, ok:0, no:0, earned:0, answered:false, chosen:null, options:[], lastAward:0, tok:0, cfg };
+  Q.single = !!cfg.single;
   buildQuestion();
   $("#quiz").hidden = false;
   document.body.style.overflow = "hidden";
@@ -1500,7 +1564,7 @@ function renderQuiz(){
   if(Q.i >= Q.items.length){ renderSummary(); return; }
   const it = Q.items[Q.i];
   const total = Q.items.length;
-  $("#quzCount").textContent = Math.min(Q.i+1, total) + " / " + total;
+  $("#quzCount").textContent = Q.single ? "1 / 1" : (Math.min(Q.i+1, total) + " / " + total);
   $("#quzBar").style.width = ((Q.i+1)/total*100) + "%";
 
   let head, sub;
@@ -1568,6 +1632,7 @@ function answer(choice){
       const first = p.ok === 0;
       p.ok = (p.ok||0) + 1; p.need = false; S.hp[c] = p;
       S.dayOk = (S.dayOk||0) + 1;
+      hanjaMarkDone(c);                        /* 이번 바퀴에 맞힌 한자는 빼 둡니다 */
       const pts = first ? 3 : 1;
       Q.lastAward = pts; Q.earned += pts;
       addPoints(pts, "🀄 한자 " + it.h + (first ? " (첫 정답)" : " (복습)"));
@@ -1612,6 +1677,7 @@ function answer(choice){
 function nextQuestion(){
   if(!Q) return;
   Q.i++; Q.tok++;
+  if(Q.single){ closeQuiz(); return; }          /* 한자 한 자씩 풀 때는 바로 다음 카드로 */
   if(Q.i < Q.items.length) buildQuestion();
   renderQuiz();
 }
@@ -1624,13 +1690,6 @@ function startHanjaReview(){
   const mastered = HANJA_DATA.filter(h=>hp(h.c).ok > 0);
   if(!mastered.length){ toast("먼저 맞힌 한자가 있어야 복습이 열려요!"); return; }
   startQuiz({kind:"hanjaReview", items:shuffle(mastered).slice(0,5)});
-}
-function startHanjaQuiz(){
-  const pool = hanjaPool(hanjaFilter);
-  if(!pool.length){ toast("문제가 없어요"); return; }
-  let items = shuffle(pool);
-  if(hanjaCount) items = items.slice(0, hanjaCount);
-  startQuiz({kind:"hanja", items});
 }
 function closeQuiz(){
   $("#quiz").hidden = true;
@@ -2120,7 +2179,7 @@ function renderMom(){
 
     <section class="momsec">
       <h3>🌟 칭찬포인트 주기</h3>
-      <div class="hintline" style="margin-top:0">래현이 화면의 🌟 칭찬포인트 버튼과 같은 곳이에요. 지금 <b>${S.points}P</b></div>
+      <div class="hintline" style="margin-top:0">래현이 화면의 🌟 칭찬포인트 버튼과 같은 곳이에요. 지금 <b>${fmtP(S.points)}P</b></div>
       <button class="btn primary wide" data-act="praise">🌟 칭찬포인트 주기</button>
     </section>
 
@@ -2132,10 +2191,11 @@ function renderMom(){
     <section class="momsec">
       <h3>🎯 목표 · 포인트 설정</h3>
       <div class="field"><label>목표 이름</label><input id="setTitle" maxlength="20" value="${esc(S.goal.title)}"></div>
-      <div class="field"><label>목표 포인트 (P)</label><input id="setTarget" type="number" min="10" step="10" value="${t}" inputmode="numeric"></div>
+      <div class="field"><label>목표 포인트 (P)</label><input id="setTarget" type="number" min="10" max="10000000" step="10" value="${t}" inputmode="numeric"></div>
       <div class="field"><label>👾 단어 1개당 포인트 (P)</label><input id="setWordPts" type="number" min="1" max="100" step="1" value="${wordPts()}" inputmode="numeric"></div>
+      <div class="field"><label>💬 엄마의 한마디 (홈 맨 위에 보여요)</label><input id="setMomNote" maxlength="70" value="${esc(S.momNote||"")}" placeholder="오늘도 끝까지 해내는 멋진 래현이!"></div>
       <div class="hintline" style="margin-top:0">말하기 통과 · 쓰기 정답 · 처치 완료 모두 <b>${wordPts()}P</b>씩 (힌트를 쓰면 ${hintPts()}P). 1~100 사이로 정해 주세요.</div>
-      <div class="hintline">지금 <b>${S.points}P</b> · 목표까지 <b>${Math.max(0, t - S.points)}P</b> 남았어요 (1P = 1원)</div>
+      <div class="hintline">지금 <b>${fmtP(S.points)}P</b> · 목표까지 <b>${fmtP(Math.max(0, t - S.points))}P</b> 남았어요 (1P = 1원)</div>
       <button class="btn blue wide" data-act="saveGoal">설정 저장</button>
       <div style="height:10px"></div>
       <div class="grid2">
@@ -2224,7 +2284,7 @@ function renderPraiseSheet(){
       <button class="ptab${give?" on":""}" data-act="praiseTab" data-tab="give">➕ 칭찬 주기</button>
       <button class="ptab spend${give?"":" on"}" data-act="praiseTab" data-tab="spend">➖ 사용 차감</button>
     </div>
-    <div class="praise-top">지금 <b>${S.points}P</b><span style="margin-left:auto;font-size:11px;color:#9a93b8">목표 ${Number(S.goal.target)||300}P</span></div>
+    <div class="praise-top">지금 <b>${fmtP(S.points)}P</b><span style="margin-left:auto;font-size:11px;color:#9a93b8">목표 ${fmtP(Number(S.goal.target)||300)}P</span></div>
     <div class="hintline" style="margin-top:0">${give ? "이유는 안 골라도 돼요. 금액만 눌러도 바로 들어가요!" : "쓴 포인트는 바로 차감되고 📜 내역에 −로 남아요."}</div>
     <div class="whyrow">
       ${whyList.map(w=>'<button class="why' + (PRAISE.why===w?" on":"") + '" data-act="praiseWhy" data-w="' + esc(w) + '">' + esc(w) + '</button>').join("")}
@@ -2237,7 +2297,7 @@ function renderPraiseSheet(){
       <button class="btn ${give?"primary":"blue"}" data-act="${give?"praiseGive":"praiseSpend"}" data-p="custom" style="align-self:flex-end;height:44px">${give?"주기":"차감"}</button>
     </div>
     <div style="margin-top:12px"><button class="btn ghost wide" data-act="history">📜 포인트 모은·쓴 내역</button></div>
-    <div class="hintline" style="margin-top:10px">${esc(S.goal.title||"오키나와 포인트")} · 목표까지 <b>${Math.max(0,(Number(S.goal.target)||300)-S.points)}P</b> 남았어요</div>
+    <div class="hintline" style="margin-top:10px">${esc(S.goal.title||"오키나와 포인트")} · 목표까지 <b>${fmtP(Math.max(0,(Number(S.goal.target)||300)-S.points))}P</b> 남았어요</div>
   `);
 }
 function givePraise(pts){
@@ -2301,7 +2361,7 @@ function openHistory(){
       + '<span class="lb">' + esc(h.label) + '</span><span class="when">' + when + '</span></div>';
   }).join("") : '<div class="empty">아직 내역이 없어요. 미션을 클리어해 보세요!</div>';
   openSheet("📜 포인트 내역", `
-    <div class="momnote">지금 <b>${S.points}P</b> · 모은 <b class="plus">${earned}P</b> · 쓴 <b class="minus">${Math.abs(spent)}P</b> · 목표 <b>${Number(S.goal.target)||300}P</b></div>
+    <div class="momnote">지금 <b>${fmtP(S.points)}P</b> · 모은 <b class="plus">${fmtP(earned)}P</b> · 쓴 <b class="minus">${fmtP(Math.abs(spent))}P</b> · 목표 <b>${fmtP(Number(S.goal.target)||300)}P</b></div>
     <div style="margin-top:10px">${rows}</div>
   `);
 }
@@ -2577,6 +2637,22 @@ async function handleAct(act, el){
     case "tyClose": closeTyping(); break;
     /* 한자 */
     case "hanjaFilter": hanjaFilter = el.dataset.k; renderHanja(); break;
+    case "hanjaSolve": startHanjaQuiz(); break;
+    case "hanjaPass": {
+      if(hq.ids.length < 2){ toast("이 한자가 마지막이야! 지금 풀어 보자 💪"); break; }
+      hq.ids.push(hq.ids.shift());
+      renderHanja(); toast("⏭️ 나중에 다시 볼게!");
+      break;
+    }
+    case "hanjaShuffle": hq.ids = shuffle(hq.ids); renderHanja(); toast("🔀 순서를 섞었어!"); break;
+    case "hanjaNextRound": {
+      const r = hanjaRoundObj();
+      r.round = (r.round || 1) + 1; r.done = {};
+      hq.ids = shuffle(hanjaPool().map(h=>h.c));
+      save(); renderHanja(); renderHome();
+      toast("🔄 " + r.round + "바퀴 시작! 150자 다시 도전");
+      break;
+    }
     case "answer": if(Q){ answer(el.dataset.o); } break;
     case "next": nextQuestion(); break;
     case "again": if(Q){ const cfg = Q.cfg; closeQuiz(); startQuiz(cfg); } break;
@@ -2601,9 +2677,11 @@ async function handleAct(act, el){
     /* 설정 */
     case "saveGoal": {
       const title = (($("#setTitle")||{}).value||"").trim() || "🏝️ 오키나와 포인트";
-      const tg = Math.max(10, Math.min(99990, Math.round(Number(($("#setTarget")||{}).value)||300)));
+      const tg = Math.max(10, Math.min(10000000, Math.round(Number(($("#setTarget")||{}).value)||300)));
       const wpEl = $("#setWordPts");
       const wp = normWordPts(wpEl ? wpEl.value : S.wordPts);
+      const noteEl = $("#setMomNote");
+      S.momNote = noteEl ? String(noteEl.value||"").trim().slice(0,70) : (S.momNote||"");
       S.goal.title = title; S.goal.target = tg; S.wordPts = wp; save();
       renderGauge(); renderMom(); closeSheet();
       if(VIEW === "path") renderWordPane("pathways");
@@ -2739,7 +2817,7 @@ async function handleAct(act, el){
     case "redeem": {
       const t = Number(S.goal.target)||300;
       if(S.points < t) return;
-      needConfirm("🎁 " + (S.goal.title||"오키나와 포인트") + " 교환! " + t + "P를 쓸까요?", "교환하기", ()=>{
+      needConfirm("🎁 " + (S.goal.title||"오키나와 포인트") + " 교환! " + fmtP(t) + "P를 쓸까요?", "교환하기", ()=>{
         S.points -= t; S.redeemed = (S.redeemed||0)+1;
         S.history.unshift({at:new Date().toISOString(), delta:-t, label:"🎁 " + (S.goal.title||"오키나와 포인트") + " 교환"});
         save(); renderGauge(); closeSheet();
@@ -2774,7 +2852,7 @@ $("#btnHist").addEventListener("click", openHistory);
 document.querySelector(".gauge").addEventListener("click", (e)=>{ if(e.target.closest("button")) return; openHistory(); });
 $("#btnPresets").addEventListener("click", openPresetSheet);
 $("#backBtn").addEventListener("click", ()=>go("home"));
-$("#btnHanjaHome").addEventListener("click", ()=>go("hanja"));
+$("#btnMissionHome").addEventListener("click", ()=>go("missions"));
 $("#btnMomHome").addEventListener("click", enterMom);
 $("#rpNotice").addEventListener("click", ()=>go("rp"));
 $("#pathStart").addEventListener("click", ()=>{
@@ -2786,19 +2864,12 @@ $("#pathStart").addEventListener("click", ()=>{
 $("#pathReview").addEventListener("click", startWordReview);
 $("#rpStart").addEventListener("click", ()=>startTypeSession("reading_planet"));
 $("#hanjaReview").addEventListener("click", startHanjaReview);
-$("#btnStartHanja").addEventListener("click", startHanjaQuiz);
 $("#btnHanjaList").addEventListener("click", openHanjaList);
 $("#quzClose").addEventListener("click", closeQuiz);
 $("#spkClose").addEventListener("click", closeSpeak);
 $("#tyClose").addEventListener("click", closeTyping);
 $("#typer").addEventListener("keydown", (e)=>{
   if(e.key === "Enter"){ e.preventDefault(); checkType(); }
-});
-$("#countSeg").addEventListener("click", (e)=>{
-  const b = e.target.closest(".seg"); if(!b) return;
-  hanjaCount = Number(b.dataset.n);
-  $$("#countSeg .seg").forEach(x=>x.classList.toggle("on", x === b));
-  renderHanja();
 });
 $("#btnRedeem").addEventListener("click", ()=>handleAct("redeem", $("#btnRedeem")));
 $("#sheet").addEventListener("click", (e)=>{ if(e.target.dataset.close) closeSheet(); });
@@ -2830,7 +2901,7 @@ load();
 renderAll();
 loadAppeals().then(()=>{ if(MODE === "mom") renderMom(); });
 go("home");
-window.__questVersion = "2.2.0";
+window.__questVersion = "2.3.0";
 </script>
 </body>
 </html>

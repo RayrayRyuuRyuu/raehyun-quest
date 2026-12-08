@@ -1,4 +1,5 @@
 <!DOCTYPE html>
+<!-- 래현 퀘스트 v3.1.2 (2026-12-08) — 안드로이드 크롬 음성인식 수정: 마이크 독점 · onend 처리 · 오류 안내 -->
 <html lang="ko">
 <head>
 <meta charset="utf-8">
@@ -947,7 +948,8 @@ function defaultState(){
   return {
     v:2,
     goal:{ title:"🏝️ 오키나와 포인트", target:300 },
-    wordPts:10,                       /* 단어 1개 통과 보상 (엄마 모드에서 수정) */
+    wordPts:10,                       /* Pathways(말하기) 단어 1개 보상 */
+    rpPts:5,                          /* Reading Planet(단어 쓰기) 1개 보상 (2026-12-08 류류님: 화목은 5P) */
     momNote:"오늘도 끝까지 해내는 멋진 래현이!",
     points:0, earned:0, redeemed:0,
     history:[],
@@ -1017,6 +1019,7 @@ function load(){
   if(!st || typeof st !== "object") st = defaultState();
   st.goal = Object.assign({title:"🏝️ 오키나와 포인트", target:300}, st.goal||{});
   st.wordPts = normWordPts(st.wordPts);
+  st.rpPts = normRpPts(st.rpPts);
   if(typeof st.momNote !== "string") st.momNote = "오늘도 끝까지 해내는 멋진 래현이!";
   st.momNote = String(st.momNote||"").replace(/^💬\s*엄마의 한마디\s*:\s*/,"").trim();   /* v3: 접두어 없이 글만 */
   if(!st.goal.title || st.goal.title === "건담") st.goal.title = "🏝️ 오키나와 포인트";   // v1의 건담 목표는 오키나와로
@@ -1065,6 +1068,7 @@ function applyServer(st){
   if(!st || typeof st !== "object") return;
   if(st.goal) S.goal = Object.assign({title:"🏝️ 오키나와 포인트", target:300}, st.goal);
   if(typeof st.wordPts !== "undefined") S.wordPts = normWordPts(st.wordPts);
+  if(typeof st.rpPts !== "undefined") S.rpPts = normRpPts(st.rpPts);
   if(typeof st.momNote === "string") S.momNote = String(st.momNote||"").replace(/^💬\s*엄마의 한마디\s*:\s*/,"").trim();
   ["points","earned","redeemed","hp","rounds","hanjaRound","dayOk","dayNo","dayReview","sound","day"].forEach(function(k){
     if(typeof st[k] !== "undefined" && st[k] !== null) S[k] = st[k];
@@ -1234,6 +1238,13 @@ function normWordPts(v){
 }
 function wordPts(){ return normWordPts(S && S.wordPts); }
 function hintPts(){ return Math.max(1, Math.round(wordPts()/2)); }   /* 힌트를 보면 절반 */
+/* 화목 Reading Planet(단어 쓰기)은 따로 5P — Pathways(말하기) 10P는 그대로 (2026-12-08 류류님) */
+function normRpPts(v){
+  const n = Math.round(Number(v));
+  return (isFinite(n) && n >= 1 && n <= 100) ? n : 5;
+}
+function rpPts(){ return normRpPts(S && S.rpPts); }
+function rpHintPts(){ return Math.max(1, Math.round(rpPts()/2)); }   /* RP도 힌트를 보면 절반 */
 function fmtP(n){ return Math.round(Number(n) || 0).toLocaleString("ko-KR"); }   /* 100,000P 처럼 */
 /* 포인트 내역에 어느 책·묶음·세트에서 받았는지 남깁니다 — 🎤 Pathways (UNIT 7 · A세트) · Be Called */
 function wordScopeLabel(w){
@@ -1265,7 +1276,7 @@ function renderGauge(){
   const wp = wordPts();
   const pbs = $("#pathBigSub"), rbs = $("#rpBigSub");
   if(pbs) pbs.textContent = "음성인식 · 통과하면 +" + wp + "P";
-  if(rbs) rbs.textContent = "듣거나 보고 · 맞히면 +" + wp + "P";
+  if(rbs) rbs.textContent = "듣거나 보고 · 맞히면 +" + rpPts() + "P";
   const t = Math.max(1, Number(S.goal.target)||300);
   const p = Math.max(0, Math.min(S.points, t));
   const p2 = Math.min(100, Math.round(p / t * 1000) / 10);
@@ -1756,7 +1767,7 @@ function renderStudyRP(){
           + '<button class="rpgo2" data-act="rpCheck" data-id="' + w.id + '">확인</button>'
           + (hintShown ? '<div class="sthintline">힌트: ' + esc(hintMask(w.w)) + '</div>' : ''))
     + (pin ? '<div class="stfb ' + (pin.ok ? "ok" : "no") + '">' + (pin.ok ? "정답! +" + pin.pts + "P 🎉" : "조금 아쉬워! 다시 써 봐") + '</div>' : '')
-    + '<div class="rpnote">뜻을 보고 영어 단어를 써 봐. 맞히면 +' + (hintShown ? hintPts() : wordPts()) + 'P!</div>'
+    + '<div class="rpnote">뜻을 보고 영어 단어를 써 봐. 맞히면 +' + (hintShown ? rpHintPts() : rpPts()) + 'P!</div>'
     + '</div>';
   tools.innerHTML = stTool("passWord", ' data-book="reading_planet"', "⏭️ 패스")
     + stTool("shuffleQueue", ' data-book="reading_planet"', "🔀 순서 섞기")
@@ -2140,7 +2151,7 @@ function gradeSpeech(heard, def){
   return { ok: uniq.length ? hits.length >= need : true, hits, matched, kws:uniq, need };
 }
 
-const SPK = { word:null, phase:"ready", hinted:false, heard:"", interim:"", finalText:"", rec:null, stream:null, chunks:[], sr:null, srError:"", blob:null, stopTimer:null, startAt:0, award:0, grade:null, roundKey:null };
+const SPK = { word:null, phase:"ready", hinted:false, heard:"", interim:"", finalText:"", rec:null, stream:null, chunks:[], sr:null, srError:"", blob:null, stopTimer:null, androidTimer:null, startAt:0, award:0, grade:null, roundKey:null, srUsed:false, srFatal:false, srRestarts:0 };
 
 function openSpeak(wordId){
   const pool = bookWords("pathways");
@@ -2157,6 +2168,8 @@ function openSpeak(wordId){
   }
   SPK.word = w; SPK.phase = "ready"; SPK.hinted = false; SPK.roundKey = key;
   SPK.heard = ""; SPK.interim = ""; SPK.finalText = ""; SPK.blob = null; SPK.award = 0; SPK.srError = ""; SPK.grade = null;
+  SPK.srUsed = false; SPK.srFatal = false; SPK.srRestarts = 0;
+  clearTimeout(SPK.stopTimer); clearTimeout(SPK.androidTimer);
   $("#speak").hidden = false;
   pushModal();
   document.body.style.overflow = "hidden";
@@ -2226,10 +2239,20 @@ function renderSpeak(){
       + utilRow(true);
   }
   else if(SPK.phase === "nosr"){
+    /* 왜 못 들었는지 한 줄 더 (v3.1.2) */
+    const er = String(SPK.srError || "");
+    const hint = er === "network" ? "📶 인터넷 연결이 필요해요. 와이파이나 데이터를 확인하고 다시 해 봐!"
+      : er === "audio-capture" ? "🎙️ 마이크를 다른 앱이 쓰고 있어요. 통화·녹음 앱을 끄고 다시 해 봐!"
+      : er === "no-speech" ? "🎤 조금 크게, 마이크 가까이에서 말해 봐!"
+      : er === "unsupported" ? "🌐 이 브라우저는 음성인식을 지원하지 않아. 크롬으로 열어 줘!"
+      : er === "start-failed" ? "🎤 음성인식을 켜지 못했어. 다시 한 번 눌러 봐!"
+      : er === "aborted" ? "🎤 듣기가 멈췄어. 다시 말해 보자!"
+      : "";
     el.innerHTML = '<div class="quz-hint">녹음 완료!</div>'
       + '<div class="quz-main">' + head + '</div>'
       + defCard("영영 뜻")
       + note("말이 잘 안 들렸어. (브라우저가 못 알아들을 때도 있어!)")
+      + (hint ? note(hint) : "")
       + mainBtns("spkStart")
       + utilRow(true);
   }
@@ -2242,8 +2265,11 @@ function renderSpeak(){
       + utilRow(false);
   }
   else if(SPK.phase === "micerr"){
+    const micMsg = String(SPK.srError || "") === "service-not-allowed"
+      ? "이 브라우저에서는 음성인식을 쓸 수 없어. 크롬을 최신으로 바꾸고 인터넷을 확인해 줘!"
+      : "마이크를 켤 수 없어. 브라우저 주소창의 🎤 허용을 눌러 줘!";
     el.innerHTML = '<div class="quz-main">' + head + '</div>'
-      + note("마이크를 켤 수 없어. 브라우저 주소창의 🎤 허용을 눌러 줘!")
+      + note(micMsg)
       + mainBtns("spkStart")
       + utilRow(false);
   }
@@ -2253,11 +2279,91 @@ function resetSilence(ms){
   clearTimeout(SPK.stopTimer);
   if(ms) SPK.stopTimer = setTimeout(()=>{ if(SPK.phase === "rec") stopSpeak(); }, ms);
 }
+/* ── 말하기 녹음 (v3.1.2) ─────────────────────────────────
+   안드로이드 크롬에서 '녹음 완료! → 말이 잘 안 들렸어'로 끝나던 문제:
+   ① 마이크는 한 번에 한 앱만 쓸 수 있는데, MediaRecorder로 마이크를 연 채
+      SpeechRecognition을 켜면 인식이 빈 결과를 냅니다. → 음성인식이 있으면
+      음성인식에게 마이크를 독점시키고 녹음은 하지 않습니다.
+   ② 안드로이드 크롬은 continuous=true가 불안정합니다. → 한 문장이 끝나면
+      onend가 오고, 그때 바로 채점해 결과를 보여 줍니다. */
+function srCtor(){ return window.SpeechRecognition || window.webkitSpeechRecognition || null; }
+function isAndroidUA(){ return /Android/i.test(navigator.userAgent || ""); }
+function srFatalErr(code){ return code === "not-allowed" || code === "service-not-allowed"; }
+function addFinalText(t){
+  const s2 = String(t || "").trim();
+  if(!s2) return;
+  if(SPK.finalText.toLowerCase().indexOf(s2.toLowerCase()) >= 0) return;   /* 같은 문장이 다시 와도 한 번만 */
+  SPK.finalText = (SPK.finalText + " " + s2).trim();
+}
+function startSR(SR){
+  let sr;
+  try{ sr = new SR(); }
+  catch(e){ console.warn("음성인식 생성 실패", e); SPK.sr = null; SPK.srError = "start-failed"; return; }
+  const android = isAndroidUA();
+  sr.lang = "en-US";
+  sr.interimResults = true;
+  sr.continuous = !android;                      /* 안드로이드 크롬은 false가 훨씬 안정적 */
+  sr.maxAlternatives = 1;
+  sr.onstart = ()=>{ SPK.srUsed = true; };
+  sr.onresult = ev=>{
+    let interim = "";
+    for(let i=ev.resultIndex; i<ev.results.length; i++){
+      const r = ev.results[i];
+      if(r.isFinal) addFinalText(r[0].transcript);
+      else interim += r[0].transcript;
+    }
+    SPK.interim = (SPK.finalText + " " + interim).trim();
+    if(SPK.interim) SPK.srUsed = true;
+    const lt = $("#liveText");
+    if(lt) lt.textContent = SPK.interim || "말해 보세요…";
+    resetSilence(4500);
+    /* 안드로이드: 한 문장이 끝났으면 조금 뒤 채점해서 결과를 바로 보여 줍니다 */
+    if(android && (SPK.finalText || "").trim()){
+      clearTimeout(SPK.androidTimer);
+      SPK.androidTimer = setTimeout(()=>{ if(SPK.phase === "rec") stopSpeak(); }, 900);
+    }
+  };
+  sr.onerror = ev=>{
+    const code = (ev && ev.error) || "error";
+    SPK.srError = code;
+    console.warn("음성인식 오류", code);
+    if(srFatalErr(code)){
+      SPK.srFatal = true;
+      SPK.phase = "micerr";
+      clearTimeout(SPK.stopTimer); clearTimeout(SPK.androidTimer);
+      try{ sr.abort(); }catch(e){}
+      renderSpeak();
+    }
+  };
+  sr.onend = ()=>{
+    if(SPK.phase !== "rec") return;
+    const have = (SPK.finalText || SPK.interim || "").trim();
+    if(have){ stopSpeak(); return; }             /* 들은 말이 있으면 바로 채점 → 결과 화면 */
+    const waited = Date.now() - SPK.startAt;
+    if(!SPK.srFatal && waited < 12000 && (SPK.srRestarts || 0) < 2){
+      SPK.srRestarts = (SPK.srRestarts || 0) + 1;
+      try{ sr.start(); return; }catch(e){ console.warn("음성인식 재시작 실패", e); }
+    }
+    stopSpeak();
+  };
+  try{ sr.start(); SPK.sr = sr; }
+  catch(e){ console.warn("음성인식 시작 실패", e); SPK.sr = null; SPK.srError = "start-failed"; }
+}
 async function startSpeak(){
   const w = SPK.word;
   if(!w) return;
-  SPK.phase = "rec"; SPK.heard = ""; SPK.interim = ""; SPK.finalText = ""; SPK.blob = null; SPK.chunks = []; SPK.srError = ""; SPK.startAt = Date.now(); SPK.grade = null;
+  SPK.phase = "rec"; SPK.heard = ""; SPK.interim = ""; SPK.finalText = ""; SPK.blob = null; SPK.chunks = [];
+  SPK.srError = ""; SPK.startAt = Date.now(); SPK.grade = null;
+  SPK.srUsed = false; SPK.srFatal = false; SPK.srRestarts = 0;
+  clearTimeout(SPK.androidTimer);
   renderSpeak();
+  const SR = srCtor();
+  if(SR){
+    startSR(SR);                                /* 마이크는 음성인식만 씁니다 (MediaRecorder 함께 열지 않음) */
+    resetSilence(15000);
+    return;
+  }
+  /* 음성인식이 없는 브라우저만: 마이크 권한을 받아 녹음만 남깁니다(항의용) */
   if(!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia){
     SPK.phase = "micerr"; renderSpeak(); return;
   }
@@ -2276,49 +2382,27 @@ async function startSpeak(){
       SPK.rec = mr;
     }
   }catch(e){ console.warn("녹음 오류", e); SPK.rec = null; }
-
-  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
-  if(SR){
-    try{
-      const sr = new SR();
-      sr.lang = "en-US"; sr.interimResults = true; sr.continuous = true; sr.maxAlternatives = 1;
-      sr.onresult = ev=>{
-        let interim = "";
-        for(let i=ev.resultIndex; i<ev.results.length; i++){
-          const r = ev.results[i];
-          if(r.isFinal) SPK.finalText = (SPK.finalText + " " + r[0].transcript).trim();
-          else interim += r[0].transcript;
-        }
-        SPK.interim = (SPK.finalText + " " + interim).trim();
-        const lt = $("#liveText");
-        if(lt) lt.textContent = SPK.interim || "말해 보세요…";
-        resetSilence(4500);
-      };
-      sr.onerror = ev=>{ SPK.srError = ev.error || "error"; console.warn("음성인식 오류", ev.error); };
-      sr.start();
-      SPK.sr = sr;
-    }catch(e){ console.warn("음성인식 시작 실패", e); SPK.sr = null; SPK.srError = "start-failed"; }
-  }else{
-    SPK.srError = "unsupported";
-  }
+  SPK.srError = "unsupported";
   resetSilence(12000);
 }
 function stopSpeak(){
   if(SPK.phase !== "rec") return;
   clearTimeout(SPK.stopTimer);
-  try{ if(SPK.rec && SPK.rec.state !== "inactive") SPK.rec.stop(); }catch(e){}
-  try{ if(SPK.sr) SPK.sr.stop(); }catch(e){}
-  try{ if(SPK.stream) SPK.stream.getTracks().forEach(t=>t.stop()); }catch(e){}
+  clearTimeout(SPK.androidTimer);
   SPK.phase = "check";
+  try{ if(SPK.sr) SPK.sr.stop(); }catch(e){}
+  try{ if(SPK.rec && SPK.rec.state !== "inactive") SPK.rec.stop(); }catch(e){}
+  try{ if(SPK.stream) SPK.stream.getTracks().forEach(t=>t.stop()); }catch(e){}
   renderSpeak();
-  setTimeout(finishSpeak, 500);
+  setTimeout(finishSpeak, 600);
 }
 function finishSpeak(){
+  if(SPK.phase === "micerr") return;           /* 권한·서비스 오류 화면은 그대로 둡니다 */
   const heard = (SPK.finalText || SPK.interim || "").trim();
   SPK.heard = heard;
   const w = SPK.word;
   if(!heard){ SPK.phase = "nosr"; renderSpeak(); return; }
-  if(!SPK.sr){ SPK.phase = "nosr"; renderSpeak(); return; }
+  if(!SPK.srUsed){ SPK.phase = "nosr"; renderSpeak(); return; }
   const g = gradeSpeech(heard, w.d);
   SPK.grade = g;
   if(g.ok) passSpeak(); else { SPK.phase = "fail"; renderSpeak(); chime(false); }
@@ -2360,7 +2444,7 @@ function rpCheck(id){
     w.doneAt = w.doneAt || w.wroteAt;
     w.boss = false;
     w.writeCount = (w.writeCount || 0) + 1;
-    const pts = RPH[id] ? hintPts() : wordPts();
+    const pts = RPH[id] ? rpHintPts() : rpPts();
     delete RPH[id];
     rpMark(w.id);                                    /* 이번 바퀴(유닛)에 쓴 단어로 표시 */
     save();
@@ -2389,7 +2473,7 @@ function rpHint(id){
   renderWordPane("reading_planet");
   const inp = $("#rpin-" + id);
   if(inp) setTimeout(function(){ try{ inp.focus(); }catch(e){} }, 30);
-  toast("첫 글자만 알려 줄게! (맞히면 +" + hintPts() + "P)");
+  toast("첫 글자만 알려 줄게! (맞히면 +" + rpHintPts() + "P)");
 }
 
 /* ══════════════ ✍️ 뜻 보고 단어 쓰기 (Reading Planet) — 예시 체험용 ══════════════ */
@@ -2447,7 +2531,7 @@ function renderTyping(){
       + hint
       + '<input class="tyinput" id="tyInput" type="text" inputmode="text" autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false" enterkeyhint="done" placeholder="단어를 써 봐">'
       + '<div class="tybtns"><button class="btn green" data-act="tyCheck">확인</button></div>'
-      + '<div class="tyask">뜻을 보고 <b>영어 단어</b>를 써 봐. 맞히면 <b>+' + wordPts() + 'P</b>!</div>';
+      + '<div class="tyask">뜻을 보고 <b>영어 단어</b>를 써 봐. 맞히면 <b>+' + rpPts() + 'P</b>!</div>';
     setTimeout(()=>{ const i2 = $("#tyInput"); if(i2) i2.focus(); }, 60);
   }
   else if(TY.phase === "ok"){
@@ -2495,7 +2579,7 @@ function checkType(){
       it.wroteAt = it.wroteAt || new Date().toISOString();
       it.doneAt = it.doneAt || it.wroteAt;
       it.writeCount = (it.writeCount||0) + 1;
-      const pts = TY.hinted ? hintPts() : wordPts();   /* 화목: 철자 정답이면 단어당 +wordPts (힌트를 보면 절반) */
+      const pts = TY.hinted ? rpHintPts() : rpPts();   /* 화목 Reading Planet: 철자 정답 +rpPts (힌트를 보면 절반) */
       TY.lastAward = pts; TY.earned += pts;
       save();
       addPoints(pts, "✍️ " + wordScopeLabel(it) + " · " + it.w + (first ? "" : " (반복)"), {fly:{x:innerWidth/2, y:innerHeight*0.42}});
@@ -2817,7 +2901,7 @@ async function handleAct(act, el){
       const it = TY.items[TY.i];
       if(!it) break;
       TY.hinted = true;
-      toast("첫 글자 힌트 · 맞히면 +" + hintPts() + "P");
+      toast("첫 글자 힌트 · 맞히면 +" + rpHintPts() + "P");
       TY.phase = "ask"; renderTyping();
       break;
     }
@@ -2882,10 +2966,11 @@ async function handleAct(act, el){
 }
 
 function closeSpeak(){
+  clearTimeout(SPK.stopTimer); clearTimeout(SPK.androidTimer);
   try{ if(SPK.stream) SPK.stream.getTracks().forEach(t=>t.stop()); }catch(e){}
   try{ if(SPK.sr) SPK.sr.abort(); }catch(e){}
   try{ if(SPK.rec && SPK.rec.state !== "inactive") SPK.rec.stop(); }catch(e){}
-  clearTimeout(SPK.stopTimer);
+  SPK.sr = null;
   $("#speak").hidden = true;
   if(VIEW === "path") renderWordPane("pathways");
   document.body.style.overflow = ($("#quiz").hidden && $("#typer").hidden && $("#sheet").hidden) ? "" : "hidden";

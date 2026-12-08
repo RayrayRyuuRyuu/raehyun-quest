@@ -41,7 +41,7 @@ img{display:block}
 body.mom{background:#f7f6fb;background-image:none}
 
 /* ── 헤더 ─────────────────────────── */
-.hdr{position:sticky;top:0;z-index:30;padding:calc(7px + env(safe-area-inset-top)) 12px 8px;
+.hdr{position:sticky;top:0;z-index:30;padding:max(20px, calc(env(safe-area-inset-top) + 14px)) 12px 8px;
   background:linear-gradient(180deg,rgba(243,241,255,.97) 60%,rgba(243,241,255,.88) 100%);
   backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);
   border-bottom:1px solid rgba(120,100,220,.10);}
@@ -347,7 +347,7 @@ main{padding:10px 12px 0}
 .pinrow input{flex:1;padding:11px;border-radius:12px;border:1.5px solid var(--line);background:#fbfaff;font-weight:800;letter-spacing:5px;text-align:center}
 
 /* ── 시트 ─────────────────────────── */
-.sheet-wrap{position:fixed;inset:0;z-index:60;display:flex;flex-direction:column;justify-content:flex-end}
+.sheet-wrap{position:fixed;inset:0;z-index:96;display:flex;flex-direction:column;justify-content:flex-end}
 .sheet-bg{position:absolute;inset:0;background:rgba(24,16,60,.5);backdrop-filter:blur(2px)}
 .sheet{position:relative;background:#fff;border-radius:26px 26px 0 0;max-height:88dvh;display:flex;flex-direction:column;animation:up .28s cubic-bezier(.2,1,.3,1);padding-bottom:env(safe-area-inset-bottom)}
 @keyframes up{from{transform:translateY(40px);opacity:.6}to{transform:none;opacity:1}}
@@ -443,6 +443,76 @@ main{padding:10px 12px 0}
 .rphintrow{display:flex;align-items:center;justify-content:space-between;margin-top:7px;gap:8px}
 .rphint{background:#e8fff6;border:1.5px solid #b6ecd9;color:#0b7d5c;border-radius:99px;padding:7px 12px;font-size:12px;font-weight:900}
 .rppts{font-size:11px;font-weight:800;color:#0b7d5c;text-align:right}
+
+/* ── v3.1 집중 학습 화면 (홈 → 바로 문제 카드) ───────── */
+.overlay.study{padding:max(18px, calc(env(safe-area-inset-top) + 12px)) 14px max(14px, calc(env(safe-area-inset-bottom) + 10px))}
+.overlay.study.rp{background:linear-gradient(170deg,#04382e,#0b6b52 52%,#052e28)}
+.overlay.study.hanja{background:linear-gradient(170deg,#3a2205,#8a5a12 52%,#2b1803)}
+.overlay.study .quz-prog i{background:linear-gradient(90deg,#b9a8ff,#7d5cff)}
+.overlay.study.rp .quz-prog i{background:linear-gradient(90deg,#7dffce,#12b981)}
+.overlay.study.hanja .quz-prog i{background:linear-gradient(90deg,#ffe1a0,#f5b93a)}
+.st-wrap{flex:1 1 auto;width:100%;max-width:520px;margin:0 auto;display:flex;flex-direction:column;gap:8px}
+.st-head{display:flex;align-items:center;gap:10px;color:#fff}
+.st-pills{display:flex;gap:6px;overflow-x:auto;padding:1px 1px 2px;scrollbar-width:none}
+.st-pills::-webkit-scrollbar{display:none}
+.stpill{flex:0 0 auto;padding:6px 11px;border-radius:99px;background:rgba(255,255,255,.15);border:1.5px solid rgba(255,255,255,.24);color:#fff;font-size:11.5px;font-weight:900;letter-spacing:-.2px;white-space:nowrap}
+.stpill.on{background:#fff;color:#2a1a6b;border-color:#fff;box-shadow:0 4px 12px rgba(0,0,0,.2)}
+.overlay.study.rp .stpill.on{color:#0b5c45}
+.overlay.study.hanja .stpill.on{color:#7a4a08}
+.st-body{flex:1 1 auto;min-height:0;display:flex;flex-direction:column;justify-content:center;padding:4px 0}
+.st-tools{display:flex;justify-content:center;align-items:center;gap:18px;padding:8px 0 2px;flex-wrap:wrap}
+.sttool{color:rgba(255,255,255,.75);font-size:12.5px;font-weight:900;padding:6px 2px;white-space:nowrap}
+.sttool:active{opacity:.55}
+.stcard{width:100%;max-width:460px;margin:0 auto;background:#fff;border-radius:26px;padding:22px 18px 20px;box-shadow:0 18px 44px rgba(0,0,0,.32);animation:pop .22s ease}
+.sthint{font-size:12px;font-weight:900;color:#8f88b0;text-align:center;letter-spacing:.2px;margin:0 0 12px}
+.stwordline{text-align:center;margin-bottom:10px}
+.stpos{display:inline-block;font-size:11px;font-weight:900;color:#6a3df5;background:#efe9ff;padding:3px 9px;border-radius:9px;margin-bottom:6px}
+.stword{font-size:36px;font-weight:900;color:#20164f;line-height:1.12;letter-spacing:-.5px;overflow-wrap:anywhere}
+.stlisten{width:100%;padding:11px;border-radius:14px;background:#f4f2ff;border:1.5px solid #e3dcfb;color:#5b45b8;font-size:13.5px;font-weight:900}
+.stlisten:active{transform:scale(.98)}
+.stmic{margin-top:9px;padding:17px;font-size:18px;border-radius:16px}
+.stdef{margin-top:10px;padding:11px 12px;border-radius:14px;background:#f7f5ff;border:1.5px dashed #ddd5fb;font-size:14.5px;font-weight:800;color:#3a3560;line-height:1.35;word-break:keep-all;text-align:center}
+.stex{margin-top:6px;font-size:12.5px;color:#6f6a90;font-style:italic;font-weight:700}
+.stfb{margin-top:12px;padding:10px 12px;border-radius:12px;font-size:13.5px;font-weight:900;text-align:center;animation:pop .2s ease}
+.stfb.ok{background:#e8fff6;color:#0b7d5c}
+.stfb.no{background:#fff0f3;color:#c0335a}
+.stdone{text-align:center;padding:6px 2px}
+.stdone .em{font-size:54px;line-height:1}
+.stdone h3{font-size:20px;margin:10px 0 6px;letter-spacing:-.5px;color:#20164f}
+.stdone p{font-size:13px;font-weight:800;color:#7c7898;margin:0 0 16px;line-height:1.45}
+/* Reading Planet 카드 (31965) */
+.rpquiz-hint{font-size:13.5px;font-weight:900;color:#8f88b0;text-align:center;letter-spacing:.3px;margin:2px 0 26px}
+.rpdef{font-size:24px;font-weight:900;color:#1b2330;text-align:center;line-height:1.25;letter-spacing:-.3px;word-break:keep-all}
+.rpbtns{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:26px}
+.rpbtn{padding:15px 6px;border-radius:14px;background:#e8fff6;border:1.5px solid #b6ecd9;color:#0b7d5c;font-size:14px;font-weight:900}
+.rpbtn:active{transform:scale(.98)}
+.rpwrite{width:100%;margin-top:12px;padding:17px 10px;border-radius:14px;border:2px solid #12b981;background:#fff;color:#0b3a2c;font-size:23px;font-weight:900;text-align:center;letter-spacing:.4px}
+.rpwrite:focus{outline:0;border-color:#0f9d7a}
+.rpwrite::placeholder{color:#9a93b8;font-weight:900;font-size:21px;letter-spacing:-.5px}
+.rpgo2{width:100%;margin-top:12px;padding:18px;border-radius:14px;background:linear-gradient(135deg,#12b981,#0f9d7a);color:#fff;font-size:18px;font-weight:900;box-shadow:0 8px 20px rgba(15,157,122,.3)}
+.rpgo2:active{transform:scale(.985)}
+.rpnote{font-size:12.5px;font-weight:900;color:#0f9d7a;text-align:center;margin-top:11px;letter-spacing:-.2px}
+.stanswer{font-size:30px;font-weight:900;color:#0b7d5c;text-align:center;padding:16px 0 6px;letter-spacing:.3px;animation:pop .25s ease}
+.sthintline{margin-top:9px;text-align:center;font-size:13px;font-weight:900;color:#0b7d5c;background:#e8fff6;border-radius:11px;padding:7px 10px;letter-spacing:2px}
+/* 한자 카드 */
+.hjc{text-align:center}
+.hjchar2{font-size:96px;font-weight:900;color:#20164f;line-height:1.06;margin:2px 0 4px;font-family:"Apple SD Gothic Neo","Malgun Gothic","Noto Serif KR",serif}
+.hjask2{font-size:13px;font-weight:800;color:#8a7ba8;margin-bottom:14px}
+.hjopt2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.qopt2{padding:15px 6px;border-radius:14px;background:#f7f5ff;border:2px solid #e6dfff;font-size:17px;font-weight:900;color:#2b2350}
+.qopt2:active{transform:scale(.98)}
+.qopt2.correct{background:#d8fff0;border-color:#2bd39f;color:#046b4c;animation:pop .3s ease}
+.qopt2.wrong{background:#ffe6ea;border-color:#ff8095;color:#a1132c}
+.qopt2:disabled{opacity:1}
+/* 목록 시트 */
+.wlist{display:flex;flex-direction:column;gap:4px}
+.wlrow{display:flex;align-items:baseline;gap:8px;padding:8px;border-radius:10px;background:#faf9ff}
+.wlrow .n{font-size:10.5px;color:#b3aecd;font-weight:800;width:16px;flex:0 0 auto}
+.wlrow .w{font-size:14px;font-weight:900;color:#2a2140;flex:0 0 auto}
+.wlrow .d{font-size:11.5px;color:#7c7898;font-weight:700;flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.wlrow .s{flex:0 0 auto;font-size:12px}
+.wlrow.done{background:#f0fff9}
+.wlrow.done .w{color:#0b7d5c}
 @media (max-width:360px){.hchar{font-size:74px}.qopt{font-size:16px;padding:13px 10px}.g-num{font-size:24px}.speakword{font-size:31px}.hc-title{font-size:15.5px}.hc-sub{font-size:10.5px}}
 </style>
 </head>
@@ -517,48 +587,11 @@ main{padding:10px 12px 0}
       <div class="linkrow"><button id="btnHomePresets" hidden style="display:none">🎁 지령 세트 넣기</button></div>
     </section>
 
-    <!-- ══ Pathways ══ -->
-    <section id="pane-path" class="pane" hidden>
-      <div class="pane-head"><h2>📘 월수금 · Pathways</h2><span class="pane-sub" id="pathCount"></span></div>
-      <div id="pathRoundBox"></div>
-      <div class="chips" id="pathChips"></div>
-      <div class="chips" id="pathSetChips"></div>
-      <div class="cards" id="pathList"></div>
-      <button class="review-banner" id="pathReview" style="margin-top:10px">
-        <span class="rb-i">⚡</span>
-        <span><b>틈틈이 복습 보너스</b><span id="pathReviewSub">처치한 단어로 5문제 → 문제마다 +1P</span></span>
-      </button>
-    </section>
-
-    <!-- ══ Reading Planet ══ -->
-    <section id="pane-rp" class="pane" hidden>
-      <div class="pane-head"><h2>📗 화목 · Reading Planet</h2><span class="pane-sub" id="rpCount"></span></div>
-      <div class="chips" id="rpChips"></div>
-      <div class="cards" id="rpList"></div>
-    </section>
-
     <!-- ══ 비밀미션 ══ -->
     <section id="pane-missions" class="pane" hidden>
       <div class="pane-head"><h2>✉️ 비밀 미션</h2><span class="pane-sub" id="missionCount"></span></div>
       <div class="cards" id="missionList"></div>
       <div class="linkrow"><button id="btnPresets">🎁 지령 세트 넣기</button></div>
-    </section>
-
-    <!-- ══ 한자 ══ -->
-    <section id="pane-hanja" class="pane" hidden>
-      <div class="pane-head"><h2>🀄 한자 7급 복습</h2><span class="pane-sub" id="hanjaCount">어문회 150자</span></div>
-      <div id="hanjaRoundBox"></div>
-      <div id="hanjaCardBox"></div>
-      <div class="hstats" style="margin-top:10px">
-        <div class="hstat"><b id="hOk">0</b><span>오늘 맞힌 한자</span></div>
-        <div class="hstat"><b id="hNeed">0</b><span>복습 필요</span></div>
-        <div class="hstat"><b id="hMastered">0</b><span>외운 한자</span></div>
-      </div>
-      <button class="review-banner" id="hanjaReview">
-        <span class="rb-i">⚡</span>
-        <span><b>틈틈이 복습 보너스</b><span id="hanjaReviewSub">외운 한자로 5문제 → 문제마다 +1P</span></span>
-      </button>
-      <div class="linkrow"><button id="btnHanjaList">📚 150자 전체 보기</button></div>
     </section>
 
     <!-- ══ 포인트 신청♡ ══ -->
@@ -576,6 +609,21 @@ main{padding:10px 12px 0}
       <div id="rqList"></div>
     </section>
   </main>
+</div>
+
+<!-- 집중 학습 화면 (v3.1 — 홈에서 바로 문제 카드) -->
+<div id="study" class="overlay study" hidden>
+  <div class="st-wrap">
+    <div class="st-head">
+      <button class="quz-close" id="stClose" aria-label="닫기">✕</button>
+      <div class="quz-prog"><i id="stBar"></i></div>
+      <div class="quz-count" id="stCount">0 / 0</div>
+    </div>
+    <div class="st-pills" id="stPills" hidden></div>
+    <div class="st-pills" id="stPills2" hidden></div>
+    <div class="st-body" id="stBody"></div>
+    <div class="st-tools" id="stTools"></div>
+  </div>
 </div>
 
 <!-- 퀴즈 오버레이 (복습·한자) -->
@@ -947,6 +995,13 @@ function migrate(st){
     }
     if(w.spokeAt && !w.doneAt) w.doneAt = w.spokeAt;
   });
+  /* v3.1 — 묶음 숨김(hiddenUnits)이 있으면 단어별 hidden 플래그로 옮깁니다 */
+  if(Array.isArray(st.hiddenUnits) && st.hiddenUnits.length){
+    st.words.forEach(function(w){
+      if(st.hiddenUnits.indexOf(w.unit || "") >= 0) w.hidden = true;
+    });
+    delete st.hiddenUnits;
+  }
   mergeDeck(st, UNIT7, "pathways");
   st.words.forEach(w=>{ if(w.book === "reading_planet" && w.unit === "Unit 04 (Wonder Ears)") w.unit = "Unit 04-1 (Wonder Ears)"; });
   mergeDeck(st, RP_UNIT04, "reading_planet");
@@ -1130,21 +1185,31 @@ function showView(view, push){
   if(push && view !== VIEW){
     try{ history.pushState({view:view}, ""); }catch(e){}
   }
+  const themed = (view === "path" || view === "rp" || view === "hanja");
   VIEW = view;
   $("#brandname").textContent = "래현 퀘스트";
   $$(".pane").forEach(p=>{ p.hidden = p.id !== "pane-" + view; });
-  $("#backBtn").hidden = (view === "home");
+  $("#backBtn").hidden = (view === "home") || themed;
+  if(themed) openStudy(view); else closeStudy();
   window.scrollTo(0,0);
   if(view === "home") renderHome();
-  if(view === "path") renderWordPane("pathways");
-  if(view === "rp") renderWordPane("reading_planet");
   if(view === "missions") renderMissions();
-  if(view === "hanja") renderHanja();
   if(view === "request") renderRequestPane();
   updateBadge();
   updateHeaderSub();
 }
 function go(view){ showView(view, true); }
+/* 팝업 닫기 — 기록에 팝업 상태가 쌓여 있으면 함께 정리한다(뒤로가기와 같은 길) */
+function modalBackOr(fn){
+  if(history.state && history.state.modal){ try{ history.back(); return; }catch(e){} }
+  fn();
+}
+/* 학습 화면 ✕ — 들어올 때 쌓은 기록으로 되돌아간다 */
+function studyBack(){
+  const open = $("#study") && !$("#study").hidden;
+  if(open && history.state && history.state.view === VIEW){ try{ history.back(); return; }catch(e){} }
+  showView("home", false);
+}
 /* 열려 있는 팝업이 있으면 뒤로가기로 닫는다 */
 function closeTopOverlay(){
   if($("#sheet") && !$("#sheet").hidden){ closeSheet(); return true; }
@@ -1314,8 +1379,8 @@ function speak(text, lang){
 
 /* ── 홈 ─────────────────────────────── */
 function renderHome(){
-  const path = S.words.filter(w=>w.book==="pathways");
-  const rp = S.words.filter(w=>w.book==="reading_planet");
+  const path = bookWords("pathways");
+  const rp = bookWords("reading_planet");
   const pathDone = path.filter(w=>w.doneAt || w.spokeAt).length;
   const rpDone = rp.filter(w=>w.doneAt || w.wroteAt).length;
   $("#pathProg").textContent = pathDone + " / " + path.length + " 단어";
@@ -1401,7 +1466,8 @@ function blankEx(w, ex){
   while(stop < src.length && /[a-z]/i.test(src[stop])) stop++;
   return src.slice(0, idx) + "____" + src.slice(stop);
 }
-function bookWords(book){ return S.words.filter(w=>w.book === book); }
+function bookWords(book){ return S.words.filter(w=>w.book === book && !w.hidden); }   /* 👁️ 숨긴 묶음은 빼고 */
+function allBookWords(book){ return S.words.filter(w=>w.book === book); }
 function unitsOf(book){
   const out = [];
   bookWords(book).forEach(w=>{ if(w.unit && out.indexOf(w.unit) < 0) out.push(w.unit); });
@@ -1410,7 +1476,9 @@ function unitsOf(book){
 
 /* ── Pathways 도전 범위(단위 · A/B세트)와 바퀴 ─────────── */
 function pathScope(){
-  const f = filters.pathways;                        /* "all" | UNIT 이름 */
+  const units0 = unitsOf("pathways");
+  let f = filters.pathways;                          /* "all" | UNIT 이름 */
+  if(f !== "all" && units0.indexOf(f) < 0) f = "all";    /* 숨긴 묶음이면 전체로 */
   const set = filters.pathwaysSet || "all";          /* "all" | "A" | "B" */
   let base = bookWords("pathways");
   if(f !== "all") base = base.filter(w=>(w.unit || "") === f);
@@ -1454,175 +1522,284 @@ function roundCardHTML(){
     + '</div>';
 }
 
-function renderWordPane(book){
-  const B = BOOKS[book];
-  const words = bookWords(book);
-  const countEl = $("#" + (book==="pathways" ? "path" : "rp") + "Count");
-  const listEl = $("#" + (book==="pathways" ? "path" : "rp") + "List");
-  let items = [];
-  let curKey = null;
+/* ══════════ 집중 학습 화면 (v3.1 — 홈에서 바로 문제 카드) ══════════ */
+const ST = {book:null, view:null, pin:null, q:0};
 
-  if(book === "pathways"){
-    const st = roundStat();
-    curKey = st.key;
-    if(countEl) countEl.textContent = st.sc.label;
-    const roundBox = $("#pathRoundBox");
-    if(roundBox) roundBox.innerHTML = words.length ? roundCardHTML() : "";
-    const doneAll = words.filter(w=>w.doneAt || w.spokeAt).length;
-    $("#pathReviewSub").textContent = doneAll ? "처치한 단어로 5문제 → 문제마다 +1P" : "보스를 처치하면 복습이 열려요";
-    $("#pathReview").disabled = doneAll === 0;
-
-    /* 묶음(단위) 칩 */
-    const units = unitsOf("pathways");
-    if(units.length > 1){
-      const unitChips = [{k:"all", t:"전체 (" + words.length + ")"}].concat(units.map(u=>({k:u, t:u})));
-      $("#pathChips").innerHTML = unitChips.map(c =>
-        '<button class="chip' + (filters.pathways === c.k ? " on" : "") + '" data-act="pathUnit" data-k="' + esc(c.k) + '">' + esc(c.t) + '</button>'
-      ).join("");
-    }else{
-      $("#pathChips").innerHTML = "";
-    }
-
-    /* 세트 칩 (앞 10개 · 뒤 10개 · 전체) */
-    const sc = pathScope();
-    const n = sc.base.length;
-    const setChips = [];
-    if(n > 10){
-      setChips.push({k:"A", t:"A세트 (1~10)"}, {k:"B", t:"B세트 (11~" + n + ")"});
-    }
-    setChips.push({k:"all", t:"전체 (" + n + ")"});
-    $("#pathSetChips").innerHTML = setChips.map(c =>
-      '<button class="chip' + (sc.set === c.k ? " on" : "") + '" data-act="pathSet" data-k="' + c.k + '">' + esc(c.t) + '</button>'
-    ).join("");
-
-    const baseIdx = new Map(sc.base.map((w,i)=>[w.id, i]));
-    items = sc.list.map(w=>({w, i: baseIdx.get(w.id)}));
-    if(!filters.pathwaysShowDone) items = items.filter(o=>!roundDone(o.w.id, sc.key));
-  } else {
-    const wroteN = words.filter(w=>w.wroteAt).length;
-    if(countEl) countEl.textContent = "남은 " + (words.length - wroteN) + " / " + words.length + "단어";
-    const chips = [{k:"all", t:"전체 (" + words.length + ")"}]
-      .concat(unitsOf(book).map(u=>({k:u, t:String(u).replace(/\s*\(.*\)\s*$/, "")})))
-      .concat([{k:"todo", t:"👾 남은 단어만"}]);
-    $("#rpChips").innerHTML = chips.map(c =>
-      '<button class="chip green' + (filters[book] === c.k ? " on" : "") + '" data-act="wordFilter" data-book="' + book + '" data-k="' + esc(c.k) + '">' + esc(c.t) + '</button>'
-    ).join("");
-    const f = filters[book];
-    items = words.map((w,i)=>({w,i}));
-    if(f === "todo") items = items.filter(o=>!o.w.doneAt);
-    else if(f !== "all") items = items.filter(o=>o.w.unit === f);
-  }
-
-  items.sort((a,b)=>{
-    const rank = (w)=> book === "pathways"
-      ? (roundDone(w.id, curKey) ? 2 : ((w.boss && !w.doneAt) ? 0 : 1))
-      : ((w.boss && !w.doneAt) ? 0 : (w.doneAt ? 2 : 1));
-    return rank(a.w) - rank(b.w) || a.i - b.i;
-  });
-
-  const singleOn = book === "pathways" ? filters.pathwaysSingle : filters.rpSingle;
-
-  if(!words.length){
-    listEl.innerHTML = '<div class="empty">' + B.emoji + ' ' + esc(B.label) + ' 단어를 넣어 주세요!<br><br>'
-      + '<button class="btn blue" data-act="addDeckSheet" data-book="' + book + '">＋ 단어 넣기</button>'
-      + (book === "reading_planet" ? '<div style="height:8px"></div><button class="btn ghost" data-act="rpSample">🎬 예시 3개로 체험하기</button>' : '')
-      + '</div>';
-    return;
-  }
-
-  /* 카드 한 장 */
-  const card = ({w, i})=>{
-    const isRev = revealed.has(w.id);
-    const rd = book === "pathways" ? roundDone(w.id, curKey) : false;
-    const finished = book === "pathways" ? rd : !!w.doneAt;
-    const cls = "wcard" + ((w.boss && !finished) ? " isboss" : "") + (finished ? " isdone" : "");
-
-    /* ── 화목 · Reading Planet: 카드 안에서 바로 뜻 → 단어 쓰기 (팝업 없음) ── */
-    if(book === "reading_planet"){
-      const wrote = !!w.wroteAt;
-      return '<div class="' + cls + '">'
-        + '<div class="wtop">' + (w.p ? '<span class="pos">' + esc(w.p) + '</span>' : '') + '<span class="wnum">' + ((i==null?0:i)+1) + '</span>'
-        + (wrote ? '<span class="wbadge">✅ 처치 완료</span>' : '') + '</div>'
-        + '<div class="wdef">' + esc(w.d || "(뜻 없음)") + '</div>'
-        + (isRev ? '<div class="wordbox"><div class="word">' + esc(w.w) + '</div></div>' : '')
-        + (!isRev && !wrote
-            ? '<div class="rpform">'
-              + '<input class="rpinput" id="rpin-' + w.id + '" type="text" inputmode="text" autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false" enterkeyhint="done" placeholder="' + esc(RPH[w.id] ? hintMask(w.w) : "단어를 써 봐") + '">'
-              + '<button class="rpgo" data-act="rpCheck" data-id="' + w.id + '">확인</button>'
-              + '</div>'
-            : '')
-        + '<div class="waudio rprow">'
-        +   '<button data-act="sayDef" data-id="' + w.id + '">🔊 영영 뜻</button>'
-        +   (!wrote ? '<button data-act="rpHint" data-id="' + w.id + '">💡 첫 글자 힌트</button>' : '')
-        +   '<button data-act="reveal" data-id="' + w.id + '">' + (isRev ? "🙈 가리기" : "👀 정답 보기") + '</button>'
-        + '</div>'
-        + '<div class="rppts" style="text-align:center;margin-top:6px">'
-        +   (wrote ? "✍️ 써서 처치 완료!" : (RPH[w.id] ? "힌트를 봤으니 맞히면 +" + hintPts() + "P" : "뜻을 보고 단어를 써서 맞히면 +" + wordPts() + "P"))
-        + '</div>'
-        + '</div>';
-    }
-
-    /* ── 월수금 · Pathways: 단어를 보고 영영 뜻 말하기 ── */
-    const badge = rd ? '<span class="wbadge">✅ 이번 바퀴 완료</span>'
-          : (w.doneAt ? '<span class="wbadge">🔁 이번 바퀴 남음</span>'
-          : (w.boss ? '<span class="wbadge boss">👾 보스</span>' : ''));
-    return '<div class="' + cls + '">'
-      + '<div class="wtop">' + (w.p ? '<span class="pos">' + esc(w.p) + '</span>' : '') + '<span class="wnum">' + ((i==null?0:i)+1) + '</span>' + badge + '</div>'
-      + '<div class="wordbox"><div class="word">' + esc(w.w) + '</div></div>'
-      + '<div class="waudio"><button data-act="sayWord" data-id="' + w.id + '">🔊 단어</button></div>'
-      + '<button class="btn blue wide speakbig" data-act="saySpeak" data-id="' + w.id + '">🎤 영영 뜻 말하기</button>'
-      + (isRev
-          ? '<div class="wdef">' + esc(w.d || "(뜻 없음)") + '</div>' + (w.e ? '<div class="wex">' + esc(w.e) + '</div>' : '')
-          : '<div class="wdef dim">영영 뜻을 말해 봐 · 막히면 👀 정답 보기</div>')
-      + '<div class="wbtns">'
-      +   '<button class="btn ghost" data-act="reveal" data-id="' + w.id + '">' + (isRev ? "🙈 가리기" : "👀 정답 보기") + '</button>'
-      + '</div></div>';
-  };
-
-  /* ── 한 장씩 보기 (기본): 남은 단어 중 랜덤 1장 ── */
-  if(singleOn){
-    const rem = items.filter(o=> book === "pathways" ? !roundDone(o.w.id, curKey) : !o.w.wroteAt);
-    const pool = rem.length ? rem : (book === "pathways" ? [] : items);
-    const poolIds = pool.map(o=>o.w.id);
-    const scopeKey = book === "pathways" ? curKey : ("rp|" + filters.reading_planet);
-    let q = wq[book];
-    if(!q || q.key !== scopeKey){ q = wq[book] = {key:scopeKey, ids:shuffle(poolIds)}; }
-    else {
-      q.ids = q.ids.filter(id=>poolIds.indexOf(id) >= 0);       /* 빠진 단어(통과·삭제)는 큐에서 제거 */
-      poolIds.forEach(id=>{ if(q.ids.indexOf(id) < 0) q.ids.push(id); });
-      if(!q.ids.length) q.ids = shuffle(poolIds);
-    }
-    const cur = pool.find(o=>o.w.id === q.ids[0]);
-    const st = book === "pathways" ? roundStat() : null;
-    const bar = '<div class="singlebar">'
-      + (cur ? '<button class="chip" data-act="passWord" data-book="' + book + '">⏭️ 패스 (나중에)</button>'
-             + '<button class="chip" data-act="shuffleQueue" data-book="' + book + '">🔀 순서 섞기</button>' : '')
-      + '<button class="chip ghostchip" data-act="listMode" data-book="' + book + '">📋 전체 목록</button>'
-      + '</div>';
-    let body;
-    if(cur) body = card(cur);
-    else if(book === "pathways") body = '<div class="empty">🎉 ' + (st ? st.total : 0) + '단어 모두 통과!<br>엄마한테 자랑해 봐 💪</div>';
-    else body = '<div class="empty">🎉 이 단어들을 다 썼어요!<br>복습으로 한 번 더 해도 좋아요</div>';
-    listEl.innerHTML = bar + body;
-    return;
-  }
-
-  /* ── 전체 목록 ── */
-  if(!items.length){
-    const st2 = book === "pathways" ? roundStat() : null;
-    listEl.innerHTML = '<div class="empty">' + (st2 && st2.all
-        ? "🎉 이번 바퀴 완주!<br>위의 <b>🔄 다음 바퀴 시작</b>을 눌러 다시 도전해요"
-        : (book === "pathways" ? "이 묶음에 단어가 없어요." : (filters[book]==="todo" ? "🎉 남은 단어가 없어요!<br>전부 처치 완료!" : "이 묶음에 단어가 없어요."))) + '</div>';
-    return;
-  }
-  listEl.innerHTML = '<div class="singlebar"><span class="sb-count">전체 ' + items.length + '단어</span>'
-    + (book === "pathways"
-        ? '<button class="chip ghostchip' + (filters.pathwaysShowDone ? " on" : "") + '" data-act="pathShowDone">'
-          + (filters.pathwaysShowDone ? "👀 통과한 단어 숨기기" : "👀 통과한 단어까지") + '</button>'
-        : '')
-    + '<button class="chip ghostchip" data-act="listMode" data-book="' + book + '">👁 한 장씩 보기</button></div>'
-    + items.map(card).join("");
+function openStudy(view){
+  const book = view === "path" ? "pathways" : view === "rp" ? "reading_planet" : view === "hanja" ? "hanja" : null;
+  if(!book) return;
+  ST.book = book; ST.view = view; ST.pin = null; ST.q++;
+  const el = $("#study");
+  el.className = "overlay study" + (view === "rp" ? " rp" : view === "hanja" ? " hanja" : "");
+  el.hidden = false;
+  renderStudy();
 }
+function closeStudy(){
+  const el = $("#study");
+  if(el) el.hidden = true;
+  ST.book = null; ST.pin = null;
+  document.body.style.overflow = ($("#quiz").hidden && $("#speak").hidden && $("#typer").hidden && $("#sheet").hidden) ? "" : "hidden";
+}
+function renderStudy(){
+  if(ST.book === "hanja") renderStudyHanja();
+  else if(ST.book === "pathways") renderStudyPath();
+  else if(ST.book === "reading_planet") renderStudyRP();
+}
+function stHead(bar, count){
+  const b = $("#stBar"), c = $("#stCount");
+  if(b) b.style.width = Math.max(0, Math.min(100, bar)) + "%";
+  if(c) c.textContent = count;
+}
+function stPills(row1, row2){
+  const p1 = $("#stPills"), p2 = $("#stPills2");
+  if(p1){ p1.innerHTML = row1 || ""; p1.hidden = !row1; }
+  if(p2){ p2.innerHTML = row2 || ""; p2.hidden = !row2; }
+}
+function stTool(act, attrs, label){
+  return '<button class="sttool" data-act="' + act + '"' + (attrs || "") + '>' + label + '</button>';
+}
+function fcShort(unit){ return String(unit || "").replace(/\s*\(.*\)\s*$/, "").trim(); }
+function stEmptyCard(book){
+  const B = BOOKS[book];
+  return '<div class="stcard"><div class="stdone"><div class="em">' + B.emoji + '</div>'
+    + '<h3>' + esc(B.short) + ' 단어장이 비어 있어요</h3>'
+    + '<p>엄마가 다이어리의 👾 퀘스트에서 단어를 넣으면 바로 열려요.</p>'
+    + (book === "reading_planet" ? '<button class="btn green wide" data-act="rpSample">🎬 예시 3개로 체험하기</button>' : '')
+    + '</div></div>';
+}
+function stDoneCard(emoji, title, sub, act, label, cls){
+  return '<div class="stcard"><div class="stdone"><div class="em">' + emoji + '</div>'
+    + '<h3>' + esc(title) + '</h3><p>' + sub + '</p>'
+    + (act ? '<button class="btn ' + (cls || "primary") + ' wide" data-act="' + act + '">' + label + '</button>' : '')
+    + '</div></div>';
+}
+/* 한 장씩 큐 — 패스는 맨 뒤로, 순서 섞기는 다시 섞기 */
+function studyQueue(book, poolList, isDone, key){
+  const remaining = poolList.filter(function(w){ return !isDone(w); });
+  const ids = remaining.map(function(w){ return w.id; });
+  let q = wq[book];
+  if(!q || q.key !== key){ q = wq[book] = {key:key, ids:shuffle(ids)}; }
+  else{
+    q.ids = q.ids.filter(function(id){ return ids.indexOf(id) >= 0; });
+    ids.forEach(function(id){ if(q.ids.indexOf(id) < 0) q.ids.push(id); });
+    if(!q.ids.length) q.ids = shuffle(ids);
+  }
+  return q;
+}
+function pathScopeShort(sc){
+  if(sc.set === "A") return "A세트";
+  if(sc.set === "B") return "B세트";
+  if(sc.f !== "all") return fcShort(sc.f);
+  return "Pathways 전체";
+}
+
+/* ── 📘 Pathways: 단어 → 영영 뜻 말하기 ── */
+function renderStudyPath(){
+  const words = bookWords("pathways");
+  const sc = pathScope();
+  const st = roundStat();
+  stHead(pct(st.done, st.total), st.done + " / " + st.total);
+
+  const units = unitsOf("pathways");
+  let row1 = "";
+  if(units.length > 1){
+    row1 = [{k:"all", t:"전체"}].concat(units.map(function(u){ return {k:u, t:fcShort(u)}; })).map(function(c){
+      return '<button class="stpill' + (filters.pathways === c.k ? " on" : "") + '" data-act="pathUnit" data-k="' + esc(c.k) + '">' + esc(c.t) + '</button>';
+    }).join("");
+  }
+  const sets = [];
+  if(sc.base.length > 10) sets.push({k:"A", t:"A세트"}, {k:"B", t:"B세트"});
+  sets.push({k:"all", t:"전체"});
+  const row2 = sets.map(function(c){
+    return '<button class="stpill' + (sc.set === c.k ? " on" : "") + '" data-act="pathSet" data-k="' + c.k + '">' + esc(c.t) + '</button>';
+  }).join("");
+  stPills(row1, row2);
+
+  const body = $("#stBody"), tools = $("#stTools");
+  if(!words.length){
+    body.innerHTML = stEmptyCard("pathways");
+    tools.innerHTML = stTool("studyList", ' data-book="pathways"', "📋 목록");
+    return;
+  }
+  if(st.all || !st.total){
+    body.innerHTML = stDoneCard("🎉", pathScopeShort(sc) + " 한 바퀴 완주!",
+      st.total + "단어를 다 통과했어! 엄마한테 자랑해 봐 💪", "pathNextRound", "🔄 " + pathScopeShort(sc) + " 다시 시작");
+    tools.innerHTML = stTool("studyList", ' data-book="pathways"', "📋 목록");
+    return;
+  }
+  const q = studyQueue("pathways", sc.list, function(w){ return roundDone(w.id, sc.key); }, "path|" + sc.key);
+  const cur = q.ids.length ? sc.list.find(function(w){ return w.id === q.ids[0]; }) : null;
+  if(!cur){
+    body.innerHTML = stDoneCard("🎉", pathScopeShort(sc) + " 한 바퀴 완주!",
+      st.total + "단어를 다 통과했어!", "pathNextRound", "🔄 다시 시작");
+    tools.innerHTML = stTool("studyList", ' data-book="pathways"', "📋 목록");
+    return;
+  }
+  const w = cur;
+  const isRev = revealed.has(w.id);
+  body.innerHTML = '<div class="stcard">'
+    + '<div class="sthint">' + esc(pathScopeShort(sc)) + ' · ' + st.round + '바퀴째</div>'
+    + '<div class="stwordline">'
+    +   (w.p ? '<span class="stpos">' + esc(w.p) + '</span>' : '')
+    +   '<div class="stword">' + esc(w.w) + '</div>'
+    + '</div>'
+    + '<button class="stlisten" data-act="sayWord" data-id="' + w.id + '">🔊 단어</button>'
+    + '<button class="btn blue wide stmic" data-act="saySpeak" data-id="' + w.id + '">🎤 영영 뜻 말하기</button>'
+    + (isRev ? '<div class="stdef">' + esc(w.d || "(뜻 없음)") + (w.e ? '<div class="stex">' + esc(w.e) + '</div>' : '') + '</div>' : '')
+    + '<button class="btn ghost wide" style="margin-top:9px" data-act="reveal" data-id="' + w.id + '">' + (isRev ? "🙈 가리기" : "👀 정답 보기") + '</button>'
+    + '</div>';
+  tools.innerHTML = stTool("passWord", ' data-book="pathways"', "⏭️ 패스")
+    + stTool("shuffleQueue", ' data-book="pathways"', "🔀 순서 섞기")
+    + stTool("studyList", ' data-book="pathways"', "📋 목록");
+}
+
+/* ── 📗 Reading Planet: 영영 뜻 → 단어 쓰기 (바퀴는 유닛별) ── */
+function rpScope(){
+  const units = unitsOf("reading_planet");
+  let f = filters.reading_planet;
+  if(f === "todo" || (f !== "all" && units.indexOf(f) < 0)) f = "all";
+  const unit = f;
+  const base = unit === "all" ? bookWords("reading_planet")
+             : bookWords("reading_planet").filter(function(w){ return (w.unit || "") === unit; });
+  return {unit:unit, base:base, key:(unit === "all" ? "ALL" : unit),
+          label:(unit === "all" ? "Reading Planet 전체" : fcShort(unit))};
+}
+function rpRoundFor(sc){
+  if(!S.rounds || typeof S.rounds !== "object") S.rounds = {pathways:{round:1, done:{}}};
+  if(!S.rounds.reading_planet || typeof S.rounds.reading_planet !== "object") S.rounds.reading_planet = {};
+  const R = S.rounds.reading_planet;
+  if(!R[sc.key] || typeof R[sc.key] !== "object"){
+    const seeded = {};
+    (sc.base || []).forEach(function(w){ if(w.wroteAt) seeded[w.id] = true; });   /* 이미 쓴 단어는 이번 바퀴에 반영 */
+    R[sc.key] = {round:1, done:seeded};
+  }
+  const r = R[sc.key];
+  if(typeof r.round !== "number" || r.round < 1) r.round = 1;
+  if(!r.done || typeof r.done !== "object") r.done = {};
+  return r;
+}
+function rpRoundStat(){
+  const sc = rpScope();
+  const R = rpRoundFor(sc);
+  const done = sc.base.filter(function(w){ return R.done[w.id]; }).length;
+  return {sc:sc, round:R.round, total:sc.base.length, done:done,
+          left:Math.max(0, sc.base.length - done), all: sc.base.length > 0 && done >= sc.base.length};
+}
+function rpMark(id){ rpRoundFor(rpScope()).done[id] = true; }
+function rpNextRound(){
+  const sc = rpScope();
+  const R = rpRoundFor(sc);
+  R.round = (R.round || 1) + 1;
+  R.done = {};
+  save(); renderStudy(); renderHome();
+  toast("🔄 " + sc.label + " " + R.round + "바퀴 시작! " + sc.base.length + "단어 다시 도전");
+}
+function renderStudyRP(){
+  const words = bookWords("reading_planet");
+  const sc = rpScope();
+  const st = rpRoundStat();
+  stHead(pct(st.done, st.total), st.done + " / " + st.total);
+
+  const units = unitsOf("reading_planet");
+  let row1 = "";
+  if(units.length){
+    row1 = [{k:"all", t:"전체"}].concat(units.map(function(u){ return {k:u, t:fcShort(u)}; })).map(function(c){
+      return '<button class="stpill' + (sc.unit === c.k ? " on" : "") + '" data-act="wordFilter" data-book="reading_planet" data-k="' + esc(c.k) + '">' + esc(c.t) + '</button>';
+    }).join("");
+  }
+  stPills(row1, "");
+
+  const body = $("#stBody"), tools = $("#stTools");
+  if(!words.length){
+    body.innerHTML = stEmptyCard("reading_planet");
+    tools.innerHTML = stTool("studyList", ' data-book="reading_planet"', "📋 목록");
+    return;
+  }
+  if(st.all || !st.total){
+    body.innerHTML = stDoneCard("🎉", sc.label + " 한 바퀴 완주!",
+      st.total + "단어를 다 썼어! 엄마한테 자랑해 봐 💪", "rpNextRound", "🔄 " + sc.label + " 다시 시작", "green");
+    tools.innerHTML = stTool("studyList", ' data-book="reading_planet"', "📋 목록");
+    return;
+  }
+  const R = rpRoundFor(sc);
+  const q = studyQueue("reading_planet", sc.base, function(w){ return !!R.done[w.id]; }, "rp|" + sc.key);
+  let cur = q.ids.length ? sc.base.find(function(w){ return w.id === q.ids[0]; }) : null;
+  if(ST.pin && ST.pin.id){
+    const pinned = sc.base.find(function(w){ return w.id === ST.pin.id; });
+    if(pinned) cur = pinned;                       /* 방금 맞힌 단어의 결과를 잠깐 보여 준다 */
+  }
+  if(!cur){
+    body.innerHTML = stDoneCard("🎉", sc.label + " 한 바퀴 완주!",
+      st.total + "단어를 다 썼어!", "rpNextRound", "🔄 다시 시작", "green");
+    tools.innerHTML = stTool("studyList", ' data-book="reading_planet"', "📋 목록");
+    return;
+  }
+  const w = cur;
+  const pin = (ST.pin && ST.pin.id === w.id) ? ST.pin : null;
+  const hintShown = !!RPH[w.id];
+  const isRev = revealed.has(w.id);
+  body.innerHTML = '<div class="stcard">'
+    + '<div class="rpquiz-hint">Reading Planet · 단어 쓰기</div>'
+    + '<div class="rpdef">' + esc(w.d || "(뜻 없음)") + '</div>'
+    + '<div class="rpbtns">'
+    +   '<button class="rpbtn" data-act="sayDef" data-id="' + w.id + '">🔊 뜻 읽어주기</button>'
+    +   ((hintShown || isRev)
+          ? '<button class="rpbtn" data-act="reveal" data-id="' + w.id + '">' + (isRev ? "🙈 가리기" : "👀 정답 보기") + '</button>'
+          : '<button class="rpbtn" data-act="rpHint" data-id="' + w.id + '">💡 첫 글자 힌트</button>')
+    + '</div>'
+    + (isRev ? '<div class="stdef" style="margin-top:12px">정답: <b>' + esc(w.w) + '</b></div>' : '')
+    + ((pin && pin.ok)
+        ? '<div class="stanswer">' + esc(w.w) + '</div>'
+        : '<input class="rpwrite" id="rpin-' + w.id + '" type="text" inputmode="text" autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false" enterkeyhint="done" placeholder="단어를 써 봐">'
+          + '<button class="rpgo2" data-act="rpCheck" data-id="' + w.id + '">확인</button>'
+          + (hintShown ? '<div class="sthintline">힌트: ' + esc(hintMask(w.w)) + '</div>' : ''))
+    + (pin ? '<div class="stfb ' + (pin.ok ? "ok" : "no") + '">' + (pin.ok ? "정답! +" + pin.pts + "P 🎉" : "조금 아쉬워! 다시 써 봐") + '</div>' : '')
+    + '<div class="rpnote">뜻을 보고 영어 단어를 써 봐. 맞히면 +' + (hintShown ? hintPts() : wordPts()) + 'P!</div>'
+    + '</div>';
+  tools.innerHTML = stTool("passWord", ' data-book="reading_planet"', "⏭️ 패스")
+    + stTool("shuffleQueue", ' data-book="reading_planet"', "🔀 순서 섞기")
+    + stTool("studyList", ' data-book="reading_planet"', "📋 목록");
+}
+
+/* ── 📋 목록 시트 ── */
+function openStudyList(){
+  if(ST.book === "hanja"){ openHanjaList(); return; }
+  const book = ST.book;
+  if(!book) return;
+  if(book === "pathways"){
+    const sc = pathScope();
+    const st = roundStat();
+    const rows = sc.list.map(function(w, i){
+      const done = roundDone(w.id, sc.key);
+      return '<div class="wlrow' + (done ? " done" : "") + '"><span class="n">' + (i+1) + '</span>'
+        + '<span class="w">' + esc(w.w) + '</span>'
+        + '<span class="d">' + esc(w.d || "") + '</span>'
+        + '<span class="s">' + (done ? "✅" : "") + '</span></div>';
+    }).join("");
+    openSheet("📋 " + sc.label + " · " + st.done + " / " + st.total,
+      '<div class="hintline">이번 바퀴에 통과한 단어는 ✅ 로 보여요.</div>'
+      + '<button class="review-banner" data-act="wordReview" style="margin:10px 0 12px"><span class="rb-i">⚡</span><span><b>틈틈이 복습 보너스</b><span>처치한 단어로 5문제 → 문제마다 +1P</span></span></button>'
+      + '<div class="wlist">' + rows + '</div>');
+  }else{
+    const sc = rpScope();
+    const R = rpRoundFor(sc);
+    const done = sc.base.filter(function(w){ return R.done[w.id]; }).length;
+    const rows = sc.base.map(function(w, i){
+      const ok = !!R.done[w.id];
+      return '<div class="wlrow' + (ok ? " done" : "") + '"><span class="n">' + (i+1) + '</span>'
+        + '<span class="w">' + esc(w.w) + '</span>'
+        + '<span class="d">' + esc(w.d || "") + '</span>'
+        + '<span class="s">' + (ok ? "✅" : "") + '</span></div>';
+    }).join("");
+    openSheet("📋 " + sc.label + " · " + done + " / " + sc.base.length,
+      '<div class="hintline">이번 바퀴에 쓴 단어는 ✅ 로 보여요.</div>'
+      + '<button class="review-banner" data-act="wordReview" style="margin:10px 0 12px"><span class="rb-i">⚡</span><span><b>틈틈이 복습 보너스</b><span>쓴 단어로 5문제 → 문제마다 +1P</span></span></button>'
+      + '<div class="wlist">' + rows + '</div>');
+  }
+}
+/* 옛 호출 이름 유지 — 학습 화면이 열려 있을 때만 다시 그립니다 */
+function renderWordPane(book){ if(ST.book === book) renderStudy(); }
+
 /* ── 한자 ───────────────────────────── */
 function hp(c){ return S.hp[c] || {ok:0,no:0,need:false}; }
 
@@ -1654,64 +1831,45 @@ function hanjaQueue(){
   if(!hq.ids.length && !poolIds.length && !hanjaDone.length) hq.ids = shuffle(hanjaPool().map(h=>h.c));
   return hq.ids;
 }
-function renderHanja(){
-  const need = HANJA_DATA.filter(h=>hp(h.c).need).length;
-  const mastered = HANJA_DATA.filter(h=>hp(h.c).ok > 0 && !hp(h.c).need).length;
-  $("#hOk").textContent = S.dayOk || 0;
-  $("#hNeed").textContent = need;
-  $("#hMastered").textContent = mastered;
-
+function renderHanja(){ if(ST.book === "hanja") renderStudy(); }
+function renderStudyHanja(){
   const st = hanjaStat();
-  const cnt = $("#hanjaCount");
-  if(cnt) cnt.textContent = "이번 바퀴 " + st.done + " / " + st.total;
-
-  /* 바퀴 카드 */
-  const box = $("#hanjaRoundBox");
-  if(box){
-    box.innerHTML = '<div class="roundcard' + (st.all ? " done" : "") + '">'
-      + '<div class="rc-top"><b>한자 8·준7·7급 ' + st.total + '자</b>'
-      + '<button class="rc-sh" data-act="hanjaShuffle">🔀 순서 섞기</button>'
-      + '<span>' + st.round + '바퀴째</span></div>'
-      + (st.all
-          ? '<div class="rc-cele">🎉 한 바퀴 완주!</div>'
-            + '<button class="btn primary wide" data-act="hanjaNextRound">🔄 다시 시작 (' + st.total + '자 다시 도전)</button>'
-          : '<div class="rc-bar"><i style="width:' + pct(st.done, st.total) + '%"></i></div>'
-            + '<div class="rc-line">이번 바퀴 <b>' + st.done + ' / ' + st.total + '</b> 완료 · 남은 <b>' + st.left + '</b>자</div>')
-      + '</div>';
-  }
-
-  /* 랜덤 1자 카드 */
-  const cbox = $("#hanjaCardBox");
-  if(!cbox) return;
-  const ids = hanjaQueue();
-  const cur = ids.length ? HANJA_DATA.find(h=>h.c === ids[0]) : null;
-  const bar = '<div class="singlebar">'
-    + (cur ? '<button class="chip" data-act="hanjaPass">⏭️ 패스 (나중에)</button>' : '')
-    + '</div>';
-  if(!cur){
-    cbox.innerHTML = '<div class="empty">🎉 ' + st.total + '자를 모두 맞혔어!<br>엄마한테 자랑해 봐 💪</div>';
-    HJ.c = null; HJ.opts = []; HJ.picked = null;
+  stHead(pct(st.done, st.total), st.done + " / " + st.total);
+  stPills("", "");
+  const body = $("#stBody"), tools = $("#stTools");
+  if(st.all){
+    body.innerHTML = stDoneCard("🎉", "한자 150자 한 바퀴 완주!",
+      "150자를 다 맞혔어! 엄마한테 자랑해 봐 💪", "hanjaNextRound", "🔄 다시 시작");
+    tools.innerHTML = stTool("hanjaList", "", "📚 150자");
     return;
   }
-  if(HJ.c !== cur.c){ HJ.c = cur.c; HJ.opts = makeHanjaOptions(cur); HJ.picked = null; }
-  cbox.innerHTML = bar
-    + '<div class="hanjacard">'
-    +   '<div class="hj-top"><span class="qgtag">' + esc(cur.g) + '</span><span class="hj-num">남은 ' + st.left + '자</span></div>'
-    +   '<div class="hj-char">' + esc(cur.c) + '</div>'
-    +   '<div class="hj-ask">이 한자의 훈음은?</div>'
-    +   '<div class="hjopts">' + HJ.opts.map(function(o){
-          var cls = "";
-          if(HJ.picked) cls = (o === cur.h) ? " correct" : (o === HJ.picked.opt ? " wrong" : "");
-          return '<button class="qopt' + cls + '" data-act="hanjaAnswer" data-o="' + esc(o) + '">' + esc(o) + '</button>';
-        }).join("") + '</div>'
-    +   (HJ.picked && !HJ.picked.ok ? '<button class="btn ghost wide" style="margin-top:8px" data-act="hanjaAgain">🔁 이 한자 다시 풀기</button>' : '')
+  let cur = null;
+  if(HJ.c) cur = HANJA_DATA.find(function(h){ return h.c === HJ.c; }) || null;
+  if(!cur){
+    const ids = hanjaQueue();
+    cur = ids.length ? HANJA_DATA.find(function(h){ return h.c === ids[0]; }) : null;
+    if(cur){ HJ.c = cur.c; HJ.opts = makeHanjaOptions(cur); HJ.picked = null; }
+  }
+  if(!cur){
+    body.innerHTML = stDoneCard("🎉", "한자 150자 한 바퀴 완주!", "150자를 다 맞혔어!", "hanjaNextRound", "🔄 다시 시작");
+    tools.innerHTML = stTool("hanjaList", "", "📚 150자");
+    return;
+  }
+  const opts = HJ.opts.map(function(o){
+    let cls = "";
+    if(HJ.picked) cls = (o === cur.h) ? " correct" : (o === HJ.picked.opt ? " wrong" : "");
+    return '<button class="qopt2' + cls + '" data-act="hanjaAnswer" data-o="' + esc(o) + '"' + (HJ.picked ? " disabled" : "") + '>' + esc(o) + '</button>';
+  }).join("");
+  body.innerHTML = '<div class="stcard hjc">'
+    + '<div class="sthint">한자 7급 · ' + esc(cur.g) + '</div>'
+    + '<div class="hjchar2">' + esc(cur.c) + '</div>'
+    + '<div class="hjask2">이 한자의 훈음은?</div>'
+    + '<div class="hjopt2">' + opts + '</div>'
+    + (HJ.picked && !HJ.picked.ok ? '<button class="btn ghost wide" style="margin-top:10px" data-act="hanjaAgain">🔁 이 한자 다시 풀기</button>' : '')
     + '</div>';
-
-  const masteredAny = mastered > 0;
-  $("#hanjaReview").disabled = !masteredAny;
-  $("#hanjaReviewSub").textContent = masteredAny
-    ? "외운 한자 " + mastered + "자로 5문제 → 문제마다 +1P"
-    : "한자를 맞히면 복습 보너스가 열려요";
+  tools.innerHTML = stTool("hanjaPass", "", "⏭️ 패스")
+    + stTool("hanjaShuffle", "", "🔀 순서 섞기")
+    + stTool("hanjaList", "", "📚 150자");
 }
 const HJ = {c:null, opts:[], picked:null};
 function hanjaAnswer(opt){
@@ -1731,9 +1889,11 @@ function hanjaAnswer(opt){
     save();
     addPoints(pts, "🀄 한자 " + cur.c + " (" + cur.h + ")" + (first ? " 첫 정답" : " 복습"));
     chime(true); burst(10, ["🀄","⭐","✨"]);
-    HJ.c = null; HJ.picked = null;
     renderHanja(); renderHome();
     toast("정답! +" + pts + "P 🎉");
+    const tok = ++ST.q;
+    setTimeout(function(){ if(ST.q === tok){ HJ.c = null; HJ.picked = null; renderHanja(); } }, 950);
+    if(hanjaStat().all) setTimeout(function(){ toast("🎉 한자 150자 한 바퀴 완주!"); burst(24, ["🎉","🀄","⭐","✨"]); }, 600);
   }else{
     const p = hp(cur.c);
     p.no = (p.no || 0) + 1; p.need = true;
@@ -1923,7 +2083,7 @@ function nextQuestion(){
   renderQuiz();
 }
 function startWordReview(){
-  const done = S.words.filter(w=>w.doneAt);
+  const done = S.words.filter(w=>w.doneAt && !w.hidden);
   if(!done.length){ toast("먼저 단어를 처치해야 복습이 열려요!"); return; }
   startQuiz({kind:"wordReview", items:shuffle(done).slice(0,5)});
 }
@@ -1981,7 +2141,7 @@ function gradeSpeech(heard, def){
 const SPK = { word:null, phase:"ready", hinted:false, heard:"", interim:"", finalText:"", rec:null, stream:null, chunks:[], sr:null, srError:"", blob:null, stopTimer:null, startAt:0, award:0, grade:null, roundKey:null };
 
 function openSpeak(wordId){
-  const pool = S.words.filter(x=>x.book === "pathways");
+  const pool = bookWords("pathways");
   const key = pathScope().key;
   let w = wordId ? pool.find(x=>x.id===wordId) : null;
   if(!w){
@@ -2175,6 +2335,8 @@ function passSpeak(){
   chime(true); burst(20, ["🎤","⭐","🎉","✨"]);
   if(VIEW === "path") renderWordPane("pathways");
   renderHome();
+  const st = roundStat();
+  if(st.all) toast("🎉 " + pathScopeShort(st.sc) + " 한 바퀴 완주!");
 }
 
 /* ── 화목 Reading Planet: 카드 안에서 바로 쓰기 ───────────── */
@@ -2198,25 +2360,33 @@ function rpCheck(id){
     w.writeCount = (w.writeCount || 0) + 1;
     const pts = RPH[id] ? hintPts() : wordPts();
     delete RPH[id];
+    rpMark(w.id);                                    /* 이번 바퀴(유닛)에 쓴 단어로 표시 */
     save();
     addPoints(pts, "✍️ " + wordScopeLabel(w) + " · " + w.w + (first ? "" : " (반복)"), {fly:{x:innerWidth/2, y:innerHeight*0.42}});
-    chime(true); burst(14, ["✍️","⭐","✨","🎉"]);
-    speak(w.w, "en-US");
+    chime(true); burst(14, ["✍️","⭐","✨","🎉"]); speak(w.w, "en-US");
+    ST.pin = {id:id, ok:true, pts:pts};
     renderWordPane("reading_planet"); renderHome();
     toast("정답! +" + pts + "P 🎉");
+    const stt = rpRoundStat();
+    if(stt.all) setTimeout(function(){ toast("🎉 " + stt.sc.label + " 한 바퀴 완주!"); burst(26, ["🎉","✍️","⭐","✨"]); chime(true); }, 500);
+    const tok = ++ST.q;
+    setTimeout(function(){ if(ST.q === tok){ ST.pin = null; renderWordPane("reading_planet"); } }, 1500);
   }else{
     w.boss = !w.doneAt;
     save();
     chime(false);
+    ST.pin = {id:id, ok:false};
+    renderWordPane("reading_planet");
+    const inp2 = $("#rpin-" + id);
+    if(inp2){ inp2.value = ""; inp2.focus(); }
     toast("조금 아쉬워! 다시 써 봐");
-    if(inp){ inp.value = ""; inp.focus(); }
   }
 }
 function rpHint(id){
   RPH[id] = true;
   renderWordPane("reading_planet");
   const inp = $("#rpin-" + id);
-  if(inp) setTimeout(()=>{ try{ inp.focus(); }catch(e){} }, 30);
+  if(inp) setTimeout(function(){ try{ inp.focus(); }catch(e){} }, 30);
   toast("첫 글자만 알려 줄게! (맞히면 +" + hintPts() + "P)");
 }
 
@@ -2348,6 +2518,7 @@ function tyNext(){
 }
 function closeTyping(){
   $("#typer").hidden = true;
+  if(VIEW === "rp") renderWordPane("reading_planet");
   document.body.style.overflow = ($("#quiz").hidden && $("#speak").hidden && $("#sheet").hidden) ? "" : "hidden";
   TY.items = [];
   if(VIEW === "rp") renderWordPane("reading_planet");
@@ -2462,7 +2633,12 @@ function openHanjaList(){
     const cls = p.need ? " need" : (p.ok>0 ? " ok" : "");
     return '<div class="hj' + cls + '"><b>' + esc(h.c) + '</b><span>' + esc(h.h) + '</span></div>';
   }).join("");
-  openSheet("📚 한자 7급 150자", '<div class="hintline">노란 칸 = 복습 필요 · 초록 칸 = 한 번 이상 맞힘</div><div class="hanja-list">' + items + '</div>');
+  const st = hanjaStat();
+  const mastered = HANJA_DATA.filter(h=>hp(h.c).ok > 0).length;
+  openSheet("📚 한자 7급 150자 · " + st.done + " / " + st.total,
+    '<div class="hintline">노란 칸 = 복습 필요 · 초록 칸 = 한 번 이상 맞힘</div>'
+    + '<button class="review-banner" data-act="hanjaReview" style="margin:10px 0 12px"' + (mastered ? "" : " disabled") + '><span class="rb-i">⚡</span><span><b>틈틈이 복습 보너스</b><span>' + (mastered ? "외운 한자 " + mastered + "자로 5문제 → 문제마다 +1P" : "한자를 맞히면 복습 보너스가 열려요") + '</span></span></button>'
+    + '<div class="hanja-list">' + items + '</div>');
 }
 function needConfirm(msg, yesLabel, fn){
   openSheet("확인", '<div class="fb no" style="margin-bottom:12px">' + esc(msg) + '</div>'
@@ -2554,13 +2730,10 @@ async function handleAct(act, el){
       toast("🔀 순서를 섞었어!");
       break;
     }
-    case "listMode": {
-      const book = el.dataset.book || "pathways";
-      if(book === "pathways") filters.pathwaysSingle = !filters.pathwaysSingle;
-      else filters.rpSingle = !filters.rpSingle;
-      renderWordPane(book);
-      break;
-    }
+    case "listMode": case "studyList": openStudyList(); break;
+    case "wordReview": closeSheet(); startWordReview(); break;
+    case "hanjaReview": closeSheet(); startHanjaReview(); break;
+    case "rpNextRound": rpNextRound(); break;
     case "pathShowDone": filters.pathwaysShowDone = !filters.pathwaysShowDone; renderWordPane("pathways"); break;
     case "pathNextRound": {
       const sc = pathScope();
@@ -2628,19 +2801,11 @@ async function handleAct(act, el){
       break;
     }
     case "spkNext": {
-      const prev = SPK.word;
       closeSpeak();
-      const sc = pathScope();
-      const pool = sc.list.filter(x=>x.id !== (prev && prev.id) && !roundDone(x.id, sc.key));
-      if(!pool.length){
-        renderWordPane("pathways");
-        toast("🎉 이번 바퀴 완주! 다음 바퀴를 시작해 주세요");
-        return;
-      }
-      setTimeout(()=>openSpeak(pick(pool).id), 120);
+      if(VIEW === "path") renderWordPane("pathways");
       break;
     }
-    case "spkClose": closeSpeak(); break;
+    case "spkClose": modalBackOr(closeSpeak); break;
     /* 쓰기 */
     case "tyCheck": checkType(); break;
     case "tyNext": tyNext(); break;
@@ -2659,7 +2824,7 @@ async function handleAct(act, el){
       startTyping(shuffle(items), {sample: TY.sample});
       break;
     }
-    case "tyClose": closeTyping(); break;
+    case "tyClose": modalBackOr(closeTyping); break;
     /* 한자 */
     case "hanjaFilter": hanjaFilter = el.dataset.k; renderHanja(); break;
     case "hanjaPass": {
@@ -2680,7 +2845,7 @@ async function handleAct(act, el){
     case "answer": if(Q){ answer(el.dataset.o); } break;
     case "next": nextQuestion(); break;
     case "again": if(Q){ const cfg = Q.cfg; closeQuiz(); startQuiz(cfg); } break;
-    case "closeQuiz": closeQuiz(); break;
+    case "closeQuiz": modalBackOr(closeQuiz); break;
     /* 항의함 */
     /* 설정 */
     case "history": openHistory(); break;
@@ -2720,12 +2885,13 @@ function closeSpeak(){
   try{ if(SPK.rec && SPK.rec.state !== "inactive") SPK.rec.stop(); }catch(e){}
   clearTimeout(SPK.stopTimer);
   $("#speak").hidden = true;
+  if(VIEW === "path") renderWordPane("pathways");
   document.body.style.overflow = ($("#quiz").hidden && $("#typer").hidden && $("#sheet").hidden) ? "" : "hidden";
 }
 
 document.addEventListener("click", (e)=>{
   const close = e.target.closest("[data-close]");
-  if(close && close.closest("#sheet")){ closeSheet(); return; }
+  if(close && close.closest("#sheet")){ modalBackOr(closeSheet); return; }
   const el = e.target.closest("[data-act]");
   if(el){ handleAct(el.dataset.act, el); return; }
 });
@@ -2736,18 +2902,16 @@ $("#btnPresets").addEventListener("click", openPresetSheet);
 $("#backBtn").addEventListener("click", ()=>go("home"));
 $("#btnMissionHome").addEventListener("click", ()=>go("missions"));
 $("#rpNotice").addEventListener("click", ()=>go("rp"));
-$("#pathReview").addEventListener("click", startWordReview);
 document.addEventListener("keydown", (e)=>{
   const el = e.target;
   if(e.key === "Enter" && el && el.id && el.id.indexOf("rpin-") === 0){
     e.preventDefault(); rpCheck(el.id.slice(5));
   }
 });
-$("#hanjaReview").addEventListener("click", startHanjaReview);
-$("#btnHanjaList").addEventListener("click", openHanjaList);
-$("#quzClose").addEventListener("click", closeQuiz);
-$("#spkClose").addEventListener("click", closeSpeak);
-$("#tyClose").addEventListener("click", closeTyping);
+$("#stClose").addEventListener("click", studyBack);
+$("#quzClose").addEventListener("click", function(){ modalBackOr(closeQuiz); });
+$("#spkClose").addEventListener("click", function(){ modalBackOr(closeSpeak); });
+$("#tyClose").addEventListener("click", function(){ modalBackOr(closeTyping); });
 $("#typer").addEventListener("keydown", (e)=>{
   if(e.key === "Enter"){ e.preventDefault(); checkType(); }
 });
@@ -2755,10 +2919,10 @@ $("#btnRedeem").addEventListener("click", ()=>handleAct("redeem", $("#btnRedeem"
 $("#sheet").addEventListener("click", (e)=>{ if(e.target.dataset.close) closeSheet(); });
 document.addEventListener("keydown", (e)=>{
   if(e.key !== "Escape") return;
-  if(!$("#quiz").hidden) closeQuiz();
-  else if(!$("#speak").hidden) closeSpeak();
-  else if(!$("#typer").hidden) closeTyping();
-  else if(!$("#sheet").hidden) closeSheet();
+  if(!$("#quiz").hidden) modalBackOr(closeQuiz);
+  else if(!$("#speak").hidden) modalBackOr(closeSpeak);
+  else if(!$("#typer").hidden) modalBackOr(closeTyping);
+  else if(!$("#sheet").hidden) modalBackOr(closeSheet);
 });
 $("#importFile").addEventListener("change", (e)=>{
   const f = e.target.files && e.target.files[0]; if(!f) return;

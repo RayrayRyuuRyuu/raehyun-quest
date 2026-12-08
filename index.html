@@ -642,7 +642,7 @@ main{padding:10px 12px 0}
       </div>
 
       <div class="hsub one">
-        <button class="sbtn" id="btnMissionHome">🕵️ 비밀미션 <b id="msMini">0 / 5</b></button>
+        <button class="sbtn" id="btnMissionHome">🕵️ 비밀미션 <b id="msMini">0 / 0</b></button>
       </div>
 
       <button class="noticebox" id="rpNotice" hidden>
@@ -1092,7 +1092,8 @@ function load(){
   if(!st.goal.title || st.goal.title === "건담") st.goal.title = "🏝️ 오키나와 포인트";   // v1의 건담 목표는 오키나와로
   if(typeof st.points !== "number" || isNaN(st.points)) st.points = 0;
   if(!Array.isArray(st.history)) st.history = [];
-  if(!Array.isArray(st.missions) || !st.missions.length) st.missions = defaultState().missions;
+  /* missions 는 빈 목록([])도 그대로 둡니다 — 엄마가 다이어리에서 다 지운 상태를 이 기기에서 되살리지 않도록 */
+  if(!Array.isArray(st.missions)) st.missions = defaultState().missions;
   if(!st.hp || typeof st.hp !== "object") st.hp = {};
   if(!st.rounds || typeof st.rounds !== "object") st.rounds = {};
   if(!st.rounds.pathways || typeof st.rounds.pathways !== "object") st.rounds.pathways = {round:1, done:{}};
@@ -1143,7 +1144,7 @@ function applyServer(st){
   if(Array.isArray(st.pointRequests)) S.pointRequests = st.pointRequests;
   if(Array.isArray(st.appeals)) S.appeals = st.appeals;
   if(Array.isArray(st.words) && st.words.length) S.words = st.words;
-  if(Array.isArray(st.missions) && st.missions.length) S.missions = st.missions;
+  if(Array.isArray(st.missions)) S.missions = st.missions;   /* 빈 목록도 서버(엄마) 값 그대로 — 다이어리와 1:1 */
   if(typeof S.points !== "number" || isNaN(S.points)) S.points = 0;
   try{ localStorage.setItem(LS_KEY, JSON.stringify(S)); }catch(e){}
   updateSyncLine();
@@ -1533,13 +1534,16 @@ function renderHome(){
   if(rqCard) rqCard.classList.toggle("hasnew", rqNew);
 
   $("#rpNotice").hidden = bookWords("reading_planet").length > 0;
+  updateHeaderSub();   /* 서버 상태를 받은 뒤(applyServer) 머리글도 바로 맞춘다 */
 }
 
 function updateHeaderSub(){
   const t = todayStr();
   if(VIEW !== "home"){ return; }
   const cleared = S.missions.filter(m=>m.clearedAt===t).length;
-  $("#brandsub").textContent = S.points >= (S.goal.target||300) ? "목표 달성! 🎉" : (cleared ? "오늘 " + cleared + "개 클리어!" : "오늘도 미션 클리어!");
+  $("#brandsub").textContent = S.points >= (S.goal.target||300) ? "목표 달성! 🎉"
+    : (!S.missions.length ? "미션은 엄마가 넣어 줘요"
+    : (cleared ? "오늘 " + cleared + "개 클리어!" : "오늘도 미션 클리어!"));
 }
 
 /* ── 미션 ───────────────────────────── */
@@ -1547,7 +1551,7 @@ function renderMissions(){
   const today = todayStr();
   const list = $("#missionList");
   if(!S.missions.length){
-    list.innerHTML = '<div class="empty">아직 지령이 없어요.<br>👩‍🏫 엄마 모드에서 지령을 추가해 주세요.</div>';
+    list.innerHTML = '<div class="empty">아직 미션이 없어요.<br>엄마가 다이어리에서 추가하면 여기 나타나요!</div>';
   }else{
     list.innerHTML = S.missions.map((m, i) => {
       const cleared = m.clearedAt === today;
@@ -1578,9 +1582,13 @@ function renderMissions(){
     }).join("");
   }
   const clearedToday = S.missions.filter(m=>m.clearedAt===today).length;
-  $("#missionCount").textContent = "오늘 " + clearedToday + " / " + S.missions.length + " 클리어";
+  $("#missionCount").textContent = S.missions.length
+    ? ("오늘 " + clearedToday + " / " + S.missions.length + " 클리어")
+    : "미션 없음";
   const missing = PRESETS.some(p => !S.missions.some(m => m.title === p.t));
-  $("#btnPresets").hidden = !missing;
+  /* 미션이 하나도 없을 때는 ‘지령 세트 넣기’를 감춥니다 — 아이 기기에서 넣은 미션은 엄마 다이어리(서버)에 저장되지 않아
+     화면과 다이어리가 어긋나 보이기 때문. 미션은 엄마가 다이어리에서 넣어요. */
+  $("#btnPresets").hidden = !S.missions.length || !missing;
 }
 
 /* ── 단어 목록 ──────────────────────── */

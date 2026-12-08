@@ -1597,6 +1597,7 @@ function pathScopeShort(sc){
 function renderStudyPath(){
   const words = bookWords("pathways");
   const sc = pathScope();
+  filters.pathways = sc.f;                       /* 숨긴 묶음이 골라져 있었으면 전체로 맞춘다 */
   const st = roundStat();
   stHead(pct(st.done, st.total), st.done + " / " + st.total);
 
@@ -1697,6 +1698,7 @@ function rpNextRound(){
 function renderStudyRP(){
   const words = bookWords("reading_planet");
   const sc = rpScope();
+  filters.reading_planet = sc.unit;
   const st = rpRoundStat();
   stHead(pct(st.done, st.total), st.done + " / " + st.total);
 

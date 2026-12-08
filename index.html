@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- 래현 퀘스트 v3.1.3 (2026-12-08) — Reading Planet: 단어 쓰기 +10P · 🎤 말로 맞히기 +3P -->
+<!-- 래현 퀘스트 v3.2 (2026-12-08) — 🀄 한자 입장 화면: 🎯 고르기 +3P · ✍️ 훈음 직접 쓰기 +10P (다이어리 한자 편집 반영) -->
 <html lang="ko">
 <head>
 <meta charset="utf-8">
@@ -429,6 +429,10 @@ main{padding:10px 12px 0}
 .rqchip.on{background:linear-gradient(135deg,#ff7ea8,#f2547d);border-color:#f2547d;color:#fff;box-shadow:0 5px 14px rgba(242,84,125,.32)}
 .rqchips input{width:72px;border:1.5px solid #f3c9d8;border-radius:99px;padding:6px 10px;font-size:12.5px;font-weight:900;text-align:center;font-family:inherit}
 .rqhint{font-size:11px;color:#9b8aa8;font-weight:700;text-align:center;margin-top:7px}
+.rqsendrow{display:flex;gap:8px;align-items:stretch}
+.rqsendrow .btn{flex:1 1 auto;width:auto}
+.rqreset{flex:0 0 auto;padding:13px 14px;border-radius:16px;background:#fff;border:1.5px solid #f3c9d8;color:#b3336a;font-size:14px;font-weight:900;box-shadow:var(--shadow-s);white-space:nowrap}
+.rqreset:active{transform:scale(.97);background:#fff3f7}
 .syncline{font-size:11px;font-weight:800;color:#9b8aa8;text-align:center;margin-top:4px}
 .syncline.on{color:#0b7d5c}
 .rqhead{font-size:13px;font-weight:900;color:#5b5580;margin:14px 2px 8px}
@@ -530,6 +534,40 @@ main{padding:10px 12px 0}
 .qopt2:active{transform:scale(.98)}
 .qopt2.correct{background:#d8fff0;border-color:#2bd39f;color:#046b4c;animation:pop .3s ease}
 .qopt2.wrong{background:#ffe6ea;border-color:#ff8095;color:#a1132c}
+/* ── 🀄 한자 입장 화면 (v3.2) ───────── */
+.overlay.study.gate .quz-prog{visibility:hidden}
+.overlay.study.gate .quz-count{visibility:hidden}
+.hgate{flex:1 1 auto;min-height:0;display:flex;flex-direction:column;gap:12px;justify-content:center;width:100%;max-width:460px;margin:0 auto}
+.hbig{flex:1 1 0;min-height:0;display:flex;align-items:center;gap:12px;width:100%;border-radius:26px;padding:16px 15px;text-align:left;box-shadow:0 18px 40px rgba(0,0,0,.34);animation:pop .22s ease}
+.hbig:active{transform:scale(.985)}
+.hbig.pick{background:linear-gradient(150deg,#fff8ec,#ffe6bd);border:3px solid #f3c877}
+.hbig.write{background:linear-gradient(150deg,#fff1f7,#ffd8e6);border:3px solid #ffb0cc}
+.hbig-em{font-size:52px;line-height:1;flex:0 0 auto}
+.hbig-tx{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:5px}
+.hbig-tx b{font-size:25px;font-weight:900;color:#3a2206;letter-spacing:-.6px;display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+.hbig.write .hbig-tx b{color:#6d1136}
+.hbig-tx span{font-size:13.5px;font-weight:800;color:#7b6647;line-height:1.35;word-break:keep-all}
+.hbig.write .hbig-tx span{color:#8d4a63}
+.hbig-tx em{font-style:normal;font-weight:900;font-size:17px;color:#b0560a;background:#fff;border-radius:10px;padding:3px 9px;box-shadow:0 2px 6px rgba(0,0,0,.08)}
+.hbig.write .hbig-tx em{color:#c2185b}
+.hbig-arr{font-size:22px;font-weight:900;color:#b9925e;flex:0 0 auto}
+@media (max-width:380px){
+  .hbig{padding:14px 12px;gap:9px}
+  .hbig-em{font-size:44px}
+  .hbig-tx b{font-size:21px;gap:5px}
+  .hbig-tx em{font-size:15px;padding:2px 7px}
+  .hbig-tx span{font-size:12.5px}
+}
+/* ── ✍️ 한자 훈음 쓰기 (v3.2) ──────── */
+.hjw-in{width:100%;margin-top:12px;padding:15px 10px;border-radius:14px;border:2px solid #f0b64a;background:#fffdf7;color:#3a2206;font-size:22px;font-weight:900;text-align:center;letter-spacing:.5px}
+.hjw-in:focus{outline:0;border-color:#d99a20}
+.hjw-in:disabled{background:#f7f3ea}
+.hjw-in::placeholder{color:#b0a48c;font-weight:900;font-size:18px;letter-spacing:-.5px}
+.hjw-go{width:100%;margin-top:11px;padding:17px;border-radius:14px;background:linear-gradient(135deg,#f5b93a,#e08c0c);color:#fff;font-size:18px;font-weight:900;box-shadow:0 8px 20px rgba(224,140,12,.32)}
+.hjw-go:active{transform:scale(.985)}
+.hjw-go:disabled{opacity:.6}
+.hjw-note{font-size:12px;font-weight:900;color:#a86a00;text-align:center;margin-top:10px;letter-spacing:-.2px;line-height:1.35}
+.hjw-ans{font-size:22px;font-weight:900;color:#0b7d5c;text-align:center;margin-top:10px;background:#e8fff6;border-radius:12px;padding:9px 10px;animation:pop .25s ease}
 .qopt2:disabled{opacity:1}
 /* 목록 시트 */
 .wlist{display:flex;flex-direction:column;gap:4px}
@@ -588,8 +626,8 @@ main{padding:10px 12px 0}
         </button>
         <button class="hcard hanja" data-act="go" data-view="hanja">
           <div class="hc-top"><span class="hc-emoji">🀄</span><span class="hc-tag">8·준7·7급</span></div>
-          <div class="hc-title">한자 7급 복습</div>
-          <div class="hc-sub">랜덤 한자<br>하나씩 풀기</div>
+          <div class="hc-title">한자 도전</div>
+          <div class="hc-sub">🎯 고르기 · ✍️ 훈음 쓰기</div>
           <div class="hc-bar"><i id="hnBar"></i></div>
           <div class="hc-foot"><span id="hnProg">이번 바퀴 0 / 150</span><span class="arr">→</span></div>
         </button>
@@ -629,7 +667,10 @@ main{padding:10px 12px 0}
         <div class="rqlbl">오늘 잘한 일을 엄마한테 보내 볼까?</div>
         <textarea class="rqmemo" id="rqMemo" maxlength="60" rows="3" placeholder="예) 오늘 숙제 혼자 먼저 끝냈어요!"></textarea>
         <div class="rqchips" id="rqChips"></div>
-        <button class="btn primary wide" data-act="rqSend">💌 신청 보내기</button>
+        <div class="rqsendrow">
+          <button class="btn primary" data-act="rqSend">💌 신청 보내기</button>
+          <button class="rqreset" data-act="rqReset" aria-label="작성 칸과 포인트 선택을 처음으로">↩️ 초기화</button>
+        </div>
         <div class="rqhint">보내면 엄마 폰 다이어리의 👾 퀘스트에 바로 떠요</div>
         <div class="syncline" id="rqSync">☁️ 엄마 폰과 연결 중…</div>
       </div>
@@ -788,7 +829,7 @@ const HANJA_DATA = [
   {c:"手",h:"손 수",u:"손",e:"수",g:"7급Ⅱ"},
   {c:"時",h:"때 시",u:"때",e:"시",g:"7급Ⅱ"},
   {c:"市",h:"저자 시",u:"저자",e:"시",g:"7급Ⅱ"},
-  {c:"食",h:"밥 먹을 식",u:"밥 먹을",e:"식",g:"7급Ⅱ"},
+  {c:"食",h:"먹을 식",u:"먹을",e:"식",g:"7급Ⅱ"},
   {c:"安",h:"편안 안",u:"편안",e:"안",g:"7급Ⅱ"},
   {c:"午",h:"낮 오",u:"낮",e:"오",g:"7급Ⅱ"},
   {c:"右",h:"오른 우",u:"오른",e:"우",g:"7급Ⅱ",alt:["오를 우"]},
@@ -1212,6 +1253,16 @@ function renderRequestPane(){
   rqMarkSeen();                       /* 신청 화면을 열었으니 지금 답장까지는 본 것으로 */
   var nw = $("#rqNew"); if(nw) nw.hidden = true;
 }
+/* ↩️ 초기화 — 쓴 글과 고른 포인트를 0P(그냥 보내기)로 되돌립니다 */
+function rqReset(){
+  RQ.want = 0;
+  var m = $("#rqMemo"); if(m) m.value = "";
+  var c = $("#rqCustom"); if(c) c.value = "";
+  renderRequestPane();
+  var m2 = $("#rqMemo");
+  if(m2) setTimeout(function(){ try{ m2.value = ""; m2.focus(); }catch(e){} }, 30);
+  toast("↩️ 처음부터 다시 쓸 수 있게 비웠어!");
+}
 function sendRequest(){
   var memo = ($("#rqMemo") ? $("#rqMemo").value : "").trim();
   if(!memo){ toast("오늘 잘한 일을 한 줄만 써 줘!"); var m=$("#rqMemo"); if(m) m.focus(); return; }
@@ -1268,11 +1319,27 @@ function closeTopOverlay(){
 }
 window.addEventListener("popstate", function(e){
   if(closeTopOverlay()){
-    try{ history.pushState({view:VIEW}, ""); }catch(err){}   /* 팝업만 닫고 화면은 그대로 */
+    var keep = {view:VIEW};                                  /* 팝업만 닫고 화면은 그대로 */
+    if(VIEW === "hanja" && HJ.mode !== "gate") keep.hj = HJ.mode;
+    try{ history.pushState(keep, ""); }catch(err){}
     return;
   }
   var v = (e.state && e.state.view) || "home";
+  if(v === "hanja"){
+    /* 입장 화면 → 고르기/쓰기 사이의 뒤로가기 (v3.2) */
+    var m = (e.state && e.state.hj) || "gate";
+    showView("hanja", false);
+    HJ.mode = m; HJ.c = null; HJ.picked = null; HJ.inp = "";
+    renderStudy();
+    return;
+  }
   showView(v, false);
+});
+/* ✍️ 훈음 쓰기 — 엔터로 확인 */
+document.addEventListener("keydown", function(e){
+  if(e.key !== "Enter") return;
+  var t = e.target;
+  if(t && t.id === "hjwIn"){ e.preventDefault(); hjwCheck(); }
 });
 
 /* ── 포인트 ─────────────────────────── */
@@ -1590,6 +1657,7 @@ function openStudy(view){
   if(!book) return;
   rpVoiceAbort();                     /* 다른 과목으로 옮기면 듣던 말은 끔 */
   ST.book = book; ST.view = view; ST.pin = null; ST.q++;
+  if(view === "hanja"){ HJ.mode = "gate"; HJ.c = null; HJ.picked = null; HJ.inp = ""; }
   const el = $("#study");
   el.className = "overlay study" + (view === "rp" ? " rp" : view === "hanja" ? " hanja" : "");
   el.hidden = false;
@@ -1895,11 +1963,57 @@ function hanjaRoundObj(){
 }
 function hanjaDone(c){ return !!hanjaRoundObj().done[c]; }
 function hanjaMarkDone(c){ hanjaRoundObj().done[c] = true; }
-function hanjaPool(){ return HANJA_DATA.slice(); }               /* 8급 + 7급Ⅱ(준7급) + 7급 = 150자 */
+
+/* v3.2 — 엄마가 다이어리 🀄 한자 목록에서 고친 훈음·급수, 지운 한자, 추가한 한자를 그대로 씁니다.
+   엄마가 정하는 값이라 서버 상태의 goal.hanja 에 담겨 오고(아이 앱은 읽기만), 아이 기록은 건드리지 않습니다. */
+function hanjaCustom(){
+  var g = (S && S.goal) || {};
+  var c = (g.hanja && typeof g.hanja === "object") ? g.hanja : {};
+  return {
+    over: (c.over && typeof c.over === "object") ? c.over : {},
+    del:  Array.isArray(c.del) ? c.del.map(String) : [],
+    add:  Array.isArray(c.add) ? c.add : []
+  };
+}
+function hanjaPool(){
+  var cu = hanjaCustom(), out = [], have = {};
+  HANJA_DATA.forEach(function(h){
+    if(cu.del.indexOf(h.c) >= 0) return;                 /* 엄마가 지운 한자 */
+    var o = cu.over[h.c], r = h;
+    if(o && typeof o === "object"){                      /* 엄마가 고친 훈음·급수 */
+      r = {c:h.c, h:(o.h || h.h), u:(typeof o.u === "string" ? o.u : h.u), e:(o.e || h.e), g:(o.g || h.g)};
+      if(h.alt) r.alt = h.alt;
+    }
+    have[r.c] = 1; out.push(r);
+  });
+  cu.add.forEach(function(a){                            /* 엄마가 추가한 한자 */
+    if(!a || !a.c) return;
+    var c = String(a.c);
+    if(have[c]) return;
+    have[c] = 1;
+    out.push({c:c, h:a.h || "", u:a.u || "", e:a.e || "", g:a.g || "추가"});
+  });
+  return out;
+}
 function hanjaStat(){
   const all = hanjaPool();
   const done = all.filter(h=>hanjaDone(h.c)).length;
   return {total:all.length, done, left:Math.max(0, all.length - done), round:hanjaRoundObj().round,
+          all: all.length > 0 && done >= all.length};
+}
+/* ✍️ 훈음 쓰기 바퀴는 🎯 고르기 바퀴와 따로 셉니다 — hanjaRound.write */
+function hanjaWriteObj(){
+  var r = hanjaRoundObj();
+  if(!r.write || typeof r.write !== "object") r.write = {round:1, done:{}};
+  if(typeof r.write.round !== "number" || r.write.round < 1) r.write.round = 1;
+  if(!r.write.done || typeof r.write.done !== "object") r.write.done = {};
+  return r.write;
+}
+function hanjaWriteDone(c){ return !!hanjaWriteObj().done[c]; }
+function hanjaWStat(){
+  const all = hanjaPool();
+  const done = all.filter(h=>hanjaWriteDone(h.c)).length;
+  return {total:all.length, done, left:Math.max(0, all.length - done), round:hanjaWriteObj().round,
           all: all.length > 0 && done >= all.length};
 }
 const hq = {ids:[], key:"all"};
@@ -1914,28 +2028,84 @@ function hanjaQueue(){
   if(!hq.ids.length && !poolIds.length && !hanjaDone.length) hq.ids = shuffle(hanjaPool().map(h=>h.c));
   return hq.ids;
 }
+const hwq = {ids:[], key:"all"};
+function hanjaWriteQueue(){
+  const poolIds = hanjaPool().filter(h=>!hanjaWriteDone(h.c)).map(h=>h.c);
+  if(hwq.key !== "all"){ hwq.key = "all"; hwq.ids = shuffle(poolIds); }
+  else {
+    hwq.ids = hwq.ids.filter(c=>poolIds.indexOf(c) >= 0);
+    poolIds.forEach(c=>{ if(hwq.ids.indexOf(c) < 0) hwq.ids.push(c); });
+    if(!hwq.ids.length && poolIds.length) hwq.ids = shuffle(poolIds);
+  }
+  if(!hwq.ids.length && !poolIds.length && !hanjaWriteDone.length) hwq.ids = shuffle(hanjaPool().map(h=>h.c));
+  return hwq.ids;
+}
+const HJ = {mode:"gate", c:null, opts:[], picked:null, inp:""};
+
+/* 띄어쓰기를 무시하고 비교 — 아이가 "목숨명"이라고 써도 "목숨 명"과 같이 봅니다 */
+function hanjaNorm(s){ return String(s == null ? "" : s).replace(/\s+/g, "").replace(/[·.,]/g, ""); }
+function hanjaWriteOK(entry, val){
+  const t = hanjaNorm(val);
+  if(!t) return false;
+  const cands = [entry.h].concat(entry.alt || []).concat([String(entry.u || "") + String(entry.e || "")]);
+  return cands.some(function(x){ return hanjaNorm(x) === t; });
+}
+function hanjaCurrent(){ return HJ.c ? (hanjaPool().find(function(h){ return h.c === HJ.c; }) || null) : null; }
 function renderHanja(){ if(ST.book === "hanja") renderStudy(); }
 function renderStudyHanja(){
+  if(HJ.mode === "pick") return renderStudyHanjaPick();
+  if(HJ.mode === "write") return renderStudyHanjaWrite();
+  return renderHanjaGate();
+}
+
+/* ── 🀄 입장 화면: 위 🎯 고르기 · 아래 ✍️ 훈음 쓰기 ── */
+function renderHanjaGate(){
+  const st = hanjaStat(), w = hanjaWStat();
+  stHead(0, "");
+  stPills("", "");
+  const study = $("#study"); if(study) study.classList.add("gate");
+  const body = $("#stBody"), tools = $("#stTools");
+  body.innerHTML = '<div class="hgate">'
+    + '<button class="hbig pick" data-act="hjGo" data-mode="pick">'
+    +   '<span class="hbig-em">🎯</span>'
+    +   '<span class="hbig-tx"><b>한자 고르기 <em>+3P</em></b>'
+    +     '<span>네 개 중에 골라요</span>'
+    +     '<span>이번 바퀴 ' + st.done + ' / ' + st.total + '</span></span>'
+    +   '<span class="hbig-arr">→</span>'
+    + '</button>'
+    + '<button class="hbig write" data-act="hjGo" data-mode="write">'
+    +   '<span class="hbig-em">✍️</span>'
+    +   '<span class="hbig-tx"><b>훈음 직접 쓰기 <em>+10P</em></b>'
+    +     '<span>한글로 써 봐요 (띄어쓰기 괜찮아요)</span>'
+    +     '<span>이번 바퀴 ' + w.done + ' / ' + w.total + '</span></span>'
+    +   '<span class="hbig-arr">→</span>'
+    + '</button>'
+    + '</div>';
+  tools.innerHTML = stTool("hanjaList", "", "📚 한자 " + st.total + "자");
+}
+
+/* ── 🎯 고르기 (4지선다 · 한 번에) ── */
+function renderStudyHanjaPick(){
   const st = hanjaStat();
   stHead(pct(st.done, st.total), st.done + " / " + st.total);
   stPills("", "");
+  const study = $("#study"); if(study) study.classList.remove("gate");
   const body = $("#stBody"), tools = $("#stTools");
   if(st.all){
-    body.innerHTML = stDoneCard("🎉", "한자 150자 한 바퀴 완주!",
-      "150자를 다 맞혔어! 엄마한테 자랑해 봐 💪", "hanjaNextRound", "🔄 다시 시작");
-    tools.innerHTML = stTool("hanjaList", "", "📚 150자");
+    body.innerHTML = stDoneCard("🎉", "한자 " + st.total + "자 한 바퀴 완주!",
+      st.total + "자를 다 맞혔어! 엄마한테 자랑해 봐 💪", "hanjaNextRound", "🔄 다시 시작");
+    tools.innerHTML = stTool("hjGate", "", "◀ 입장 화면") + stTool("hanjaList", "", "📚 한자 " + st.total + "자");
     return;
   }
-  let cur = null;
-  if(HJ.c) cur = HANJA_DATA.find(function(h){ return h.c === HJ.c; }) || null;
+  let cur = hanjaCurrent();
   if(!cur){
     const ids = hanjaQueue();
-    cur = ids.length ? HANJA_DATA.find(function(h){ return h.c === ids[0]; }) : null;
+    cur = ids.length ? hanjaPool().find(function(h){ return h.c === ids[0]; }) : null;
     if(cur){ HJ.c = cur.c; HJ.opts = makeHanjaOptions(cur); HJ.picked = null; }
   }
   if(!cur){
-    body.innerHTML = stDoneCard("🎉", "한자 150자 한 바퀴 완주!", "150자를 다 맞혔어!", "hanjaNextRound", "🔄 다시 시작");
-    tools.innerHTML = stTool("hanjaList", "", "📚 150자");
+    body.innerHTML = stDoneCard("🎉", "한자 " + st.total + "자 한 바퀴 완주!", st.total + "자를 다 맞혔어!", "hanjaNextRound", "🔄 다시 시작");
+    tools.innerHTML = stTool("hjGate", "", "◀ 입장 화면") + stTool("hanjaList", "", "📚 한자 " + st.total + "자");
     return;
   }
   const opts = HJ.opts.map(function(o){
@@ -1944,20 +2114,77 @@ function renderStudyHanja(){
     return '<button class="qopt2' + cls + '" data-act="hanjaAnswer" data-o="' + esc(o) + '"' + (HJ.picked ? " disabled" : "") + '>' + esc(o) + '</button>';
   }).join("");
   body.innerHTML = '<div class="stcard hjc">'
-    + '<div class="sthint">한자 7급 · ' + esc(cur.g) + '</div>'
+    + '<div class="sthint">한자 ' + esc(cur.g) + '</div>'
     + '<div class="hjchar2">' + esc(cur.c) + '</div>'
     + '<div class="hjask2">이 한자의 훈음은?</div>'
     + '<div class="hjopt2">' + opts + '</div>'
     + (HJ.picked && !HJ.picked.ok ? '<div class="stfb no">아쉽다! 정답은 <b>' + esc(cur.h) + '</b><br>다음 문제로 넘어갈게!</div>' : '')
     + '</div>';
-  tools.innerHTML = stTool("hanjaPass", "", "⏭️ 패스")
-    + stTool("hanjaShuffle", "", "🔀 순서 섞기")
-    + stTool("hanjaList", "", "📚 150자");
+  tools.innerHTML = stTool("hjGate", "", "◀ 입장 화면")
+    + stTool("hanjaPass", "", "⏭️ 패스")
+    + stTool("hanjaList", "", "📚 " + st.total + "자");
 }
-const HJ = {c:null, opts:[], picked:null};
+
+/* ── ✍️ 훈음 직접 쓰기 (한글 타이핑 · 맞히면 +10P) ── */
+function renderStudyHanjaWrite(){
+  const st = hanjaWStat();
+  stHead(pct(st.done, st.total), st.done + " / " + st.total);
+  stPills("", "");
+  const study = $("#study"); if(study) study.classList.remove("gate");
+  const body = $("#stBody"), tools = $("#stTools");
+  if(st.all){
+    body.innerHTML = stDoneCard("🎉", "훈음 쓰기 " + st.total + "자 완주!",
+      st.total + "자를 다 썼어! 엄마한테 자랑해 봐 💪", "hjwNextRound", "🔄 다시 시작");
+    tools.innerHTML = stTool("hjGate", "", "◀ 입장 화면") + stTool("hanjaList", "", "📚 한자 " + st.total + "자");
+    return;
+  }
+  let cur = hanjaCurrent();
+  if(!cur){
+    const ids = hanjaWriteQueue();
+    cur = ids.length ? hanjaPool().find(function(h){ return h.c === ids[0]; }) : null;
+    if(cur){ HJ.c = cur.c; HJ.picked = null; HJ.inp = ""; }
+  }
+  if(!cur){
+    body.innerHTML = stDoneCard("🎉", "훈음 쓰기 " + st.total + "자 완주!", st.total + "자를 다 썼어!", "hjwNextRound", "🔄 다시 시작");
+    tools.innerHTML = stTool("hjGate", "", "◀ 입장 화면") + stTool("hanjaList", "", "📚 한자 " + st.total + "자");
+    return;
+  }
+  const okfb = (HJ.picked && HJ.picked.ok) ? '<div class="hjw-ans">정답! +10P 🎉</div>' : "";
+  const nofb = (HJ.picked && !HJ.picked.ok) ? '<div class="stfb no">아쉽다! 정답은 <b>' + esc(cur.h) + '</b> — 다음 문제로 넘어갈게!</div>' : "";
+  body.innerHTML = '<div class="stcard hjc hjw">'
+    + '<div class="sthint">한자 ' + esc(cur.g) + '</div>'
+    + '<div class="hjchar2">' + esc(cur.c) + '</div>'
+    + '<div class="hjask2">이 한자의 훈음을 써 봐!</div>'
+    + '<input id="hjwIn" class="hjw-in" type="text" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false"'
+    +   ' placeholder="훈음을 써 봐 (예: 목숨명)" value="' + esc(HJ.inp || "") + '"' + (HJ.picked ? " disabled" : "") + '>'
+    + '<button class="hjw-go" data-act="hjwCheck"' + (HJ.picked ? " disabled" : "") + '>확인</button>'
+    + okfb + nofb
+    + '<div class="hjw-note">띄어쓰기 없이 써도 돼요 · 한 번에 맞히면 +10P</div>'
+    + '</div>';
+  tools.innerHTML = stTool("hjGate", "", "◀ 입장 화면")
+    + stTool("hjwPass", "", "⏭️ 패스")
+    + stTool("hanjaList", "", "📚 " + st.total + "자");
+  if(!HJ.picked){
+    const inp = $("#hjwIn");
+    if(inp) setTimeout(function(){ try{ inp.focus(); }catch(e){} }, 60);
+  }
+}
+/* 입장 화면 → 고르기/쓰기 (뒤로가기로 입장 화면에 돌아옵니다) */
+function hjGo(mode){
+  if(mode !== "pick" && mode !== "write") return;
+  HJ.mode = mode; HJ.c = null; HJ.picked = null; HJ.inp = "";
+  try{ history.pushState({view:"hanja", hj:mode}, ""); }catch(e){}
+  renderStudy();
+}
+function hjGate(){
+  HJ.picked = null; HJ.inp = "";
+  if(history.state && history.state.hj){ try{ history.back(); return; }catch(e){} }
+  HJ.mode = "gate"; HJ.c = null;
+  renderStudy();
+}
 function hanjaAnswer(opt){
   const ids = hanjaQueue();
-  const cur = ids.length ? HANJA_DATA.find(h=>h.c === ids[0]) : null;
+  const cur = ids.length ? hanjaPool().find(h=>h.c === ids[0]) : null;
   if(!cur) return;
   if(HJ.picked){ return; }
   const ok = (String(opt) === cur.h);
@@ -1976,7 +2203,7 @@ function hanjaAnswer(opt){
     toast("정답! +" + pts + "P 🎉");
     const tok = ++ST.q;
     setTimeout(function(){ if(ST.q === tok){ HJ.c = null; HJ.picked = null; renderHanja(); } }, 950);
-    if(hanjaStat().all) setTimeout(function(){ toast("🎉 한자 150자 한 바퀴 완주!"); burst(24, ["🎉","🀄","⭐","✨"]); }, 600);
+    if(hanjaStat().all) setTimeout(function(){ toast("🎉 한자 " + hanjaStat().total + "자 한 바퀴 완주!"); burst(24, ["🎉","🀄","⭐","✨"]); }, 600);
   }else{
     const p = hp(cur.c);
     p.no = (p.no || 0) + 1; p.need = true;
@@ -1989,10 +2216,52 @@ function hanjaAnswer(opt){
     const tok = ++ST.q;
     setTimeout(function(){
       if(ST.q !== tok) return;
-      const ids = hanjaQueue();
-      const i = ids.indexOf(cur.c);
-      if(i >= 0 && ids.length > 1) ids.push(ids.splice(i, 1)[0]);   /* 방금 틀린 한자는 이번 바퀴 맨 뒤로 */
+      const ids2 = hanjaQueue();
+      const i = ids2.indexOf(cur.c);
+      if(i >= 0 && ids2.length > 1) ids2.push(ids2.splice(i, 1)[0]);   /* 방금 틀린 한자는 이번 바퀴 맨 뒤로 */
       HJ.c = null; HJ.picked = null;
+      renderHanja();
+    }, 1300);
+  }
+}
+function hjwCheck(){
+  if(HJ.picked) return;
+  const cur = hanjaCurrent();
+  if(!cur) return;
+  const inp = $("#hjwIn");
+  const val = inp ? inp.value : "";
+  HJ.inp = val;
+  if(!String(val || "").trim()){ toast("훈음을 써 봐!"); if(inp) try{ inp.focus(); }catch(e){} return; }
+  if(hanjaWriteOK(cur, val)){
+    const p = hp(cur.c);
+    p.ok = (p.ok || 0) + 1; p.no = p.no || 0; p.need = false;
+    S.dayOk = (S.dayOk || 0) + 1;
+    hanjaWriteObj().done[cur.c] = true;
+    HJ.picked = {ok:true};
+    save();
+    addPoints(10, "✍️ 한자 쓰기 · " + cur.c + " (" + cur.h + ")");
+    chime(true); burst(14, ["🀄","✍️","⭐","✨"]);
+    renderHanja(); renderHome();
+    toast("정답! +10P 🎉");
+    const tok = ++ST.q;
+    setTimeout(function(){ if(ST.q !== tok) return; HJ.c = null; HJ.picked = null; HJ.inp = ""; renderHanja(); }, 950);
+    if(hanjaWStat().all) setTimeout(function(){ toast("🎉 훈음 쓰기 " + hanjaWStat().total + "자 완주!"); burst(24, ["🎉","🀄","✍️","✨"]); }, 600);
+  }else{
+    const p = hp(cur.c);
+    p.no = (p.no || 0) + 1; p.need = true;
+    S.dayNo = (S.dayNo || 0) + 1;
+    HJ.picked = {ok:false};
+    save();
+    chime(false);
+    renderHanja(); renderHome();
+    toast("아쉽다! 정답은 " + cur.h + " — 다음 문제로 넘어갈게!");
+    const tok = ++ST.q;
+    setTimeout(function(){
+      if(ST.q !== tok) return;
+      const ids = hanjaWriteQueue();
+      const i = ids.indexOf(cur.c);
+      if(i >= 0 && ids.length > 1) ids.push(ids.splice(i, 1)[0]);
+      HJ.c = null; HJ.picked = null; HJ.inp = "";
       renderHanja();
     }, 1300);
   }
@@ -2004,7 +2273,7 @@ let Q = null;
 
 function makeHanjaOptions(entry){
   const forbidden = new Set([entry.h].concat(entry.alt||[]));
-  const pool = HANJA_DATA.filter(h => h.c !== entry.c && !forbidden.has(h.h));
+  const pool = hanjaPool().filter(h => h.c !== entry.c && !forbidden.has(h.h));
   const sameSound = pool.filter(h => h.e === entry.e);
   const others = pool.filter(h => h.e !== entry.e);
   const opts = [entry.h];
@@ -2181,7 +2450,7 @@ function startWordReview(){
   startQuiz({kind:"wordReview", items:shuffle(done).slice(0,5)});
 }
 function startHanjaReview(){
-  const mastered = HANJA_DATA.filter(h=>hp(h.c).ok > 0);
+  const mastered = hanjaPool().filter(h=>hp(h.c).ok > 0);
   if(!mastered.length){ toast("먼저 맞힌 한자가 있어야 복습이 열려요!"); return; }
   startQuiz({kind:"hanjaReview", items:shuffle(mastered).slice(0,5)});
 }
@@ -3071,14 +3340,15 @@ function openPresetSheet(){
   openSheet("🎁 기본 지령 세트", '<div class="hintline">래현이에게 맞춘 지령이에요. 필요한 것만 넣어 주세요.</div>' + list);
 }
 function openHanjaList(){
-  const items = HANJA_DATA.map(h=>{
+  const pool = hanjaPool();
+  const items = pool.map(h=>{
     const p = hp(h.c);
     const cls = p.need ? " need" : (p.ok>0 ? " ok" : "");
     return '<div class="hj' + cls + '"><b>' + esc(h.c) + '</b><span>' + esc(h.h) + '</span></div>';
   }).join("");
   const st = hanjaStat();
-  const mastered = HANJA_DATA.filter(h=>hp(h.c).ok > 0).length;
-  openSheet("📚 한자 7급 150자 · " + st.done + " / " + st.total,
+  const mastered = pool.filter(h=>hp(h.c).ok > 0).length;
+  openSheet("📚 한자 7급 " + st.total + "자 · " + st.done + " / " + st.total,
     '<div class="hintline">노란 칸 = 복습 필요 · 초록 칸 = 한 번 이상 맞힘</div>'
     + '<button class="review-banner" data-act="hanjaReview" style="margin:10px 0 12px"' + (mastered ? "" : " disabled") + '><span class="rb-i">⚡</span><span><b>틈틈이 복습 보너스</b><span>' + (mastered ? "외운 한자 " + mastered + "자로 5문제 → 문제마다 +1P" : "한자를 맞히면 복습 보너스가 열려요") + '</span></span></button>'
     + '<div class="hanja-list">' + items + '</div>');
@@ -3103,12 +3373,16 @@ async function handleAct(act, el){
       break;
     }
     case "rqSend": sendRequest(); break;
+    case "rqReset": rqReset(); break;
     case "rpCheck": rpCheck(id); break;
     case "rpHint": rpHint(id); break;
     case "rpvStart": rpVoiceStart(id); break;
     case "rpvStop": rpVoiceStop(); break;
     case "hanjaAnswer": hanjaAnswer(el.dataset.o); break;
     case "hanjaAgain": hanjaAgain(); break;
+    case "hjGo": hjGo(el.dataset.mode); break;
+    case "hjGate": hjGate(); break;
+    case "hjwCheck": hjwCheck(); break;
     case "rqWant": {
       const v = Number(el.dataset.v);
       RQ.want = (v > 0) ? (RQ.want === v ? 0 : v) : 0;
@@ -3117,6 +3391,7 @@ async function handleAct(act, el){
       break;
     }
     case "rqSend": sendRequest(); break;
+    case "rqReset": rqReset(); break;
     case "rpCheck": rpCheck(id); break;
     case "rpHint": rpHint(id); break;
     /* 칭찬포인트 */
@@ -3287,8 +3562,26 @@ async function handleAct(act, el){
       const r = hanjaRoundObj();
       r.round = (r.round || 1) + 1; r.done = {};
       hq.ids = shuffle(hanjaPool().map(h=>h.c));
+      HJ.c = null; HJ.picked = null;
       save(); renderHanja(); renderHome();
-      toast("🔄 " + r.round + "바퀴 시작! 150자 다시 도전");
+      toast("🔄 " + r.round + "바퀴 시작! " + hanjaStat().total + "자 다시 도전");
+      break;
+    }
+    case "hjwPass": {
+      const ids = hanjaWriteQueue();
+      if(ids.length < 2){ toast("이 한자가 마지막이야! 지금 써 보자 💪"); break; }
+      ids.push(ids.shift());
+      HJ.c = null; HJ.picked = null; HJ.inp = "";
+      renderHanja(); toast("⏭️ 나중에 다시 볼게!");
+      break;
+    }
+    case "hjwNextRound": {
+      const w = hanjaWriteObj();
+      w.round = (w.round || 1) + 1; w.done = {};
+      hwq.ids = shuffle(hanjaPool().map(h=>h.c));
+      HJ.c = null; HJ.picked = null; HJ.inp = "";
+      save(); renderHanja(); renderHome();
+      toast("🔄 훈음 쓰기 " + w.round + "바퀴 시작! " + hanjaWStat().total + "자 다시 도전");
       break;
     }
     case "answer": if(Q){ answer(el.dataset.o); } break;

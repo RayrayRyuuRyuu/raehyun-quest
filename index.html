@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>래현 퀘스트 · 비밀미션 &amp; 단어보스</title>
-<meta name="description" content="래현이의 단어 두 권(Pathways·Reading Planet), 비밀 미션, 한자 7급 — 모으면 건담!">
+<meta name="description" content="래현이의 단어 두 권(Pathways·Reading Planet), 비밀 미션, 한자 7급 — 모은 포인트로 오키나와!">
 <meta name="theme-color" content="#4b2fd6">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -349,7 +349,7 @@ main{padding:10px 12px 0}
 
 /* 칭찬 시트 */
 .praise-top{display:flex;align-items:center;gap:8px;background:linear-gradient(135deg,#fff4e8,#ffe9f3);border:1.5px solid #ffd9c9;border-radius:16px;padding:12px;margin-bottom:12px;font-size:13px;font-weight:800;color:#8a4a20}
-.praise-top b{font-size:19px;font-weight:900;color:#d94a7e;margin-left:auto}
+.praise-top b{font-size:19px;font-weight:900;color:#d94a7e}
 .whyrow{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}
 .why{padding:8px 11px;border-radius:99px;background:#f7f5ff;border:1.5px solid #e6dfff;font-size:12.5px;font-weight:900;color:#6f6a90}
 .why.on{background:linear-gradient(135deg,#ff8a3d,#ff5c9d);border-color:transparent;color:#fff;box-shadow:0 5px 12px rgba(255,92,157,.32)}
@@ -357,6 +357,11 @@ main{padding:10px 12px 0}
 .pbtn{padding:16px 6px;border-radius:18px;background:linear-gradient(135deg,#ff8a3d,#ff5c9d);color:#fff;font-size:19px;font-weight:900;box-shadow:0 8px 18px rgba(255,92,157,.34)}
 .pbtn:active{transform:scale(.96)}
 .pbtn small{display:block;font-size:10px;font-weight:800;opacity:.9;margin-top:2px}
+.pbtn.minus{background:linear-gradient(135deg,#7ad0ff,#2f8dff);box-shadow:0 8px 18px rgba(47,141,255,.32)}
+.ptabs{display:grid;grid-template-columns:1fr 1fr;gap:6px;background:#f4f2ff;padding:5px;border-radius:16px;margin-bottom:12px}
+.ptab{padding:11px 6px;border-radius:12px;font-size:13px;font-weight:900;color:#8a85a8}
+.ptab.on{background:#fff;color:#d94a7e;box-shadow:0 3px 10px rgba(90,60,200,.16)}
+.ptab.spend.on{color:#1f74d6}
 
 /* ── 토스트/이펙트 ────────────────── */
 .toast{position:fixed;left:50%;bottom:calc(30px + env(safe-area-inset-bottom));transform:translateX(-50%) translateY(12px);z-index:90;
@@ -390,12 +395,12 @@ main{padding:10px 12px 0}
     <section id="pane-home" class="pane">
       <div class="gauge compact">
         <div class="g-top">
-          <span class="g-emoji">🤖</span>
-          <div class="g-label"><b id="gTitle">건담</b><span id="gPrice">30,000원</span></div>
+          <span class="g-emoji" id="gEmoji">🏝️</span>
+          <div class="g-label"><b id="gTitle">오키나와 포인트</b><span id="gPrice">목표 300P</span></div>
           <div class="g-num"><span id="gPts">0</span><small>P</small></div>
         </div>
         <div class="bar"><div class="barfill" id="gFill"></div></div>
-        <div class="g-bot"><span id="gPct">0%</span><span id="gLeft">남은 300P</span><button class="ghist" id="btnHist">📜 기록</button></div>
+        <div class="g-bot"><span id="gPct">0%</span><span id="gLeft">남은 300P</span><button class="ghist" id="btnHist">📜 내역</button></div>
         <button class="redeem" id="btnRedeem" hidden>🎁 건담 교환하기 <b>-300P</b></button>
       </div>
 
@@ -765,7 +770,23 @@ const UNIT7 = [
   {w:"Present",     p:"N",     d:"The time happening now",                          e:"At present, we use phones."}
 ].map(w => Object.assign(w, {unit:"UNIT 7", src:"보아즈림 UNIT 7"}));
 
-/* 화목 Reading Planet은 아직 단어장이 없어서, 눌러 보는 '예시' 3개만 따로 둡니다(저장 안 됨) */
+/* 화목 Reading Planet — WONDER EARS · UNIT 04 (2026-12-08 사진의 Key Vocabulary 12개) */
+const RP_UNIT04 = [
+  {w:"inner",     p:"", d:"the inside part",                                                         e:""},
+  {w:"vibrate",   p:"", d:"to shake or move back and forth quickly",                                 e:""},
+  {w:"in turn",   p:"", d:"in proper order; then",                                                   e:""},
+  {w:"section",   p:"", d:"a part",                                                                  e:""},
+  {w:"outer",     p:"", d:"the outside part",                                                        e:""},
+  {w:"immerse",   p:"", d:"to put something into a liquid so it's completely covered",                e:""},
+  {w:"vibrant",   p:"", d:"full of life",                                                            e:""},
+  {w:"final",     p:"", d:"the last part or thing",                                                   e:""},
+  {w:"movement",  p:"", d:"the act of moving",                                                        e:""},
+  {w:"interpret", p:"", d:"to understand; to process",                                                  e:""},
+  {w:"gossip",    p:"", d:"informal talk about other people's private lives",                            e:""},
+  {w:"antenna",   p:"", d:"a device that sends and receives signals; a body part on the head of an insect that is used to feel and touch things", e:""}
+].map(w => Object.assign(w, {unit:"Unit 04 (Wonder Ears)", src:"Reading Planet · Unit 04 (Wonder Ears)"}));
+
+/* 눌러 보는 '예시' 3개(저장 안 됨) — 단어장이 비었을 때만 나와요 */
 const RP_SAMPLES = [
   {w:"Protect", p:"V",   d:"To keep someone or something safe",        e:"We protect the animals."},
   {w:"Journey", p:"N",   d:"A trip from one place to another",         e:"It was a long journey."},
@@ -811,7 +832,8 @@ let SOUND = true;
 let MODE = "kid";
 let VIEW = "home";
 let pendingConfirm = null;
-const PRAISE = {why:"", ok:false};
+const PRAISE = {why:"", ok:false, tab:"give"};
+const SPEND_WHY = ["오키나와 장난감", "오키나와 간식", "게임·영상 시간", "선물 사기", "저금통에 넣기"];
 
 function mkWord(src, book){
   return {id:uid(), w:src.w, p:src.p||"", d:src.d||"", e:src.e||"",
@@ -821,18 +843,29 @@ function mkWord(src, book){
 function defaultState(){
   return {
     v:2,
-    goal:{ title:"건담", price:30000, target:300 },
+    goal:{ title:"🏝️ 오키나와 포인트", target:300 },
     points:0, earned:0, redeemed:0,
     history:[],
     missions: PRESETS.map(m=>({id:uid(), title:m.t, pts:m.p, openAt:null, clearedAt:null})),
-    words: UNIT6.map(w=>mkWord(w,"pathways")).concat(UNIT7.map(w=>mkWord(w,"pathways"))),
+    words: UNIT6.map(w=>mkWord(w,"pathways"))
+             .concat(UNIT7.map(w=>mkWord(w,"pathways")))
+             .concat(RP_UNIT04.map(w=>mkWord(w,"reading_planet"))),
     hp: {},
     day: todayStr(), dayOk:0, dayNo:0, dayReview:0,
     sound:true, mode:"kid", mom:{pin:""}
   };
 }
 
-/* 예전 단어장(book 없음)을 Pathways로 올리고, UNIT 7을 한 번만 합칩니다 */
+/* 예전 단어장(book 없음)을 Pathways로 올리고, 새 단어장(UNIT 7 · Reading Planet Unit 04)을 한 번만 합칩니다 */
+function mergeDeck(st, list, book){
+  const have = new Set(st.words.filter(w=>w.book===book).map(w=>normWord(w.w)));
+  list.forEach(u=>{
+    const k = normWord(u.w);
+    if(have.has(k)) return;
+    have.add(k);
+    st.words.push(mkWord(u, book));
+  });
+}
 function migrate(st){
   st.v = 2;
   if(!Array.isArray(st.words)) st.words = [];
@@ -846,13 +879,8 @@ function migrate(st){
     }
     if(w.spokeAt && !w.doneAt) w.doneAt = w.spokeAt;
   });
-  const have = new Set(st.words.filter(w=>w.book==="pathways").map(w=>normWord(w.w)));
-  UNIT7.forEach(u=>{
-    const k = normWord(u.w);
-    if(have.has(k)) return;
-    have.add(k);
-    st.words.push(mkWord(u, "pathways"));
-  });
+  mergeDeck(st, UNIT7, "pathways");
+  mergeDeck(st, RP_UNIT04, "reading_planet");
   return st;
 }
 
@@ -862,7 +890,8 @@ function load(){
   let st = null;
   if(raw){ try{ st = JSON.parse(raw); }catch(e){ st = null; } }
   if(!st || typeof st !== "object") st = defaultState();
-  st.goal = Object.assign({title:"건담", price:30000, target:300}, st.goal||{});
+  st.goal = Object.assign({title:"🏝️ 오키나와 포인트", target:300}, st.goal||{});
+  if(!st.goal.title || st.goal.title === "건담") st.goal.title = "🏝️ 오키나와 포인트";   // v1의 건담 목표는 오키나와로
   if(typeof st.points !== "number" || isNaN(st.points)) st.points = 0;
   if(!Array.isArray(st.history)) st.history = [];
   if(!Array.isArray(st.missions) || !st.missions.length) st.missions = defaultState().missions;
@@ -892,15 +921,17 @@ function renderGauge(){
   const t = Math.max(1, Number(S.goal.target)||300);
   const p = Math.max(0, Math.min(S.points, t));
   const p2 = Math.min(100, Math.round(p / t * 1000) / 10);
-  $("#gTitle").textContent = S.goal.title || "건담";
-  $("#gPrice").textContent = (Number(S.goal.target)*100).toLocaleString("ko-KR") + "원 목표 · 1P = 100원";
+  const gtitle = S.goal.title || "🏝️ 오키나와 포인트";
+  $("#gTitle").textContent = gtitle;
+  $("#gEmoji").textContent = /오키나와/.test(gtitle) ? "🏝️" : (/건담|로봇/.test(gtitle) ? "🤖" : "🎯");
+  $("#gPrice").textContent = "목표 " + t + "P 모으는 중";
   $("#gFill").style.width = p2 + "%";
   $("#gPct").textContent = p2 + "%";
   const left = Math.max(0, t - S.points);
   $("#gLeft").textContent = left>0 ? "남은 " + left + "P" : "목표 달성! 🎉";
   countTo($("#gPts"), S.points);
   const rb = $("#btnRedeem");
-  if(S.points >= t){ rb.hidden = false; rb.innerHTML = "🎁 " + esc(S.goal.title||"건담") + " 교환하기 <b>-"+t+"P</b>"; }
+  if(S.points >= t){ rb.hidden = false; rb.innerHTML = "🎁 " + esc(S.goal.title||"오키나와 포인트") + " 교환하기 <b>-"+t+"P</b>"; }
   else rb.hidden = true;
 }
 let countRaf = null;
@@ -1179,7 +1210,7 @@ function renderWordPane(book){
       ? '<button class="btn mint" data-act="kill" data-id="' + w.id + '">🔁 처치 취소</button>'
       : '<button class="btn primary" data-act="kill" data-id="' + w.id + '">💥 처치 완료! <b>+5P</b></button>';
     return '<div class="' + cls + '">'
-      + '<div class="wtop"><span class="pos">' + esc(w.p || "word") + '</span><span class="wnum">' + (i+1) + '</span>' + spoke + badge + '</div>'
+      + '<div class="wtop">' + (w.p ? '<span class="pos">' + esc(w.p) + '</span>' : '') + '<span class="wnum">' + (i+1) + '</span>' + spoke + badge + '</div>'
       + cue
       + hidden
       + ex
@@ -1500,16 +1531,16 @@ function renderSpeak(){
   if(!w){ el.innerHTML = ""; return; }
   const head = '<div class="speakword">' + esc(w.w) + '</div>'
              + '<div class="speakpos">' + esc(w.p || "word") + '</div>';
+  /* 단어만 보고 바로 말해야 해서, 녹음 전·중에는 영영 뜻을 보여 주지 않습니다 (끝난 뒤에 공개) */
   const listen = '<div class="tyaudio" style="margin-top:12px">'
     + '<button data-act="spkListen">🔊 단어 듣기</button>'
-    + '<button data-act="spkHint">💡 뜻 힌트</button>'
     + '</div>';
 
   if(SPK.phase === "ready"){
     el.innerHTML = '<div class="quz-hint">' + esc(w.unit || "Pathways") + ' · 영영 뜻 말하기</div>'
       + '<div class="quz-main">' + head + '</div>'
       + listen
-      + '<div class="speakask">이 단어의 <b>영영 뜻</b>을 영어로 쭉 말해 봐.<br>통과하면 <b>+5P</b>!</div>'
+      + '<div class="speakask">단어를 보고 <b>영영 뜻</b>을 바로 말해 봐!<br>통과하면 <b>+5P</b></div>'
       + '<button class="micbtn" data-act="spkStart">🎤 영영 뜻 말하기</button>';
   }
   else if(SPK.phase === "rec"){
@@ -1646,12 +1677,12 @@ function finishSpeak(){
 function passSpeak(){
   const w = SPK.word;
   const first = !w.spokeAt;
-  const pts = SPK.hinted ? 2 : (first ? 5 : 2);
+  const pts = 5;                       /* 월수금: 통과하면 단어당 +5P (처음이든 반복이든) */
   if(!w.spokeAt){ w.spokeAt = new Date().toISOString(); w.doneAt = w.doneAt || new Date().toISOString(); }
   w.speakCount = (w.speakCount||0) + 1;
   save();
   SPK.award = pts;
-  addPoints(pts, "🎤 말하기 " + w.w + (SPK.hinted ? " (힌트)" : (first ? "" : " (반복)")), {fly:{x:innerWidth/2, y:innerHeight*0.4}});
+  addPoints(pts, "🎤 말하기 " + w.w + (first ? "" : " (반복)"), {fly:{x:innerWidth/2, y:innerHeight*0.4}});
   SPK.phase = "pass"; renderSpeak();
   chime(true); burst(20, ["🎤","⭐","🎉","✨"]);
   if(VIEW === "path") renderWordPane("pathways");
@@ -1696,7 +1727,7 @@ function renderTyping(){
   $("#tyCount").textContent = Math.min(TY.i+1, total) + " / " + total;
   $("#tyBar").style.width = ((TY.i+1)/total*100) + "%";
 
-  const head = '<div class="qpos" style="background:#e6fff6;color:#0b7d5c">' + esc(it.p || "word") + '</div>'
+  const head = (it.p ? '<div class="qpos" style="background:#e6fff6;color:#0b7d5c">' + esc(it.p) + '</div>' : '')
     + '<div class="tydef" style="margin-top:8px">' + esc(it.d) + '</div>';
   const audio = '<div class="tyaudio">'
     + '<button data-act="tySay">🔊 뜻 읽어주기</button>'
@@ -1720,7 +1751,7 @@ function renderTyping(){
     el.innerHTML = '<div class="quz-hint">정답!</div>'
       + '<div class="quz-main"><div class="tyans">' + esc(it.w) + '</div></div>'
       + '<div class="defbox" style="margin-top:10px">뜻: ' + esc(it.d) + '</div>'
-      + '<div class="quz-fb"><div class="fb ok">+' + TY.lastAward + 'P 🎉 ' + (TY.hinted ? "(힌트 써서 +2P)" : "") + '</div>'
+      + '<div class="quz-fb"><div class="fb ok">+' + TY.lastAward + 'P 🎉</div>'
       + '<button class="fb-next" style="background:linear-gradient(135deg,#12b981,#0f9d7a)" data-act="tyNext">다음 문제 →</button></div>';
   }
   else if(TY.phase === "no"){
@@ -1761,10 +1792,10 @@ function checkType(){
       it.wroteAt = it.wroteAt || new Date().toISOString();
       it.doneAt = it.doneAt || it.wroteAt;
       it.writeCount = (it.writeCount||0) + 1;
-      const pts = TY.hinted ? 2 : (first ? 5 : 2);
+      const pts = 5;                 /* 화목: 철자 정답이면 단어당 +5P */
       TY.lastAward = pts; TY.earned += pts;
       save();
-      addPoints(pts, "✍️ 쓰기 " + it.w + (TY.hinted ? " (힌트)" : (first ? "" : " (반복)")), {fly:{x:innerWidth/2, y:innerHeight*0.42}});
+      addPoints(pts, "✍️ 쓰기 " + it.w + (first ? "" : " (반복)"), {fly:{x:innerWidth/2, y:innerHeight*0.42}});
     }
     chime(true); burst(14, ["✍️","⭐","✨","🎉"]);
     speak(it.w, "en-US");
@@ -1906,8 +1937,8 @@ function renderMom(){
     <section class="momsec">
       <h3>🎯 목표 · 포인트</h3>
       <div class="field"><label>목표 이름</label><input id="setTitle" maxlength="20" value="${esc(S.goal.title)}"></div>
-      <div class="field"><label>목표 포인트 (1P = 100원)</label><input id="setTarget" type="number" min="10" step="10" value="${t}" inputmode="numeric"></div>
-      <div class="hintline">= ${(t*100).toLocaleString("ko-KR")}원짜리 선물 · 지금 <b>${S.points}P</b></div>
+      <div class="field"><label>목표 포인트 (P)</label><input id="setTarget" type="number" min="10" step="10" value="${t}" inputmode="numeric"></div>
+      <div class="hintline">지금 <b>${S.points}P</b> · 목표까지 <b>${Math.max(0, t - S.points)}P</b> 남았어요 (1P = 1원)</div>
       <button class="btn blue wide" data-act="saveGoal">목표 저장</button>
       <div style="height:10px"></div>
       <div class="grid2">
@@ -1985,22 +2016,29 @@ function openPraise(){
   renderPraiseSheet();
 }
 function renderPraiseSheet(){
-  openSheet("🌟 엄마 칭찬포인트", `
-    <div class="praise-top">지금까지 모은 포인트 <b>${S.points}P</b></div>
-    <div class="hintline" style="margin-top:0">이유는 안 골라도 돼요. 금액만 눌러도 바로 들어가요!</div>
+  const tab = PRAISE.tab || "give";
+  const give = tab === "give";
+  const amounts = give ? [5,10,20,30] : [10,20,50,100];
+  const whyList = give ? PRAISE_WHY : SPEND_WHY;
+  openSheet(give ? "🌟 엄마 칭찬포인트" : "➖ 포인트 사용(차감)", `
+    <div class="ptabs">
+      <button class="ptab${give?" on":""}" data-act="praiseTab" data-tab="give">➕ 칭찬 주기</button>
+      <button class="ptab spend${give?"":" on"}" data-act="praiseTab" data-tab="spend">➖ 사용 차감</button>
+    </div>
+    <div class="praise-top">지금 <b>${S.points}P</b><span style="margin-left:auto;font-size:11px;color:#9a93b8">목표 ${Number(S.goal.target)||300}P</span></div>
+    <div class="hintline" style="margin-top:0">${give ? "이유는 안 골라도 돼요. 금액만 눌러도 바로 들어가요!" : "쓴 포인트는 바로 차감되고 📜 내역에 −로 남아요."}</div>
     <div class="whyrow">
-      ${PRAISE_WHY.map(w=>'<button class="why' + (PRAISE.why===w?" on":"") + '" data-act="praiseWhy" data-w="' + esc(w) + '">' + esc(w) + '</button>').join("")}
+      ${whyList.map(w=>'<button class="why' + (PRAISE.why===w?" on":"") + '" data-act="praiseWhy" data-w="' + esc(w) + '">' + esc(w) + '</button>').join("")}
     </div>
     <div class="pgrid">
-      <button class="pbtn" data-act="praiseGive" data-p="10">+10P</button>
-      <button class="pbtn" data-act="praiseGive" data-p="20">+20P</button>
-      <button class="pbtn" data-act="praiseGive" data-p="30">+30P</button>
+      ${amounts.map(n=>'<button class="pbtn' + (give?"":" minus") + '" data-act="' + (give?"praiseGive":"praiseSpend") + '" data-p="' + n + '">' + (give?"+":"−") + n + 'P</button>').join("")}
     </div>
     <div class="row2" style="margin-top:10px">
-      <div class="field" style="margin:0"><label>직접 넣기</label><input id="praiseCustom" type="number" min="1" step="1" inputmode="numeric" placeholder="예: 50"></div>
-      <button class="btn primary" data-act="praiseGive" data-p="custom" style="align-self:flex-end;height:44px">주기</button>
+      <div class="field" style="margin:0"><label>직접 넣기</label><input id="praiseCustom" type="number" min="1" step="1" inputmode="numeric" placeholder="${give?"예: 50":"예: 40"}"></div>
+      <button class="btn ${give?"primary":"blue"}" data-act="${give?"praiseGive":"praiseSpend"}" data-p="custom" style="align-self:flex-end;height:44px">${give?"주기":"차감"}</button>
     </div>
-    <div class="hintline" style="margin-top:12px">1P = 100원 · 지금 목표는 ${esc(S.goal.title||"건담")} ${(Number(S.goal.target)||300)}P</div>
+    <div style="margin-top:12px"><button class="btn ghost wide" data-act="history">📜 포인트 모은·쓴 내역</button></div>
+    <div class="hintline" style="margin-top:10px">${esc(S.goal.title||"오키나와 포인트")} · 목표까지 <b>${Math.max(0,(Number(S.goal.target)||300)-S.points)}P</b> 남았어요</div>
   `);
 }
 function givePraise(pts){
@@ -2010,6 +2048,22 @@ function givePraise(pts){
   addPoints(p, "🌟 엄마 칭찬" + why, {fly:{x:innerWidth/2, y:innerHeight*0.45}});
   chime(true); burst(22, ["🌟","💖","🎉","⭐","✨"]);
   toast("칭찬 +" + p + "P! 🌟");
+  closeSheet();
+  if(VIEW === "home") renderHome();
+  if(VIEW === "mom") renderMom();
+  PRAISE.why = "";
+}
+function spendPoints(pts){
+  const p = Math.max(1, Math.min(9999, Math.round(Number(pts)||0)));
+  if(!p){ toast("포인트를 넣어 주세요"); return; }
+  if(p > S.points){
+    toast("지금 " + S.points + "P뿐이라 " + p + "P는 쓸 수 없어요");
+    return;
+  }
+  const why = PRAISE.why ? " · " + PRAISE.why : "";
+  addPoints(-p, "➖ 포인트 사용" + why);
+  chime(false);
+  toast(p + "P 사용! 남은 " + S.points + "P");
   closeSheet();
   if(VIEW === "home") renderHome();
   if(VIEW === "mom") renderMom();
@@ -2035,18 +2089,20 @@ function openSheet(title, html){
 function closeSheet(){
   $("#sheet").hidden = true;
   PRAISE.ok = false;
+  PRAISE.why = "";
   document.body.style.overflow = ($("#quiz").hidden && $("#speak").hidden && $("#typer").hidden) ? "" : "hidden";
 }
 function openHistory(){
   const earned = S.history.filter(h=>h.delta>0).reduce((a,h)=>a+h.delta,0);
-  const rows = S.history.length ? S.history.slice(0,120).map(h=>{
+  const spent = S.history.filter(h=>h.delta<0).reduce((a,h)=>a-Math.abs(h.delta),0);
+  const rows = S.history.length ? S.history.slice(0,200).map(h=>{
     const d = new Date(h.at);
     const when = (d.getMonth()+1) + "/" + d.getDate() + " " + String(d.getHours()).padStart(2,"0") + ":" + String(d.getMinutes()).padStart(2,"0");
-    return '<div class="histrow"><b class="' + (h.delta>0?"plus":"minus") + '">' + (h.delta>0?"+":"") + h.delta + 'P</b>'
+    return '<div class="histrow"><b class="' + (h.delta>0?"plus":"minus") + '">' + (h.delta>0?"+":"−") + Math.abs(h.delta) + 'P</b>'
       + '<span class="lb">' + esc(h.label) + '</span><span class="when">' + when + '</span></div>';
-  }).join("") : '<div class="empty">아직 기록이 없어요. 미션을 클리어해 보세요!</div>';
-  openSheet("📜 포인트 기록", `
-    <div class="momnote">지금 <b>${S.points}P</b> · 모은 포인트 <b>${earned}P</b> · ${esc(S.goal.title)} 교환 <b>${S.redeemed||0}번</b></div>
+  }).join("") : '<div class="empty">아직 내역이 없어요. 미션을 클리어해 보세요!</div>';
+  openSheet("📜 포인트 내역", `
+    <div class="momnote">지금 <b>${S.points}P</b> · 모은 <b class="plus">${earned}P</b> · 쓴 <b class="minus">${Math.abs(spent)}P</b> · 목표 <b>${Number(S.goal.target)||300}P</b></div>
     <div style="margin-top:10px">${rows}</div>
   `);
 }
@@ -2108,19 +2164,26 @@ async function handleAct(act, el){
     case "kidMode": go("home"); break;
 
     /* 칭찬포인트 */
-    case "praise": openPraise(); break;
+    case "praise": PRAISE.tab = "give"; openPraise(); break;
+    case "praiseTab": {
+      PRAISE.tab = el.dataset.tab === "spend" ? "spend" : "give";
+      PRAISE.why = "";
+      renderPraiseSheet();
+      break;
+    }
     case "praiseWhy": {
       PRAISE.why = (PRAISE.why === el.dataset.w) ? "" : el.dataset.w;
       renderPraiseSheet();
       break;
     }
     case "praiseGive": {
-      if(String(el.dataset.p) === "custom"){
-        const v = ($("#praiseCustom")||{}).value;
-        givePraise(v);
-      }else{
-        givePraise(el.dataset.p);
-      }
+      if(String(el.dataset.p) === "custom") givePraise(($("#praiseCustom")||{}).value);
+      else givePraise(el.dataset.p);
+      break;
+    }
+    case "praiseSpend": {
+      if(String(el.dataset.p) === "custom") spendPoints(($("#praiseCustom")||{}).value);
+      else spendPoints(el.dataset.p);
       break;
     }
     case "praisePinOk": {
@@ -2268,9 +2331,9 @@ async function handleAct(act, el){
     }
     /* 설정 */
     case "saveGoal": {
-      const title = (($("#setTitle")||{}).value||"").trim() || "건담";
+      const title = (($("#setTitle")||{}).value||"").trim() || "🏝️ 오키나와 포인트";
       const tg = Math.max(10, Math.min(99990, Math.round(Number(($("#setTarget")||{}).value)||300)));
-      S.goal.title = title; S.goal.target = tg; S.goal.price = tg*100; save();
+      S.goal.title = title; S.goal.target = tg; save();
       renderGauge(); renderMom(); closeSheet(); toast("목표를 저장했어요");
       break;
     }
@@ -2370,14 +2433,14 @@ async function handleAct(act, el){
     case "redeem": {
       const t = Number(S.goal.target)||300;
       if(S.points < t) return;
-      needConfirm("🎁 " + (S.goal.title||"건담") + " 교환! " + t + "P를 쓸까요?", "교환하기", ()=>{
+      needConfirm("🎁 " + (S.goal.title||"오키나와 포인트") + " 교환! " + t + "P를 쓸까요?", "교환하기", ()=>{
         S.points -= t; S.redeemed = (S.redeemed||0)+1;
-        S.history.unshift({at:new Date().toISOString(), delta:-t, label:"🎁 " + (S.goal.title||"건담") + " 교환"});
+        S.history.unshift({at:new Date().toISOString(), delta:-t, label:"🎁 " + (S.goal.title||"오키나와 포인트") + " 교환"});
         save(); renderGauge(); closeSheet();
-        openSheet("🎉 목표 달성!", '<div class="quz-sum"><div class="em">🤖</div><h3>' + esc(S.goal.title||"건담") + ' 받을 시간!</h3>'
+        openSheet("🎉 목표 달성!", '<div class="quz-sum"><div class="em">🏝️</div><h3>' + esc(S.goal.title||"오키나와 포인트") + ' 받을 시간!</h3>'
           + '<p>엄마에게 이 화면을 보여 줘!<br>다음 목표를 향해 다시 모아 보자.</p>'
           + '<button class="btn blue wide" data-close="1">좋아!</button></div>');
-        burst(34, ["🤖","🎁","⭐","🎉","✨"]); chime(true);
+        burst(34, ["🏝️","🎁","⭐","🎉","✨"]); chime(true);
       });
       break;
     }
@@ -2402,6 +2465,7 @@ document.addEventListener("click", (e)=>{
 
 $("#btnMom").addEventListener("click", enterMom);
 $("#btnHist").addEventListener("click", openHistory);
+document.querySelector(".gauge").addEventListener("click", (e)=>{ if(e.target.closest("button")) return; openHistory(); });
 $("#btnPresets").addEventListener("click", openPresetSheet);
 $("#backBtn").addEventListener("click", ()=>go("home"));
 $("#btnHanjaHome").addEventListener("click", ()=>go("hanja"));

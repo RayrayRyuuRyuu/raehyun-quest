@@ -1540,8 +1540,22 @@ function syncPoll(){
     if(r.rev != null && r.rev !== SYNC.rev) syncPull();
   }).catch(function(){});
 }
+/* v3.5 — 부팅 때 🌱 새 한자 진도만 먼저 받아 옵니다.
+   새 기기(빈 저장소)가 먼저 push 하면 서버의 hanjaRound(아이 값 우선)가 빈 값으로 덮여
+   도감이 사라질 수 있어서, push 전에 서버 사본을 합칩니다. 다른 항목은 건드리지 않습니다. */
+function nhBootPull(){
+  return sbRpc("quest_kid_get", {p_token:Q_TOKEN}).then(function(r){
+    var st = (r && r.state) || null;
+    if(!st) return null;
+    if(st.newHanja && typeof st.newHanja === "object") nhMergeServer(st.newHanja);
+    if(st.hanjaRound && st.hanjaRound.nh && typeof st.hanjaRound.nh === "object") nhMergeServer(st.hanjaRound.nh);
+    /* 이어서 push 할 때 서버 사본(hanjaRound.nh)이 빈 값으로 덮이지 않게 미러를 다시 채웁니다 */
+    try{ if(S.hanjaRound && S.newHanja) S.hanjaRound.nh = S.newHanja; }catch(e){}
+    return st;
+  }).catch(function(){ return null; });
+}
 function syncBoot(){
-  syncPush().then(function(){ syncRefreshUI(); });
+  nhBootPull().then(function(){ syncPush().then(function(){ syncRefreshUI(); }); });
   setInterval(syncPoll, 45000);
   document.addEventListener("visibilitychange", function(){ if(!document.hidden) syncPull(); });
   window.addEventListener("online", function(){ syncPush(); });

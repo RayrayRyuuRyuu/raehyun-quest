@@ -1431,7 +1431,10 @@ function renderRequestPane(){
   if(sub) sub.textContent = (momNew + reqNew) ? ("새 소식 " + (momNew + reqNew) + "개")
     : (pend ? ("엄마 확인 기다리는 중 " + pend + "개") : "");
   var chips = $("#rqChips");
-  if(chips){
+  /* 직접 입력칸에 글을 쓰는 중에는 칩을 다시 그리지 않습니다 — 서버 동기화로 화면이 다시 그려지면
+     쓰던 숫자와 커서가 사라지기 때문. */
+  var typingCustom = !!(chips && chips.querySelector("#rqCustom") && document.activeElement === chips.querySelector("#rqCustom"));
+  if(chips && !typingCustom){
     var opts = [{v:0,t:"그냥 보내기"},{v:10,t:"+10P"},{v:20,t:"+20P"},{v:30,t:"+30P"},{v:50,t:"+50P"},{v:-1,t:"직접"}];
     chips.innerHTML = opts.map(function(o){
       if(o.v === 0) return '<button class="rqchip' + (RQ.want ? "" : " on") + '" data-act="rqWant" data-v="0">' + o.t + '</button>';
@@ -4149,7 +4152,7 @@ try{ history.replaceState({view:"home"}, ""); }catch(e){}
 go("home");
 swPaint();
 syncBoot();
-window.__questVersion = "3.4.0";
+window.__questVersion = "3.4.1";
 </script>
 </body>
 </html>

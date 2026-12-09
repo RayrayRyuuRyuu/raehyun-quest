@@ -709,6 +709,59 @@ main{padding:10px 12px 0}
 .hjw-go:disabled{opacity:.6}
 .hjw-note{font-size:12px;font-weight:900;color:#a86a00;text-align:center;margin-top:10px;letter-spacing:-.2px;line-height:1.35}
 .hjw-ans{font-size:22px;font-weight:900;color:#0b7d5c;text-align:center;margin-top:10px;background:#e8fff6;border-radius:12px;padding:9px 10px;animation:pop .25s ease}
+/* ══ 🌱 새 한자 (준6급 75자) — v3.5 ══ */
+.st-pills .hjtab{flex:1 1 0;display:flex;align-items:center;justify-content:center;gap:5px;padding:8px 4px;font-size:13px;letter-spacing:-.3px}
+.hjtab em{font-style:normal;font-size:10.5px;font-weight:900;opacity:.9;background:rgba(0,0,0,.16);border-radius:8px;padding:1px 5px}
+.st-pills .hjtab.on em{background:#ffe6b0;color:#7a4a08;opacity:1}
+.st-body.scroll{justify-content:flex-start;overflow-y:auto;-webkit-overflow-scrolling:touch;padding-right:2px}
+/* 도감은 화면 안에서만 스크롤(탭·진행바는 그대로 보임) */
+.overlay.study.nh{overflow:hidden}
+.overlay.study.nh .st-wrap{height:100%;min-height:0}
+.nhhome{display:flex;flex-direction:column;gap:10px;width:100%;max-width:460px;margin:0 auto;padding-bottom:6px}
+.nhbook{background:#fffdf8;border-radius:20px;padding:12px 11px 13px;box-shadow:0 10px 26px rgba(0,0,0,.28)}
+.nhbook-top{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin-bottom:9px}
+.nhbook-top b{font-size:14.5px;font-weight:900;color:#5a3300;letter-spacing:-.3px}
+.nhbook-top span{font-size:10.5px;font-weight:900;color:#a8906a;letter-spacing:-.2px}
+.nhdok{display:grid;grid-template-columns:repeat(5,1fr);gap:5px}
+.ncard{position:relative;aspect-ratio:1/1;display:flex;align-items:center;justify-content:center;border-radius:12px;
+  background:#f2efe7;border:2px solid #e6e1d4;color:#cfc9bb;font-size:22px;font-weight:900;
+  font-family:"Apple SD Gothic Neo","Malgun Gothic","Noto Serif KR",serif;letter-spacing:-1px}
+.ncard:active{transform:scale(.97)}
+.ncard.seen{background:#eaf3ff;border-color:#5a9bff;color:#1c4f9c}
+.ncard.got{background:linear-gradient(140deg,#ffe9a8,#f5b93a);border-color:#c98a0a;color:#5a3300;box-shadow:0 3px 10px rgba(201,138,10,.3)}
+.ncard.got::after{content:"★";position:absolute;right:2px;top:0;font-size:9px;color:#8a5400;font-family:sans-serif}
+.nhwrong{width:100%;padding:14px 10px;border-radius:18px;background:linear-gradient(135deg,#ffe08a,#ffc233);
+  border:2px solid #f0b429;color:#5a3300;font-size:15px;font-weight:900;letter-spacing:-.3px;
+  box-shadow:0 8px 18px rgba(240,180,40,.3)}
+.nhwrong:active{transform:scale(.985)}
+.nhsets{display:grid;grid-template-columns:repeat(3,1fr);gap:7px}
+.nset{display:flex;flex-direction:column;align-items:center;gap:1px;padding:9px 4px;border-radius:14px;
+  background:#fff;border:2px solid #efe5d2}
+.nset:active{transform:scale(.97)}
+.nset b{font-size:14px;font-weight:900;color:#4a3208;letter-spacing:-.4px}
+.nset span{font-size:10px;font-weight:800;color:#ab9a7c}
+.nset i{font-style:normal;font-size:11px;font-weight:900;color:#b07a10}
+.nset.done{background:linear-gradient(140deg,#fff4d6,#ffe0a0);border-color:#e5b24a}
+.nset.done i{color:#8a5a00}
+.nhc{text-align:center}
+.nhsetline{font-size:12px;font-weight:900;color:#b09468;letter-spacing:-.2px;margin-bottom:2px}
+.nhchar{font-size:104px;font-weight:900;color:#20164f;line-height:1.05;margin:0 0 2px;
+  font-family:"Apple SD Gothic Neo","Malgun Gothic","Noto Serif KR",serif}
+.nhhun{font-size:29px;font-weight:900;color:#a1500a;letter-spacing:-.5px}
+.nhwords{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;margin-top:10px}
+.nhword{background:#fff6e3;border:1.5px solid #f3dfb8;border-radius:11px;padding:6px 10px;font-size:14.5px;font-weight:900;color:#6b4a10;letter-spacing:-.3px}
+.nhtip{margin-top:11px;padding:10px 11px;border-radius:13px;background:#fffaf0;border:1.5px dashed #f0d9a8;
+  font-size:13.5px;font-weight:900;color:#8a6a3a;line-height:1.38;letter-spacing:-.2px;word-break:keep-all}
+.nhtip.q{margin-top:10px}
+.nhsay{width:100%;margin-top:11px;padding:12px;border-radius:13px;background:#eef4ff;border:2px solid #b9cdff;
+  color:#1f4e9c;font-size:15px;font-weight:900}
+.nhsay:active{transform:scale(.985)}
+.nhnav{display:flex;gap:8px;margin-top:11px}
+.nhnav-b{flex:1 1 auto;padding:15px 8px;border-radius:14px;background:#f3efe8;border:2px solid #e6ded0;
+  color:#7a6340;font-size:14.5px;font-weight:900;letter-spacing:-.3px}
+.nhnav-b.go{flex:2 1 auto;background:linear-gradient(135deg,#f5b93a,#e08c0c);border-color:#d08a0a;color:#fff;
+  box-shadow:0 8px 20px rgba(224,140,12,.32)}
+.nhnav-b:active{transform:scale(.985)}
 .qopt2:disabled{opacity:1}
 /* 목록 시트 */
 .wlist{display:flex;flex-direction:column;gap:4px}
@@ -780,7 +833,7 @@ main{padding:10px 12px 0}
         <button class="hcard hanja" data-act="go" data-view="hanja">
           <div class="hc-top"><span class="hc-emoji">🀄</span><span class="hc-tag">8·준7·7급</span></div>
           <div class="hc-title">한자 도전</div>
-          <div class="hc-sub">🎯 고르기 · ✍️ 훈음 쓰기</div>
+          <div class="hc-sub">🎯 복습 · 🌱 새 한자</div>
           <div class="hc-bar"><i id="hnBar"></i></div>
           <div class="hc-foot"><span id="hnProg">이번 바퀴 0 / 150</span><span class="arr">→</span></div>
         </button>
@@ -1055,6 +1108,89 @@ const HANJA_DATA = [
   {c:"休",h:"쉴 휴",u:"쉴",e:"휴",g:"7급"}
 ];
 
+/* ══════════ 🌱 준6급 새 한자 75자 — v3.5 (2026-12-09) ══════════
+   배정한자 6급Ⅱ 225자 = 7급 150자(HANJA_DATA) + 신습 75자.
+   사진 32199(배정한자6급II.hwp)의 표 순서 그대로 5자씩 15세트입니다. 쓰기 없이 훈음만 배워요. */
+const NEW_HANJA = [
+  {ch:"各",hun:"각각",eum:"각",words:["각각(各各)","각자(各自)"],tip:"입(口)이 여러 개라 '저마다 각!'"},
+  {ch:"角",hun:"뿔",eum:"각",words:["각도(角度)","삼각형(三角形)"],tip:"동물 뿔처럼 삐죽! '뿔 각'"},
+  {ch:"界",hun:"지경",eum:"계",words:["세계(世界)","경계(境界)"],tip:"밭(田) 사이에 선을 그어 나눈 곳, '지경 계'"},
+  {ch:"計",hun:"셀",eum:"계",words:["시계(時計)","계산(計算)"],tip:"말(言)로 하나 둘 세는 것, '셀 계'"},
+  {ch:"高",hun:"높을",eum:"고",words:["최고(最高)","고층(高層)"],tip:"높은 탑을 쌓아 올린 모양, '높을 고'"},
+  {ch:"公",hun:"공평할",eum:"공",words:["공원(公園)","공평(公平)"],tip:"여럿이 똑같이 나누면 '공평할 공'"},
+  {ch:"共",hun:"함께",eum:"공",words:["공동(共同)","공용(共用)"],tip:"두 손(廾)으로 같이 받들어 '함께 공'"},
+  {ch:"功",hun:"공",eum:"공",words:["공부(工夫)","성공(成功)"],tip:"힘(力)을 써서 해내면 '공(공)' — 공부도 공!"},
+  {ch:"果",hun:"열매",eum:"과",words:["결과(結果)","과수원(果樹園)"],tip:"나무(木)에 열린 동그란 열매, '열매 과'"},
+  {ch:"科",hun:"과목",eum:"과",words:["과학(科學)","과목(科目)"],tip:"벼(禾)를 되(斗)로 나눠 종류별로, '과목 과'"},
+  {ch:"光",hun:"빛",eum:"광",words:["광선(光線)","관광(觀光)"],tip:"불(火) 위에 사람이 서면 환해! '빛 광'"},
+  {ch:"球",hun:"공",eum:"구",words:["야구(野球)","지구(地球)"],tip:"둥근 옥(玉)처럼 생긴 '공 구'"},
+  {ch:"今",hun:"이제",eum:"금",words:["오늘(今日)","금년(今年)"],tip:"지붕 아래 입을 다물고 '이제 금'"},
+  {ch:"急",hun:"급할",eum:"급",words:["구급(救急)","급행(急行)"],tip:"마음(心)이 조마조마 '급할 급'"},
+  {ch:"短",hun:"짧을",eum:"단",words:["단점(短點)","장단(長短)"],tip:"화살(矢)이 짧게 날아가 '짧을 단'"},
+  {ch:"堂",hun:"집",eum:"당",words:["강당(講堂)","식당(食堂)"],tip:"흙(土)으로 높이 지은 큰 집, '집 당'"},
+  {ch:"代",hun:"대신할",eum:"대",words:["대신(代身)","시대(時代)"],tip:"사람(人)이 바통을 이어받아 '대신할 대'"},
+  {ch:"對",hun:"대할",eum:"대",words:["대답(對答)","반대(反對)"],tip:"손(寸)을 들어 마주 보며 인사, '대할 대'"},
+  {ch:"圖",hun:"그림",eum:"도",words:["지도(地圖)","도서관(圖書館)"],tip:"네모 안에 그려 넣은 '그림 도'"},
+  {ch:"讀",hun:"읽을",eum:"독",words:["독서(讀書)","낭독(朗讀)"],tip:"말(言)을 팔(賣) 만큼 줄줄 '읽을 독'"},
+  {ch:"童",hun:"아이",eum:"동",words:["동화(童話)","아동(兒童)"],tip:"마을(里)에 서(立) 있는 '아이 동'"},
+  {ch:"等",hun:"무리",eum:"등",words:["등급(等級)","평등(平等)"],tip:"대나무(竹)를 가지런히 세운 '무리 등'"},
+  {ch:"樂",hun:"노래",eum:"악",words:["음악(音樂)","악기(樂器)"],tip:"나무(木) 위에 북을 얹고 '노래 악'"},
+  {ch:"利",hun:"이로울",eum:"리",words:["이익(利益)","편리(便利)"],tip:"벼(禾)를 낫(刂)으로 베면 이득! '이로울 리'"},
+  {ch:"理",hun:"다스릴",eum:"리",words:["이유(理由)","정리(整理)"],tip:"임금(王)이 마을(里)을 다스려 '다스릴 리'"},
+  {ch:"明",hun:"밝을",eum:"명",words:["명랑(明朗)","설명(說明)"],tip:"해(日)와 달(月)이 같이 떠서 환해, '밝을 명'"},
+  {ch:"聞",hun:"들을",eum:"문",words:["신문(新聞)","소문(所聞)"],tip:"문(門)에 귀(耳)를 대고 '들을 문'"},
+  {ch:"半",hun:"반",eum:"반",words:["절반(折半)","반년(半年)"],tip:"반으로 갈라 놓은 모양, '반 반'"},
+  {ch:"反",hun:"돌이킬",eum:"반",words:["반대(反對)","반성(反省)"],tip:"손(又)으로 뒤집어 '돌이킬 반'"},
+  {ch:"班",hun:"나눌",eum:"반",words:["반장(班長)","각반(各班)"],tip:"옥(玉)을 나눠 만든 '나눌 반' — 우리 반!"},
+  {ch:"發",hun:"필",eum:"발",words:["발명(發明)","출발(出發)"],tip:"활(弓)을 당겨 쏘아 보내는 '필 발'"},
+  {ch:"放",hun:"놓을",eum:"방",words:["방학(放學)","개방(開放)"],tip:"본보기(方) 옆에 두고 '놓아줄 방' — 방학!"},
+  {ch:"部",hun:"떼",eum:"부",words:["부분(部分)","부장(部長)"],tip:"여럿이 모인 마을(邑)의 '떼 부'"},
+  {ch:"分",hun:"나눌",eum:"분",words:["분리(分離)","부분(部分)"],tip:"칼(刀)로 여덟(八) 조각 '나눌 분'"},
+  {ch:"社",hun:"모일",eum:"사",words:["회사(會社)","사회(社會)"],tip:"귀신(示)에게 모여 절하는 곳, '모일 사'"},
+  {ch:"書",hun:"글",eum:"서",words:["서점(書店)","독서(讀書)"],tip:"붓(聿)을 들어 쓰는 '글 서'"},
+  {ch:"線",hun:"줄",eum:"선",words:["노선(路線)","광선(光線)"],tip:"실(糸)처럼 가느다란 '줄 선'"},
+  {ch:"雪",hun:"눈",eum:"설",words:["대설(大雪)","설경(雪景)"],tip:"비(雨)가 흩날려 쌓이면 '눈 설'"},
+  {ch:"成",hun:"이룰",eum:"성",words:["성공(成功)","완성(完成)"],tip:"도끼(戊)를 들고 끝까지 '이룰 성'"},
+  {ch:"省",hun:"살필",eum:"성",words:["반성(反省)","성찰(省察)"],tip:"눈(目)으로 잘 살펴보는 '살필 성'"},
+  {ch:"消",hun:"사라질",eum:"소",words:["소화(消化)","소식(消息)"],tip:"물(氵)에 녹아 없어져 '사라질 소'"},
+  {ch:"術",hun:"재주",eum:"술",words:["기술(技術)","미술(美術)"],tip:"나무(木)에 점 하나 찍은 '재주 술'"},
+  {ch:"始",hun:"비로소",eum:"시",words:["시작(始作)","원시(原始)"],tip:"여자(女)가 아이를 낳는 처음, '비로소 시'"},
+  {ch:"信",hun:"믿을",eum:"신",words:["신용(信用)","확신(確信)"],tip:"사람(人)의 말(言)을 '믿을 신'"},
+  {ch:"新",hun:"새",eum:"신",words:["신문(新聞)","신년(新年)"],tip:"나무(木)를 도끼(斤)로 베어낸 '새 신'"},
+  {ch:"神",hun:"귀신",eum:"신",words:["정신(精神)","신비(神祕)"],tip:"하늘(示)에 번개(申)가 번쩍, '귀신 신'"},
+  {ch:"身",hun:"몸",eum:"신",words:["신체(身體)","신분(身分)"],tip:"사람(人)이 배를 내민 '몸 신'"},
+  {ch:"弱",hun:"약할",eum:"약",words:["약점(弱點)","강약(強弱)"],tip:"활(弓) 두 개가 힘없이 휘었어, '약할 약'"},
+  {ch:"藥",hun:"약",eum:"약",words:["약국(藥局)","한약(韓藥)"],tip:"풀(艹)로 만든 즐거움(樂)이 '약' — 먹으면 나아!"},
+  {ch:"業",hun:"업",eum:"업",words:["산업(產業)","직업(職業)"],tip:"톱니(丵)로 열심히 하는 '업'"},
+  {ch:"勇",hun:"날랠",eum:"용",words:["용기(勇氣)","용감(勇敢)"],tip:"힘(力)을 모아 밀고 나가 '날랠 용'"},
+  {ch:"用",hun:"쓸",eum:"용",words:["사용(使用)","이용(利用)"],tip:"두루두루 '쓸 용'"},
+  {ch:"運",hun:"옮길",eum:"운",words:["운동(運動)","운전(運轉)"],tip:"군사(軍)가 수레(辶)로 '옮길 운'"},
+  {ch:"音",hun:"소리",eum:"음",words:["음악(音樂)","소음(騷音)"],tip:"입(口)에서 나는 '소리 음'"},
+  {ch:"飮",hun:"마실",eum:"음",words:["음료(飮料)","음식(飮食)"],tip:"밥(食) 옆에서 국물을 '마실 음'"},
+  {ch:"意",hun:"뜻",eum:"의",words:["의미(意味)","의견(意見)"],tip:"마음(心) 속에 세운 '뜻 의'"},
+  {ch:"作",hun:"지을",eum:"작",words:["시작(始作)","작업(作業)"],tip:"사람(人)이 톱(乍)으로 '지을 작'"},
+  {ch:"昨",hun:"어제",eum:"작",words:["작년(昨年)","작일(昨日)"],tip:"해(日)가 톱처럼 지나간 '어제 작'"},
+  {ch:"才",hun:"재주",eum:"재",words:["재능(才能)","천재(天才)"],tip:"새싹이 땅을 뚫고 나온 '재주 재'"},
+  {ch:"戰",hun:"싸울",eum:"전",words:["전쟁(戰爭)","도전(挑戰)"],tip:"창(戈)을 들고 '싸울 전'"},
+  {ch:"庭",hun:"뜰",eum:"정",words:["정원(庭園)","가정(家庭)"],tip:"집(广) 앞 넓은 '뜰 정'"},
+  {ch:"第",hun:"차례",eum:"제",words:["제일(第一)","제2회(第2回)"],tip:"대나무(竹)로 순서를 매겨 '차례 제'"},
+  {ch:"題",hun:"제목",eum:"제",words:["제목(題目)","문제(問題)"],tip:"이마(是)에 써 붙인 '제목 제'"},
+  {ch:"注",hun:"물댈",eum:"주",words:["주의(注意)","주문(注文)"],tip:"물(氵)을 또(主) 붓는 '물댈 주'"},
+  {ch:"集",hun:"모을",eum:"집",words:["수집(收集)","집합(集合)"],tip:"새(隹)들이 나무(木)에 '모일 집'"},
+  {ch:"窓",hun:"창",eum:"창",words:["창문(窓門)","차창(車窓)"],tip:"구멍(穴)으로 바람이 드는 '창'"},
+  {ch:"淸",hun:"맑을",eum:"청",words:["청소(淸掃)","청량(淸凉)"],tip:"물(氵)이 푸르면 '맑을 청'"},
+  {ch:"體",hun:"몸",eum:"체",words:["신체(身體)","체력(體力)"],tip:"뼈(骨)를 담은 그릇이 '몸 체'"},
+  {ch:"表",hun:"겉",eum:"표",words:["표정(表情)","시간표(時間表)"],tip:"옷(衣) 겉에 덧입은 '겉 표'"},
+  {ch:"風",hun:"바람",eum:"풍",words:["풍선(風船)","태풍(颱風)"],tip:"바람이 불면 벌레(虫)도 날아가 '바람 풍'"},
+  {ch:"幸",hun:"다행",eum:"행",words:["행복(幸福)","행운(幸運)"],tip:"운이 좋으면 '다행 행'"},
+  {ch:"現",hun:"나타날",eum:"현",words:["현재(現在)","발견(發見)"],tip:"임금(王) 앞에 '나타날 현'"},
+  {ch:"形",hun:"모양",eum:"형",words:["형상(形狀)","형체(形體)"],tip:"터럭(彡)으로 그린 '모양 형'"},
+  {ch:"和",hun:"화할",eum:"화",words:["화합(和合)","평화(平和)"],tip:"벼(禾)와 입(口)이 함께 '화할 화'"},
+  {ch:"會",hun:"모일",eum:"회",words:["회사(會社)","회의(會議)"],tip:"사람들이 지붕 아래 '모일 회'"},
+];
+const NEW_HANJA_SETS = [];
+for(var _nhs=0; _nhs<15; _nhs++){ NEW_HANJA_SETS.push({no:_nhs+1, cards:NEW_HANJA.slice(_nhs*5, _nhs*5+5)}); }
+
 /* 보아즈림 12B2 · 2026-12-07 숙제지 2쪽 (PATHWAYS FOUNDATION UNIT 7) */
 const UNIT7 = [
   {w:"Be Called",   p:"V phr", d:"To have a certain name",                          e:"It is called a puzzle."},
@@ -1174,6 +1310,8 @@ function defaultState(){
     /* Pathways 말하기 바퀴 — 이번 바퀴에 통과한 단어를 표시하고, 완주하면 다음 바퀴(20단어)로 돌립니다 */
     rounds: {pathways:{round:1, done:{}}},
     hanjaRound: {round:1, done:{}},
+    /* v3.5 — 🌱 준6급 새 한자 75자 진도: 봄(seen)·통과(master)·틀림(wrong)·세트 보상(cardRewarded) */
+    newHanja: {seen:{}, master:{}, wrong:{}, cardRewarded:{}},
     day: todayStr(), dayOk:0, dayNo:0, dayReview:0,
     sound:true,
     pointRequests:[],                 /* 💌 포인트 신청 (아이가 보내고 엄마가 승인) */
@@ -1250,12 +1388,35 @@ function load(){
   if(!st.hanjaRound || typeof st.hanjaRound !== "object") st.hanjaRound = {round:1, done:{}};
   if(typeof st.hanjaRound.round !== "number" || st.hanjaRound.round < 1) st.hanjaRound.round = 1;
   if(!st.hanjaRound.done || typeof st.hanjaRound.done !== "object") st.hanjaRound.done = {};
+  if(!st.newHanja || typeof st.newHanja !== "object") st.newHanja = {seen:{}, master:{}, wrong:{}, cardRewarded:{}};
+  ["seen","master","wrong","cardRewarded"].forEach(function(k){
+    if(!st.newHanja[k] || typeof st.newHanja[k] !== "object") st.newHanja[k] = {};
+  });
+  /* v3.5 — 서버가 hanjaRound.nh 로 실어 준 새 한자 진도도 이어받습니다(합집합) */
+  if(st.hanjaRound.nh && typeof st.hanjaRound.nh === "object"){
+    var _nhk = ["seen","master","wrong","cardRewarded"];
+    _nhk.forEach(function(k){
+      var src = st.hanjaRound.nh[k];
+      if(src && typeof src === "object") Object.keys(src).forEach(function(ch){ if(src[ch]) st.newHanja[k][ch] = true; });
+    });
+    Object.keys(st.newHanja.master).forEach(function(ch){ delete st.newHanja.wrong[ch]; });
+  }
   if(st.day !== todayStr()){ st.day = todayStr(); st.dayOk = 0; st.dayNo = 0; st.dayReview = 0; }
   if(typeof st.earned !== "number") st.earned = st.history.reduce((a,h)=>h.delta>0?a+h.delta:a,0);
   SOUND = st.sound !== false;
   S = migrate(st);
 }
-function save(){ try{ localStorage.setItem(LS_KEY, JSON.stringify(S)); }catch(e){ console.warn("저장 실패", e); } syncSoon(); }
+function save(){
+  /* v3.5 — 🌱 새 한자 진도는 S.newHanja 에 저장하고, 서버가 그대로 받아 주는 hanjaRound 에도 같은 값을 실어 둡니다.
+     (quest_kid_push 는 hanjaRound 를 아이 값 그대로 저장하므로, 아직 newHanja 병합 SQL 을 넣지 않은 DB 에서도
+      다른 폰에서 도감이 그대로 살아납니다. setup.sql 에 newHanja 합집합을 넣으면 그쪽이 정식 경로입니다.) */
+  try{
+    if(S && S.newHanja){
+      if(!S.hanjaRound || typeof S.hanjaRound !== "object") S.hanjaRound = {round:1, done:{}};
+      S.hanjaRound.nh = S.newHanja;
+    }
+  }catch(e){}
+  try{ localStorage.setItem(LS_KEY, JSON.stringify(S)); }catch(e){ console.warn("저장 실패", e); } syncSoon(); }
 
 /* ══════════════ ☁️ 엄마 폰(다이어리)과 맞추기 — Supabase ══════════════
    · 아이 앱은 로그인이 없어서 이 앱 전용 비밀 토큰이 걸린 RPC만 씁니다.
@@ -1303,6 +1464,9 @@ function applyServer(st){
     var kh = kidHideBox();
     kh.req = kidArr(st.kidHide.req); kh.hist = kidArr(st.kidHide.hist);
   }
+  /* v3.5 — 🌱 새 한자 진도는 서버 값과 이 폰 값을 합칩니다(외운 글자는 '다시 볼'에서 빠짐) */
+  if(S.hanjaRound && S.hanjaRound.nh && typeof S.hanjaRound.nh === "object") nhMergeServer(S.hanjaRound.nh);
+  if(st.newHanja && typeof st.newHanja === "object") nhMergeServer(st.newHanja);
   if(typeof S.points !== "number" || isNaN(S.points)) S.points = 0;
   try{ localStorage.setItem(LS_KEY, JSON.stringify(S)); }catch(e){}
   kidSeenMergeLocal();
@@ -2302,6 +2466,8 @@ function closeStudy(){
   document.body.style.overflow = ($("#quiz").hidden && $("#speak").hidden && $("#typer").hidden && $("#sheet").hidden) ? "" : "hidden";
 }
 function renderStudy(){
+  const sb0 = $("#stBody"); if(sb0) sb0.classList.remove("scroll");
+  const sEl = $("#study"); if(sEl) sEl.classList.remove("nh");
   const tw = $("#stTools");
   if(tw) tw.className = "st-tools" + (ST.book === "hanja" ? "" : " big2");   /* 패스·순서 섞기 큰 2열 (v3.4.2) */
   if(ST.book === "hanja") renderStudyHanja();
@@ -2772,7 +2938,7 @@ function hanjaWriteQueue(){
   if(!hwq.ids.length && !poolIds.length && !hanjaWriteDone.length) hwq.ids = shuffle(hanjaPool().map(h=>h.c));
   return hwq.ids;
 }
-const HJ = {mode:"gate", c:null, opts:[], picked:null, inp:""};
+const HJ = {mode:"gate", tab:"rev", set:1, ci:0, peek:false, c:null, opts:[], picked:null, inp:""};
 
 /* 띄어쓰기를 무시하고 비교 — 아이가 "목숨명"이라고 써도 "목숨 명"과 같이 봅니다 */
 function hanjaNorm(s){ return String(s == null ? "" : s).replace(/\s+/g, "").replace(/[·.,]/g, ""); }
@@ -2805,6 +2971,242 @@ function hanjaWriteOK(entry, val){
 }
 function hanjaCurrent(){ return HJ.c ? (hanjaPool().find(function(h){ return h.c === HJ.c; }) || null) : null; }
 
+/* ══════════ 🌱 새 한자 (준6급 75자) — v3.5 ══════════
+   쓰기 없이 훈음만: ① 🃏 눈도장 카드 5장(+10P·세트당 1회) ② 🎯 5자 4지선다 퀴즈(첫 통과 +5P · 복습 +3P)
+   도감: 미학습(연한 회색) → 카드만 봄(파란 테두리) → 퀴즈 통과(금색 ★)
+   진도는 S.newHanja = {seen·master·wrong·cardRewarded} 에 저장하고 서버(quest_kid_push)가 합집합으로 합칩니다. */
+function newHanjaObj(){
+  if(!S.newHanja || typeof S.newHanja !== "object") S.newHanja = {seen:{}, master:{}, wrong:{}, cardRewarded:{}};
+  var n = S.newHanja;
+  ["seen","master","wrong","cardRewarded"].forEach(function(k){
+    if(!n[k] || typeof n[k] !== "object") n[k] = {};
+  });
+  return n;
+}
+function nhIdx(ch){ for(var i=0;i<NEW_HANJA.length;i++){ if(NEW_HANJA[i].ch === ch) return i; } return -1; }
+function nhEntry(ch){ var i = nhIdx(ch); return i >= 0 ? NEW_HANJA[i] : null; }
+function nhHun(x){ return x ? (x.hun + " " + x.eum) : ""; }
+function nhMasterCount(){ var n = newHanjaObj(); return NEW_HANJA.filter(function(x){ return !!n.master[x.ch]; }).length; }
+function nhSetDone(no){
+  var n = newHanjaObj(), s = NEW_HANJA_SETS[no-1];
+  return s ? s.cards.filter(function(x){ return !!n.master[x.ch]; }).length : 0;
+}
+function nhWrongList(){
+  var n = newHanjaObj();
+  return NEW_HANJA.filter(function(x){ return !!n.wrong[x.ch] && !n.master[x.ch]; });
+}
+function nhSpeakText(x){
+  if(!x) return "";
+  var ws = (x.words || []).map(function(w){ return String(w).replace(/\(.*?\)/g, "").trim(); });
+  return nhHun(x) + ", " + ws.join(", ");
+}
+/* 서버가 보낸 newHanja 를 이 폰 기록과 합집합 — 이미 외운 글자는 '다시 볼'에서 뺍니다 */
+function nhMergeServer(remote){
+  if(!remote || typeof remote !== "object") return;
+  var n = newHanjaObj();
+  ["seen","master","cardRewarded","wrong"].forEach(function(k){
+    var r = (remote[k] && typeof remote[k] === "object") ? remote[k] : {};
+    Object.keys(r).forEach(function(ch){ if(r[ch]) n[k][ch] = true; });
+  });
+  Object.keys(n.master).forEach(function(ch){ delete n.wrong[ch]; });
+  try{ localStorage.setItem(LS_KEY, JSON.stringify(S)); }catch(e){}
+}
+var NHQ = {items:[], i:0, opts:[], picked:null, kind:"set", set:0};
+
+/* ── 도감 & 세트 선택 (🌱 탭 첫 화면) ── */
+function renderNewHanjaHome(){
+  const body = $("#stBody"), tools = $("#stTools");
+  const study = $("#study"); if(study){ study.classList.remove("gate"); study.classList.add("nh"); }
+  const n = newHanjaObj();
+  const got = nhMasterCount(), seen = NEW_HANJA.filter(function(x){ return !!n.seen[x.ch]; }).length;
+  stHead(pct(got, NEW_HANJA.length), got + " / " + NEW_HANJA.length);
+  stPills(hjTabsHTML(), "");
+  if(body) body.classList.add("scroll");
+  const dok = NEW_HANJA.map(function(x){
+    const cls = n.master[x.ch] ? " got" : (n.seen[x.ch] ? " seen" : "");
+    return '<button class="ncard' + cls + '" data-act="nhPeek" data-ch="' + esc(x.ch) + '" aria-label="' + esc(nhHun(x)) + '">' + esc(x.ch) + '</button>';
+  }).join("");
+  const sets = NEW_HANJA_SETS.map(function(s){
+    const d = nhSetDone(s.no);
+    return '<button class="nset' + (d >= 5 ? " done" : "") + '" data-act="nhSet" data-set="' + s.no + '">'
+      + '<b>' + s.no + '세트</b><span>5자</span><i>' + d + ' / 5</i></button>';
+  }).join("");
+  const wrong = nhWrongList();
+  body.innerHTML = '<div class="nhhome">'
+    + (wrong.length ? '<button class="nhwrong" data-act="nhWrongQuiz">🔁 다시 볼 한자 ' + wrong.length + '자 — 지금 풀기</button>' : '')
+    + '<div class="nhbook"><div class="nhbook-top"><b>🃏 5자씩 배우기</b><span>카드 5장 → 퀴즈</span></div>'
+    +   '<div class="nhsets">' + sets + '</div></div>'
+    + '<div class="nhbook"><div class="nhbook-top"><b>🌱 내 한자 도감</b><span>봄 ' + seen + '자 · 금색 ★ = 다 외웠어!</span></div>'
+    +   '<div class="nhdok">' + dok + '</div></div>'
+    + '</div>';
+  tools.innerHTML = "";
+}
+
+/* ── 1단계 · 🃏 눈도장 카드 ── */
+function nhShowCard(setNo, ci, peek){
+  const s = NEW_HANJA_SETS[setNo-1];
+  if(!s) return;
+  ST.q++;                                   /* 앞 카드의 +P 타이머·자동 넘김 취소 */
+  ci = Math.max(0, Math.min(4, ci));
+  HJ.mode = "newcard"; HJ.set = setNo; HJ.ci = ci; HJ.peek = !!peek;
+  HJ.c = null; HJ.picked = null; HJ.inp = "";
+  const n = newHanjaObj();
+  const card = s.cards[ci];
+  let changed = false;
+  if(!n.seen[card.ch]){ n.seen[card.ch] = true; changed = true; }
+  /* 5장을 다 봤으면 +10P (세트당 1회) */
+  if(!peek && ci === 4 && !n.cardRewarded[setNo]){
+    const allSeen = s.cards.every(function(x){ return !!n.seen[x.ch]; });
+    if(allSeen){
+      n.cardRewarded[setNo] = true;
+      changed = true;
+      if(changed) save();
+      addPoints(10, "🌱 새 한자 카드 · " + setNo + "세트 (5자)");
+      chime(true); burst(14, ["🌱","🃏","✨"]);
+      toast("🃏 5장 다 봤어! +10P 🎉");
+      renderStudy(); renderHome();
+      return;
+    }
+  }
+  if(changed) save();
+  renderStudy();
+}
+function renderNewCard(){
+  const body = $("#stBody"), tools = $("#stTools");
+  const study = $("#study"); if(study) study.classList.remove("gate");
+  const s = NEW_HANJA_SETS[HJ.set-1] || NEW_HANJA_SETS[0];
+  const ci = Math.max(0, Math.min(4, HJ.ci || 0));
+  const card = s.cards[ci];
+  stPills("", "");
+  stHead(HJ.peek ? 0 : pct(ci+1, 5), HJ.peek ? "" : (ci+1) + " / 5");
+  const last = ci === 4;
+  body.innerHTML = '<div class="stcard nhc">'
+    + '<div class="nhsetline">' + (HJ.peek ? "도감에서 본 카드" : s.no + "세트 · 카드 " + (ci+1)) + '</div>'
+    + '<div class="nhchar">' + esc(card.ch) + '</div>'
+    + '<div class="nhhun">' + esc(nhHun(card)) + '</div>'
+    + '<div class="nhwords">' + (card.words || []).map(function(w){ return '<span class="nhword">' + esc(w) + '</span>'; }).join("") + '</div>'
+    + '<div class="nhtip">💡 ' + esc(card.tip) + '</div>'
+    + '<button class="nhsay" data-act="nhSay" data-ch="' + esc(card.ch) + '">🔊 소리 듣기</button>'
+    + '<div class="nhnav">'
+    +   (ci > 0 ? '<button class="nhnav-b" data-act="nhPrev">⬅️ 이전</button>' : '')
+    +   (HJ.peek ? '<button class="nhnav-b go" data-act="nhHome">◀ 도감으로</button>'
+              : (last ? '<button class="nhnav-b go" data-act="nhQuizStart">🎯 방금 본 5자 퀴즈 풀기</button>'
+                      : '<button class="nhnav-b go" data-act="nhNext">다음 카드 ➡️</button>'))
+    + '</div>'
+    + '</div>';
+  tools.innerHTML = '<button class="sttool" data-act="nhHome">◀ 새 한자</button>';
+}
+
+/* ── 2단계 · 🎯 5자 4지선다 퀴즈 (세트 · 다시 볼 한자) ── */
+function nhStartQuiz(kind){
+  if(kind === "wrong"){
+    const list = nhWrongList();
+    if(!list.length){ toast("다시 볼 한자가 없어!"); return; }
+    NHQ.items = list.map(function(x){ return x.ch; });
+    NHQ.kind = "wrong"; NHQ.set = 0;
+  }else{
+    const s = NEW_HANJA_SETS[HJ.set-1] || NEW_HANJA_SETS[0];
+    NHQ.items = s.cards.map(function(x){ return x.ch; });
+    NHQ.kind = "set"; NHQ.set = s.no;
+  }
+  NHQ.i = 0; NHQ.picked = null; NHQ.opts = [];
+  HJ.mode = "newquiz"; HJ.c = null; HJ.picked = null; HJ.inp = ""; HJ.peek = false;
+  renderStudy();
+}
+function nhCur(){ return nhEntry(NHQ.items[NHQ.i]); }
+function nhOptions(entry){
+  const right = nhHun(entry);
+  const opts = [right];
+  const pool = shuffle(NEW_HANJA.filter(function(x){ return x.ch !== entry.ch && nhHun(x) !== right; }));
+  pool.filter(function(x){ return x.eum === entry.eum; }).forEach(function(x){
+    if(opts.length < 4 && opts.indexOf(nhHun(x)) < 0) opts.push(nhHun(x));
+  });
+  pool.forEach(function(x){
+    if(opts.length < 4 && opts.indexOf(nhHun(x)) < 0) opts.push(nhHun(x));
+  });
+  return shuffle(opts.slice(0, 4));
+}
+function renderNewQuiz(){
+  const body = $("#stBody"), tools = $("#stTools");
+  const study = $("#study"); if(study) study.classList.remove("gate");
+  stPills("", "");
+  const cur = nhCur();
+  if(!cur){
+    const nDone = newHanjaObj();
+    const allGot = NHQ.kind === "set" && NHQ.items.every(function(ch){ return !!nDone.master[ch]; });
+    stHead(100, NHQ.items.length + " / " + NHQ.items.length);
+    const nextSet = (NHQ.kind === "set" && NHQ.set < NEW_HANJA_SETS.length) ? NHQ.set + 1 : 0;
+    body.innerHTML = '<div class="stcard"><div class="stdone"><div class="em">🎉</div>'
+      + '<h3>' + (NHQ.kind === "wrong" ? "다시 볼 한자 끝!" : (allGot ? "5자 퀴즈 통과!" : "5자 퀴즈 끝!")) + '</h3>'
+      + '<p>' + (NHQ.kind === "wrong" ? "틀렸던 한자를 다 풀었어! 도감이 더 환해졌어 🌱"
+        : (allGot ? "이제 도감에 금색 ★ 으로 남았어!"
+                  : "틀린 글자는 🔁 다시 볼 한자에 모았어! 거기서 다시 풀면 돼")) + '</p>'
+      + (nextSet ? '<button class="btn primary wide" data-act="nhSet" data-set="' + nextSet + '">➡️ ' + nextSet + '세트 시작</button>' : '')
+      + '<button class="btn ghost wide" data-act="nhHome"' + (nextSet ? ' style="margin-top:8px"' : '') + '>◀ 새 한자</button>'
+      + '</div></div>';
+    tools.innerHTML = "";
+    return;
+  }
+  if(!NHQ.opts.length) NHQ.opts = nhOptions(cur);
+  stHead(pct(NHQ.i, NHQ.items.length), (NHQ.i+1) + " / " + NHQ.items.length);
+  const right = nhHun(cur);
+  const opts = NHQ.opts.map(function(o){
+    let cls = "";
+    if(NHQ.picked) cls = (o === right) ? " correct" : (o === NHQ.picked.opt ? " wrong" : "");
+    return '<button class="qopt2' + cls + '" data-act="nhAnswer" data-o="' + esc(o) + '"' + (NHQ.picked ? " disabled" : "") + '>' + esc(o) + '</button>';
+  }).join("");
+  body.innerHTML = '<div class="stcard hjc nhq">'
+    + '<div class="sthint">🌱 새 한자 · ' + (NHQ.kind === "wrong" ? "다시 보기" : NHQ.set + "세트") + '</div>'
+    + '<div class="hjchar2">' + esc(cur.ch) + '</div>'
+    + '<div class="hjask2">이 한자의 훈음은?</div>'
+    + '<div class="hjopt2">' + opts + '</div>'
+    + (NHQ.picked && !NHQ.picked.ok
+        ? '<div class="stfb no">아쉽다! 정답은 <b>' + esc(right) + '</b></div>'
+          + '<div class="nhtip q">💡 ' + esc(cur.tip) + '</div>'
+          + aplBtn("nh", !!(NHQ.picked && NHQ.picked.sent))
+          + '<button class="btn primary wide aplnext" data-act="nhNextWrong">➡️ 다음 문제</button>'
+        : '')
+    + '</div>';
+  tools.innerHTML = '<button class="sttool" data-act="nhHome">◀ 새 한자</button>';
+}
+function nhAnswer(opt){
+  const cur = nhCur();
+  if(!cur || NHQ.picked) return;
+  const n = newHanjaObj();
+  const right = nhHun(cur);
+  const ok = (String(opt) === right);
+  NHQ.picked = {opt:String(opt), ok:ok};
+  if(ok){
+    const first = !n.master[cur.ch];           /* 도감에 처음 들어가는 글자 = +5P (3P + 도감 보너스 2P) */
+    n.master[cur.ch] = true;
+    delete n.wrong[cur.ch];
+    S.dayOk = (S.dayOk || 0) + 1;
+    save();
+    addPoints(first ? 5 : 3, "🌱 새 한자 · " + cur.ch + " (" + right + ")" + (first ? " 도감 첫 통과" : " 복습"));
+    chime(true); burst(12, ["🌱","⭐","✨"]);
+    renderStudy(); renderHome();
+    toast(first ? "정답! +5P · 도감에 금색 ★ 으로 남았어!" : "정답! +3P 🎉");
+    const tok = ++ST.q;
+    setTimeout(function(){
+      if(ST.q !== tok) return;
+      NHQ.i++; NHQ.picked = null; NHQ.opts = [];
+      renderStudy();
+    }, 950);
+  }else{
+    n.wrong[cur.ch] = true;
+    S.dayNo = (S.dayNo || 0) + 1;
+    save();
+    chime(false);
+    renderStudy(); renderHome();
+    toast("아쉽다! 정답은 " + right + " · 내 답이 맞으면 🙋!");
+  }
+}
+function nhNextWrong(){
+  NHQ.i++; NHQ.picked = null; NHQ.opts = [];
+  ST.q++;
+  renderStudy();
+}
+
 /* ══════════ 🙋 이의제기 (v3.4.5) — 오답 화면에서 엄마 💌 편지함으로 바로 보냅니다 ══════════
    · 문제 하나(한 번의 도전)당 한 번만: 누르면 버튼이 "✓ 엄마에게 보냈어!" 로 바뀌고 다시 못 눌러요.
    · S.pointRequests 에 status:"pending" 으로 들어가 save() → syncPush() 로 바로 올라가고,
@@ -2820,6 +3222,7 @@ function aplBtn(kind, sent){
 }
 function aplAlready(kind){
   if(kind === "hj-pick" || kind === "hj-write") return !!(HJ.picked && HJ.picked.sent);
+  if(kind === "nh") return !!(NHQ.picked && NHQ.picked.sent);
   if(kind === "spk") return !!SPK.aplSent;
   if(kind === "rp-pin") return !!(ST.pin && ST.pin.aplSent);
   if(kind === "rp-voice") return !!RPV.aplSent;
@@ -2827,6 +3230,7 @@ function aplAlready(kind){
 }
 function aplMarkSent(kind){
   if(kind === "hj-pick" || kind === "hj-write"){ if(HJ.picked) HJ.picked.sent = true; }
+  else if(kind === "nh"){ if(NHQ.picked) NHQ.picked.sent = true; }
   else if(kind === "spk"){ SPK.aplSent = true; }
   else if(kind === "rp-pin"){ if(ST.pin) ST.pin.aplSent = true; }
   else if(kind === "rp-voice"){ RPV.aplSent = true; }
@@ -2840,6 +3244,13 @@ function aplSend(kind){
       var mine = (kind === "hj-write") ? (HJ.inp || "") : (HJ.picked.opt || "");
       memo = "[이의제기·한자] " + cur.c + " · 내 답: \"" + aplCut(mine, 14) + "\" (기준: " + cur.h + ")";
       want = (kind === "hj-write") ? 10 : ((hp(cur.c).ok > 0) ? 1 : 3);
+      ok = true;
+    }
+  }else if(kind === "nh"){
+    var nc = nhCur();
+    if(nc && NHQ.picked && !NHQ.picked.ok){
+      memo = "[이의제기·새한자] " + nc.ch + " · 내 답: \"" + aplCut(NHQ.picked.opt || "", 14) + "\" (기준: " + nhHun(nc) + ")";
+      want = 3;
       ok = true;
     }
   }else if(kind === "spk"){
@@ -2878,14 +3289,23 @@ function renderHanja(){ if(ST.book === "hanja") renderStudy(); }
 function renderStudyHanja(){
   if(HJ.mode === "pick") return renderStudyHanjaPick();
   if(HJ.mode === "write") return renderStudyHanjaWrite();
+  if(HJ.mode === "newcard") return renderNewCard();
+  if(HJ.mode === "newquiz") return renderNewQuiz();
   return renderHanjaGate();
 }
 
-/* ── 🀄 입장 화면: 위 🎯 고르기 · 아래 ✍️ 훈음 쓰기 ── */
+/* ── 🀄 입장 화면: 위 탭(🎯 복습 / 🌱 새 한자) · 아래 🎯 고르기 · ✍️ 훈음 쓰기 ── */
+/* v3.5 — 상단 탭으로 7급 150자 복습과 준6급 새 한자 75자를 나눕니다. 탭은 #stPills(스크롤 밖)에 있어
+   도감을 내려도 계속 보입니다. */
+function hjTabsHTML(){
+  return '<button class="stpill hjtab' + (HJ.tab === "new" ? "" : " on") + '" data-act="hjTab" data-tab="rev">🎯 복습 <em>150자</em></button>'
+       + '<button class="stpill hjtab' + (HJ.tab === "new" ? " on" : "") + '" data-act="hjTab" data-tab="new">🌱 새 한자 <em>75자</em></button>';
+}
 function renderHanjaGate(){
   const st = hanjaStat(), w = hanjaWStat();
+  if(HJ.tab === "new") return renderNewHanjaHome();
   stHead(0, "");
-  stPills("", "");
+  stPills(hjTabsHTML(), "");
   const study = $("#study"); if(study) study.classList.add("gate");
   const body = $("#stBody"), tools = $("#stTools");
   body.innerHTML = '<div class="hgate">'
@@ -4319,6 +4739,39 @@ async function handleAct(act, el){
     case "hjGo": hjGo(el.dataset.mode); break;
     case "hjGate": hjGate(); break;
     case "hjwCheck": hjwCheck(); break;
+    /* 🌱 새 한자 (준6급 75자) — v3.5 */
+    case "hjTab": {
+      HJ.tab = (el.dataset.tab === "new") ? "new" : "rev";
+      HJ.mode = "gate"; HJ.c = null; HJ.picked = null; HJ.inp = ""; HJ.peek = false;
+      ST.q++;
+      renderStudy();
+      break;
+    }
+    case "nhSet": nhShowCard(parseInt(el.dataset.set, 10) || 1, 0, false); break;
+    case "nhPeek": {
+      const i = nhIdx(String(el.dataset.ch || ""));
+      if(i < 0) break;
+      nhShowCard(Math.floor(i/5) + 1, i % 5, true);
+      break;
+    }
+    case "nhNext": nhShowCard(HJ.set, (HJ.ci || 0) + 1, false); break;
+    case "nhPrev": nhShowCard(HJ.set, (HJ.ci || 0) - 1, false); break;
+    case "nhHome": {
+      HJ.mode = "gate"; HJ.tab = "new"; HJ.peek = false;
+      HJ.c = null; HJ.picked = null; HJ.inp = "";
+      ST.q++;
+      renderStudy();
+      break;
+    }
+    case "nhSay": {
+      const x = nhEntry(String(el.dataset.ch || ""));
+      if(x) speak(nhSpeakText(x), "ko-KR");
+      break;
+    }
+    case "nhQuizStart": nhStartQuiz("set"); break;
+    case "nhWrongQuiz": nhStartQuiz("wrong"); break;
+    case "nhAnswer": nhAnswer(el.dataset.o); break;
+    case "nhNextWrong": nhNextWrong(); break;
     /* 칭찬포인트 */
     /* 미션 */
     case "openMission": {
@@ -4766,7 +5219,7 @@ try{
 showView(bootView, false);
 swPaint();
 syncBoot();
-window.__questVersion = "3.4.5";
+window.__questVersion = "3.5.0";
 </script>
 </body>
 </html>

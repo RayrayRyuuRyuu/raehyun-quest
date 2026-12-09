@@ -4,8 +4,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>래현 퀘스트 · 비밀미션 &amp; 단어보스</title>
-<meta name="description" content="래현이의 단어 두 권(Pathways·Reading Planet), 비밀 미션, 한자 7급 — 모은 포인트로 오키나와!">
+<title>래현 퀘스트 · 오늘의 미션 &amp; 단어보스</title>
+<meta name="description" content="래현이의 단어 두 권(Pathways·Reading Planet), 오늘의 미션, 한자 7급 — 모은 포인트로 오키나와!">
 <meta name="theme-color" content="#4b2fd6">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -84,6 +84,20 @@ body.mom .hdr{background:rgba(247,246,251,.97)}
 
 /* ── 홈 4카드 ─────────────────────── */
 .homegrid{display:grid;grid-template-columns:1fr 1fr;gap:11px;margin-top:12px}
+/* 📋 오늘의 미션 — 홈 맨 위 큰 배너 (v3.4.2 류류님: "오늘의 미션 칸 크게해줘 ㅎㅎ 잘보이게") */
+.mbig{display:flex;align-items:center;gap:12px;width:100%;margin-top:12px;padding:16px 15px;border-radius:22px;text-align:left;color:#fff;
+  background:linear-gradient(135deg,#5b3df0,#9b46ee 55%,#ff5aa7);box-shadow:0 10px 22px rgba(90,50,180,.28);position:relative;overflow:hidden}
+.mbig:active{transform:scale(.99)}
+.mbig-ico{font-size:34px;line-height:1;flex:0 0 auto;filter:drop-shadow(0 2px 4px rgba(0,0,0,.22))}
+.mbig-txt{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:4px}
+.mbig-ttl{font-size:19px;font-weight:900;letter-spacing:-.5px;line-height:1.15}
+.mbig-sub{font-size:12px;font-weight:800;opacity:.96;line-height:1.32;word-break:keep-all}
+.mbig-r{flex:0 0 auto;display:flex;flex-direction:column;align-items:flex-end;gap:6px}
+.mbig-cnt{font-size:15px;font-weight:900;letter-spacing:-.3px;white-space:nowrap;background:rgba(255,255,255,.22);border-radius:99px;padding:6px 11px}
+.mbig-cnt b{font-variant-numeric:tabular-nums}
+.mbig-chip{font-size:11px;font-weight:900;white-space:nowrap;background:rgba(255,255,255,.94);color:#5b2ec9;border-radius:99px;padding:4px 9px}
+.mbig-chip.done{background:#ffe36a;color:#7a4a00}
+.mbig-chip.wait{background:#fff0d6;color:#a35b00}
 .hcard{position:relative;text-align:left;border-radius:22px;padding:16px 14px 14px;color:#fff;overflow:hidden;display:flex;flex-direction:column;min-height:190px;transition:transform .12s;box-shadow:0 10px 22px rgba(60,40,140,.20)}
 /* 💌 NEW 배지 — 엄마 답장이 왔을 때 (v3.1.3) */
 .hc-new{position:absolute;top:8px;right:8px;z-index:2;background:linear-gradient(135deg,#ff2d66,#ff6b3d);color:#fff;font-size:11.5px;font-weight:900;letter-spacing:.6px;padding:5px 10px;border-radius:99px;box-shadow:0 0 0 3px #fff, 0 4px 12px rgba(255,45,102,.45);animation:newpulse 1.1s ease-in-out infinite}
@@ -522,6 +536,12 @@ main{padding:10px 12px 0}
 .overlay.study.hanja .stpill.on{color:#7a4a08}
 .st-body{flex:1 1 auto;min-height:0;display:flex;flex-direction:column;justify-content:center;padding:4px 0}
 .st-tools{display:flex;justify-content:center;align-items:center;gap:18px;padding:8px 0 2px;flex-wrap:wrap}
+/* ⏭️ 패스 · 🔀 순서 섞기 — 한 줄 2열로 큼지막하게 (v3.4.2) */
+.st-tools.big2{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:6px 2px 4px;align-items:stretch}
+.st-tools.big2 .sttool{color:#fff;font-size:15.5px;font-weight:900;letter-spacing:-.2px;padding:15px 6px;white-space:nowrap;
+  border-radius:16px;background:rgba(255,255,255,.16);border:1.5px solid rgba(255,255,255,.34);
+  box-shadow:0 6px 16px rgba(20,10,60,.18)}
+.st-tools.big2 .sttool:active{transform:scale(.98);opacity:.85}
 /* ⏱️ 말하기 스탑워치 (v3.3) */
 .swbar{display:flex;justify-content:center;align-items:center;min-height:30px}
 .swpill{display:inline-flex;align-items:center;gap:6px;border-radius:99px;padding:4px 6px 4px 12px;
@@ -574,6 +594,8 @@ main{padding:10px 12px 0}
 .ptsbadge b{font-variant-numeric:tabular-nums;color:#e0197a;font-size:14px}
 .stdef{margin-top:10px;padding:11px 12px;border-radius:14px;background:#f7f5ff;border:1.5px dashed #ddd5fb;font-size:14.5px;font-weight:800;color:#3a3560;line-height:1.35;word-break:keep-all;text-align:center}
 .stex{margin-top:6px;font-size:12.5px;color:#6f6a90;font-style:italic;font-weight:700}
+.stpassnote{margin-top:12px;padding:10px 12px;border-radius:12px;background:#fff8e6;border:1.5px solid #ffe3a3;color:#8a5a00;font-size:13.5px;font-weight:900;text-align:center;line-height:1.4;word-break:keep-all}
+.stpassgo{width:100%;margin-top:9px}
 .stfb{margin-top:12px;padding:10px 12px;border-radius:12px;font-size:13.5px;font-weight:900;text-align:center;animation:pop .2s ease}
 .stfb.ok{background:#e8fff6;color:#0b7d5c}
 .stfb.no{background:#fff0f3;color:#c0335a}
@@ -585,6 +607,7 @@ main{padding:10px 12px 0}
 .rpquiz-hint{font-size:13.5px;font-weight:900;color:#8f88b0;text-align:center;letter-spacing:.3px;margin:2px 0 26px}
 .rpdef{font-size:24px;font-weight:900;color:#1b2330;text-align:center;line-height:1.25;letter-spacing:-.3px;word-break:keep-all}
 .rpbtns{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:26px}
+.rpbtns.solo{grid-template-columns:1fr}
 .rpbtn{padding:15px 6px;border-radius:14px;background:#e8fff6;border:1.5px solid #b6ecd9;color:#0b7d5c;font-size:14px;font-weight:900}
 .rpbtn:active{transform:scale(.98)}
 .rpwrite{width:100%;margin-top:12px;padding:17px 10px;border-radius:14px;border:2px solid #12b981;background:#fff;color:#0b3a2c;font-size:23px;font-weight:900;text-align:center;letter-spacing:.4px}
@@ -667,7 +690,7 @@ main{padding:10px 12px 0}
 .wlrow .s{flex:0 0 auto;font-size:12px}
 .wlrow.done{background:#f0fff9}
 .wlrow.done .w{color:#0b7d5c}
-@media (max-width:360px){.hchar{font-size:74px}.qopt{font-size:16px;padding:13px 10px}.g-num{font-size:24px}.speakword{font-size:31px}.hc-title{font-size:15.5px}.hc-sub{font-size:10.5px}}
+@media (max-width:360px){.hchar{font-size:74px}.qopt{font-size:16px;padding:13px 10px}.g-num{font-size:24px}.speakword{font-size:31px}.hc-title{font-size:15.5px}.hc-sub{font-size:10.5px}.mbig{padding:14px 12px;gap:9px}.mbig-ico{font-size:29px}.mbig-ttl{font-size:17px}.mbig-sub{font-size:11px}.mbig-cnt{font-size:14px;padding:5px 9px}.mbig-chip{font-size:10.5px;padding:3px 8px}}
 </style>
 </head>
 <body>
@@ -697,6 +720,18 @@ main{padding:10px 12px 0}
         <div class="g-bot"><span id="gPct">0%</span><span id="gLeft">남은 300P</span><button class="ghist" id="btnHist">📜 내역</button></div>
         <button class="redeem" id="btnRedeem" hidden>🎁 건담 교환하기 <b>-300P</b></button>
       </div>
+
+      <button class="mbig" id="btnMissionHome">
+        <span class="mbig-ico" aria-hidden="true">📋</span>
+        <span class="mbig-txt">
+          <span class="mbig-ttl">오늘의 미션</span>
+          <span class="mbig-sub" id="msSub">엄마가 숙제장에 넣어 주면 여기에 떠요</span>
+        </span>
+        <span class="mbig-r">
+          <span class="mbig-cnt"><b id="msMini">0 / 0</b></span>
+          <span class="mbig-chip" id="msChip">아직 없어</span>
+        </span>
+      </button>
 
       <div class="homegrid">
         <button class="hcard path" data-act="go" data-view="path">
@@ -730,10 +765,6 @@ main{padding:10px 12px 0}
         </button>
       </div>
 
-      <div class="hsub one">
-        <button class="sbtn" id="btnMissionHome">🕵️ 비밀미션 <b id="msMini">0 / 0</b></button>
-      </div>
-
       <button class="noticebox" id="rpNotice" hidden>
         <span class="nb-i">📗</span>
         <span><b>화목 Reading Planet 단어장이 비어 있어요</b>엄마가 다이어리의 👾 퀘스트에서 넣으면 바로 열려요 (예시로 먼저 체험해도 좋아!)</span>
@@ -741,9 +772,9 @@ main{padding:10px 12px 0}
 
     </section>
 
-    <!-- ══ 비밀미션 ══ -->
+    <!-- ══ 📋 오늘의 미션 (오늘 숙제장 · 최대 10개) ══ -->
     <section id="pane-missions" class="pane" hidden>
-      <div class="pane-head"><h2>✉️ 비밀 미션</h2><span class="pane-sub" id="missionCount"></span></div>
+      <div class="pane-head"><h2>📋 오늘의 미션</h2><span class="pane-sub" id="missionCount"></span></div>
       <div class="cards" id="missionList"></div>
     </section>
 
@@ -838,7 +869,7 @@ main{padding:10px 12px 0}
 <script>
 "use strict";
 /* ══════════════════════════════════════════════
-   래현 퀘스트 v2 — 단어 두 권(Pathways · Reading Planet) · 비밀미션 · 칭찬포인트 · 한자
+   래현 퀘스트 v2 — 단어 두 권(Pathways · Reading Planet) · 오늘의 미션 · 칭찬포인트 · 한자
    데이터는 이 기기(localStorage + IndexedDB)에만 저장됩니다.
    ══════════════════════════════════════════════ */
 
@@ -1240,8 +1271,13 @@ function mergeMissionPending(list){
   return (list || []).map(function(m){
     if(!m) return m;
     var pa = m.pendingAt ? String(m.pendingAt).slice(0,10) : "";
+    if(!pa){                                  /* 서버가 비우면(엄마가 ↩️ 다시 하기) 바로 풀립니다 */
+      m.pendingAt = null; m.pendingTs = null;
+      return m;
+    }
     var cl = m.clearedAt ? String(m.clearedAt).slice(0,10) : "";
-    if(pa && cl && cl >= pa) m.pendingAt = null;
+    if(cl && cl >= pa){ m.pendingAt = null; m.pendingTs = null; }
+    /* pendingTs · rejectedAt 은 서버(다이어리) 값 그대로 둡니다 */
     return m;
   });
 }
@@ -1391,7 +1427,7 @@ function rqReqCard(r){
     + '</div>';
 }
 function rqHistRow(h){
-  var nw = isMomGive(h) && isMomNew(h), d = Number(h.delta) || 0, ms = Date.parse(h.at);
+  var nw = isMomGive(h) && !isApproveGive(h) && isMomNew(h), d = Number(h.delta) || 0, ms = Date.parse(h.at);
   return '<div class="histrow' + (nw ? " isnew" : "") + '">'
     + '<b class="' + (d > 0 ? "plus" : "minus") + '">' + (d > 0 ? "+" : "−") + fmtP(Math.abs(d)) + 'P</b>'
     + '<span class="lb">' + esc(h.label) + (nw ? ' <span class="rqnewb">NEW</span>' : '') + '</span>'
@@ -1401,22 +1437,21 @@ function rqListHTML(reqs, moms){
   var tab = rqTab();
   if(tab === "hist"){
     var hist = (Array.isArray(S.history) ? S.history : []).slice()
-      .sort(function(a,b){ return String(b.at||"").localeCompare(String(a.at||"")); }).slice(0,200);
+      .sort(function(a,b){ return String(b.at||"").localeCompare(String(a.at||"")); });   /* v3.4.2: 끝까지 다 보이게 */
     if(!hist.length) return '<div class="empty" style="padding:16px">아직 포인트 내역이 없어요.<br>미션을 클리어해 보세요!</div>';
     return '<div class="rqhist">' + hist.map(rqHistRow).join("") + '</div>';
   }
   if(tab === "mom"){
     if(!moms.length) return '<div class="empty" style="padding:16px">엄마가 준 포인트가 아직 없어요.<br>엄마가 칭찬하면 여기에 하나씩 쌓여요! 🌟</div>';
-    return moms.slice(0,60).map(rqMomCard).join("");
+    return moms.map(rqMomCard).join("");
   }
   if(tab === "req"){
     if(!reqs.length) return '<div class="empty" style="padding:16px">아직 보낸 신청이 없어요.<br>오늘 잘한 일을 적어서 보내 봐! 💌</div>';
-    return reqs.slice(0,30).map(rqReqCard).join("");
+    return reqs.map(rqReqCard).join("");
   }
   var all = moms.map(function(h){ return {at:h.at, kind:"mom", h:h}; })
     .concat(reqs.map(function(r){ return {at:r.at, kind:"req", r:r}; }));
   all.sort(function(a,b){ return String(b.at||"").localeCompare(String(a.at||"")); });
-  all = all.slice(0, 80);
   if(!all.length) return '<div class="empty" style="padding:16px">엄마가 보낸 포인트도, 내가 보낸 신청도 아직 없어요.<br>오늘 잘한 일을 적어서 보내 봐! 💌</div>';
   return all.map(function(x){ return x.kind === "mom" ? rqMomCard(x.h) : rqReqCard(x.r); }).join("");
 }
@@ -1468,23 +1503,26 @@ function renderRequestPane(){
 function rqMomConfirm(hid){
   var hit = momGiveLogs().filter(function(h){ return momId(h) === String(hid || ""); });
   if(!hit.length) return;
+  var gain = hit.filter(function(h){ return Number(h.delta) > 0; })
+    .reduce(function(a,h){ return a + Math.round(Number(h.delta)); }, 0);
   momMarkSeen(hit);
-  burst(10, ["💖","🌟"]); toast("💖 확인! 엄마 마음 잘 받았어");
-  renderRequestPane(); renderHome();
+  rqConfirmFx(gain);
 }
 function rqReqConfirm(id){
   var r = (S.pointRequests || []).filter(function(x){ return String(x.id) === String(id) })[0];
   if(!r) return;
-  rqMarkReqSeen(r); toast("💬 엄마 답장 확인!");
-  renderRequestPane(); renderHome();
+  var gain = (r.status === "ok" && isReqNew(r)) ? Math.max(0, Math.round(Number(r.award) || 0)) : 0;
+  rqMarkReqSeen(r);
+  rqConfirmFx(gain);
 }
 function rqAllConfirm(){
+  var gain = pendingPts();                       /* 읽음 처리 전에 보류 중이던 포인트를 먼저 구합니다 */
   momMarkSeen(momGiveLogs());
   var m = rqSeenMap();
   (S.pointRequests || []).forEach(function(r){ var k = rqReplyKey(r); if(k) m[rqSeenId(r)] = k; });
   rqSaveSeenMap(m);
-  burst(16, ["💖","🌟","✨"]); toast("💖 새 소식 다 확인했어!");
-  renderRequestPane(); renderHome();
+  burst(gain > 0 ? 18 : 16, ["💖","🌟","✨","🎉"]);
+  rqConfirmFx(gain);
 }
 /* ↩️ 초기화 — 쓴 글과 신청 포인트를 0P(그냥 보내기)로 되돌립니다 */
 function rqReset(){
@@ -1621,7 +1659,8 @@ function renderGauge(){
   if(pbs) pbs.textContent = "음성인식 · 통과하면 +" + wp + "P";
   if(rbs) rbs.textContent = "쓰면 +" + rpPts() + "P · 말하면 +" + RP_SAY_PTS + "P";
   const t = Math.max(1, Number(S.goal.target)||300);
-  const p = Math.max(0, Math.min(S.points, t));
+  const sp = shownPoints();                     /* 💖 확인 전 포인트는 보류 — 보이는 포인트 */
+  const p = Math.max(0, Math.min(sp, t));
   const p2 = Math.min(100, Math.round(p / t * 1000) / 10);
   const gtitle = S.goal.title || "🏝️ 오키나와 포인트";
   $("#gTitle").textContent = gtitle;
@@ -1629,9 +1668,9 @@ function renderGauge(){
   $("#gPrice").textContent = "목표 " + fmtP(t) + "P 모으는 중";
   $("#gFill").style.width = p2 + "%";
   $("#gPct").textContent = p2 + "%";
-  const left = Math.max(0, t - S.points);
+  const left = Math.max(0, t - sp);
   $("#gLeft").textContent = left>0 ? "남은 " + fmtP(left) + "P" : "목표 달성! 🎉";
-  countTo($("#gPts"), S.points);
+  countTo($("#gPts"), sp);
   const gn = $("#gNote");
   if(gn){
     const note = String(S.momNote || "").trim();
@@ -1640,13 +1679,13 @@ function renderGauge(){
   }
   updatePtsBadge();      /* 💎 화면 우측 상단에 늘 보이는 포인트 (v3.3) */
   const rb = $("#btnRedeem");
-  if(S.points >= t){ rb.hidden = false; rb.innerHTML = "🎁 " + esc(S.goal.title||"오키나와 포인트") + " 교환하기 <b>-"+fmtP(t)+"P</b>"; }
+  if(sp >= t){ rb.hidden = false; rb.innerHTML = "🎁 " + esc(S.goal.title||"오키나와 포인트") + " 교환하기 <b>-"+fmtP(t)+"P</b>"; }
   else rb.hidden = true;
 }
 let countRaf = null;
 function updatePtsBadge(){
   const n = $("#ptsBadgeN");
-  if(n) n.textContent = fmtP(S.points);
+  if(n) n.textContent = fmtP(shownPoints());
 }
 function countTo(el, to){
   if(!el) return;
@@ -1748,9 +1787,21 @@ function renderHome(){
   $("#rpBar").style.width = rp.length ? pct(rpDone, rp.length) + "%" : "0%";
 
   const today = todayStr();
-  const mDone = S.missions.filter(m=>m.clearedAt === today).length;
+  const mAll = missionList();
+  const mDone = mAll.filter(m=>m.clearedAt === today).length;
+  const mWait = mAll.filter(m=>m.pendingAt === today && m.clearedAt !== today).length;
   const msMini = $("#msMini");
-  if(msMini) msMini.textContent = mDone + " / " + S.missions.length;
+  if(msMini) msMini.textContent = mDone + " / " + mAll.length;
+  const msSub = $("#msSub");
+  if(msSub) msSub.textContent = !mAll.length ? "엄마가 숙제장에 넣어 주면 여기에 떠요"
+    : (mDone >= mAll.length ? "오늘 숙제 " + mAll.length + "개 다 했어! 🎉"
+    : "오늘 숙제 " + mAll.length + "개 · 남은 " + Math.max(0, mAll.length - mDone) + "개");
+  const msChip = $("#msChip");
+  if(msChip){
+    const allDone = mAll.length > 0 && mDone >= mAll.length;
+    msChip.className = "mbig-chip" + (allDone ? " done" : (mWait ? " wait" : ""));
+    msChip.textContent = !mAll.length ? "아직 없어" : (allDone ? "🎉 다 했어!" : (mWait ? "⏳ 확인 중 " + mWait : "지금 하자!"));
+  }
 
   const hs = hanjaStat();
   const hnP = $("#hnProg"), hnB = $("#hnBar");
@@ -1788,18 +1839,25 @@ function renderHome(){
 const PR_SEEN = "rq_praise_seen";       /* v3.3까지 쓰던 마지막 확인 시각(처음 한 번 이어받기용) */
 const MOM_SEEN = "rq_mom_seen";         /* 확인한 엄마 포인트 항목 id 목록 */
 var MOM_SEEN_CACHE = null;
+/* ✉️/📋 미션 승인 내역 접두어 — v3.4까지 '✉️ 비밀미션', v3.4.2부터 '📋 오늘의 미션'도 알아본다 */
+const MISSION_LB = /^(?:✉️|📋)\s*(?:비밀\s*미션|오늘의\s*미션)/;
 function isMomGive(h){
   if(!h) return false;
   const lb = String(h.label || "");
   return /^🌟\s*엄마\s*칭찬/.test(lb) || /^➖\s*엄마\s*차감/.test(lb)
-      || /^💌\s*포인트\s*신청\s*승인/.test(lb) || /^✉️\s*비밀미션/.test(lb);
+      || /^💌\s*포인트\s*신청\s*승인/.test(lb) || MISSION_LB.test(lb);
+}
+/* 💌 포인트 신청 승인은 아이 신청 카드(✅ +NP · 엄마 답장)에 이미 보입니다 —
+   같은 건이 「엄마가 준 포인트」 카드로 두 장 보이던 것을 막습니다 (v3.4.2 류류님) */
+function isApproveGive(h){
+  return /^💌\s*포인트\s*신청\s*승인/.test(String((h && h.label) || ""));
 }
 /* 엄마가 준 포인트의 종류 — 칭찬 · 차감 · 신청 승인 · 미션 승인 */
 function momKind(h){
   const lb = String((h && h.label) || "");
   if(/^🌟\s*엄마\s*칭찬/.test(lb)) return "praise";
   if(/^➖\s*엄마\s*차감/.test(lb)) return "minus";
-  if(/^✉️\s*비밀미션/.test(lb)) return "mission";
+  if(MISSION_LB.test(lb)) return "mission";
   if(/^💌\s*포인트\s*신청\s*승인/.test(lb)) return /✉️/.test(lb) ? "mission" : "approve";
   return "";
 }
@@ -1810,13 +1868,14 @@ function momKindLabel(h){
 }
 function momId(h){ return String((h && h.id) || (((h && h.at) || "") + "|" + ((h && h.label) || ""))); }
 function momGiveLogs(){
-  return (Array.isArray(S.history) ? S.history : []).filter(isMomGive)
-    .slice().sort(function(a,b){ return String(b.at||"").localeCompare(String(a.at||"")); });
+  return (Array.isArray(S.history) ? S.history : [])
+    .filter(function(h){ return isMomGive(h) && !isApproveGive(h); })   /* 신청 승인은 신청 카드 한 곳에서만 */
+    .sort(function(a,b){ return String(b.at||"").localeCompare(String(a.at||"")); });
 }
 function momGiveWhy(h){
   return String((h && h.label) || "").replace(/^🌟\s*엄마\s*칭찬\s*/, "").replace(/^➖\s*엄마\s*차감\s*/, "")
-    .replace(/^💌\s*포인트\s*신청\s*승인\s*/, "").replace(/^✉️\s*비밀미션\s*/, "")
-    .replace(/^·\s*/, "").replace(/^지난\s*신청\s*/, "").replace(/^·\s*/, "").trim();
+    .replace(/^💌\s*포인트\s*신청\s*승인\s*/, "").replace(MISSION_LB, "")
+    .replace(/^\s*·\s*/, "").replace(/^지난\s*신청\s*/, "").replace(/^·\s*/, "").trim();
 }
 function momSeenIds(){
   if(MOM_SEEN_CACHE) return MOM_SEEN_CACHE;
@@ -1840,6 +1899,35 @@ function momSaveSeenIds(ids){
 }
 function isMomNew(h){ return momSeenIds().indexOf(momId(h)) < 0; }
 function momNewLogs(){ return momGiveLogs().filter(isMomNew); }
+/* 💖 확인 전까지는 표시 포인트를 올리지 않는다 (v3.4.2 류류님: "래현이가 포인트 답장을 확인해야 포인트 추가가 되는걸로")
+   · 신청 승인 답장은 pointRequests에서 한 번만(award), 승인 내역(history의 💌 포인트 신청 승인)은
+     momGiveLogs()가 이미 빼므로 두 번 세지 않는다.
+   · ➖ 엄마 차감은 보류하지 않는다(음수는 그대로). */
+function pendingPts(){
+  var sum = 0;
+  var reqs = Array.isArray(S.pointRequests) ? S.pointRequests : [];
+  reqs.forEach(function(r){
+    if(r.status === "ok" && isReqNew(r)) sum += Math.max(0, Math.round(Number(r.award) || 0));
+  });
+  momGiveLogs().forEach(function(h){
+    if(isMomNew(h) && Number(h.delta) > 0) sum += Math.round(Number(h.delta));
+  });
+  return Math.max(0, sum);
+}
+/* 아이 화면에 보이는 현재 포인트 — 확인 전 엄마 지급분을 빼고 */
+function shownPoints(){ return Math.max(0, Math.round(Number(S.points) || 0) - pendingPts()); }
+/* 💖 확인 순간: 화면 포인트가 확 올라가며 축하 */
+function rqConfirmFx(gain){
+  renderRequestPane(); renderHome(); renderGauge();
+  if(gain > 0){
+    burst(18, ["💖","🌟","🎉","✨"]); chime(true);
+    flyPoints(gain, {x: innerWidth/2, y: innerHeight*0.35});
+    toast("💖 확인 완료! +" + fmtP(gain) + "P 들어왔어! 🎉");
+  }else{
+    burst(10, ["💖","🌟"]);
+    toast("💖 확인! 엄마 마음 잘 받았어");
+  }
+}
 function momMarkSeen(list){
   var ids = momSeenIds().slice();
   (list || []).forEach(function(h){ var id = momId(h); if(ids.indexOf(id) < 0) ids.push(id); });
@@ -1851,40 +1939,44 @@ function updateHeaderSub(){
   const t = todayStr();
   if(VIEW !== "home"){ return; }
   const cleared = S.missions.filter(m=>m.clearedAt===t).length;
-  $("#brandsub").textContent = S.points >= (S.goal.target||300) ? "목표 달성! 🎉"
-    : (!S.missions.length ? "미션은 엄마가 넣어 줘요"
+  $("#brandsub").textContent = shownPoints() >= (S.goal.target||300) ? "목표 달성! 🎉"
+    : (!S.missions.length ? "오늘의 미션은 엄마가 넣어 줘요"
     : (cleared ? "오늘 " + cleared + "개 클리어!" : "오늘도 미션 클리어!"));
 }
 
-/* ── 미션 ───────────────────────────── */
+/* ── 미션 ─────────────────────────────── */
+/* 📋 오늘의 미션 (2026-12-09 류류님: "미션을 오늘 숙제장으로 하게 '오늘의미션'으로 … 최대 10개") */
+const MISSION_MAX = 10;
+function missionList(){ return (Array.isArray(S.missions) ? S.missions : []).slice(0, MISSION_MAX); }
 function renderMissions(){
   const today = todayStr();
   const list = $("#missionList");
-  if(!S.missions.length){
-    list.innerHTML = '<div class="empty">아직 미션이 없어요.<br>엄마가 다이어리에서 추가하면 여기 나타나요!</div>';
+  const mis = missionList();                      /* 오늘 숙제장 — 최대 10개 (v3.4.2) */
+  if(!mis.length){
+    list.innerHTML = '<div class="empty">오늘의 미션이 아직 없어요.<br>엄마가 다이어리에서 숙제장처럼 넣어 주면 여기에 떠요!</div>';
   }else{
-    list.innerHTML = S.missions.map((m, i) => {
+    list.innerHTML = mis.map((m, i) => {
       const cleared = m.clearedAt === today;
       const pending = !cleared && m.pendingAt === today;      /* ⏳ 엄마 확인 기다리는 중 */
       const open = !cleared && !pending && m.openAt === today;
       if(cleared){
         return '<div class="mcard done">'
           + '<div class="stamp">✅</div>'
-          + '<div class="mnum">지령 ' + (i+1) + '</div>'
+          + '<div class="mnum">미션 ' + (i+1) + '</div>'
           + '<div class="mtitle">' + esc(m.title) + '</div>'
           + '<div class="mdone">오늘 클리어! +' + m.pts + 'P</div>'
           + '</div>';
       }
       if(pending){
         return '<div class="mcard wait">'
-          + '<div class="mtop"><span class="mchip wait">⏳ 엄마 확인 중</span><span class="mnum">지령 ' + (i+1) + '</span></div>'
+          + '<div class="mtop"><span class="mchip wait">⏳ 엄마 확인 중</span><span class="mnum">미션 ' + (i+1) + '</span></div>'
           + '<div class="mtitle">' + esc(m.title) + '</div>'
           + '<div class="mdone">엄마가 확인하면 +' + m.pts + 'P가 들어와!</div>'
           + '</div>';
       }
       if(open){
         return '<div class="mcard open">'
-          + '<div class="mtop"><span class="mchip">+' + m.pts + 'P</span><span class="mnum">지령 ' + (i+1) + '</span></div>'
+          + '<div class="mtop"><span class="mchip">+' + m.pts + 'P</span><span class="mnum">미션 ' + (i+1) + '</span></div>'
           + '<div class="mtitle">' + esc(m.title) + '</div>'
           + '<div class="mbtns">'
           +   '<button class="btn primary" data-act="clearMission" data-id="' + m.id + '">✅ 미션 클리어! <b>+' + m.pts + 'P</b></button>'
@@ -1895,15 +1987,16 @@ function renderMissions(){
         : (m.pendingAt && m.pendingAt !== today ? '<div class="msmall">⏳ 어제 보낸 확인 요청 — 엄마가 아직 안 봤어</div>' : '');
       return '<button class="mcard sealed" data-act="openMission" data-id="' + m.id + '">'
         + '<div class="seal">🔒</div>'
-        + '<div class="sealtxt"><b>' + esc(m.title) + '</b><span>터치해서 비밀 지령 열기</span>' + yday + '</div>'
+        + '<div class="sealtxt"><b>' + esc(m.title) + '</b><span>터치해서 오늘의 미션 열기</span>' + yday + '</div>'
         + '<div class="sealpts">+' + m.pts + 'P</div>'
         + '</button>';
     }).join("");
   }
-  const clearedToday = S.missions.filter(m=>m.clearedAt===today).length;
-  const waitToday = S.missions.filter(m=>m.pendingAt===today && m.clearedAt!==today).length;
-  $("#missionCount").textContent = S.missions.length
-    ? ("오늘 " + clearedToday + " / " + S.missions.length + " 클리어" + (waitToday ? " · 확인 중 " + waitToday : ""))
+  const clearedToday = mis.filter(m=>m.clearedAt===today).length;
+  const waitToday = mis.filter(m=>m.pendingAt===today && m.clearedAt!==today).length;
+  $("#missionCount").textContent = mis.length
+    ? ("오늘 " + clearedToday + " / " + mis.length + " 클리어" + (waitToday ? " · 확인 중 " + waitToday : "")
+       + (S.missions.length > MISSION_MAX ? " · " + MISSION_MAX + "개까지" : ""))
     : "미션 없음";
 }
 
@@ -1974,7 +2067,17 @@ function roundCardHTML(){
 }
 
 /* ══════════ 집중 학습 화면 (v3.1 — 홈에서 바로 문제 카드) ══════════ */
-const ST = {book:null, view:null, pin:null, q:0};
+const ST = {book:null, view:null, pin:null, q:0, curId:null};
+/* 👀 정답 보기(패스) — 정답을 본 단어는 이번 차례 포인트 없이 큐 맨 뒤로 (v3.4.2)
+   다른 단어로 넘어가거나 다른 탭으로 옮기면 정답은 다시 가립니다. */
+function stCurWord(id){
+  if(ST.curId && ST.curId !== id) revealed.delete(ST.curId);
+  ST.curId = id || null;
+}
+function stClearCurWord(){
+  if(ST.curId) revealed.delete(ST.curId);
+  ST.curId = null;
+}
 
 function openStudy(view){
   const book = view === "path" ? "pathways" : view === "rp" ? "reading_planet" : view === "hanja" ? "hanja" : null;
@@ -1982,6 +2085,7 @@ function openStudy(view){
   if(view !== "path") swStop();               /* 스탑워치는 Pathways 말하기 전용 */
   rpVoiceAbort();                     /* 다른 과목으로 옮기면 듣던 말은 끔 */
   ST.book = book; ST.view = view; ST.pin = null; ST.q++;
+  stClearCurWord();                   /* 다른 과목으로 옮기면 보던 정답은 다시 가림 */
   if(view === "hanja"){ HJ.mode = "gate"; HJ.c = null; HJ.picked = null; HJ.inp = ""; }
   const el = $("#study");
   el.className = "overlay study" + (view === "rp" ? " rp" : view === "hanja" ? " hanja" : "");
@@ -1992,10 +2096,13 @@ function closeStudy(){
   const el = $("#study");
   if(el) el.hidden = true;
   rpVoiceAbort();                     /* ✕·뒤로가기로 닫으면 듣기를 끔 */
+  stClearCurWord();                   /* 다시 들어왔을 때 정답이 열려 있지 않게 */
   ST.book = null; ST.pin = null;
   document.body.style.overflow = ($("#quiz").hidden && $("#speak").hidden && $("#typer").hidden && $("#sheet").hidden) ? "" : "hidden";
 }
 function renderStudy(){
+  const tw = $("#stTools");
+  if(tw) tw.className = "st-tools" + (ST.book === "hanja" ? "" : " big2");   /* 패스·순서 섞기 큰 2열 (v3.4.2) */
   if(ST.book === "hanja") renderStudyHanja();
   else if(ST.book === "pathways") renderStudyPath();
   else if(ST.book === "reading_planet") renderStudyRP();
@@ -2156,13 +2263,13 @@ function renderStudyPath(){
   const body = $("#stBody"), tools = $("#stTools");
   if(!words.length){
     body.innerHTML = stEmptyCard("pathways");
-    tools.innerHTML = stTool("studyList", ' data-book="pathways"', "📋 목록");
+    tools.innerHTML = "";
     return;
   }
   if(st.all || !st.total){
     body.innerHTML = stDoneCard("🎉", pathScopeShort(sc) + " 한 바퀴 완주!",
       st.total + "단어를 다 통과했어! 엄마한테 자랑해 봐 💪" + swRoundLine(sc), "pathNextRound", "🔄 " + pathScopeShort(sc) + " 다시 시작");
-    tools.innerHTML = stTool("studyList", ' data-book="pathways"', "📋 목록");
+    tools.innerHTML = "";
     return;
   }
   const q = studyQueue("pathways", sc.list, function(w){ return roundDone(w.id, sc.key); }, "path|" + sc.key);
@@ -2170,10 +2277,11 @@ function renderStudyPath(){
   if(!cur){
     body.innerHTML = stDoneCard("🎉", pathScopeShort(sc) + " 한 바퀴 완주!",
       st.total + "단어를 다 통과했어!" + swRoundLine(sc), "pathNextRound", "🔄 다시 시작");
-    tools.innerHTML = stTool("studyList", ' data-book="pathways"', "📋 목록");
+    tools.innerHTML = "";
     return;
   }
   const w = cur;
+  stCurWord(w.id);
   const isRev = revealed.has(w.id);
   body.innerHTML = '<div class="stcard">'
     + '<div class="sthint">' + esc(pathScopeShort(sc)) + ' · ' + st.round + '바퀴째</div>'
@@ -2182,17 +2290,20 @@ function renderStudyPath(){
     +   '<div class="stword">' + esc(w.w) + '</div>'
     + '</div>'
     + '<button class="stlisten" data-act="sayWord" data-id="' + w.id + '">🔊 단어</button>'
-    + '<div class="spkmodes">'
-    +   spkModeBtn(w.id, "sentence")
-    +   spkModeBtn(w.id, "first")
-    +   spkModeBtn(w.id, "none")
-    + '</div>'
+    + (isRev ? ''
+        : '<div class="spkmodes">'
+          +   spkModeBtn(w.id, "sentence")
+          +   spkModeBtn(w.id, "first")
+          +   spkModeBtn(w.id, "none")
+          + '</div>')
     + (isRev ? '<div class="stdef">' + esc(w.d || "(뜻 없음)") + (w.e ? '<div class="stex">' + esc(w.e) + '</div>' : '') + '</div>' : '')
-    + '<button class="btn ghost wide" style="margin-top:9px" data-act="reveal" data-id="' + w.id + '">' + (isRev ? "🙈 가리기" : "👀 정답 보기") + '</button>'
+    + (isRev
+        ? '<div class="stpassnote">👀 정답 확인 · 이번 단어는 패스(0P)예요</div>'
+          + '<button class="btn primary wide stpassgo" data-act="revealPass" data-id="' + w.id + '" data-book="pathways">➡️ 다음 단어로 (패스)</button>'
+        : '<button class="btn ghost wide" style="margin-top:9px" data-act="reveal" data-id="' + w.id + '">👀 정답 보기 (패스)</button>')
     + '</div>';
   tools.innerHTML = stTool("passWord", ' data-book="pathways"', "⏭️ 패스")
-    + stTool("shuffleQueue", ' data-book="pathways"', "🔀 순서 섞기")
-    + stTool("studyList", ' data-book="pathways"', "📋 목록");
+    + stTool("shuffleQueue", ' data-book="pathways"', "🔀 순서 섞기");
 }
 
 /* ── 📗 Reading Planet: 영영 뜻 → 단어 쓰기 (바퀴는 유닛별) ── */
@@ -2255,13 +2366,13 @@ function renderStudyRP(){
   const body = $("#stBody"), tools = $("#stTools");
   if(!words.length){
     body.innerHTML = stEmptyCard("reading_planet");
-    tools.innerHTML = stTool("studyList", ' data-book="reading_planet"', "📋 목록");
+    tools.innerHTML = "";
     return;
   }
   if(st.all || !st.total){
     body.innerHTML = stDoneCard("🎉", sc.label + " 한 바퀴 완주!",
       st.total + "단어를 다 썼어! 엄마한테 자랑해 봐 💪", "rpNextRound", "🔄 " + sc.label + " 다시 시작", "green");
-    tools.innerHTML = stTool("studyList", ' data-book="reading_planet"', "📋 목록");
+    tools.innerHTML = "";
     return;
   }
   const R = rpRoundFor(sc);
@@ -2274,10 +2385,11 @@ function renderStudyRP(){
   if(!cur){
     body.innerHTML = stDoneCard("🎉", sc.label + " 한 바퀴 완주!",
       st.total + "단어를 다 썼어!", "rpNextRound", "🔄 다시 시작", "green");
-    tools.innerHTML = stTool("studyList", ' data-book="reading_planet"', "📋 목록");
+    tools.innerHTML = "";
     return;
   }
   const w = cur;
+  stCurWord(w.id);
   const pin = (ST.pin && ST.pin.id === w.id) ? ST.pin : null;
   const hintShown = !!RPH[w.id];
   const isRev = revealed.has(w.id);
@@ -2291,14 +2403,19 @@ function renderStudyRP(){
     +   (left > 0 ? ' <span class="rptries">· 남은 기회 <b>' + left + '번</b></span>' : '')
     + '</div>'
     + '<div class="rpdef">' + esc(w.d || "(뜻 없음)") + '</div>'
-    + '<div class="rpbtns">'
+    + '<div class="rpbtns' + (isRev ? ' solo' : '') + '">'
     +   '<button class="rpbtn" data-act="sayDef" data-id="' + w.id + '">🔊 뜻 읽어주기</button>'
-    +   ((hintShown || isRev)
-          ? '<button class="rpbtn" data-act="reveal" data-id="' + w.id + '">' + (isRev ? "🙈 가리기" : "👀 정답 보기") + '</button>'
-          : '<button class="rpbtn" data-act="rpHint" data-id="' + w.id + '">💡 첫 글자 힌트</button>')
+    +   (isRev
+          ? ''
+          : (hintShown
+              ? '<button class="rpbtn" data-act="reveal" data-id="' + w.id + '">👀 정답 보기 (패스)</button>'
+              : '<button class="rpbtn" data-act="rpHint" data-id="' + w.id + '">💡 첫 글자 힌트</button>'))
     + '</div>'
     + (isRev ? '<div class="stdef" style="margin-top:12px">정답: <b>' + esc(w.w) + '</b></div>' : '')
-    + ((pin && pin.ok)
+    + (isRev
+        ? '<div class="stpassnote">👀 정답 확인 · 이번 단어는 패스(0P)예요</div>'
+          + '<button class="btn primary wide stpassgo" data-act="revealPass" data-id="' + w.id + '" data-book="reading_planet">➡️ 다음 단어로 (패스)</button>'
+        : (pin && pin.ok)
         ? '<div class="stanswer">' + esc(w.w) + '</div>'
         : listening
           ? rpVoicePanel()
@@ -2316,11 +2433,10 @@ function renderStudyRP(){
             : '<div class="stfb ' + (pin.ok ? "ok" : "no") + '">'
               + (pin.ok ? "정답! +" + pin.pts + "P 🎉" : "다시 해 봐! (남은 기회 " + left + "번)") + '</div>')
         : '')
-    + '<div class="rpnote">뜻을 보고 써 봐 · 맞히면 +' + (hintShown ? rpHintPts() : rpPts()) + 'P! · 말하면 +' + RP_SAY_PTS + 'P</div>'
+    + (isRev ? '' : '<div class="rpnote">뜻을 보고 써 봐 · 맞히면 +' + (hintShown ? rpHintPts() : rpPts()) + 'P! · 말하면 +' + RP_SAY_PTS + 'P</div>')
     + '</div>';
   tools.innerHTML = stTool("passWord", ' data-book="reading_planet"', "⏭️ 패스")
-    + stTool("shuffleQueue", ' data-book="reading_planet"', "🔀 순서 섞기")
-    + stTool("studyList", ' data-book="reading_planet"', "📋 목록");
+    + stTool("shuffleQueue", ' data-book="reading_planet"', "🔀 순서 섞기");
 }
 
 /* ── 📋 목록 시트 ── */
@@ -2884,6 +3000,35 @@ function stem(w){
   else if(w.length > 3 && w.endsWith("s")) w = w.slice(0,-1);
   return w;
 }
+/* 안드로이드 STT가 한 글자만 틀리는 경우를 살려 줍니다 (v3.4.2 — 100% 기준을 쓰면서 억울한 탈락 방지) */
+function near1(a, b){
+  if(!a || !b) return false;
+  if(a === b) return true;
+  const m = a.length, n = b.length;
+  if(Math.abs(m - n) > 1) return false;
+  if(m === n){                                   /* 한 글자 바꿔 씀 · 옆 글자끼리 바뀜 */
+    const d = [];
+    for(let i=0;i<m;i++){ if(a[i] !== b[i]) d.push(i); }
+    if(d.length === 1) return true;
+    if(d.length === 2 && d[1] === d[0] + 1 && a[d[0]] === b[d[1]] && a[d[1]] === b[d[0]]) return true;
+    return false;
+  }
+  const s = m < n ? a : b, L = m < n ? b : a;    /* 한 글자 빠짐/더 들어감 */
+  let i = 0, j = 0, skipped = false;
+  while(i < s.length && j < L.length){
+    if(s[i] === L[j]){ i++; j++; continue; }
+    if(skipped) return false;
+    skipped = true; j++;
+  }
+  return true;
+}
+/* STT가 자주 바꿔 듣는 동음이의어 짝 (know/no · write/right …) */
+const HOMOPHONES = [["know","no"],["write","right"],["one","won"],["see","sea"],["hear","here"],
+  ["wear","where"],["there","their"],["new","knew"],["break","brake"],["by","buy"],
+  ["four","for"],["too","two"],["weather","whether"],["would","wood"],["allowed","aloud"]];
+function isHomophone(a, b){
+  return HOMOPHONES.some(p=>(p[0]===a && p[1]===b) || (p[1]===a && p[0]===b));
+}
 function keywords(def){
   return String(def||"").toLowerCase().replace(/[^a-z\s']/g," ").split(/\s+/)
     .filter(w=>w && w.length>2 && !STOP.has(w))
@@ -2900,14 +3045,18 @@ function gradeSpeech(heard, def){
     if(!hit){
       hit = heardTokens.some(t=>{
         const ts = stem(t);
-        if(!ts || ts.length < 3) return false;
-        return ts.length >= 4 && ks.length >= 4 && (ts.includes(ks) || ks.includes(ts));
+        if(!ts) return false;
+        if(isHomophone(ts, ks)) return true;                       /* know ↔ no · write ↔ right … */
+        if(ts.length < 3) return false;
+        if(ts.length >= 4 && ks.length >= 4 && (ts.includes(ks) || ks.includes(ts))) return true;
+        if(ks.length >= 5 && ts.length >= 5 && near1(ts, ks)) return true;   /* 5글자 이상은 한 글자 차이까지 */
+        return false;
       });
     }
     return {k:k, ok:hit};
   });
   const hits = matched.filter(m=>m.ok).map(m=>m.k);
-  const need = Math.max(1, Math.ceil(uniq.length * 0.6));
+  const need = uniq.length;                 /* v3.4.2 — 핵심 단어 100% (류류님: "100% 맞아야 ok") */
   return { ok: uniq.length ? hits.length >= need : true, hits, matched, kws:uniq, need };
 }
 
@@ -2958,6 +3107,7 @@ function openSpeak(wordId, auto, mode){   /* auto=true — 🎤 카드에서 누
     else toast("먼저 단어를 넣어 주세요");
     return;
   }
+  if(revealed.has(w.id)){ toast("정답을 봤어! 이번 단어는 패스(0P)야"); return; }   /* 👀 정답 보기(패스) */
   SPK.word = w; SPK.phase = "ready"; SPK.hinted = false; SPK.roundKey = key;
   SPK.tries = 0;
   SPK.heard = ""; SPK.interim = ""; SPK.finalText = ""; SPK.blob = null; SPK.award = 0; SPK.srError = ""; SPK.grade = null;
@@ -3236,6 +3386,13 @@ function finishSpeak(){
 }
 function passSpeak(){
   const w = SPK.word;
+  if(!w) return;
+  if(revealed.has(w.id)){                     /* 정답을 본 단어는 포인트 없이 넘깁니다 (v3.4.2) */
+    closeSpeak();
+    if(VIEW === "path") renderWordPane("pathways");
+    toast("정답을 봤어! 이번 단어는 패스(0P)야");
+    return;
+  }
   const first = !w.spokeAt;
   const M = spkMode();
   const base = M.pts;                                /* 📖 3P · 💡 10P · 🎤 15P */
@@ -3339,6 +3496,7 @@ function rpVoiceSilence(ms){
 function rpVoiceStart(id){
   const w = S.words.find(function(x){ return x.id === id; });
   if(!w) return;
+  if(revealed.has(id)){ toast("정답을 봤어! 이번 단어는 패스(0P)야"); return; }
   rpVoiceAbort();
   RPV.id = id; RPV.phase = "rec"; RPV.startAt = Date.now();
   RPV.heard = ""; RPV.interim = ""; RPV.finalText = ""; RPV.alts = []; RPV.error = ""; RPV.restarts = 0;
@@ -3450,6 +3608,7 @@ function rpVoiceFinish(){
 function rpVoicePass(){
   const w = rpVoiceWord();
   if(!w){ rpVoiceReset(); renderStudy(); return; }
+  if(revealed.has(w.id)){ rpVoiceReset(); renderStudy(); return; }   /* 정답 본 단어는 0P */
   const now = new Date().toISOString();
   const first = !w.rpSpokeAt;
   w.rpSpokeAt = w.rpSpokeAt || now;
@@ -3479,6 +3638,7 @@ function hintMask(w){
 function rpCheck(id){
   const w = S.words.find(x=>x.id === id);
   if(!w) return;
+  if(revealed.has(id)){ toast("정답을 봤어! 이번 단어는 패스(0P)야"); return; }
   if(RPV.phase === "rec") rpVoiceAbort();        /* 쓰기로 바꾸면 듣기는 끕니다 */
   const inp = $("#rpin-" + id);
   const raw = inp ? inp.value : "";
@@ -3771,7 +3931,7 @@ function openHistory(){
       + '<span class="lb">' + esc(h.label) + '</span><span class="when">' + when + '</span></div>';
   }).join("") : '<div class="empty">아직 내역이 없어요. 미션을 클리어해 보세요!</div>';
   openSheet("📜 포인트 내역", `
-    <div class="momnote">지금 <b>${fmtP(S.points)}P</b> · 모은 <b class="plus">${fmtP(earned)}P</b> · 쓴 <b class="minus">${fmtP(Math.abs(spent))}P</b> · 목표 <b>${fmtP(Number(S.goal.target)||300)}P</b></div>
+    <div class="momnote">지금 <b>${fmtP(shownPoints())}P</b> · 모은 <b class="plus">${fmtP(earned)}P</b> · 쓴 <b class="minus">${fmtP(Math.abs(spent))}P</b> · 목표 <b>${fmtP(Number(S.goal.target)||300)}P</b></div>
     <div style="margin-top:10px">${rows}</div>
   `);
 }
@@ -3852,6 +4012,7 @@ async function handleAct(act, el){
       if(m.clearedAt === t) return;
       if(m.pendingAt === t){ toast("⏳ 엄마 확인을 기다리는 중이야!"); break; }
       m.pendingAt = t; m.openAt = t;
+      m.pendingTs = Date.now();          /* 이번에 보낸 확인 요청 시각 — 엄마가 되돌려 보낸 뒤 옛 요청이 되살아나지 않게 (v3.4.2) */
       save(); renderMissions(); renderHome();
       chime(false); burst(10, ["✉️","⏳","💫"]);
       toast("✉️ 엄마한테 확인 요청! 엄마가 확인하면 +" + m.pts + "P");
@@ -3914,8 +4075,29 @@ async function handleAct(act, el){
     }
     case "reveal": {
       const w = S.words.find(x=>x.id===id); if(!w) return;
-      if(revealed.has(id)) revealed.delete(id); else { revealed.add(id); speak(w.w, "en-US"); }
-      renderWordPane(w.book); break;
+      if(w.book === "reading_planet" && RPV.phase === "rec") rpVoiceAbort();
+      revealed.add(id);                     /* 정답을 봤으니 이번 단어는 패스(0P) */
+      speak(w.w, "en-US");
+      renderWordPane(w.book);
+      toast("👀 정답 확인 — 이번 단어는 패스(0P)");
+      break;
+    }
+    case "revealPass": {                    /* ➡️ 정답 본 단어는 포인트 없이 큐 맨 뒤로 */
+      const book = el.dataset.book || "pathways";
+      const q = wq[book];
+      revealed.delete(id);
+      if(q && q.ids.length > 1){
+        const i = q.ids.indexOf(id);
+        if(i > 0) q.ids.push(q.ids.splice(i, 1)[0]);   /* 이번 단어를 맨 뒤로 */
+        else q.ids.push(q.ids.shift());
+      }
+      if(book === "reading_planet"){
+        ST.pin = null; RPTRY.id = null; RPTRY.n = 0;
+        rpVoiceAbort(); RPV.phase = "idle"; RPV.id = null;
+      }
+      renderWordPane(book);
+      toast((q && q.ids.length > 1) ? "⏭️ 패스! 나중에 다시 볼 거야" : "이 단어가 마지막이야! 정답은 다시 가렸어 💪");
+      break;
     }
     case "sayWord": { const w = S.words.find(x=>x.id===id); if(w) speak(w.w, "en-US"); break; }
     case "sayDef":  { const w = S.words.find(x=>x.id===id); if(w) speak(w.d, "en-US"); break; }
@@ -3942,7 +4124,11 @@ async function handleAct(act, el){
       toast("보스 처치! +" + wordPts() + "P 💥");
       break;
     }
-    case "saySpeak": openSpeak(id, true, el.dataset.mode); break;
+    case "saySpeak": {
+      if(revealed.has(id)){ toast("정답을 봤어! 이번 단어는 패스(0P)야"); break; }
+      openSpeak(id, true, el.dataset.mode);
+      break;
+    }
     case "speakStart": openSpeak(); break;
     case "tyOne": {
       const w = S.words.find(x=>x.id===id); if(!w) return;
@@ -4150,7 +4336,7 @@ try{ history.replaceState({view:"home"}, ""); }catch(e){}
 go("home");
 swPaint();
 syncBoot();
-window.__questVersion = "3.4.1";
+window.__questVersion = "3.4.2";
 </script>
 </body>
 </html>

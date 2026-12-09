@@ -1612,10 +1612,40 @@ function nhBootPull(){
       if(st.newHanja && typeof st.newHanja === "object") nhMergeServer(st.newHanja);
       if(st.hanjaRound && st.hanjaRound.nh && typeof st.hanjaRound.nh === "object") nhMergeServer(st.hanjaRound.nh);
     }
+    /* v3.6 — 진행이 하나도 없는 기기(새 폰·저장소를 지운 폰)가 기본값을 push 해
+       서버의 바퀴·한자 복습 진도를 덮지 않게, 이 기기에 진행이 없으면 서버 사본을 이어받습니다.
+       (초기화 부팅에서도 nh 만 비우고 복습 진도는 살립니다) */
+    try{ nhAdoptServerProgress(st); }catch(e){}
     /* 이어서 push 할 때 서버 사본(hanjaRound.nh)이 빈 값으로 덮이지 않게 미러를 다시 채웁니다 */
     try{ if(S.hanjaRound && S.newHanja) S.hanjaRound.nh = S.newHanja; }catch(e){}
     return st;
   }).catch(function(){ return null; });
+}
+function nhRoundsHasProgress(R){
+  if(!R || typeof R !== "object") return false;
+  var n = 0;
+  Object.keys(R).forEach(function(k){
+    var sc = R[k] || {};
+    n += Object.keys(sc.done || {}).length || 0;
+    if(k !== "paths" && k !== "pathways" && k !== "reading_planet") n += 1;
+  });
+  return n > 0;
+}
+function nhAdoptServerProgress(st){
+  if(!st) return;
+  /* ① 바퀴(Pathways·Reading Planet) — 이 기기에 진행이 없을 때만 서버 사본을 씁니다 */
+  if(!nhRoundsHasProgress(S.rounds) && nhRoundsHasProgress(st.rounds)) S.rounds = st.rounds;
+  /* ② 한자 복습 진도 — done·write 가 비어 있을 때만 서버 사본을 씁니다(nh 는 이 기기 값 유지) */
+  var hr = S.hanjaRound || {}, shr = st.hanjaRound || {};
+  var lhd = Object.keys(hr.done || {}).length, lhw = Object.keys((hr.write || {}).done || {}).length;
+  var shd = Object.keys(shr.done || {}).length, shw = Object.keys((shr.write || {}).done || {}).length;
+  if(lhd === 0 && lhw === 0 && (shd > 0 || shw > 0)){
+    S.hanjaRound = {round: shr.round || 1, done: shr.done || {},
+                    write: shr.write || {round:1, done:{}},
+                    nh: (hr.nh || S.newHanja || {})};
+  }
+  /* ③ 복습 hp 기록 */
+  if((!S.hp || !Object.keys(S.hp).length) && st.hp && Object.keys(st.hp).length) S.hp = st.hp;
 }
 function syncBoot(){
   /* v3.6.0 — 2026-12-09 테스트 잔재를 이 기기에서 딱 한 번 비우고, 그 뒤에 서버 사본을 받아 옵니다 */

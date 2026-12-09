@@ -623,6 +623,11 @@ main{padding:10px 12px 0}
 .stfb{margin-top:12px;padding:10px 12px;border-radius:12px;font-size:13.5px;font-weight:900;text-align:center;animation:pop .2s ease}
 .stfb.ok{background:#e8fff6;color:#0b7d5c}
 .stfb.no{background:#fff0f3;color:#c0335a}
+/* 🙋 이의제기 (v3.4.5) — 오답 화면에서 엄마 💌 편지함으로 바로 보냅니다 */
+.aplbtn{display:block;width:100%;margin-top:9px;padding:13px 10px;border-radius:13px;background:linear-gradient(135deg,#ffe08a,#ffc233);border:2px solid #f0b429;color:#5a3300;font-size:15px;font-weight:900;letter-spacing:-.2px;box-shadow:0 4px 12px rgba(240,180,40,.25)}
+.aplbtn:active{transform:scale(.98)}
+.aplbtn.done{background:#f4f4f8;border:2px dashed #d9d9e3;color:#9c9caa;box-shadow:none;font-size:13.5px}
+.aplnext{width:100%;margin-top:9px}
 .stdone{text-align:center;padding:6px 2px}
 .stdone .em{font-size:54px;line-height:1}
 .stdone h3{font-size:20px;margin:10px 0 6px;letter-spacing:-.5px;color:#20164f}
@@ -905,7 +910,7 @@ const HANJA_DATA = [
   {c:"軍",h:"군사 군",u:"군사",e:"군",g:"8급"},
   {c:"金",h:"쇠 금",u:"쇠",e:"금",g:"8급",alt:["성 김"]},
   {c:"南",h:"남녘 남",u:"남녘",e:"남",g:"8급"},
-  {c:"女",h:"계집 녀",u:"계집",e:"녀",g:"8급"},
+  {c:"女",h:"계집 녀",u:"계집",e:"녀",g:"8급",alt:["여자 녀","여자 여"]},
   {c:"年",h:"해 년",u:"해",e:"년",g:"8급"},
   {c:"大",h:"큰 대",u:"큰",e:"대",g:"8급"},
   {c:"東",h:"동녘 동",u:"동녘",e:"동",g:"8급"},
@@ -2513,12 +2518,16 @@ function renderStudyRP(){
     + (vmiss
         ? '<div class="rpvfb">' + (RPV.heard ? '🎤 들은 말: “' + esc(RPV.heard) + '”' : "🎤 잘 안 들렸어!")
           + '<span class="heard">' + esc(rpVoiceMissHint()) + '</span></div>'
+          + (RPV.error === "wrong" ? aplBtn("rp-voice", !!RPV.aplSent) : '')
         : '')
     + (pin
         ? (pin.giveup
-            ? '<div class="stfb no">아쉽다! 정답은 <b>' + esc(w.w) + '</b><br>다음 단어로 넘어갈게!</div>'
+            ? '<div class="stfb no">아쉽다! 정답은 <b>' + esc(w.w) + '</b></div>'
+              + aplBtn("rp-pin", !!pin.aplSent)
+              + '<button class="btn primary wide aplnext" data-act="rpGiveupNext">➡️ 다음 단어</button>'
             : '<div class="stfb ' + (pin.ok ? "ok" : "no") + '">'
-              + (pin.ok ? "정답! +" + pin.pts + "P 🎉" : "다시 해 봐! (남은 기회 " + left + "번)") + '</div>')
+              + (pin.ok ? "정답! +" + pin.pts + "P 🎉" : "다시 해 봐! (남은 기회 " + left + "번)") + '</div>'
+              + (pin.ok ? "" : aplBtn("rp-pin", !!pin.aplSent)))
         : '')
     + (isRev ? '' : '<div class="rpnote">뜻을 보고 써 봐 · 맞히면 +' + (hintShown ? rpHintPts() : rpPts()) + 'P! · 말하면 +' + RP_SAY_PTS + 'P</div>')
     + '</div>';
@@ -2658,13 +2667,104 @@ const HJ = {mode:"gate", c:null, opts:[], picked:null, inp:""};
 
 /* 띄어쓰기를 무시하고 비교 — 아이가 "목숨명"이라고 써도 "목숨 명"과 같이 봅니다 */
 function hanjaNorm(s){ return String(s == null ? "" : s).replace(/\s+/g, "").replace(/[·.,]/g, ""); }
+/* v3.4.5 — 두음법칙: 같은 글자인데 첫소리가 달라지는 음(녀/여 · 륙/육 · 립/입 · 래/내 · 로/노 · 리/이 · 림/임)을
+   둘 다 정답으로 봅니다. 女를 "여자 녀"·"여자 여"로 써도, 六을 "여섯 육", 立을 "설 입"으로 써도 맞아요. */
+const DUEUM = {"녀":"여","뇨":"요","뉴":"유","니":"이","랴":"야","려":"여","례":"예","료":"요","류":"유","리":"이",
+  "린":"인","림":"임","립":"입","릴":"일","릭":"익","릉":"능","름":"늠","륙":"육","률":"율","륜":"윤","륭":"융",
+  "라":"나","래":"내","로":"노","뢰":"뇌","루":"누","랑":"낭","람":"남","란":"난","량":"냥","러":"너","록":"녹",
+  "론":"논","롱":"농"};
+function dueumForms(s){
+  const t = String(s == null ? "" : s);
+  const out = [t];
+  if(t && DUEUM[t.charAt(0)]) out.push(DUEUM[t.charAt(0)] + t.slice(1));
+  return out;
+}
 function hanjaWriteOK(entry, val){
   const t = hanjaNorm(val);
   if(!t) return false;
-  const cands = [entry.h].concat(entry.alt || []).concat([String(entry.u || "") + String(entry.e || "")]);
+  const u = String(entry.u || ""), e = String(entry.e || "");
+  const cands = [entry.h].concat(entry.alt || []).concat([u + e]);
+  const es = dueumForms(e);
+  if(es.length > 1){
+    [entry.h].concat(entry.alt || []).forEach(function(h){
+      const s = String(h || "");
+      if(e && s.slice(-e.length) === e) es.forEach(function(ev){ if(ev !== e) cands.push(s.slice(0, s.length - e.length) + ev); });
+    });
+    es.forEach(function(ev){ if(ev !== e) cands.push(u + ev); });
+  }
   return cands.some(function(x){ return hanjaNorm(x) === t; });
 }
 function hanjaCurrent(){ return HJ.c ? (hanjaPool().find(function(h){ return h.c === HJ.c; }) || null) : null; }
+
+/* ══════════ 🙋 이의제기 (v3.4.5) — 오답 화면에서 엄마 💌 편지함으로 바로 보냅니다 ══════════
+   · 문제 하나(한 번의 도전)당 한 번만: 누르면 버튼이 "✓ 엄마에게 보냈어!" 로 바뀌고 다시 못 눌러요.
+   · S.pointRequests 에 status:"pending" 으로 들어가 save() → syncPush() 로 바로 올라가고,
+     엄마 다이어리 💌 편지함에서 확인·승인(+NP)하면 아이 편지함에 답장으로 떠요.
+   · memo 예: [이의제기·한자] 女 · 내 답: "여자 녀" (기준: 계집 녀) */
+function aplCut(s, len){
+  var t = String(s == null ? "" : s).replace(/\s+/g, " ").trim();
+  return t.length > len ? t.slice(0, len) + "…" : t;
+}
+function aplBtn(kind, sent){
+  if(sent) return '<button class="aplbtn done" disabled>✓ 엄마에게 보냈어!</button>';
+  return '<button class="aplbtn" data-act="appeal" data-kind="' + esc(kind) + '">🙋 이의제기</button>';
+}
+function aplAlready(kind){
+  if(kind === "hj-pick" || kind === "hj-write") return !!(HJ.picked && HJ.picked.sent);
+  if(kind === "spk") return !!SPK.aplSent;
+  if(kind === "rp-pin") return !!(ST.pin && ST.pin.aplSent);
+  if(kind === "rp-voice") return !!RPV.aplSent;
+  return false;
+}
+function aplMarkSent(kind){
+  if(kind === "hj-pick" || kind === "hj-write"){ if(HJ.picked) HJ.picked.sent = true; }
+  else if(kind === "spk"){ SPK.aplSent = true; }
+  else if(kind === "rp-pin"){ if(ST.pin) ST.pin.aplSent = true; }
+  else if(kind === "rp-voice"){ RPV.aplSent = true; }
+}
+function aplSend(kind){
+  if(aplAlready(kind)){ toast("이미 보냈어! 엄마가 확인하면 💌 로 알려 줄게"); return; }
+  var memo = "", want = 0, ok = false;
+  if(kind === "hj-pick" || kind === "hj-write"){
+    var cur = hanjaCurrent();
+    if(cur && HJ.picked && !HJ.picked.ok){
+      var mine = (kind === "hj-write") ? (HJ.inp || "") : (HJ.picked.opt || "");
+      memo = "[이의제기·한자] " + cur.c + " · 내 답: \"" + aplCut(mine, 14) + "\" (기준: " + cur.h + ")";
+      want = (kind === "hj-write") ? 10 : ((hp(cur.c).ok > 0) ? 1 : 3);
+      ok = true;
+    }
+  }else if(kind === "spk"){
+    var w = SPK.word;
+    if(w && (SPK.phase === "fail" || SPK.phase === "out")){
+      var base = spkMode().pts;
+      memo = "[이의제기·Pathways] " + w.w + " · 내 답: \"" + aplCut(SPK.heard || "…", 22) + "\" (기준 뜻: " + aplCut(w.d, 18) + ")";
+      want = SPK.hinted ? Math.max(1, Math.round(base / 2)) : base;
+      ok = true;
+    }
+  }else if(kind === "rp-pin" || kind === "rp-voice"){
+    var ww = null;
+    if(kind === "rp-pin" && ST.pin && ST.pin.id) ww = S.words.find(function(x){ return x.id === ST.pin.id; });
+    if(kind === "rp-voice" && RPV.id) ww = S.words.find(function(x){ return x.id === RPV.id; });
+    if(ww){
+      var said = (kind === "rp-voice") ? (RPV.heard || "") : ((ST.pin && ST.pin.wrote) || "");
+      memo = "[이의제기·Reading] " + ww.w + " · 내 답: \"" + aplCut(said, 20) + "\" (기준: " + ww.w + ")";
+      want = (kind === "rp-voice") ? RP_SAY_PTS : ((kind === "rp-pin" && RPH[ww.id]) ? rpHintPts() : rpPts());
+      ok = true;
+    }
+  }
+  if(!ok){ toast("이의제기할 문제를 찾지 못했어"); return; }
+  var rec = {id:"r" + Date.now().toString(36) + uid(), at:new Date().toISOString(), ts:Date.now(),
+             memo:String(memo).slice(0, 80), want:Math.max(0, Math.min(999, Math.round(want || 0))), status:"pending"};
+  S.pointRequests = [rec].concat(S.pointRequests || []);
+  if(S.pointRequests.length > 60) S.pointRequests.length = 60;
+  aplMarkSent(kind);
+  save();
+  syncPush();
+  chime(true); burst(10, ["🙋","💌","✨"]);
+  if($("#speak") && !$("#speak").hidden) renderSpeak();
+  else if(ST.book) renderStudy();
+  toast("🙋 엄마 편지함으로 이의제기를 보냈어요!");
+}
 function renderHanja(){ if(ST.book === "hanja") renderStudy(); }
 function renderStudyHanja(){
   if(HJ.mode === "pick") return renderStudyHanjaPick();
@@ -2732,7 +2832,11 @@ function renderStudyHanjaPick(){
     + '<div class="hjchar2">' + esc(cur.c) + '</div>'
     + '<div class="hjask2">이 한자의 훈음은?</div>'
     + '<div class="hjopt2">' + opts + '</div>'
-    + (HJ.picked && !HJ.picked.ok ? '<div class="stfb no">아쉽다! 정답은 <b>' + esc(cur.h) + '</b><br>다음 문제로 넘어갈게!</div>' : '')
+    + (HJ.picked && !HJ.picked.ok
+        ? '<div class="stfb no">아쉽다! 정답은 <b>' + esc(cur.h) + '</b></div>'
+          + aplBtn("hj-pick", !!(HJ.picked && HJ.picked.sent))
+          + '<button class="btn primary wide aplnext" data-act="hanjaNextWrong">➡️ 다음 문제</button>'
+        : '')
     + '</div>';
   tools.innerHTML = stTool("hjGate", "", "◀ 입장 화면")
     + stTool("hanjaPass", "", "⏭️ 패스")
@@ -2764,7 +2868,11 @@ function renderStudyHanjaWrite(){
     return;
   }
   const okfb = (HJ.picked && HJ.picked.ok) ? '<div class="hjw-ans">정답! +10P 🎉</div>' : "";
-  const nofb = (HJ.picked && !HJ.picked.ok) ? '<div class="stfb no">아쉽다! 정답은 <b>' + esc(cur.h) + '</b> — 다음 문제로 넘어갈게!</div>' : "";
+  const nofb = (HJ.picked && !HJ.picked.ok)
+    ? '<div class="stfb no">아쉽다! 정답은 <b>' + esc(cur.h) + '</b></div>'
+      + aplBtn("hj-write", !!(HJ.picked && HJ.picked.sent))
+      + '<button class="btn primary wide aplnext" data-act="hjwNextWrong">➡️ 다음 문제</button>'
+    : "";
   body.innerHTML = '<div class="stcard hjc hjw">'
     + '<div class="sthint">한자 ' + esc(cur.g) + '</div>'
     + '<div class="hjchar2">' + esc(cur.c) + '</div>'
@@ -2797,8 +2905,13 @@ function hjGate(){
   renderStudy();
 }
 function hanjaAnswer(opt){
-  const ids = hanjaQueue();
-  const cur = ids.length ? hanjaPool().find(h=>h.c === ids[0]) : null;
+  /* 채점은 화면에 보이는 한자(HJ.c) 기준 — 큐 머리와 어긋나도 다른 글자를 채점하지 않습니다 (v3.4.5) */
+  let cur = hanjaCurrent();
+  if(!cur){
+    const ids = hanjaQueue();
+    cur = ids.length ? hanjaPool().find(h=>h.c === ids[0]) : null;
+    if(cur) HJ.c = cur.c;
+  }
   if(!cur) return;
   if(HJ.picked){ return; }
   const ok = (String(opt) === cur.h);
@@ -2825,17 +2938,9 @@ function hanjaAnswer(opt){
     save();
     chime(false);
     renderHanja(); renderHome();
-    toast("아쉽다! 정답은 " + cur.h + " — 다음 문제로 넘어갈게!");
-    /* 틀린 선택은 빨강 · 정답은 초록으로 보여 주고, 이번 바퀴 통과 표시 없이 1.3초 뒤 다음 문제로 */
-    const tok = ++ST.q;
-    setTimeout(function(){
-      if(ST.q !== tok) return;
-      const ids2 = hanjaQueue();
-      const i = ids2.indexOf(cur.c);
-      if(i >= 0 && ids2.length > 1) ids2.push(ids2.splice(i, 1)[0]);   /* 방금 틀린 한자는 이번 바퀴 맨 뒤로 */
-      HJ.c = null; HJ.picked = null;
-      renderHanja();
-    }, 1300);
+    /* v3.4.5 — 틀린 선택(빨강)·정답(초록)을 남겨 두고 아이가 ➡️ 다음 문제를 눌러 넘어갑니다.
+       (예전엔 1.3초 뒤 자동으로 넘어가 🙋 이의제기 버튼을 누를 수 없었습니다) */
+    toast("아쉽다! 정답은 " + cur.h + " · 내 답이 맞으면 🙋!");
   }
 }
 function hjwCheck(){
@@ -2864,23 +2969,33 @@ function hjwCheck(){
     const p = hp(cur.c);
     p.no = (p.no || 0) + 1; p.need = true;
     S.dayNo = (S.dayNo || 0) + 1;
-    HJ.picked = {ok:false};
+    HJ.picked = {ok:false, sent:false};
     save();
     chime(false);
     renderHanja(); renderHome();
-    toast("아쉽다! 정답은 " + cur.h + " — 다음 문제로 넘어갈게!");
-    const tok = ++ST.q;
-    setTimeout(function(){
-      if(ST.q !== tok) return;
-      const ids = hanjaWriteQueue();
-      const i = ids.indexOf(cur.c);
-      if(i >= 0 && ids.length > 1) ids.push(ids.splice(i, 1)[0]);
-      HJ.c = null; HJ.picked = null; HJ.inp = "";
-      renderHanja();
-    }, 1300);
+    toast("아쉽다! 정답은 " + cur.h + " · 내 답이 맞으면 🙋!");
   }
 }
 function hanjaAgain(){ HJ.picked = null; renderHanja(); }
+/* ➡️ 다음 문제 (v3.4.5) — 방금 틀린 한자는 이번 바퀴 맨 뒤로 보내고 다음 글자로 */
+function hanjaNextWrong(){
+  const cur = hanjaCurrent();
+  const ids = hanjaQueue();
+  const i = cur ? ids.indexOf(cur.c) : -1;
+  if(i >= 0 && ids.length > 1) ids.push(ids.splice(i, 1)[0]);
+  HJ.c = null; HJ.picked = null;
+  ST.q++;
+  renderHanja();
+}
+function hjwNextWrong(){
+  const cur = hanjaCurrent();
+  const ids = hanjaWriteQueue();
+  const i = cur ? ids.indexOf(cur.c) : -1;
+  if(i >= 0 && ids.length > 1) ids.push(ids.splice(i, 1)[0]);
+  HJ.c = null; HJ.picked = null; HJ.inp = "";
+  ST.q++;
+  renderHanja();
+}
 
 /* ── 객관식 퀴즈(복습·한자) ─────────── */
 let Q = null;
@@ -3196,7 +3311,7 @@ function openSpeak(wordId, auto, mode){   /* auto=true — 🎤 카드에서 누
   }
   if(revealed.has(w.id)){ toast("정답을 봤어! 이번 단어는 패스(0P)야"); return; }   /* 👀 정답 보기(패스) */
   SPK.word = w; SPK.phase = "ready"; SPK.hinted = false; SPK.roundKey = key;
-  SPK.tries = 0;
+  SPK.tries = 0; SPK.aplSent = false;
   SPK.heard = ""; SPK.interim = ""; SPK.finalText = ""; SPK.blob = null; SPK.award = 0; SPK.srError = ""; SPK.grade = null;
   SPK.srUsed = false; SPK.srFatal = false; SPK.srRestarts = 0;
   clearTimeout(SPK.stopTimer); clearTimeout(SPK.androidTimer);
@@ -3272,18 +3387,20 @@ function renderSpeak(){
       + '<div class="quz-main">' + head + '</div>'
       + heardNote()
       + kwChips(SPK.grade)
+      + aplBtn("spk", !!SPK.aplSent)
       + '<div class="speakbtns"><button class="btn blue" data-act="spkStart">🔄 다시 말하기' + (left > 0 ? ' (남은 기회 ' + left + '번)' : '') + '</button>'
       + '<button class="btn primary" data-act="spkNext">➡️ 다음 단어</button></div>'
-      + utilRow(true);
+      + utilRow(false);                      /* v3.4.5 — 오답 화면의 항의는 🙋 이의제기 하나로 */
   }
   else if(SPK.phase === "out"){
     el.innerHTML = '<div class="quz-hint">' + SPK_MAX_TRIES + '번 도전 완료!</div>'
       + '<div class="quz-main">' + head + '</div>'
       + defCard("정답 영영 뜻")
       + heardNote()
-      + '<div class="spk-out">다음 단어로 넘어갈게!</div>'
+      + '<div class="spk-out">정답을 보고 ➡️ 다음 단어를 눌러 줘!</div>'
+      + aplBtn("spk", !!SPK.aplSent)
       + '<div class="speakbtns"><button class="btn primary" data-act="spkNext">➡️ 다음 단어</button></div>'
-      + utilRow(true);
+      + utilRow(false);                      /* v3.4.5 — 오답 화면의 항의는 🙋 이의제기 하나로 */
   }
   else if(SPK.phase === "nosr"){
     /* 왜 못 들었는지 한 줄 더 (v3.1.2) */
@@ -3457,15 +3574,10 @@ function finishSpeak(){
   SPK.tries = (SPK.tries || 0) + 1;
   chime(false);
   if(SPK.tries >= SPK_MAX_TRIES){
+    /* v3.4.5 — 2초 뒤 자동으로 닫지 않고, 정답과 🙋 이의제기를 남겨 둡니다(아이가 ➡️ 다음 단어) */
     SPK.phase = "out";
     renderSpeak();
     clearSpkOut();
-    SPK.outTimer = setTimeout(function(){
-      SPK.outTimer = null;
-      if(SPK.phase !== "out") return;
-      closeSpeak();
-      if(VIEW === "path") renderWordPane("pathways");
-    }, 2000);
     return;
   }
   SPK.phase = "fail";
@@ -3519,7 +3631,7 @@ function rpVoiceReset(){
   if(RPV.silence){ clearTimeout(RPV.silence); RPV.silence = null; }
   if(RPV.endTimer){ clearTimeout(RPV.endTimer); RPV.endTimer = null; }
   RPV.id = null; RPV.phase = "idle"; RPV.heard = ""; RPV.interim = ""; RPV.finalText = "";
-  RPV.alts = []; RPV.error = ""; RPV.restarts = 0;
+  RPV.alts = []; RPV.error = ""; RPV.restarts = 0; RPV.aplSent = false;
 }
 /* 카드를 닫거나 · 패스·섞기·유닛 이동 · 쓰기로 바꿀 때 듣던 것을 깨끗이 끊습니다 */
 function rpVoiceAbort(){
@@ -3586,7 +3698,7 @@ function rpVoiceStart(id){
   if(revealed.has(id)){ toast("정답을 봤어! 이번 단어는 패스(0P)야"); return; }
   rpVoiceAbort();
   RPV.id = id; RPV.phase = "rec"; RPV.startAt = Date.now();
-  RPV.heard = ""; RPV.interim = ""; RPV.finalText = ""; RPV.alts = []; RPV.error = ""; RPV.restarts = 0;
+  RPV.heard = ""; RPV.interim = ""; RPV.finalText = ""; RPV.alts = []; RPV.error = ""; RPV.restarts = 0; RPV.aplSent = false;
   const SR = srCtor();
   if(!SR){
     RPV.phase = "miss"; RPV.error = "unsupported";
@@ -3756,7 +3868,7 @@ function rpCheck(id){
     save();
     chime(false);
     if(t.n >= RP_MAX_TRIES){ rpGiveUp(w); return; } /* 2번까지 → 정답 보여 주고 다음 카드로 */
-    ST.pin = {id:id, ok:false};
+    ST.pin = {id:id, ok:false, wrote:raw, aplSent:false};     /* v3.4.5 — 이의제기에 내가 쓴 답을 보여 주려고 남겨 둡니다 */
     renderWordPane("reading_planet");
     const inp2 = $("#rpin-" + id);
     if(inp2){ inp2.value = ""; inp2.focus(); }
@@ -3768,23 +3880,25 @@ function rpCheck(id){
 function rpGiveUp(w){
   if(!w) return;
   if(RPV.sr || RPV.phase === "rec") rpVoiceAbort();
+  const said = (ST.pin && ST.pin.id === w.id && ST.pin.wrote) ? ST.pin.wrote : (RPV.heard || "");
   RPV.phase = "idle"; RPV.id = null;
-  ST.pin = {id:w.id, ok:false, giveup:true};
+  ST.pin = {id:w.id, ok:false, giveup:true, wrote:said, aplSent:false};
   renderWordPane("reading_planet");
   toast("아쉽다! 정답은 " + w.w);
   chime(false);
-  const tok = ++ST.q;
-  setTimeout(function(){
-    if(ST.q !== tok) return;
-    const q = wq.reading_planet;
-    if(q){
-      const i = q.ids.indexOf(w.id);
-      if(i >= 0 && q.ids.length > 1) q.ids.push(q.ids.splice(i, 1)[0]);   /* 이번 바퀴에 다시 만나도록 맨 뒤로 */
-    }
-    ST.pin = null;
-    RPTRY.id = null; RPTRY.n = 0;
-    renderWordPane("reading_planet");
-  }, 1500);
+  /* v3.4.5 — 1.5초 뒤 자동으로 넘기지 않고, 아이가 ➡️ 다음 단어(또는 🙋 이의제기)를 누를 때까지 남겨 둡니다 */
+}
+function rpGiveupNext(){
+  const id = (ST.pin && ST.pin.id) ? ST.pin.id : null;
+  const q = wq.reading_planet;
+  if(id && q){
+    const i = q.ids.indexOf(id);
+    if(i >= 0 && q.ids.length > 1) q.ids.push(q.ids.splice(i, 1)[0]);   /* 이번 바퀴에 다시 만나도록 맨 뒤로 */
+  }
+  ST.pin = null;
+  RPTRY.id = null; RPTRY.n = 0;
+  ST.q++;
+  renderWordPane("reading_planet");
 }
 function rpHint(id){
   RPH[id] = true;
@@ -4087,6 +4201,11 @@ async function handleAct(act, el){
     case "rpvStart": rpVoiceStart(id); break;
     case "rpvStop": rpVoiceStop(); break;
     case "hanjaAnswer": hanjaAnswer(el.dataset.o); break;
+    /* 🙋 이의제기 — 오답 화면에서 엄마 편지함으로 (v3.4.5) */
+    case "appeal": aplSend(String(el.dataset.kind || "")); break;
+    case "hanjaNextWrong": hanjaNextWrong(); break;
+    case "hjwNextWrong": hjwNextWrong(); break;
+    case "rpGiveupNext": rpGiveupNext(); break;
     case "hanjaAgain": hanjaAgain(); break;
     case "hjGo": hjGo(el.dataset.mode); break;
     case "hjGate": hjGate(); break;
@@ -4306,6 +4425,7 @@ async function handleAct(act, el){
     case "hanjaPass": {
       if(hq.ids.length < 2){ toast("이 한자가 마지막이야! 지금 풀어 보자 💪"); break; }
       hq.ids.push(hq.ids.shift());
+      HJ.c = null; HJ.picked = null;                 /* 보던 오답 화면은 지우고 다음 글자로 */
       renderHanja(); toast("⏭️ 나중에 다시 볼게!");
       break;
     }
@@ -4536,7 +4656,7 @@ try{
 showView(bootView, false);
 swPaint();
 syncBoot();
-window.__questVersion = "3.4.4";
+window.__questVersion = "3.4.5";
 </script>
 </body>
 </html>

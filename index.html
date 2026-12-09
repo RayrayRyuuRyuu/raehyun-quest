@@ -85,28 +85,27 @@ body.mom .hdr{background:rgba(247,246,251,.97)}
 /* ── 홈 4카드 ─────────────────────── */
 .homegrid{display:grid;grid-template-columns:1fr 1fr;gap:11px;margin-top:12px}
 /* 📋 오늘의 미션 — 홈 맨 위 배너 (v3.4.2 류류님: "오늘의 미션 칸 크게해줘 ㅎㅎ 잘보이게")
-   v3.6.1 류류님: "두 줄로 두꺼운 거 한 줄 느낌으로 슬림하게" → 패딩·아이콘·글자를 줄이고
-   오른쪽 진행률(0 / 4)·지금 하자! 칩은 옆으로 나란히 */
-.mbig{display:flex;align-items:center;gap:9px;width:100%;margin-top:10px;padding:9px 12px;border-radius:16px;text-align:left;color:#fff;
+   v3.6.2 류류님: v3.6.1에서 줄였던 크기를 v3.6.0처럼 크게 되돌리고,
+   바깥 흰색·주황 고리(그림자 링)를 없애 테두리는 한 줄만 */
+.mbig{display:flex;align-items:center;gap:12px;width:100%;margin-top:12px;padding:16px 15px;border-radius:22px;text-align:left;color:#fff;
   background:linear-gradient(135deg,#ff4d3d 0%,#ff7a18 52%,#ffb703 100%);
-  border:1.5px solid #ffe3b8;
-  box-shadow:0 7px 16px rgba(255,105,20,.36), 0 0 0 2px #fff, 0 0 0 4px rgba(255,130,30,.32);
+  border:2px solid #ffe3b8;
+  box-shadow:0 12px 26px rgba(255,105,20,.42);
   position:relative;overflow:hidden}
 /* 아직 남은 숙제가 있으면 한 번 더 눈에 띄게 (v3.6) */
 .mbig.todo{animation:mbigpulse 2.1s ease-in-out infinite}
 @keyframes mbigpulse{
-  0%,100%{box-shadow:0 7px 16px rgba(255,105,20,.36), 0 0 0 2px #fff, 0 0 0 4px rgba(255,130,30,.30)}
-  50%{box-shadow:0 11px 22px rgba(255,80,0,.52), 0 0 0 2px #fff, 0 0 0 6px rgba(255,170,40,.44)}}
+  0%,100%{box-shadow:0 12px 26px rgba(255,105,20,.42)}
+  50%{box-shadow:0 17px 34px rgba(255,80,0,.58)}}
 .mbig:active{transform:scale(.99)}
-.mbig-ico{font-size:22px;line-height:1;flex:0 0 auto;filter:drop-shadow(0 2px 4px rgba(0,0,0,.22))}
-.mbig-txt{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:1px}
-.mbig-ttl{font-size:16px;font-weight:900;letter-spacing:-.5px;line-height:1.15;text-shadow:0 2px 6px rgba(130,40,0,.38)}
-.mbig-sub{display:block;font-size:10.5px;font-weight:800;opacity:.96;line-height:1.25;word-break:keep-all;
-  white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.mbig-r{flex:0 0 auto;display:flex;flex-direction:row;align-items:center;gap:5px}
-.mbig-cnt{font-size:13px;font-weight:900;letter-spacing:-.3px;white-space:nowrap;background:rgba(255,255,255,.95);color:#b53a00;border-radius:99px;padding:4px 9px}
+.mbig-ico{font-size:34px;line-height:1;flex:0 0 auto;filter:drop-shadow(0 2px 4px rgba(0,0,0,.22))}
+.mbig-txt{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:4px}
+.mbig-ttl{font-size:19px;font-weight:900;letter-spacing:-.5px;line-height:1.15;text-shadow:0 2px 6px rgba(130,40,0,.38)}
+.mbig-sub{display:block;font-size:12px;font-weight:800;opacity:.96;line-height:1.32;word-break:keep-all}
+.mbig-r{flex:0 0 auto;display:flex;flex-direction:column;align-items:flex-end;gap:6px}
+.mbig-cnt{font-size:15px;font-weight:900;letter-spacing:-.3px;white-space:nowrap;background:rgba(255,255,255,.95);color:#b53a00;border-radius:99px;padding:6px 11px}
 .mbig-cnt b{font-variant-numeric:tabular-nums}
-.mbig-chip{font-size:10.5px;font-weight:900;white-space:nowrap;background:#fff;color:#c2410c;border-radius:99px;padding:3px 8px;box-shadow:0 2px 6px rgba(120,40,0,.18)}
+.mbig-chip{font-size:11px;font-weight:900;white-space:nowrap;background:#fff;color:#c2410c;border-radius:99px;padding:4px 9px;box-shadow:0 2px 6px rgba(120,40,0,.18)}
 .mbig-chip.done{background:#ffe36a;color:#7a4a00}
 .mbig-chip.wait{background:#fff0d6;color:#a35b00}
 .hcard{position:relative;text-align:left;border-radius:22px;padding:16px 14px 14px;color:#fff;overflow:hidden;display:flex;flex-direction:column;min-height:190px;transition:transform .12s;box-shadow:0 10px 22px rgba(60,40,140,.20)}
@@ -828,7 +827,7 @@ main{padding:10px 12px 0}
 .wlrow .s{flex:0 0 auto;font-size:12px}
 .wlrow.done{background:#f0fff9}
 .wlrow.done .w{color:#0b7d5c}
-@media (max-width:360px){.hchar{font-size:74px}.qopt{font-size:16px;padding:13px 10px}.g-num{font-size:24px}.speakword{font-size:31px}.hc-title{font-size:15.5px}.hc-sub{font-size:10.5px}.mbig{padding:8px 10px;gap:7px}.mbig-ico{font-size:20px}.mbig-ttl{font-size:15px}.mbig-sub{font-size:9.5px}.mbig-cnt{font-size:12px;padding:3px 8px}.mbig-chip{font-size:9.5px;padding:3px 7px}}
+@media (max-width:360px){.hchar{font-size:74px}.qopt{font-size:16px;padding:13px 10px}.g-num{font-size:24px}.speakword{font-size:31px}.hc-title{font-size:15.5px}.hc-sub{font-size:10.5px}.mbig{padding:14px 12px;gap:9px}.mbig-ico{font-size:29px}.mbig-ttl{font-size:17px}.mbig-sub{font-size:11px}.mbig-cnt{font-size:14px;padding:5px 9px}.mbig-chip{font-size:10.5px;padding:3px 8px}}
 </style>
 </head>
 <body>
@@ -5387,8 +5386,7 @@ async function handleAct(act, el){
       if(w.book === "reading_planet" && RPV.phase === "rec") rpVoiceAbort();
       revealed.add(id);                     /* 정답을 봤으니 이번 단어는 패스(0P) */
       speak(w.w, "en-US");
-      renderWordPane(w.book);
-      toast("👀 정답 확인 — 이번 단어는 패스(0P)");
+      renderWordPane(w.book);          /* v3.6.2 류류님: "👀 정답 확인 — 이번 단어는 패스(0P)" 토스트도 띄우지 않기 */
       break;
     }
     case "revealPass": {                    /* ➡️ 정답 본 단어는 포인트 없이 큐 맨 뒤로 */
@@ -5736,7 +5734,7 @@ try{
 showView(bootView, false);
 swPaint();
 syncBoot();
-window.__questVersion = "3.6.1";
+window.__questVersion = "3.6.2";
 </script>
 </body>
 </html>

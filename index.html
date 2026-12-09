@@ -84,26 +84,29 @@ body.mom .hdr{background:rgba(247,246,251,.97)}
 
 /* ── 홈 4카드 ─────────────────────── */
 .homegrid{display:grid;grid-template-columns:1fr 1fr;gap:11px;margin-top:12px}
-/* 📋 오늘의 미션 — 홈 맨 위 큰 배너 (v3.4.2 류류님: "오늘의 미션 칸 크게해줘 ㅎㅎ 잘보이게") */
-.mbig{display:flex;align-items:center;gap:12px;width:100%;margin-top:12px;padding:16px 15px;border-radius:22px;text-align:left;color:#fff;
+/* 📋 오늘의 미션 — 홈 맨 위 배너 (v3.4.2 류류님: "오늘의 미션 칸 크게해줘 ㅎㅎ 잘보이게")
+   v3.6.1 류류님: "두 줄로 두꺼운 거 한 줄 느낌으로 슬림하게" → 패딩·아이콘·글자를 줄이고
+   오른쪽 진행률(0 / 4)·지금 하자! 칩은 옆으로 나란히 */
+.mbig{display:flex;align-items:center;gap:9px;width:100%;margin-top:10px;padding:9px 12px;border-radius:16px;text-align:left;color:#fff;
   background:linear-gradient(135deg,#ff4d3d 0%,#ff7a18 52%,#ffb703 100%);
-  border:2px solid #ffe3b8;
-  box-shadow:0 12px 26px rgba(255,105,20,.42), 0 0 0 3px #fff, 0 0 0 6px rgba(255,130,30,.42);
+  border:1.5px solid #ffe3b8;
+  box-shadow:0 7px 16px rgba(255,105,20,.36), 0 0 0 2px #fff, 0 0 0 4px rgba(255,130,30,.32);
   position:relative;overflow:hidden}
 /* 아직 남은 숙제가 있으면 한 번 더 눈에 띄게 (v3.6) */
 .mbig.todo{animation:mbigpulse 2.1s ease-in-out infinite}
 @keyframes mbigpulse{
-  0%,100%{box-shadow:0 12px 26px rgba(255,105,20,.42), 0 0 0 3px #fff, 0 0 0 6px rgba(255,130,30,.38)}
-  50%{box-shadow:0 17px 34px rgba(255,80,0,.58), 0 0 0 3px #fff, 0 0 0 9px rgba(255,170,40,.52)}}
+  0%,100%{box-shadow:0 7px 16px rgba(255,105,20,.36), 0 0 0 2px #fff, 0 0 0 4px rgba(255,130,30,.30)}
+  50%{box-shadow:0 11px 22px rgba(255,80,0,.52), 0 0 0 2px #fff, 0 0 0 6px rgba(255,170,40,.44)}}
 .mbig:active{transform:scale(.99)}
-.mbig-ico{font-size:34px;line-height:1;flex:0 0 auto;filter:drop-shadow(0 2px 4px rgba(0,0,0,.22))}
-.mbig-txt{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:4px}
-.mbig-ttl{font-size:19px;font-weight:900;letter-spacing:-.5px;line-height:1.15;text-shadow:0 2px 6px rgba(130,40,0,.38)}
-.mbig-sub{font-size:12px;font-weight:800;opacity:.96;line-height:1.32;word-break:keep-all}
-.mbig-r{flex:0 0 auto;display:flex;flex-direction:column;align-items:flex-end;gap:6px}
-.mbig-cnt{font-size:15px;font-weight:900;letter-spacing:-.3px;white-space:nowrap;background:rgba(255,255,255,.95);color:#b53a00;border-radius:99px;padding:6px 11px}
+.mbig-ico{font-size:22px;line-height:1;flex:0 0 auto;filter:drop-shadow(0 2px 4px rgba(0,0,0,.22))}
+.mbig-txt{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:1px}
+.mbig-ttl{font-size:16px;font-weight:900;letter-spacing:-.5px;line-height:1.15;text-shadow:0 2px 6px rgba(130,40,0,.38)}
+.mbig-sub{display:block;font-size:10.5px;font-weight:800;opacity:.96;line-height:1.25;word-break:keep-all;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mbig-r{flex:0 0 auto;display:flex;flex-direction:row;align-items:center;gap:5px}
+.mbig-cnt{font-size:13px;font-weight:900;letter-spacing:-.3px;white-space:nowrap;background:rgba(255,255,255,.95);color:#b53a00;border-radius:99px;padding:4px 9px}
 .mbig-cnt b{font-variant-numeric:tabular-nums}
-.mbig-chip{font-size:11px;font-weight:900;white-space:nowrap;background:#fff;color:#c2410c;border-radius:99px;padding:4px 9px;box-shadow:0 2px 6px rgba(120,40,0,.18)}
+.mbig-chip{font-size:10.5px;font-weight:900;white-space:nowrap;background:#fff;color:#c2410c;border-radius:99px;padding:3px 8px;box-shadow:0 2px 6px rgba(120,40,0,.18)}
 .mbig-chip.done{background:#ffe36a;color:#7a4a00}
 .mbig-chip.wait{background:#fff0d6;color:#a35b00}
 .hcard{position:relative;text-align:left;border-radius:22px;padding:16px 14px 14px;color:#fff;overflow:hidden;display:flex;flex-direction:column;min-height:190px;transition:transform .12s;box-shadow:0 10px 22px rgba(60,40,140,.20)}
@@ -761,6 +764,9 @@ main{padding:10px 12px 0}
 .nhtip{margin-top:11px;padding:10px 11px;border-radius:13px;background:#fffaf0;border:1.5px dashed #f0d9a8;
   font-size:13.5px;font-weight:900;color:#8a6a3a;line-height:1.38;letter-spacing:-.2px;word-break:keep-all}
 .nhtip.q{margin-top:10px}
+/* 💡 연상 설명 — 훈음 바로 아래로 옮기고 네모칸(테두리·배경) 없이 (v3.6.1 류류님) */
+.nhtip.inline{margin:5px 0 0;padding:0;border:0;border-radius:0;background:none;
+  font-size:13px;font-weight:800;color:#8a6a3a;line-height:1.32}
 .nhsay{width:100%;margin-top:11px;padding:12px;border-radius:13px;background:#eef4ff;border:2px solid #b9cdff;
   color:#1f4e9c;font-size:15px;font-weight:900}
 .nhsay:active{transform:scale(.985)}
@@ -822,7 +828,7 @@ main{padding:10px 12px 0}
 .wlrow .s{flex:0 0 auto;font-size:12px}
 .wlrow.done{background:#f0fff9}
 .wlrow.done .w{color:#0b7d5c}
-@media (max-width:360px){.hchar{font-size:74px}.qopt{font-size:16px;padding:13px 10px}.g-num{font-size:24px}.speakword{font-size:31px}.hc-title{font-size:15.5px}.hc-sub{font-size:10.5px}.mbig{padding:14px 12px;gap:9px}.mbig-ico{font-size:29px}.mbig-ttl{font-size:17px}.mbig-sub{font-size:11px}.mbig-cnt{font-size:14px;padding:5px 9px}.mbig-chip{font-size:10.5px;padding:3px 8px}}
+@media (max-width:360px){.hchar{font-size:74px}.qopt{font-size:16px;padding:13px 10px}.g-num{font-size:24px}.speakword{font-size:31px}.hc-title{font-size:15.5px}.hc-sub{font-size:10.5px}.mbig{padding:8px 10px;gap:7px}.mbig-ico{font-size:20px}.mbig-ttl{font-size:15px}.mbig-sub{font-size:9.5px}.mbig-cnt{font-size:12px;padding:3px 8px}.mbig-chip{font-size:9.5px;padding:3px 7px}}
 </style>
 </head>
 <body>
@@ -2777,8 +2783,7 @@ function renderStudyPath(){
           + '</div>')
     + (isRev ? '<div class="stdef">' + esc(w.d || "(뜻 없음)") + (w.e ? '<div class="stex">' + esc(w.e) + '</div>' : '') + '</div>' : '')
     + (isRev
-        ? '<div class="stpassnote">👀 정답 확인 · 이번 단어는 패스(0P)예요</div>'
-          + '<button class="btn primary wide stpassgo" data-act="revealPass" data-id="' + w.id + '" data-book="pathways">➡️ 다음 단어로 (패스)</button>'
+        ? '<button class="btn primary wide stpassgo" data-act="revealPass" data-id="' + w.id + '" data-book="pathways">➡️ 다음 단어로</button>'
         : '<button class="btn ghost wide" style="margin-top:9px" data-act="reveal" data-id="' + w.id + '">👀 정답 보기 (패스)</button>')
     + '</div>';
   tools.innerHTML = stTool("passWord", ' data-book="pathways"', "⏭️ 패스")
@@ -2892,13 +2897,12 @@ function renderStudyRP(){
     + '</div>'
     + (isRev ? '<div class="stdef" style="margin-top:12px">정답: <b>' + esc(w.w) + '</b></div>' : '')
     + (isRev
-        ? '<div class="stpassnote">👀 정답 확인 · 이번 단어는 패스(0P)예요</div>'
-          + '<button class="btn primary wide stpassgo" data-act="revealPass" data-id="' + w.id + '" data-book="reading_planet">➡️ 다음 단어로 (패스)</button>'
+        ? '<button class="btn primary wide stpassgo" data-act="revealPass" data-id="' + w.id + '" data-book="reading_planet">➡️ 다음 단어로</button>'
         : (pin && pin.ok)
         ? '<div class="stanswer">' + esc(w.w) + '</div>'
         : listening
           ? rpVoicePanel()
-          : '<input class="rpwrite" id="rpin-' + w.id + '" type="text" inputmode="text" autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false" enterkeyhint="done" placeholder="단어를 써 봐">'
+          : '<input class="rpwrite" id="rpin-' + w.id + '" type="text" inputmode="text" autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false" enterkeyhint="done" placeholder="단어를 써 봐 +10P">'
             + '<button class="rpgo2" data-act="rpCheck" data-id="' + w.id + '">확인</button>'
             + (hintShown ? '<div class="sthintline">힌트: ' + esc(hintMask(w.w)) + '</div>' : '')
             + voiceBtn)
@@ -2916,7 +2920,6 @@ function renderStudyRP(){
               + (pin.ok ? "정답! +" + pin.pts + "P 🎉" : "다시 해 봐! (남은 기회 " + left + "번)") + '</div>'
               + (pin.ok ? "" : aplBtn("rp-pin", !!pin.aplSent)))
         : '')
-    + (isRev ? '' : '<div class="rpnote">뜻을 보고 써 봐 · 맞히면 +' + (hintShown ? rpHintPts() : rpPts()) + 'P! · 말하면 +' + RP_SAY_PTS + 'P</div>')
     + '</div>';
   tools.innerHTML = stTool("passWord", ' data-book="reading_planet"', "⏭️ 패스")
     + stTool("shuffleQueue", ' data-book="reading_planet"', "🔀 순서 섞기");
@@ -3261,6 +3264,20 @@ function nhSayOK(x, heard){
   }
   return false;
 }
+/* v3.6.1 — 한 번 마이크에 대고 말한 말 속에 훈음이 몇 번 나왔는지 (겹치지 않게 세기) */
+function nhSayTimes(x, heard){
+  var h = nhSayNorm(heard);
+  if(!h) return 0;
+  var best = 0, cands = nhSayCands(x);
+  for(var i=0;i<cands.length;i++){
+    var c = cands[i];
+    if(!c) continue;
+    var n = 0, from = 0, at;
+    while((at = h.indexOf(c, from)) >= 0){ n++; from = at + c.length; }
+    if(n > best) best = n;
+  }
+  return best || 1;               /* 한 글자쯤 다르게 들려도(nhSayOK 통과) 최소 1번 */
+}
 function nhCardEntry(){
   var s = NEW_HANJA_SETS[HJ.set-1];
   return s ? s.cards[Math.max(0, Math.min(4, HJ.ci || 0))] : null;
@@ -3275,7 +3292,7 @@ function nhListenStop(){
   var x = nhCardEntry();
   if(!x) return;
   if(!NHV.heard){ NHV.err = NHV.err || "none"; renderStudy(); if(NHV.err === "none") toast("못 들었어! 조금 크게 다시 읽어 볼까?"); return; }
-  if(nhSayOK(x, NHV.heard)){ NHV.pass = true; nhReadPass(x.ch); return; }
+  if(nhSayOK(x, NHV.heard)){ NHV.pass = true; nhReadPass(x.ch, nhSayTimes(x, NHV.heard)); return; }
   chime(false);
   renderStudy();
   toast("음… \"" + NHV.heard + "\" 로 들렸어. 다시 또박또박!");
@@ -3415,6 +3432,12 @@ function renderNewCard(){
   stHead(HJ.peek ? 0 : pct(got, NH_READ_NEED), HJ.peek ? "" : got + " / " + NH_READ_NEED);
   let dots = "";
   for(let i=0;i<NH_READ_NEED;i++) dots += '<i class="nhdot' + (i < got ? " ok" : "") + '"></i>';
+  /* v3.6.1 — 아직 3번을 다 못 읽었을 때의 '🎤 3번 읽으면 다음 카드' 안내 칸은 없앴습니다 (류류님) */
+  let nav = "";
+  if(ci > 0) nav += '<button class="nhnav-b" data-act="nhPrev">⬅️ 이전</button>';
+  if(HJ.peek) nav += '<button class="nhnav-b go" data-act="nhHome">◀ 도감으로</button>';
+  else if(setDone) nav += '<button class="nhnav-b go" data-act="nhQuizStart">🎯 20문제 퀴즈 풀기</button>';
+  else if(done) nav += '<button class="nhnav-b go" data-act="nhNext">다음 카드 ➡️</button>';
   const micText = NHV.on ? "🎤 듣는 중… (다 읽으면 끝나요)"
     : (done ? "🎤 한 번 더 읽기" : "🎤 훈음 " + NH_READ_NEED + "번 읽기 · " + got + " / " + NH_READ_NEED);
   const heardLine = (NHV.on || NHV.heard)
@@ -3424,6 +3447,7 @@ function renderNewCard(){
     + '<div class="nhsetline">' + (HJ.peek ? "도감에서 본 카드" : s.no + "세트 · 카드 " + (ci+1) + " / 5") + '</div>'
     + '<div class="nhchar">' + esc(card.ch) + '</div>'
     + '<div class="nhhun">' + esc(nhHun(card)) + '</div>'
+    + '<div class="nhtip inline">💡 ' + esc(card.tip) + '</div>'
     + '<div class="nhwords">' + (card.words || []).map(function(w){ return '<span class="nhword">' + esc(w) + '</span>'; }).join("") + '</div>'
     + (HJ.peek ? "" :
         '<div class="nhdotrow">' + dots + '<span>' + got + ' / ' + NH_READ_NEED + '</span></div>'
@@ -3433,14 +3457,7 @@ function renderNewCard(){
         +   '<button class="nhmini" data-act="nhSay" data-ch="' + esc(card.ch) + '">🔊 미리 듣기</button>'
         +   '<button class="nhmini ap' + (NHV.sent ? " done" : "") + '" data-act="nhAppeal"' + (NHV.sent ? " disabled" : "") + '>' + (NHV.sent ? "✓ 보냈어!" : "🙋 이의제기") + '</button>'
         + '</div>')
-    + '<div class="nhtip">💡 ' + esc(card.tip) + '</div>'
-    + '<div class="nhnav">'
-    +   (ci > 0 ? '<button class="nhnav-b" data-act="nhPrev">⬅️ 이전</button>' : '')
-    +   (HJ.peek ? '<button class="nhnav-b go" data-act="nhHome">◀ 도감으로</button>'
-              : (setDone ? '<button class="nhnav-b go" data-act="nhQuizStart">🎯 20문제 퀴즈 풀기</button>'
-                         : (done ? '<button class="nhnav-b go" data-act="nhNext">다음 카드 ➡️</button>'
-                                 : '<button class="nhnav-b go off" disabled>🎤 3번 읽으면 다음 카드</button>')))
-    + '</div>'
+    + (nav ? '<div class="nhnav">' + nav + '</div>' : '')
     + (q.count ? '<div class="nhsetnote">이 세트 20문제 완주 ' + q.count + ' / ' + NH_SET_MAX + '회</div>' : '')
     + '</div>';
   tools.innerHTML = '<button class="sttool" data-act="nhHome">◀ 새 한자</button>';
@@ -3454,12 +3471,14 @@ function nhErrText(code, heard){
   if(code === "start-failed") return "마이크를 켤 수 없어요";
   return "다시 한 번 읽어 볼까?";
 }
-/* 한 번 통과 = 1/3. 3/3 이 되면 +3P (그 글자 최초 1회만) */
-function nhReadPass(ch){
+/* 한 번에 1·2·3번 말한만큼 올린다 (남은 횟수 한도). 3/3 이 되면 +3P (그 글자 최초 1회만) */
+function nhReadPass(ch, times){
   const n = newHanjaObj(), x = nhEntry(ch);
   if(!x) return;
   const cur = nhReadCount(ch);
-  if(cur < NH_READ_NEED) n.read[ch] = cur + 1;
+  let add = Math.max(1, Math.round(Number(times) || 1));
+  add = Math.min(add, Math.max(0, NH_READ_NEED - cur));     /* 남은 횟수(3 - cur) 한도 */
+  if(add > 0) n.read[ch] = Math.min(NH_READ_NEED, cur + add);
   const got = nhReadCount(ch);
   n.seen[ch] = true;
   if(got >= NH_READ_NEED && !n.paid[ch]){
@@ -3471,7 +3490,7 @@ function nhReadPass(ch){
   }else{
     save();
     chime(true); burst(6, ["🌱","✨"]);
-    toast("🎤 " + got + " / " + NH_READ_NEED + " 좋아! " + (got >= NH_READ_NEED ? "" : "한 번 더!"));
+    toast("🎤 " + (add > 1 ? add + "번 들었어! " : "") + got + " / " + NH_READ_NEED + " 좋아! " + (got >= NH_READ_NEED ? "" : "한 번 더!"));
   }
   renderStudy(); renderHome(); updatePtsBadge();
   if(got >= NH_READ_NEED) nhAfterCard(ch);
@@ -5717,7 +5736,7 @@ try{
 showView(bootView, false);
 swPaint();
 syncBoot();
-window.__questVersion = "3.6.0";
+window.__questVersion = "3.6.1";
 </script>
 </body>
 </html>

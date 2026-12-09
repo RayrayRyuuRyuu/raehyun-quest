@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- 래현 퀘스트 v3.3 (2026-12-08) — ⏱️ Pathways 말하기 스탑워치 ON/OFF (한 바퀴 누적·완주 시간) -->
+<!-- 래현 퀘스트 v3.3 (2026-12-09) — ⏱️ Pathways 말하기 스탑워치 ON/OFF (한 바퀴 누적·완주 시간) -->
 <html lang="ko">
 <head>
 <meta charset="utf-8">
@@ -78,6 +78,27 @@ body.mom .hdr{background:rgba(247,246,251,.97)}
 .g-bot #gLeft{margin-right:auto}
 .g-note{font-size:11.5px;font-weight:800;color:#111827;background:#ffffff;border:1px solid rgba(255,255,255,.5);border-radius:11px;padding:6px 9px;margin:7px 0 6px;line-height:1.3;letter-spacing:-.2px;word-break:keep-all;text-align:center;display:none;box-shadow:0 2px 8px rgba(20,10,60,.12)}
 .g-note.on{display:block}
+/* 🌟 엄마 칭찬 알림 (v3.3) */
+.praise{margin:10px 0 0;border-radius:20px;padding:10px 13px 11px;position:relative;
+  background:linear-gradient(135deg,#fff6da 0%,#ffe8f3 62%,#f3e8ff 100%);
+  border:2px solid #ffd7ea;box-shadow:0 8px 22px rgba(230,90,160,.18);animation:pop .26s ease}
+.praise.mini{display:flex;align-items:center;gap:7px;padding:8px 12px;border-radius:99px;border-width:1.5px;
+  box-shadow:0 4px 14px rgba(230,90,160,.12);animation:none}
+.pr-head{display:flex;align-items:center;gap:6px;font-size:11px;font-weight:900;color:#c2185b;letter-spacing:.2px}
+.pr-n{background:#ffe1ee;color:#c2185b;border-radius:99px;padding:1px 7px;font-size:10px}
+.pr-new{margin-left:auto;font-size:9.5px;font-weight:900;color:#fff;letter-spacing:.7px;padding:3px 8px;border-radius:99px;
+  background:linear-gradient(135deg,#ff2d66,#ff8a3d);box-shadow:0 3px 10px rgba(255,45,102,.4);animation:newpulse 1.1s ease-in-out infinite}
+.pr-main{display:flex;align-items:baseline;gap:8px;margin-top:2px}
+.pr-pts{font-size:23px;font-weight:900;color:#e0197a;letter-spacing:-.8px;line-height:1.05;white-space:nowrap}
+.pr-why{font-size:13.5px;font-weight:900;color:#6b2a4e;line-height:1.25;word-break:keep-all;min-width:0;
+  display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.pr-foot{display:flex;align-items:center;gap:8px;margin-top:6px}
+.pr-when{font-size:10.5px;font-weight:800;color:#a97e97}
+.pr-ok{margin-left:auto;padding:7px 13px;border-radius:99px;background:linear-gradient(135deg,#ff5c9d,#e0197a);color:#fff;
+  font-size:12.5px;font-weight:900;white-space:nowrap;box-shadow:0 4px 12px rgba(224,25,122,.3)}
+.pr-ok:active{transform:scale(.97)}
+.pr-star{font-size:15px;line-height:1}
+.pr-mini-t{font-size:12.5px;font-weight:900;color:#a3205f;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .ghist{font-size:11px;font-weight:800;background:rgba(255,255,255,.18);padding:4px 9px;border-radius:99px}
 .redeem{width:100%;margin-top:9px;padding:11px;border-radius:14px;background:linear-gradient(90deg,#ffe27a,#ffb020);color:#5a2d00;font-weight:900;font-size:15px;box-shadow:0 6px 16px rgba(255,170,30,.45);animation:pop .5s ease}
 .redeem b{font-size:12px;opacity:.75;margin-left:4px}
@@ -623,6 +644,8 @@ main{padding:10px 12px 0}
         <div class="g-bot"><span id="gPct">0%</span><span id="gLeft">남은 300P</span><button class="ghist" id="btnHist">📜 내역</button></div>
         <button class="redeem" id="btnRedeem" hidden>🎁 건담 교환하기 <b>-300P</b></button>
       </div>
+
+      <div id="praiseCard" class="praise" hidden></div>
 
       <div class="homegrid">
         <button class="hcard path" data-act="go" data-view="path">
@@ -1551,7 +1574,71 @@ function renderHome(){
   if(rqCard) rqCard.classList.toggle("hasnew", rqNew);
 
   $("#rpNotice").hidden = bookWords("reading_planet").length > 0;
+  renderPraise();          /* 🌟 엄마 칭찬 알림 (v3.3) */
   updateHeaderSub();   /* 서버 상태를 받은 뒤(applyServer) 머리글도 바로 맞춘다 */
+}
+
+/* ══════════ 🌟 엄마 칭찬 알림 (v3.3) ══════════
+   다이어리의 ➕ 칭찬은 포인트 내역(S.history 의 '🌟 엄마 칭찬 …')에만 남아
+   아이는 받은 줄 몰랐습니다. 홈 위쪽에서 새 칭찬은 크게(NEW), 확인한 오늘 칭찬은 한 줄로 보입니다.
+   확인한 시각은 이 기기의 localStorage(rq_praise_seen = 마지막으로 확인한 at)에만 남깁니다. */
+const PR_SEEN = "rq_praise_seen";
+function isPraise(h){ return !!h && /^🌟\s*엄마\s*칭찬/.test(String(h.label||"")) && Number(h.delta) > 0; }
+function praiseLogs(){
+  return (Array.isArray(S.history) ? S.history : []).filter(isPraise)
+    .slice().sort(function(a,b){ return String(b.at||"").localeCompare(String(a.at||"")); });
+}
+function praiseWhy(h){
+  return String(h.label||"").replace(/^🌟\s*엄마\s*칭찬\s*/, "").replace(/^·\s*/, "")
+    .replace(/^지난\s*신청\s*/, "").replace(/^·\s*/, "").trim();
+}
+function praiseSeenAt(){ try{ return localStorage.getItem(PR_SEEN) || ""; }catch(e){ return ""; } }
+function praiseNew(){
+  const seen = praiseSeenAt();
+  return praiseLogs().filter(function(h){ return !seen || String(h.at||"") > seen; });
+}
+function praiseToday(){
+  const t = todayStr();
+  return praiseLogs().filter(function(h){ const ms = Date.parse(h.at); return !isNaN(ms) && dayStrOf(ms) === t; });
+}
+function dayStrOf(ms){
+  const d = new Date(ms);
+  return d.getFullYear() + "-" + String(d.getMonth()+1).padStart(2,"0") + "-" + String(d.getDate()).padStart(2,"0");
+}
+function praiseSum(list){ return list.reduce(function(a,x){ return a + (Number(x.delta)||0); }, 0); }
+function praiseAck(){
+  const list = praiseNew();
+  if(list.length){ try{ localStorage.setItem(PR_SEEN, String(list[0].at||"")); }catch(e){} }
+  burst(18, ["💖","🌟","✨","💕"]); chime(true);
+  renderHome();
+  toast("💖 엄마 칭찬 확인! 고마워요");
+}
+function renderPraise(){
+  const el = $("#praiseCard");
+  if(!el) return;
+  const news = praiseNew(), today = praiseToday();
+  if(news.length){
+    const h = news[0], ms = Date.parse(h.at), why = praiseWhy(h);
+    el.className = "praise";
+    el.hidden = false;
+    el.innerHTML = '<div class="pr-head">🌟 엄마가 칭찬했어!'
+      + (news.length > 1 ? '<span class="pr-n">' + news.length + '개</span>' : '')
+      + '<span class="pr-new">NEW</span></div>'
+      + '<div class="pr-main"><span class="pr-pts">+' + fmtP(praiseSum(news)) + 'P</span>'
+      + '<span class="pr-why">' + esc(why || "엄마가 래현이를 칭찬했어요!") + '</span></div>'
+      + '<div class="pr-foot"><span class="pr-when">' + (isNaN(ms) ? "" : whenStr(ms)) + '</span>'
+      + '<button class="pr-ok" data-act="praiseAck">💖 고마워요! 확인</button></div>';
+    return;
+  }
+  if(today.length){
+    const why = praiseWhy(today[0]);
+    el.className = "praise mini";
+    el.hidden = false;
+    el.innerHTML = '<span class="pr-star">🌟</span><span class="pr-mini-t">오늘 엄마 칭찬 +'
+      + fmtP(praiseSum(today)) + 'P' + (why ? ' · ' + esc(why) : '') + '</span>';
+    return;
+  }
+  el.hidden = true; el.innerHTML = "";
 }
 
 function updateHeaderSub(){
@@ -3651,6 +3738,7 @@ async function handleAct(act, el){
     }
     case "swOff": { SW.on = false; swSave(); swStop(); swPaint(); toast("⏱️ 스탑워치 껐어"); break; }
     case "swReset": swReset(); break;
+    case "praiseAck": praiseAck(); break;
     /* 쓰기 */
     case "tyCheck": checkType(); break;
     case "tyNext": tyNext(); break;

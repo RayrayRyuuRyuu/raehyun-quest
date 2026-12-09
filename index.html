@@ -1232,18 +1232,12 @@ function applyServer(st){
   try{ localStorage.setItem(LS_KEY, JSON.stringify(S)); }catch(e){}
   updateSyncLine();
 }
-/* ⏳ 미션 완료는 엄마 확인 전까지 pendingAt 으로 남습니다.
-   서버(quest_kid_push)가 pendingAt 을 저장해 주지 못하는 경우에도, 서버 상태로 다시 그릴 때
-   이 기기의 pendingAt 을 되살려 카드가 ⏳ 엄마 확인 중으로 유지되게 합니다. */
+/* ⏳ 미션 완료는 엄마 확인 전까지 pendingAt 으로 남고, quest_kid_push 가 이 값을 서버에 저장합니다.
+   서버가 clearedAt 을 보내면(엄마 확인) 대기 상태는 끝나므로 pendingAt 을 지웁니다. */
 function mergeMissionPending(list){
-  const prev = Array.isArray(S.missions) ? S.missions : [];
-  const byId = {};
-  prev.forEach(function(m){ if(m && m.id) byId[m.id] = m; });
   return (list || []).map(function(m){
     if(!m) return m;
-    const old = byId[m.id];
-    if(m.clearedAt){ m.pendingAt = null; return m; }
-    if(old && old.pendingAt) m.pendingAt = old.pendingAt;
+    if(m.clearedAt) m.pendingAt = null;
     return m;
   });
 }

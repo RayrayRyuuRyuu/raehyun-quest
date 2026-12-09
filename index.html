@@ -1605,8 +1605,13 @@ function nhBootPull(){
   return sbRpc("quest_kid_get", {p_token:Q_TOKEN}).then(function(r){
     var st = (r && r.state) || null;
     if(!st) return null;
-    if(st.newHanja && typeof st.newHanja === "object") nhMergeServer(st.newHanja);
-    if(st.hanjaRound && st.hanjaRound.nh && typeof st.hanjaRound.nh === "object") nhMergeServer(st.hanjaRound.nh);
+    if(NH_RESET360){
+      /* v3.6.0 1회 초기화 부팅 — 서버에 남아 있던 옛 테스트 진도(nh)는 합치지 않고,
+         이 기기의 빈 값으로 서버를 덮어씁니다(다음 push 가 hanjaRound.nh 를 통째로 저장). */
+    }else{
+      if(st.newHanja && typeof st.newHanja === "object") nhMergeServer(st.newHanja);
+      if(st.hanjaRound && st.hanjaRound.nh && typeof st.hanjaRound.nh === "object") nhMergeServer(st.hanjaRound.nh);
+    }
     /* 이어서 push 할 때 서버 사본(hanjaRound.nh)이 빈 값으로 덮이지 않게 미러를 다시 채웁니다 */
     try{ if(S.hanjaRound && S.newHanja) S.hanjaRound.nh = S.newHanja; }catch(e){}
     return st;
@@ -3138,6 +3143,7 @@ function nhMergeServer(remote){
 /* v3.6.0 — 2026-12-09 테스트로 이 폰에 남은 1세트 잔재를 딱 한 번 비웁니다.
    (서버도 같은 시점에 비워 두었고, 초기화 뒤 nhBootPull 이 서버 사본을 다시 받아 옵니다.
     3.6.0 이후에 새로 쌓은 진도는 이 초기화가 건드리지 않아요 — 기기마다 한 번만) */
+var NH_RESET360 = false;      /* 이번 부팅에서 1회 초기화가 돌았는지 — 그 부팅에서는 서버의 옛 nh 를 합치지 않습니다 */
 function nhLocalReset360(){
   try{
     if(localStorage.getItem("rq_nh_reset") === "360") return false;
@@ -3166,6 +3172,7 @@ function nhLocalReset360(){
       }
     }
     localStorage.setItem("rq_nh_reset", "360");
+    NH_RESET360 = true;
     try{ localStorage.setItem(LS_KEY, JSON.stringify(S)); }catch(e){}
     return true;
   }catch(e){ return false; }

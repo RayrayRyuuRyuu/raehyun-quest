@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- 래현 퀘스트 v3.2 (2026-12-08) — 🀄 한자 입장 화면: 🎯 고르기 +3P · ✍️ 훈음 직접 쓰기 +10P (다이어리 한자 편집 반영) -->
+<!-- 래현 퀘스트 v3.3 (2026-12-08) — ⏱️ Pathways 말하기 스탑워치 ON/OFF (한 바퀴 누적·완주 시간) -->
 <html lang="ko">
 <head>
 <meta charset="utf-8">
@@ -473,6 +473,21 @@ main{padding:10px 12px 0}
 .overlay.study.hanja .stpill.on{color:#7a4a08}
 .st-body{flex:1 1 auto;min-height:0;display:flex;flex-direction:column;justify-content:center;padding:4px 0}
 .st-tools{display:flex;justify-content:center;align-items:center;gap:18px;padding:8px 0 2px;flex-wrap:wrap}
+/* ⏱️ 말하기 스탑워치 (v3.3) */
+.swbar{display:flex;justify-content:center;align-items:center;min-height:30px}
+.swpill{display:inline-flex;align-items:center;gap:6px;border-radius:99px;padding:4px 6px 4px 12px;
+  background:rgba(255,255,255,.16);border:1.5px solid rgba(255,255,255,.45);color:#fff;
+  font-size:13px;font-weight:900;letter-spacing:.2px;line-height:1.2;box-shadow:0 4px 14px rgba(0,0,0,.14)}
+.swpill.off{padding:5px 13px;background:rgba(255,255,255,.12);border-style:dashed;opacity:.95}
+.swpill.off:active{transform:scale(.97)}
+.swpill .swtimer{font-size:15px;letter-spacing:.15px}
+.swpill .swtimer b{font-variant-numeric:tabular-nums;font-weight:900}
+.swbtn{width:25px;height:25px;padding:0;border-radius:50%;background:#fff;color:#5a3a8a;
+  display:grid;place-items:center;font-size:13px;font-weight:900;line-height:1;flex:0 0 auto}
+.swbtn:active{transform:scale(.94)}
+.swbtn.x{width:auto;padding:0 8px;height:23px;border-radius:99px;background:rgba(0,0,0,.24);color:#fff;
+  border:1px solid rgba(255,255,255,.4);font-size:10.5px;letter-spacing:.6px}
+.swdone{display:block;margin-top:7px;font-size:13px;font-weight:900;color:#6a3df5;font-variant-numeric:tabular-nums}
 .sttool{color:rgba(255,255,255,.75);font-size:12.5px;font-weight:900;padding:6px 2px;white-space:nowrap}
 .sttool:active{opacity:.55}
 .stcard{width:100%;max-width:460px;margin:0 auto;background:#fff;border-radius:26px;padding:22px 18px 20px;box-shadow:0 18px 44px rgba(0,0,0,.32);animation:pop .22s ease}
@@ -688,6 +703,7 @@ main{padding:10px 12px 0}
       <div class="quz-prog"><i id="stBar"></i></div>
       <div class="quz-count" id="stCount">0 / 0</div>
     </div>
+    <div id="stWatch" class="swbar" hidden></div>
     <div class="st-pills" id="stPills" hidden></div>
     <div class="st-pills" id="stPills2" hidden></div>
     <div class="st-body" id="stBody"></div>
@@ -715,6 +731,7 @@ main{padding:10px 12px 0}
       <div class="quz-prog"><i id="spkBar" style="width:100%;background:linear-gradient(90deg,#ff9ec4,#ff4f8b)"></i></div>
       <div class="quz-count">🎤 말하기</div>
     </div>
+    <div id="spkWatch" class="swbar" hidden></div>
     <div class="quz-card" id="spkCard"></div>
   </div>
 </div>
@@ -1663,6 +1680,7 @@ const ST = {book:null, view:null, pin:null, q:0};
 function openStudy(view){
   const book = view === "path" ? "pathways" : view === "rp" ? "reading_planet" : view === "hanja" ? "hanja" : null;
   if(!book) return;
+  if(view !== "path") swStop();               /* 스탑워치는 Pathways 말하기 전용 */
   rpVoiceAbort();                     /* 다른 과목으로 옮기면 듣던 말은 끔 */
   ST.book = book; ST.view = view; ST.pin = null; ST.q++;
   if(view === "hanja"){ HJ.mode = "gate"; HJ.c = null; HJ.picked = null; HJ.inp = ""; }
@@ -1682,6 +1700,7 @@ function renderStudy(){
   if(ST.book === "hanja") renderStudyHanja();
   else if(ST.book === "pathways") renderStudyPath();
   else if(ST.book === "reading_planet") renderStudyRP();
+  swPaint();
 }
 function stHead(bar, count){
   const b = $("#stBar"), c = $("#stCount");
@@ -1731,10 +1750,91 @@ function pathScopeShort(sc){
   return "Pathways 전체";
 }
 
+/* ══════════ ⏱️ 말하기 스탑워치 (v3.3) ══════════
+   Pathways 로 영영 뜻을 말할 때 몇 초 지났는지 보여 줍니다(류류님: "앱으로 말할때 시간 스탑워치 켜주라").
+   · ON/OFF 값은 이 기기의 localStorage(rq_stopwatch)에만 저장합니다 — 서버·엄마 설정과 상관없음.
+   · 시간은 말하기 팝업이 열려 있는 동안 흐르고, 단어를 넘겨도 이번 바퀴 누적 시간이 이어집니다.
+   · 한 바퀴를 다 돌면 자동으로 멈추고 완주 화면에 "이번 바퀴 N분 NN초"를 보여 줍니다. */
+const SW_LS = "rq_stopwatch";
+const SW = {on:false, run:false, at:0, acc:0, key:"", tick:null, shown:"", last:0, lastKey:""};
+function swLoad(){ try{ SW.on = localStorage.getItem(SW_LS) === "1"; }catch(e){ SW.on = false; } }
+function swSave(){ try{ localStorage.setItem(SW_LS, SW.on ? "1" : "0"); }catch(e){} }
+function swMs(){ return Math.max(0, SW.acc + (SW.run ? (Date.now() - SW.at) : 0)); }
+function swFmt(ms){
+  const t = Math.floor(Math.max(0, ms) / 1000);
+  const m2 = Math.floor(t / 60), s2 = t % 60;
+  return m2 + "분 " + (s2 < 10 ? "0" : "") + s2 + "초";
+}
+function swHTML(){
+  if(!SW.on) return '<button class="swpill off" data-act="swOn" aria-pressed="false">⏱️ 스탑워치 OFF</button>';
+  return '<div class="swpill on">'
+    + '<span class="swtimer">⏱️ <b>' + swFmt(swMs()) + '</b></span>'
+    + '<button class="swbtn" data-act="swReset" aria-label="스탑워치 처음부터">↺</button>'
+    + '<button class="swbtn x" data-act="swOff" aria-label="스탑워치 끄기">OFF</button>'
+    + '</div>';
+}
+function swPaint(){
+  SW.shown = swFmt(swMs());
+  const stW = $("#stWatch");
+  if(stW){
+    const onPath = (ST.book === "pathways") && $("#study") && !$("#study").hidden;
+    stW.hidden = !onPath;
+    if(onPath) stW.innerHTML = swHTML();
+  }
+  const spW = $("#spkWatch");
+  if(spW){
+    const onSpk = $("#speak") && !$("#speak").hidden;
+    spW.hidden = !onSpk;
+    if(onSpk) spW.innerHTML = swHTML();
+  }
+}
+function swTick(){
+  if(!SW.run) return;
+  const txt = swFmt(swMs());
+  if(txt === SW.shown) return;
+  SW.shown = txt;
+  $$(".swtimer b").forEach(function(n){ n.textContent = txt; });
+}
+function swTimerOn(){ if(!SW.tick) SW.tick = setInterval(swTick, 400); }
+function swTimerOff(){ if(SW.tick){ clearInterval(SW.tick); SW.tick = null; } }
+function swKey(key){
+  if(SW.key === key) return;
+  SW.key = key || ""; SW.acc = 0; SW.last = 0; SW.lastKey = "";
+  if(SW.run) SW.at = Date.now();
+}
+function swStart(key){
+  if(key) swKey(key);
+  if(!SW.on) return;
+  if(!SW.run){ SW.at = Date.now(); SW.run = true; }
+  swTimerOn(); swPaint();
+}
+function swStop(){
+  if(!SW.run) return;
+  SW.acc = swMs(); SW.run = false;
+  swTimerOff(); swPaint();
+}
+function swReset(){
+  SW.acc = 0; SW.last = 0; SW.lastKey = "";
+  if(SW.run) SW.at = Date.now();
+  swPaint(); toast("⏱️ 0분 00초부터 다시 잴게!");
+}
+function swNewRound(){ SW.acc = 0; if(SW.run) SW.at = Date.now(); swPaint(); }
+function swFinishRound(key){
+  if(!SW.on) return;
+  SW.acc = swMs(); SW.run = false; swTimerOff();
+  SW.last = SW.acc; SW.lastKey = key || SW.key;
+  swPaint();
+}
+function swRoundLine(sc){
+  if(!SW.on || !SW.last || SW.lastKey !== sc.key) return "";
+  return '<span class="swdone">⏱️ 이번 바퀴 ' + swFmt(SW.last) + '</span>';
+}
+
 /* ── 📘 Pathways: 단어 → 영영 뜻 말하기 ── */
 function renderStudyPath(){
   const words = bookWords("pathways");
   const sc = pathScope();
+  swKey(sc.key);                                  /* 범위(유닛·세트)를 바꾸면 스탑워치도 새로 */
   filters.pathways = sc.f;                       /* 숨긴 묶음이 골라져 있었으면 전체로 맞춘다 */
   const st = roundStat();
   stHead(pct(st.done, st.total), st.done + " / " + st.total);
@@ -1762,7 +1862,7 @@ function renderStudyPath(){
   }
   if(st.all || !st.total){
     body.innerHTML = stDoneCard("🎉", pathScopeShort(sc) + " 한 바퀴 완주!",
-      st.total + "단어를 다 통과했어! 엄마한테 자랑해 봐 💪", "pathNextRound", "🔄 " + pathScopeShort(sc) + " 다시 시작");
+      st.total + "단어를 다 통과했어! 엄마한테 자랑해 봐 💪" + swRoundLine(sc), "pathNextRound", "🔄 " + pathScopeShort(sc) + " 다시 시작");
     tools.innerHTML = stTool("studyList", ' data-book="pathways"', "📋 목록");
     return;
   }
@@ -1770,7 +1870,7 @@ function renderStudyPath(){
   const cur = q.ids.length ? sc.list.find(function(w){ return w.id === q.ids[0]; }) : null;
   if(!cur){
     body.innerHTML = stDoneCard("🎉", pathScopeShort(sc) + " 한 바퀴 완주!",
-      st.total + "단어를 다 통과했어!", "pathNextRound", "🔄 다시 시작");
+      st.total + "단어를 다 통과했어!" + swRoundLine(sc), "pathNextRound", "🔄 다시 시작");
     tools.innerHTML = stTool("studyList", ' data-book="pathways"', "📋 목록");
     return;
   }
@@ -2536,6 +2636,8 @@ function openSpeak(wordId){
   pushModal();
   document.body.style.overflow = "hidden";
   renderSpeak();
+  if(SW.on) swStart(key);                     /* ⏱️ 켜져 있으면 말하기를 시작할 때부터 */
+  swPaint();
 }
 function kwChips(g){
   if(!g || !g.matched || !g.matched.length) return "";
@@ -2813,7 +2915,7 @@ function passSpeak(){
   if(VIEW === "path") renderWordPane("pathways");
   renderHome();
   const st = roundStat();
-  if(st.all) toast("🎉 " + pathScopeShort(st.sc) + " 한 바퀴 완주!");
+  if(st.all){ swFinishRound(st.key); toast("🎉 " + pathScopeShort(st.sc) + " 한 바퀴 완주!"); }
 }
 
 /* ══════════════ 🎤 Reading Planet: 뜻을 보고 단어를 "말로" 맞히기 (+3P) — v3.1.3 ══════════════
@@ -3471,6 +3573,7 @@ async function handleAct(act, el){
       R.round = (R.round || 1) + 1;
       R.done = {};
       filters.pathwaysShowDone = false;
+      swNewRound();                                            /* ⏱️ 새 바퀴는 0분 00초부터 */
       save(); renderWordPane("pathways"); renderHome();
       toast("🔄 " + (R.round) + "바퀴 시작! " + sc.list.length + "단어 다시 도전");
       break;
@@ -3538,6 +3641,16 @@ async function handleAct(act, el){
       break;
     }
     case "spkClose": clearSpkOut(); modalBackOr(closeSpeak); break;
+    /* ⏱️ 말하기 스탑워치 */
+    case "swOn": {
+      SW.on = true; swSave();
+      if($("#speak") && !$("#speak").hidden) swStart(SPK.roundKey || pathScope().key);
+      else swKey(pathScope().key);
+      swPaint(); toast("⏱️ 스탑워치 켰어!");
+      break;
+    }
+    case "swOff": { SW.on = false; swSave(); swStop(); swPaint(); toast("⏱️ 스탑워치 껐어"); break; }
+    case "swReset": swReset(); break;
     /* 쓰기 */
     case "tyCheck": checkType(); break;
     case "tyNext": tyNext(); break;
@@ -3637,6 +3750,7 @@ function closeSpeak(){
   try{ if(SPK.rec && SPK.rec.state !== "inactive") SPK.rec.stop(); }catch(e){}
   SPK.sr = null;
   $("#speak").hidden = true;
+  swStop();                                   /* ⏱️ 팝업을 닫으면 재던 시간은 멈춤(누적은 이어짐) */
   if(VIEW === "path") renderWordPane("pathways");
   document.body.style.overflow = ($("#quiz").hidden && $("#typer").hidden && $("#sheet").hidden) ? "" : "hidden";
 }
@@ -3693,13 +3807,15 @@ $("#importFile").addEventListener("change", (e)=>{
 
 /* ── 시작 ───────────────────────────── */
 function renderAll(){ renderGauge(); renderHome(); renderMissions(); renderHanja(); }
+swLoad();
 load();
 renderAll();
 loadAppeals();
 try{ history.replaceState({view:"home"}, ""); }catch(e){}
 go("home");
+swPaint();
 syncBoot();
-window.__questVersion = "3.1.3";
+window.__questVersion = "3.3.0";
 </script>
 </body>
 </html>

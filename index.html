@@ -263,7 +263,7 @@ main{padding:10px 12px 0}
 .linkrow button{font-size:12.5px;font-weight:800;color:#6a3df5;background:#fff;border:1.5px solid var(--line);padding:9px 14px;border-radius:12px}
 
 /* ── 오버레이 ─────────────────────── */
-.overlay{position:fixed;inset:0;z-index:70;background:linear-gradient(170deg,#2b1a78,#431f9c 45%,#20114f);display:flex;flex-direction:column;padding:calc(10px + env(safe-area-inset-top)) 12px calc(14px + env(safe-area-inset-bottom));overflow-y:auto;justify-content:flex-start}
+.overlay{position:fixed;inset:0;z-index:70;background:linear-gradient(170deg,#2b1a78,#431f9c 45%,#20114f);display:flex;flex-direction:column;padding:calc(30px + env(safe-area-inset-top)) 12px calc(14px + env(safe-area-inset-bottom));overflow-y:auto;justify-content:flex-start}
 .overlay.speak{background:linear-gradient(170deg,#4a1338,#8a1f56 50%,#2a0e2b)}
 .overlay.type{background:linear-gradient(170deg,#04382e,#0b6b52 50%,#052e28)}
 .quz{width:100%;max-width:520px;margin:auto;display:flex;flex-direction:column;gap:12px}
@@ -478,7 +478,7 @@ main{padding:10px 12px 0}
 .rppts{font-size:11px;font-weight:800;color:#0b7d5c;text-align:right}
 
 /* ── v3.1 집중 학습 화면 (홈 → 바로 문제 카드) ───────── */
-.overlay.study{padding:max(18px, calc(env(safe-area-inset-top) + 12px)) 14px max(14px, calc(env(safe-area-inset-bottom) + 10px))}
+.overlay.study{padding:max(46px, calc(env(safe-area-inset-top) + 40px)) 14px max(14px, calc(env(safe-area-inset-bottom) + 10px))}
 .overlay.study.rp{background:linear-gradient(170deg,#04382e,#0b6b52 52%,#052e28)}
 .overlay.study.hanja{background:linear-gradient(170deg,#3a2205,#8a5a12 52%,#2b1803)}
 .overlay.study .quz-prog i{background:linear-gradient(90deg,#b9a8ff,#7d5cff)}
@@ -519,6 +519,31 @@ main{padding:10px 12px 0}
 .stlisten{width:100%;padding:11px;border-radius:14px;background:#f4f2ff;border:1.5px solid #e3dcfb;color:#5b45b8;font-size:13.5px;font-weight:900}
 .stlisten:active{transform:scale(.98)}
 .stmic{margin-top:9px;padding:17px;font-size:18px;border-radius:16px}
+/* 🎚️ Pathways 말하기 3단계 (v3.3) */
+.spkmodes{display:flex;flex-direction:column;gap:7px;margin-top:9px}
+.spk3{display:flex;align-items:center;gap:8px;padding:9px 12px;border-radius:14px;color:#fff;text-align:left;
+  font-size:13.5px;font-weight:900;line-height:1.2;letter-spacing:-.2px;box-shadow:0 6px 16px rgba(60,30,140,.18)}
+.spk3 .em{font-size:16px;flex:0 0 auto}
+.spk3 .nm{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.spk3 .pt{margin-left:auto;flex:0 0 auto;font-size:11.5px;font-weight:900;background:rgba(255,255,255,.24);padding:3px 8px;border-radius:99px}
+.spk3.sentence{background:linear-gradient(135deg,#7d8bff,#5468f0)}
+.spk3.first{background:linear-gradient(135deg,#a86bff,#7a3df0)}
+.spk3.none{background:linear-gradient(135deg,#ff6aa8,#e0197a)}
+.spk3:active{transform:scale(.985)}
+.spkclue{margin-top:10px;background:#fff6fb;border:2px dashed #ffc7e0;border-radius:15px;padding:9px 12px;text-align:center}
+.spkclue .lb{display:block;font-size:10px;font-weight:900;color:#c2185b;letter-spacing:.3px}
+.spkclue .tx{display:block;margin-top:2px;font-size:14.5px;font-weight:900;color:#3b1f7a;line-height:1.3;word-break:keep-all}
+.spkclue.first{background:#f7f1ff;border-color:#d9c8ff}
+.spkclue.first .lb{color:#7a3df0}
+.spkclue.first .tx{font-size:16px;color:#4b2a9e;letter-spacing:.2px}
+.spkclue.none{background:#f4f2fa;border-color:#ded8ee}
+.spkclue.none .lb{color:#6e6690}
+.spkclue.none .tx{font-size:13px;color:#6e6690}
+/* 💎 늘 보이는 포인트 배지 (v3.3) */
+.ptsbadge{position:fixed;right:8px;top:calc(env(safe-area-inset-top, 0px) + 6px);z-index:130;display:flex;align-items:center;gap:4px;
+  padding:5px 11px 5px 9px;border-radius:99px;background:rgba(255,255,255,.95);color:#3b1f7a;font-size:13px;font-weight:900;
+  line-height:1;letter-spacing:-.2px;box-shadow:0 4px 14px rgba(40,20,90,.26);border:1.5px solid rgba(120,90,220,.22);pointer-events:none}
+.ptsbadge b{font-variant-numeric:tabular-nums;color:#e0197a;font-size:14px}
 .stdef{margin-top:10px;padding:11px 12px;border-radius:14px;background:#f7f5ff;border:1.5px dashed #ddd5fb;font-size:14.5px;font-weight:800;color:#3a3560;line-height:1.35;word-break:keep-all;text-align:center}
 .stex{margin-top:6px;font-size:12.5px;color:#6f6a90;font-style:italic;font-weight:700}
 .stfb{margin-top:12px;padding:10px 12px;border-radius:12px;font-size:13.5px;font-weight:900;text-align:center;animation:pop .2s ease}
@@ -779,6 +804,7 @@ main{padding:10px 12px 0}
   </div>
 </div>
 
+<div id="ptsBadge" class="ptsbadge" aria-live="polite" title="내 포인트">💎 <b id="ptsBadgeN">0</b>P</div>
 <div id="toast" class="toast"></div>
 <div id="fx" class="fx"></div>
 <input type="file" id="importFile" accept="application/json,.json" hidden>
@@ -1445,11 +1471,16 @@ function renderGauge(){
     gn.textContent = note;
     gn.classList.toggle("on", !!note);
   }
+  updatePtsBadge();      /* 💎 화면 우측 상단에 늘 보이는 포인트 (v3.3) */
   const rb = $("#btnRedeem");
   if(S.points >= t){ rb.hidden = false; rb.innerHTML = "🎁 " + esc(S.goal.title||"오키나와 포인트") + " 교환하기 <b>-"+fmtP(t)+"P</b>"; }
   else rb.hidden = true;
 }
 let countRaf = null;
+function updatePtsBadge(){
+  const n = $("#ptsBadgeN");
+  if(n) n.textContent = fmtP(S.points);
+}
 function countTo(el, to){
   if(!el) return;
   const from = Number(el.textContent.replace(/[^0-9-]/g,"")) || 0;
@@ -1970,7 +2001,11 @@ function renderStudyPath(){
     +   '<div class="stword">' + esc(w.w) + '</div>'
     + '</div>'
     + '<button class="stlisten" data-act="sayWord" data-id="' + w.id + '">🔊 단어</button>'
-    + '<button class="btn blue wide stmic" data-act="saySpeak" data-id="' + w.id + '">🎤 영영 뜻 말하기</button>'
+    + '<div class="spkmodes">'
+    +   spkModeBtn(w.id, "sentence")
+    +   spkModeBtn(w.id, "first")
+    +   spkModeBtn(w.id, "none")
+    + '</div>'
     + (isRev ? '<div class="stdef">' + esc(w.d || "(뜻 없음)") + (w.e ? '<div class="stex">' + esc(w.e) + '</div>' : '') + '</div>' : '')
     + '<button class="btn ghost wide" style="margin-top:9px" data-act="reveal" data-id="' + w.id + '">' + (isRev ? "🙈 가리기" : "👀 정답 보기") + '</button>'
     + '</div>';
@@ -2695,13 +2730,41 @@ function gradeSpeech(heard, def){
   return { ok: uniq.length ? hits.length >= need : true, hits, matched, kws:uniq, need };
 }
 
-const SPK = { word:null, phase:"ready", hinted:false, heard:"", interim:"", finalText:"", rec:null, stream:null, chunks:[], sr:null, srError:"", blob:null, stopTimer:null, androidTimer:null, startAt:0, award:0, grade:null, roundKey:null, srUsed:false, srFatal:false, srRestarts:0, tries:0, outTimer:null };
+const SPK = { word:null, phase:"ready", hinted:false, heard:"", interim:"", finalText:"", rec:null, stream:null, chunks:[], sr:null, srError:"", blob:null, stopTimer:null, androidTimer:null, startAt:0, award:0, grade:null, roundKey:null, srUsed:false, srFatal:false, srRestarts:0, tries:0, outTimer:null, mode:"sentence" };
+/* 🎚️ Pathways 말하기 3단계 (2026-12-09 류류님) — 문장을 다 보면 3P, 앞 2~3단어만 보면 10P, 안 보고 하면 15P */
+const SPK_MODES = {
+  sentence: {pts:3,  em:"📖", name:"문장 보고 말하기",       short:"문장 보고"},
+  first:    {pts:10, em:"💡", name:"앞 2~3단어 보고 말하기", short:"앞 2~3단어"},
+  none:     {pts:15, em:"🎤", name:"아예 안 보고 말하기",     short:"아예 안 보고"}
+};
+function spkMode(){ return SPK_MODES[SPK.mode] || SPK_MODES.sentence; }
+function spkModeBtn(id, mode){
+  const M = SPK_MODES[mode];
+  return '<button class="spk3 ' + mode + '" data-act="saySpeak" data-id="' + id + '" data-mode="' + mode + '">'
+    + '<span class="em">' + M.em + '</span><span class="nm">' + M.name + '</span>'
+    + '<span class="pt">+' + M.pts + 'P</span></button>';
+}
+/* 녹음 중에 보여 줄 힌트 — 문장 전체 / 앞 2~3단어만 / 아무것도 안 보여 주기 */
+function spkClueHTML(){
+  const w = SPK.word; if(!w) return "";
+  if(SPK.mode === "none")
+    return '<div class="spkclue none"><span class="lb">🙈 안 보고 말하기</span><span class="tx">단어만 보고 영영 뜻을 말해 봐!</span></div>';
+  const d = String(w.d || "").trim();
+  if(!d) return "";
+  if(SPK.mode === "first"){
+    const ws = d.split(/\s+/).filter(Boolean);
+    const show = ws.length <= 3 ? ws.slice(0,1) : ws.slice(0,3);   /* 3단어 이하면 1단어만 */
+    return '<div class="spkclue first"><span class="lb">💡 앞부분만</span><span class="tx">' + esc(show.join(" ")) + ' …</span></div>';
+  }
+  return '<div class="spkclue"><span class="lb">📖 영영 뜻</span><span class="tx">' + esc(d) + '</span></div>';
+}
 /* 3번까지 도전 — 3번째에도 안 되면 정답을 보여 주고 2초 뒤 다음 단어로 (v3.1.3) */
 function clearSpkOut(){ if(SPK.outTimer){ clearTimeout(SPK.outTimer); SPK.outTimer = null; } }
 function spkTriesLine(){ return '<div class="spktries">기회 ' + Math.min(SPK_MAX_TRIES, (SPK.tries || 0) + 1) + ' / ' + SPK_MAX_TRIES + '</div>'; }
 
-function openSpeak(wordId){
+function openSpeak(wordId, auto, mode){   /* auto=true — 🎤 카드에서 누르면 대기 화면 없이 바로 듣기(2026-12-09) */
   clearSpkOut();
+  SPK.mode = SPK_MODES[mode] ? mode : "sentence";      /* 📖 3P / 💡 10P / 🎤 15P */
   const pool = bookWords("pathways");
   const key = pathScope().key;
   let w = wordId ? pool.find(x=>x.id===wordId) : null;
@@ -2725,6 +2788,7 @@ function openSpeak(wordId){
   renderSpeak();
   if(SW.on) swStart(key);                     /* ⏱️ 켜져 있으면 말하기를 시작할 때부터 */
   swPaint();
+  if(auto) startSpeak();                      /* 분홍 대기 화면을 건너뛰고 바로 녹음 (버튼 두 번 누를 필요 없음) */
 }
 function kwChips(g){
   if(!g || !g.matched || !g.matched.length) return "";
@@ -2754,17 +2818,19 @@ function renderSpeak(){
     + '<button class="btn ghost" data-act="spkClose">닫기</button></div>';
 
   if(SPK.phase === "ready"){
-    el.innerHTML = '<div class="quz-hint">' + esc(w.unit || "Pathways") + ' · 영영 뜻 말하기</div>'
+    el.innerHTML = '<div class="quz-hint">' + esc(w.unit || "Pathways") + ' · ' + esc(spkMode().name) + '</div>'
       + spkTriesLine()
       + '<div class="quz-main">' + head + '</div>'
       + listen
-      + '<div class="speakask">단어를 보고 <b>영영 뜻</b>을 바로 말해 봐!<br>통과하면 <b>+' + wordPts() + 'P</b></div>'
+      + spkClueHTML()
+      + '<div class="speakask">통과하면 <b>+' + spkMode().pts + 'P</b></div>'
       + '<button class="micbtn" data-act="spkStart">🎤 영영 뜻 말하기</button>';
   }
   else if(SPK.phase === "rec"){
-    el.innerHTML = '<div class="quz-hint">듣고 있어요' + (SPK.tries ? ' · ' + (SPK.tries + 1) + '번째' : '') + '</div>'
+    el.innerHTML = '<div class="quz-hint">듣고 있어요' + (SPK.tries ? ' · ' + (SPK.tries + 1) + '번째' : '') + ' · ' + esc(spkMode().short) + '</div>'
       + spkTriesLine()
       + '<div class="quz-main">' + head + '</div>'
+      + spkClueHTML()
       + '<div class="mic-live"><div class="micpulse">🎤</div>'
       + '<div class="livetext" id="liveText">' + (SPK.interim ? esc(SPK.interim) : '<em>말해 보세요…</em>') + '</div></div>'
       + '<button class="stopbtn" data-act="spkStop">⏹ 다 말했어요</button>';
@@ -2774,7 +2840,7 @@ function renderSpeak(){
       + '<div class="livetext">🔎 듣고 있어요…</div>';
   }
   else if(SPK.phase === "pass"){
-    el.innerHTML = '<div class="quz-hint">🎉 통과! <b>' + SPK.award + 'P</b></div>'
+    el.innerHTML = '<div class="quz-hint">🎉 통과! <b>' + SPK.award + 'P</b> · ' + esc(spkMode().short) + '</div>'
       + '<div class="quz-main">' + head + '</div>'
       + defCard("영영 뜻")
       + (SPK.heard ? heardNote() : '')
@@ -2990,13 +3056,15 @@ function finishSpeak(){
 function passSpeak(){
   const w = SPK.word;
   const first = !w.spokeAt;
-  const pts = SPK.hinted ? hintPts() : wordPts();   /* 월수금: 통과하면 단어당 +wordPts (힌트를 보면 절반) */
+  const M = spkMode();
+  const base = M.pts;                                /* 📖 3P · 💡 10P · 🎤 15P */
+  const pts = SPK.hinted ? Math.max(1, Math.round(base/2)) : base;
   if(!w.spokeAt){ w.spokeAt = new Date().toISOString(); w.doneAt = w.doneAt || new Date().toISOString(); }
   w.speakCount = (w.speakCount||0) + 1;
   roundMark(w.id, SPK.roundKey || pathScope().key);   /* 이번 바퀴에 통과 표시 */
   save();
   SPK.award = pts;
-  addPoints(pts, "🎤 " + wordScopeLabel(w) + " · " + w.w + (first ? "" : " (반복)"), {fly:{x:innerWidth/2, y:innerHeight*0.4}});
+  addPoints(pts, "🎤 " + wordScopeLabel(w) + " · " + M.short + " · " + w.w + (first ? "" : " (반복)"), {fly:{x:innerWidth/2, y:innerHeight*0.4}});
   SPK.phase = "pass"; renderSpeak();
   chime(true); burst(20, ["🎤","⭐","🎉","✨"]);
   if(VIEW === "path") renderWordPane("pathways");
@@ -3695,7 +3763,7 @@ async function handleAct(act, el){
       toast("보스 처치! +" + wordPts() + "P 💥");
       break;
     }
-    case "saySpeak": openSpeak(id); break;
+    case "saySpeak": openSpeak(id, true, el.dataset.mode); break;
     case "speakStart": openSpeak(); break;
     case "tyOne": {
       const w = S.words.find(x=>x.id===id); if(!w) return;
@@ -3709,7 +3777,7 @@ async function handleAct(act, el){
     case "spkStop": stopSpeak(); break;
     case "spkListen": if(SPK.word) speak(SPK.word.w, "en-US"); break;
     case "spkHint": {
-      SPK.hinted = true; toast("힌트를 보면 통과 보상은 +" + hintPts() + "P");
+      SPK.hinted = true; toast("힌트를 보면 통과 보상은 +" + Math.max(1, Math.round(spkMode().pts/2)) + "P");
       openSheet("💡 힌트", '<div class="defbox" style="font-size:15px">' + esc(SPK.word.d) + '</div>'
         + '<div class="hintline">이제 영어로 말해 봐! (힌트 사용 시 +' + hintPts() + 'P)</div>'
         + '<button class="btn primary wide" data-close="1">알겠어!</button>');

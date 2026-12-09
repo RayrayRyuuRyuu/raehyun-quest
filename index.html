@@ -489,6 +489,12 @@ main{padding:10px 12px 0}
 .rqcard.isnew{border-color:#ffc8dc;border-width:1.5px;box-shadow:0 8px 20px rgba(242,84,125,.16)}
 .rqcard.mom.minus{border-color:#e9e1f5;background:linear-gradient(160deg,#fbfaff,#f5f1fb)}
 .rqcard.mom.isnew{border-color:#ffc23d;box-shadow:0 8px 20px rgba(255,170,30,.24),0 0 0 2px #fff3d0 inset}
+/* v3.4.4 — 엄마가 승인해 준 신청 카드도 미션 승인·칭찬 카드처럼 +NP 를 22px/900 으로 크게 */
+.rqcard.reqok{border-color:#ffe0b8;background:linear-gradient(160deg,#fffdf6,#fff6ea)}
+.rqcard.reqok.isnew{border-color:#ffc23d;box-shadow:0 8px 20px rgba(255,170,30,.24),0 0 0 2px #fff3d0 inset}
+.rqcard.reqok .rqwhy{display:block;-webkit-line-clamp:unset;overflow:visible;white-space:pre-wrap;word-break:break-word}
+.rqcard.reqok .rqpts.zero{font-size:18px;font-weight:900;letter-spacing:-.3px;color:#0b7d5c}
+.rqcard.reqok .rqmeta.num{color:#a9791a;font-weight:800;margin-top:-1px}
 .rqrowR{display:flex;align-items:center;gap:6px;margin-left:auto}
 .rqkind{font-size:11.5px;font-weight:900;letter-spacing:-.2px;color:#b07000;background:#fff0cf;border-radius:99px;padding:3px 8px;white-space:nowrap}
 .rqcard.mom.minus .rqkind{color:#6b5f8a;background:#efe9f7}
@@ -605,7 +611,10 @@ main{padding:10px 12px 0}
 /* 💎 늘 보이는 포인트 배지 (v3.3) */
 .ptsbadge{position:fixed;right:8px;top:calc(env(safe-area-inset-top, 0px) + 6px);z-index:130;display:flex;align-items:center;gap:4px;
   padding:5px 11px 5px 9px;border-radius:99px;background:rgba(255,255,255,.95);color:#3b1f7a;font-size:13px;font-weight:900;
-  line-height:1;letter-spacing:-.2px;box-shadow:0 4px 14px rgba(40,20,90,.26);border:1.5px solid rgba(120,90,220,.22);pointer-events:none}
+  line-height:1;letter-spacing:-.2px;box-shadow:0 4px 14px rgba(40,20,90,.26);border:1.5px solid rgba(120,90,220,.22);
+  pointer-events:auto;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.ptsbadge:active{transform:scale(.96)}
+.ptsbadge:focus-visible{outline:2.5px solid #e0197a;outline-offset:2px}
 .ptsbadge b{font-variant-numeric:tabular-nums;color:#e0197a;font-size:14px}
 .stdef{margin-top:10px;padding:11px 12px;border-radius:14px;background:#f7f5ff;border:1.5px dashed #ddd5fb;font-size:14.5px;font-weight:800;color:#3a3560;line-height:1.35;word-break:keep-all;text-align:center}
 .stex{margin-top:6px;font-size:12.5px;color:#6f6a90;font-style:italic;font-weight:700}
@@ -773,7 +782,7 @@ main{padding:10px 12px 0}
         <button class="hcard req" data-act="go" data-view="request">
           <span class="hc-new" id="rqNew" hidden>NEW</span>
           <div class="hc-top"><span class="hc-emoji">💌</span><span class="hc-tag">엄마에게</span></div>
-          <div class="hc-title">포인트 신청♡</div>
+          <div class="hc-title">편지함</div>
           <div class="hc-sub">오늘 잘한 일<br>엄마에게 보내기</div>
           <div class="hc-bar"><i id="rqBar"></i></div>
           <div class="hc-foot"><span id="rqProg">아직 신청 없음</span><span class="arr">→</span></div>
@@ -793,9 +802,9 @@ main{padding:10px 12px 0}
       <div class="cards" id="missionList"></div>
     </section>
 
-    <!-- ══ 포인트 신청♡ ══ -->
+    <!-- ══ 💌 편지함 (포인트 신청) ══ -->
     <section id="pane-request" class="pane" hidden>
-      <div class="pane-head"><h2>💌 포인트 신청♡</h2><span class="pane-sub" id="rqSub"></span></div>
+      <div class="pane-head"><h2>💌 편지함</h2><span class="pane-sub" id="rqSub"></span></div>
       <div class="rqnewbar" id="rqNewBar" hidden></div>
       <div class="rqbox">
         <div class="rqlbl">오늘 잘한 일을 엄마한테 보내 볼까?</div>
@@ -806,7 +815,7 @@ main{padding:10px 12px 0}
           <button class="btn primary" data-act="rqSend">💌 신청 보내기</button>
           <button class="rqreset" data-act="rqReset" aria-label="작성 칸과 포인트 선택을 처음으로">↩️ 초기화</button>
         </div>
-        <div class="rqhint">보내면 엄마 폰 다이어리의 👾 퀘스트에 바로 떠요</div>
+        <div class="rqhint">보내면 엄마에게 바로 가요 · 엄마가 답장하면 아래에 보여요</div>
         <div class="syncline" id="rqSync">☁️ 엄마 폰과 연결 중…</div>
       </div>
       <div class="rqtabs" id="rqTabs"></div>
@@ -876,7 +885,7 @@ main{padding:10px 12px 0}
   </div>
 </div>
 
-<div id="ptsBadge" class="ptsbadge" aria-live="polite" title="내 포인트">💎 <b id="ptsBadgeN">0</b>P</div>
+<div id="ptsBadge" class="ptsbadge" role="button" tabindex="0" aria-label="포인트 내역 보기" title="포인트 내역 보기">💎 <b id="ptsBadgeN">0</b>P</div>
 <div id="toast" class="toast"></div>
 <div id="fx" class="fx"></div>
 <input type="file" id="importFile" accept="application/json,.json" hidden>
@@ -1359,6 +1368,21 @@ function syncBoot(){
 /* RQ.want = 지금 신청할 포인트 합계. +10P/+20P… 는 누를 때마다 더해지고(최대 999),
    #rqCustom 에 직접 쓴 숫자와 항상 같은 값을 가리킵니다. */
 var RQ = {want:0, tab:"all", parts:{}};
+/* v3.4.4 (류류님) — 새로고침해도 보던 화면·편지함 탭 그대로. 주소 해시(#request)와 이 폰 저장값을 함께 쓴다. */
+var RQ_LAST_VIEW = "rq_last_view", RQ_LAST_TAB = "rq_last_tab";
+var RQ_VIEWS = ["home","missions","request","path","rp","hanja"];
+function rqSaveView(view){ try{ localStorage.setItem(RQ_LAST_VIEW, view); }catch(e){} }
+function rqSavedView(){
+  var v = "";
+  try{ v = String(location.hash || "").replace(/^#/, ""); }catch(e){ v = ""; }
+  if(v !== "mission" && RQ_VIEWS.indexOf(v) < 0){
+    try{ v = String(localStorage.getItem(RQ_LAST_VIEW) || ""); }catch(e){ v = ""; }
+  }
+  if(v === "mission") v = "missions";          /* 부르는 이름이 조금 달라도 알아본다 */
+  return RQ_VIEWS.indexOf(v) >= 0 ? v : "home";
+}
+try{ var _rqTab0 = localStorage.getItem(RQ_LAST_TAB); if(_rqTab0 === "mom" || _rqTab0 === "req") RQ.tab = _rqTab0; else RQ.tab = "all"; }catch(e){}   /* 옛 'hist' 저장값은 '전체'로 */
+function rqSaveTab(){ try{ localStorage.setItem(RQ_LAST_TAB, rqTab()); }catch(e){} }
 function rqClamp(v){ v = Math.round(Number(v) || 0); return Math.max(0, Math.min(999, v)); }
 /* 엄마 답장(승인·다시에 또·한마디)이 새로 왔는지 — 신청별로 본 상태를 기기에 적어 둔다 */
 var RQ_SEEN_KEY = "rq_seen_req_sig";          /* v3.3까지 쓰던 옛 열쇠(처음 한 번 이어받기용) */
@@ -1400,13 +1424,13 @@ function rqSeenMigrate(){
   }catch(e){}
 }
 /* ── 💌 포인트 신청 화면: 전체 · 엄마가 준 포인트 · 내가 보낸 신청 · 전체 내역 (v3.4) ── */
+/* v3.4.4 — 💌 편지함은 편지만: 탭 3개(전체 · 엄마가 준 포인트 · 내가 보낸 신청). 전체 포인트 내역은 💎 배지 → 📜 시트. */
 var RQ_TABS = [
   {k:"all",  t:"전체"},
   {k:"mom",  t:"🌟 엄마가 준 포인트"},
-  {k:"req",  t:"🙋 내가 보낸 신청"},
-  {k:"hist", t:"📜 전체 내역"}
+  {k:"req",  t:"🙋 내가 보낸 신청"}
 ];
-function rqTab(){ var k = RQ.tab; return (k === "mom" || k === "req" || k === "hist") ? k : "all"; }
+function rqTab(){ var k = RQ.tab; return (k === "mom" || k === "req") ? k : "all"; }
 function rqWantSumUI(){
   var sum = $("#rqWantSum");
   if(sum) sum.innerHTML = RQ.want > 0 ? ('오늘 신청 <b>+' + fmtP(RQ.want) + 'P</b>') : '포인트 없이 그냥 보내도 돼!';
@@ -1428,14 +1452,31 @@ function rqMomCard(h){
     + '</div></div>';
 }
 function rqReqCard(r){
-  var nw = isReqNew(r), ms = Date.parse(r.at);
-  var st = r.status === "ok" ? '<span class="rqst ok">✅ +' + (r.award||0) + 'P</span>'
-         : r.status === "no" ? '<span class="rqst no">💬 다음에 또</span>'
+  var nw = isReqNew(r), ms = Date.parse(r.at), when = isNaN(ms) ? "" : whenStr(ms);
+  /* v3.4.4 (류류님) — 엄마가 승인해 준 신청은 미션 승인·엄마 칭찬 카드와 똑같이
+     큰 +NP(.rqpts 22px/900)로 보여 준다. 거절·대기 카드는 예전 그대로. */
+  if(r.status === "ok"){
+    var aw = Math.max(0, Math.round(Number(r.award) || 0)), want = Math.round(Number(r.want) || 0);
+    var oksay = r.say ? '<div class="rqsay"><span class="lb2">💬 엄마 답장</span><span class="tx2">' + esc(r.say) + '</span></div>' : "";
+    return '<div class="rqcard reqok' + (nw ? " isnew" : "") + '">'
+      + '<div class="rqrow"><span class="rqkind">💌 신청 승인</span>'
+      + '<span class="rqrowR">' + (nw ? '<span class="rqnewb">NEW</span>' : '') + '</span></div>'
+      + '<div class="rqmomp">' + (aw > 0 ? '<span class="rqpts">+' + fmtP(aw) + 'P</span>'
+                                          : '<span class="rqpts zero">승인!</span>')
+      + '<span class="rqwhy">' + esc(r.memo) + '</span></div>'
+      + (want && want !== aw ? '<div class="rqmeta num">신청 ' + fmtP(want) + 'P</div>' : '')
+      + oksay
+      + '<div class="rqfoot"><span class="rqmeta">' + when + '</span>'
+      + (nw ? '<button class="rqok" data-act="rqReqOk" data-id="' + esc(r.id) + '">💖 확인</button>'
+            : '<span class="rqok gray">확인함 ✓</span>')
+      + '</div></div>';
+  }
+  var st = r.status === "no" ? '<span class="rqst no">💬 다음에 또</span>'
          : '<span class="rqst wait">⏳ 엄마 확인 중</span>';
-  var say = (r.status === "ok" || r.status === "no") && r.say
+  var say = r.status === "no" && r.say
     ? '<div class="rqsay"><span class="lb2">💬 엄마 답장</span><span class="tx2">' + esc(r.say) + '</span></div>' : "";
   return '<div class="rqcard' + (nw ? " isnew" : "") + '">'
-    + '<div class="rqrow"><span class="rqmeta">' + (isNaN(ms) ? "" : whenStr(ms)) + '</span>'
+    + '<div class="rqrow"><span class="rqmeta">' + when + '</span>'
     + '<span class="rqrowR">' + (nw ? '<span class="rqnewb">NEW</span>' : '') + st + '</span></div>'
     + '<div class="rqmemo2">' + esc(r.memo) + '</div>'
     + (r.want ? '<div class="rqmeta">신청 ' + r.want + 'P</div>' : '') + say
@@ -1467,40 +1508,35 @@ function swWrap(kind, id, nw, inner){
 }
 function rqMomWrap(h){ return swWrap("hist", momId(h), isMomNew(h), rqMomCard(h)); }
 function rqReqWrap(r){ return swWrap("req", rqSeenId(r), isReqNew(r), rqReqCard(r)); }
-function rqHistWrap(h){ var nw = isMomGive(h) && !isApproveGive(h) && isMomNew(h); return swWrap("hist", histHid(h), nw, rqHistRow(h)); }
+function rqHistWrap(h){ var nw = isMomGive(h) && !isApproveGive(h) && isMomNew(h); return swWrap("hist", histHid(h), nw, rqHistRow(h)); }   /* v3.4.4: 편지함에서 전체 내역 탭 제거로 쓰이지 않음(기록용, 📜 시트는 historySheetHTML) */
 function rqListHTML(reqs, moms){
   var tab = rqTab();
-  if(tab === "hist"){
-    var hist = (Array.isArray(S.history) ? S.history : []).slice()
-      .filter(function(h){ return !kidHidden(KID_HIDE_HIST, histHid(h)); })
-      .sort(function(a,b){ return String(b.at||"").localeCompare(String(a.at||"")); });   /* v3.4.2: 끝까지 다 보이게 */
-    if(!hist.length) return '<div class="empty" style="padding:16px">아직 포인트 내역이 없어요.<br>미션을 클리어해 보세요!</div>';
-    return '<div class="rqhist">' + hist.map(rqHistWrap).join("") + '</div>';
-  }
   if(tab === "mom"){
     if(!moms.length) return '<div class="empty" style="padding:16px">엄마가 준 포인트가 아직 없어요.<br>엄마가 칭찬하면 여기에 하나씩 쌓여요! 🌟</div>';
     return moms.map(rqMomWrap).join("");
   }
   if(tab === "req"){
-    if(!reqs.length) return '<div class="empty" style="padding:16px">아직 보낸 신청이 없어요.<br>오늘 잘한 일을 적어서 보내 봐! 💌</div>';
+    if(!reqs.length) return '<div class="empty" style="padding:16px">아직 엄마 답장이 없어요.<br>보낸 신청은 엄마가 답장하면 여기에 떠요! 💌</div>';
     return reqs.map(rqReqWrap).join("");
   }
   var all = moms.map(function(h){ return {at:h.at, kind:"mom", h:h}; })
     .concat(reqs.map(function(r){ return {at:r.at, kind:"req", r:r}; }));
   all.sort(function(a,b){ return String(b.at||"").localeCompare(String(a.at||"")); });
-  if(!all.length) return '<div class="empty" style="padding:16px">엄마가 보낸 포인트도, 내가 보낸 신청도 아직 없어요.<br>오늘 잘한 일을 적어서 보내 봐! 💌</div>';
+  if(!all.length) return '<div class="empty" style="padding:16px">엄마가 보낸 포인트도, 엄마 답장도 아직 없어요.<br>보낸 신청은 엄마가 답장하면 여기에 떠요! 💌</div>';
   return all.map(function(x){ return x.kind === "mom" ? rqMomWrap(x.h) : rqReqWrap(x.r); }).join("");
 }
+/* v3.4.4 (류류님) — 아직 답장이 없는 신청(⏳ 엄마 확인 중)은 아이 편지함에 보이지 않습니다.
+   보낸 신청은 서버로 올라가 엄마 다이어리에만 뜨고, 엄마가 답장(승인·거절)·한마디를 하면 그때 목록에 나타납니다. */
+function rqKidVisible(r){ return !!r && (r.status !== "pending" || !!r.say); }
 function renderRequestPane(){
   var reqs = (S.pointRequests || []).slice()
+    .filter(rqKidVisible)
     .filter(function(r){ return !kidHidden(KID_HIDE_REQ, rqSeenId(r)); })
     .sort(function(a,b){ return String(b.at||"").localeCompare(String(a.at||"")); });
   var moms = momGiveLogs().filter(function(h){ return !kidHidden(KID_HIDE_HIST, momId(h)); });
-  var pend = reqs.filter(function(r){ return r.status === "pending"; }).length;
   var momNew = moms.filter(isMomNew).length, reqNew = reqs.filter(isReqNew).length;
   var sub = $("#rqSub");
-  if(sub) sub.textContent = (momNew + reqNew) ? ("새 소식 " + (momNew + reqNew) + "개")
-    : (pend ? ("엄마 확인 기다리는 중 " + pend + "개") : "");
+  if(sub) sub.textContent = (momNew + reqNew) ? ("새 소식 " + (momNew + reqNew) + "개") : "";
   var chips = $("#rqChips");
   /* 직접 입력칸에 글을 쓰는 중에는 칩을 다시 그리지 않습니다 — 서버 동기화로 화면이 다시 그려지면
      쓰던 숫자와 커서가 사라지기 때문. */
@@ -1517,9 +1553,8 @@ function renderRequestPane(){
   rqWantSumUI();
   var tabs = $("#rqTabs");
   if(tabs){
-    var cnt = {all: moms.length + reqs.length, mom: moms.length, req: reqs.length,
-      hist: (S.history || []).filter(function(h){ return !kidHidden(KID_HIDE_HIST, histHid(h)); }).length};
-    var dot = {all: (momNew + reqNew) > 0, mom: momNew > 0, req: reqNew > 0, hist: momNew > 0};
+    var cnt = {all: moms.length + reqs.length, mom: moms.length, req: reqs.length};
+    var dot = {all: (momNew + reqNew) > 0, mom: momNew > 0, req: reqNew > 0};
     tabs.innerHTML = RQ_TABS.map(function(o){
       return '<button class="rqtab' + (rqTab() === o.k ? " on" : "") + '" data-act="rqTab" data-k="' + o.k + '">'
         + (dot[o.k] ? '<i class="dot"></i>' : '') + o.t + '<span class="n">' + cnt[o.k] + '</span></button>';
@@ -1587,7 +1622,7 @@ function sendRequest(){
   save();
   renderRequestPane(); renderHome();
   chime(true); burst(12, ["💌","✨","💖"]);
-  toast("💌 신청 보냈어! 엄마가 볼 거야");
+  toast("💌 엄마에게 보냈어!");
   syncPush();
 }
 
@@ -1598,6 +1633,13 @@ function showView(view, push){
   }
   const themed = (view === "path" || view === "rp" || view === "hanja");
   VIEW = view;
+  /* 보던 화면을 이 폰에 적어 두고 주소에도 남긴다 — 새로고침해도 그 화면 그대로 (v3.4.4) */
+  rqSaveView(view);
+  try{
+    var keep = {view:view};
+    if(history.state && history.state.view === view && history.state.hj) keep.hj = history.state.hj;
+    history.replaceState(keep, "", "#" + view);
+  }catch(e){}
   $("#brandname").textContent = "래현 퀘스트";
   $$(".pane").forEach(p=>{ p.hidden = p.id !== "pane-" + view; });
   $("#backBtn").hidden = (view === "home") || themed;
@@ -1853,7 +1895,6 @@ function renderHome(){
   if(hnB) hnB.style.width = pct(hs.done, hs.total) + "%";
 
   const reqs = Array.isArray(S.pointRequests) ? S.pointRequests : [];
-  const rqPend = reqs.filter(r=>r.status === "pending").length;
   const rqOk = reqs.filter(r=>r.status === "ok").length;
   const momNew = momNewLogs();
   const rqReplyNew = reqs.filter(isReqNew).length;
@@ -1863,9 +1904,8 @@ function renderHome(){
   if(rqProg) rqProg.textContent = momNew.length
       ? ("🌟 엄마가 포인트 보냈어!" + (momNew.length > 1 ? " " + momNew.length + "개" : ""))
     : rqReplyNew ? ("💌 엄마 답장 왔어!" + (rqReplyNew > 1 ? " " + rqReplyNew + "개" : ""))
-    : rqPend ? ("엄마 확인 중 " + rqPend + "개")
-    : (reqs.length ? ("받은 신청 " + rqOk + "개") : "아직 신청 없음");
-  if(rqBarEl) rqBarEl.style.width = (rqNew ? 100 : (rqPend ? 55 : (rqOk ? 100 : 0))) + "%";
+    : (rqOk ? ("받은 신청 " + rqOk + "개") : "아직 신청 없음");
+  if(rqBarEl) rqBarEl.style.width = (rqNew || rqOk ? 100 : 0) + "%";
   const rqBadge = $("#rqNew");
   if(rqBadge){ rqBadge.hidden = !rqNew; }
   const rqCard = document.querySelector(".hcard.req");
@@ -3971,14 +4011,16 @@ function closeSheet(){
 function historySheetHTML(){
   const earned = S.history.filter(h=>h.delta>0).reduce((a,h)=>a+h.delta,0);
   const spent = S.history.filter(h=>h.delta<0).reduce((a,h)=>a-Math.abs(h.delta),0);
-  const vis = S.history.filter(h=>!kidHidden(KID_HIDE_HIST, histHid(h)));   /* 아이가 왼쪽으로 밀어 지운 내역은 이 폰에서만 숨김 */
+  /* v3.4.4 (류류님) — 전체 포인트 내역은 **읽기 전용 기록**: 스와이프·삭제 버튼 없음.
+     이 폰에서 숨기기(스와이프)는 💌 편지함의 편지 카드에만 적용됩니다. */
+  const vis = S.history.slice();
   const rows = vis.length ? vis.slice(0,200).map(h=>{
     const d = new Date(h.at);
     const when = (d.getMonth()+1) + "/" + d.getDate() + " " + String(d.getHours()).padStart(2,"0") + ":" + String(d.getMinutes()).padStart(2,"0");
     const nw = isMomGive(h) && !isApproveGive(h) && isMomNew(h);
-    const row = '<div class="histrow"><b class="' + (h.delta>0?"plus":"minus") + '">' + (h.delta>0?"+":"−") + Math.abs(h.delta) + 'P</b>'
-      + '<span class="lb">' + esc(h.label) + '</span><span class="when">' + when + '</span></div>';
-    return swWrap("hist", histHid(h), nw, row);
+    return '<div class="histrow' + (nw ? " isnew" : "") + '"><b class="' + (h.delta>0?"plus":"minus") + '">' + (h.delta>0?"+":"−") + fmtP(Math.abs(h.delta)) + 'P</b>'
+      + '<span class="lb">' + esc(h.label) + '</span>' + (nw ? '<span class="rqnewb">NEW</span>' : '')
+      + '<span class="when">' + when + '</span></div>';
   }).join("") : '<div class="empty">아직 내역이 없어요. 미션을 클리어해 보세요!</div>';
   return `
     <div class="momnote">지금 <b>${fmtP(shownPoints())}P</b> · 모은 <b class="plus">${fmtP(earned)}P</b> · 쓴 <b class="minus">${fmtP(Math.abs(spent))}P</b> · 목표 <b>${fmtP(Number(S.goal.target)||300)}P</b></div>
@@ -4035,7 +4077,7 @@ async function handleAct(act, el){
     }
     case "rqSend": sendRequest(); break;
     case "rqReset": rqReset(); break;
-    case "rqTab": RQ.tab = String(el.dataset.k || "all"); renderRequestPane(); break;
+    case "rqTab": RQ.tab = String(el.dataset.k || "all"); rqSaveTab(); renderRequestPane(); break;
     case "rqMomOk": rqMomConfirm(el.dataset.hid); break;
     case "rqReqOk": rqReqConfirm(el.dataset.id); break;
     case "rqAllOk": rqAllConfirm(); break;
@@ -4431,6 +4473,13 @@ document.addEventListener("input", (e)=>{
   rqWantSumUI();
 });
 $("#backBtn").addEventListener("click", ()=>go("home"));
+/* 💎 포인트 배지 — 누르면 전체 포인트 내역(단어·독서·한자·미션·엄마 포인트 전부)이 📜 시트로 열립니다 (v3.4.4) */
+(function(){
+  const pg = $("#ptsBadge");
+  if(!pg) return;
+  pg.addEventListener("click", ()=>{ openHistory(); });
+  pg.addEventListener("keydown", (e)=>{ if(e.key === "Enter" || e.key === " "){ e.preventDefault(); openHistory(); } });
+})();
 $("#btnMissionHome").addEventListener("click", ()=>go("missions"));
 $("#rpNotice").addEventListener("click", ()=>go("rp"));
 document.addEventListener("keydown", (e)=>{
@@ -4477,11 +4526,17 @@ load();
 rqSeenMigrate();                     /* v3.3 ‘본 답장’ 기록을 신청별 기록으로 이어받기 */
 renderAll();
 loadAppeals();
-try{ history.replaceState({view:"home"}, ""); }catch(e){}
-go("home");
+var bootView = "home";
+try{
+  bootView = rqSavedView();
+  /* 첫 화면이 홈이 아니면 뒤에 홈 기록을 하나 깔아 ✕·뒤로가기로 홈에 돌아올 수 있게 한다 */
+  history.replaceState({view:"home"}, "", "#home");
+  if(bootView !== "home") history.pushState({view:bootView}, "", "#" + bootView);
+}catch(e){ bootView = "home"; }
+showView(bootView, false);
 swPaint();
 syncBoot();
-window.__questVersion = "3.4.3";
+window.__questVersion = "3.4.4";
 </script>
 </body>
 </html>

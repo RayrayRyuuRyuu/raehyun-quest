@@ -1234,11 +1234,14 @@ function applyServer(st){
   updateSyncLine();
 }
 /* ⏳ 미션 완료는 엄마 확인 전까지 pendingAt 으로 남고, quest_kid_push 가 이 값을 서버에 저장합니다.
-   서버가 clearedAt 을 보내면(엄마 확인) 대기 상태는 끝나므로 pendingAt 을 지웁니다. */
+   엄마 확인(clearedAt)이 **같은 날(또는 그 뒤)** 로 내려오면 대기 상태는 끝난 것이므로 pendingAt 을 지웁니다.
+   어제·옛날 clearedAt 만 있는 미션(오늘 다시 도전해 ⏳ 를 누른 경우)은 서버가 준 pendingAt 을 그대로 둡니다. */
 function mergeMissionPending(list){
   return (list || []).map(function(m){
     if(!m) return m;
-    if(m.clearedAt) m.pendingAt = null;
+    var pa = m.pendingAt ? String(m.pendingAt).slice(0,10) : "";
+    var cl = m.clearedAt ? String(m.clearedAt).slice(0,10) : "";
+    if(pa && cl && cl >= pa) m.pendingAt = null;
     return m;
   });
 }

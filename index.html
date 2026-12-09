@@ -768,14 +768,14 @@ main{padding:10px 12px 0}
           <div class="hc-title">Pathways</div>
           <div class="hc-sub">단어 보고 영영 뜻<br>말하기 🎤</div>
           <div class="hc-bar"><i id="pathBar"></i></div>
-          <div class="hc-foot"><span id="pathProg">0 / 40</span><span class="arr">→</span></div>
+          <div class="hc-foot"><span id="pathProg">이번 바퀴 0 / 40 단어</span><span class="arr">→</span></div>
         </button>
         <button class="hcard rp" data-act="go" data-view="rp">
           <div class="hc-top"><span class="hc-emoji">📗</span><span class="hc-tag">화·목</span></div>
           <div class="hc-title">Reading Planet</div>
           <div class="hc-sub">영영 뜻 듣고/보고<br>단어 쓰기 ✍️</div>
           <div class="hc-bar"><i id="rpBar"></i></div>
-          <div class="hc-foot"><span id="rpProg">0개</span><span class="arr">→</span></div>
+          <div class="hc-foot"><span id="rpProg">이번 바퀴 0 / 24 단어</span><span class="arr">→</span></div>
         </button>
         <button class="hcard hanja" data-act="go" data-view="hanja">
           <div class="hc-top"><span class="hc-emoji">🀄</span><span class="hc-tag">8·준7·7급</span></div>
@@ -1177,7 +1177,10 @@ function defaultState(){
     day: todayStr(), dayOk:0, dayNo:0, dayReview:0,
     sound:true,
     pointRequests:[],                 /* 💌 포인트 신청 (아이가 보내고 엄마가 승인) */
-    appeals:[]                        /* 🛡️ 항의 (녹음은 이 기기에만, 목록만 엄마와 공유) */
+    appeals:[],                       /* 🛡️ 항의 (녹음은 이 기기에만, 목록만 엄마와 공유) */
+    /* v3.4.5 — 아이가 누른 💖 확인과 스와이프로 숨긴 편지를 서버에도 (다른 폰과 합집합) */
+    kidSeen: {mom:[], req:[]},        /* mom: 확인한 엄마 포인트 id · req: "신청id\u0001status:award:say" */
+    kidHide: {req:[], hist:[]}        /* req: 숨긴 편지(신청) id · hist: 숨긴 엄마 포인트 id */
   };
 }
 
@@ -1290,8 +1293,19 @@ function applyServer(st){
   if(Array.isArray(st.appeals)) S.appeals = st.appeals;
   if(Array.isArray(st.words) && st.words.length) S.words = st.words;
   if(Array.isArray(st.missions)) S.missions = mergeMissionPending(st.missions);   /* 빈 목록도 서버(엄마) 값 그대로 — 다이어리와 1:1 */
+  /* ☁️ 확인·숨김 기록 — 서버 값을 받고, 이 폰에만 있던 것은 합쳐서 다시 올립니다 (v3.4.5) */
+  if(st.kidSeen && typeof st.kidSeen === "object"){
+    var ks = kidSeenBox();
+    ks.mom = kidArr(st.kidSeen.mom); ks.req = kidArr(st.kidSeen.req);
+    MOM_SEEN_CACHE = null;
+  }
+  if(st.kidHide && typeof st.kidHide === "object"){
+    var kh = kidHideBox();
+    kh.req = kidArr(st.kidHide.req); kh.hist = kidArr(st.kidHide.hist);
+  }
   if(typeof S.points !== "number" || isNaN(S.points)) S.points = 0;
   try{ localStorage.setItem(LS_KEY, JSON.stringify(S)); }catch(e){}
+  kidSeenMergeLocal();
   updateSyncLine();
 }
 /* ⏳ 미션 완료는 엄마 확인 전까지 pendingAt 으로 남고, quest_kid_push 가 이 값을 서버에 저장합니다.
@@ -1414,8 +1428,20 @@ function rqSeenMap(){
   catch(e){ return {}; }
 }
 function rqSaveSeenMap(m){ try{ localStorage.setItem(RQ_SEEN_MAP, JSON.stringify(m)); }catch(e){} }
-function isReqNew(r){ var k = rqReplyKey(r); if(!k) return false; return rqSeenMap()[rqSeenId(r)] !== k; }
-function rqMarkReqSeen(r){ var k = rqReplyKey(r); if(!k) return; var m = rqSeenMap(); m[rqSeenId(r)] = k; rqSaveSeenMap(m); }
+/* 이 폰(localStorage) + 서버(S.kidSeen.req) 어느 쪽에서 봤어도 확인한 것 (v3.4.5) */
+function rqSeenHit(id, key){
+  if(!id || !key) return false;
+  if(rqSeenMap()[id] === key) return true;
+  return kidSeenBox().req.indexOf(String(id) + KID_SEEN_SEP + String(key)) >= 0;
+}
+function isReqNew(r){ var k = rqReplyKey(r); if(!k) return false; return !rqSeenHit(rqSeenId(r), k); }
+function rqMarkReqSeen(r){
+  var k = rqReplyKey(r); if(!k) return;
+  var m = rqSeenMap(); m[rqSeenId(r)] = k; rqSaveSeenMap(m);
+  var tok = String(rqSeenId(r)) + KID_SEEN_SEP + String(k);
+  var box = kidSeenBox();
+  if(box.req.indexOf(tok) < 0){ box.req.push(tok); save(); }       /* ☁️ 서버로도 (다른 폰과 합집합) */
+}
 function rqHasNew(){ return (Array.isArray(S.pointRequests) ? S.pointRequests : []).some(isReqNew) || momNewLogs().length > 0; }
 /* v3.3의 ‘마지막으로 본 답장 서명’이 지금과 같으면 이미 다 본 것으로 보고 신청별 상태를 채워 둡니다 */
 function rqSeenMigrate(){
@@ -1495,14 +1521,56 @@ function rqHistRow(h){
     + '<span class="lb">' + esc(h.label) + (nw ? ' <span class="rqnewb">NEW</span>' : '') + '</span>'
     + '<span class="when">' + (isNaN(ms) ? "" : whenStr(ms)) + '</span></div>';
 }
-/* ── 아이 화면에서만 지우기(숨기기) — 이 폰의 localStorage 에만 남기고 서버·포인트는 그대로 (v3.4.3) ──
-   왼쪽으로 밀면 빨간 🗑️ 지우기가 나오고, 누르면 이 기기에서만 목록에서 빼요.
+/* ── 아이 화면에서만 지우기(숨기기) — 서버에도 함께 적어 두어 다른 폰에서도 똑같이 숨깁니다 (v3.4.5) ──
+   왼쪽으로 밀면 빨간 🗑️ 지우기가 나오고, 누르면 아이 화면 목록에서 빠져요.
+   포인트·내역·엄마 다이어리는 그대로입니다.
    아직 💖 확인 전인 NEW 카드는 실수로 포인트를 놓치지 않도록 막습니다. */
 var KID_HIDE_REQ = "rq_kid_hide_reqs", KID_HIDE_HIST = "rq_kid_hide_hist";
+/* ☁️ S.kidSeen / S.kidHide — 아이가 누른 확인·숨김 기록. 서버(quest_kid_push)가 합집합으로 합쳐 줍니다. */
+function kidArr(v){ return Array.isArray(v) ? v.map(String).filter(function(x){ return !!x; }) : []; }
+function kidUniq(a){
+  var seen = {}, out = [];
+  (a || []).forEach(function(x){ x = String(x == null ? "" : x); if(!x || seen[x]) return; seen[x] = 1; out.push(x); });
+  return out;
+}
+function kidSeenBox(){
+  if(!S.kidSeen || typeof S.kidSeen !== "object") S.kidSeen = {};
+  S.kidSeen.mom = kidArr(S.kidSeen.mom); S.kidSeen.req = kidArr(S.kidSeen.req);
+  return S.kidSeen;
+}
+function kidHideBox(){
+  if(!S.kidHide || typeof S.kidHide !== "object") S.kidHide = {};
+  S.kidHide.req = kidArr(S.kidHide.req); S.kidHide.hist = kidArr(S.kidHide.hist);
+  return S.kidHide;
+}
+var KID_SEEN_SEP = "\u0001";               /* "신청id ␁ status:award:say" */
+function kidHideKey(k){ return k === KID_HIDE_REQ ? "req" : "hist"; }
 function kidHideLoad(k){ try{ var a = JSON.parse(localStorage.getItem(k) || "[]"); return Array.isArray(a) ? a : []; }catch(e){ return []; } }
 function kidHideSet(k, a){ try{ localStorage.setItem(k, JSON.stringify(a.slice(-900))); }catch(e){} }
-function kidHidden(k, id){ return kidHideLoad(k).indexOf(String(id)) >= 0; }
-function kidHide(k, id){ id = String(id || ""); if(!id) return; var a = kidHideLoad(k); if(a.indexOf(id) < 0){ a.push(id); kidHideSet(k, a); } }
+/* 이 폰(localStorage) + 서버(S.kidHide) 어느 쪽에 있어도 숨김 */
+function kidHidden(k, id){ id = String(id || ""); if(!id) return false; return kidHideLoad(k).indexOf(id) >= 0 || kidHideBox()[kidHideKey(k)].indexOf(id) >= 0; }
+function kidHide(k, id){
+  id = String(id || ""); if(!id) return;
+  var a = kidHideLoad(k); if(a.indexOf(id) < 0){ a.push(id); kidHideSet(k, a); }
+  var box = kidHideBox(), key = kidHideKey(k);
+  if(box[key].indexOf(id) < 0){ box[key].push(id); save(); }      /* ☁️ 서버로도 (다른 폰과 합집합) */
+}
+/* 이 폰에만 있던 확인·숨김 기록(예전 버전에서 누른 것)을 S 로 한 번 올려 서버와 합칩니다 */
+function kidSeenMergeLocal(){
+  var box = kidSeenBox(), hbox = kidHideBox(), added = false;
+  var uMom = kidUniq(box.mom.concat(momSeenLocal()));
+  if(uMom.length !== box.mom.length){ box.mom = uMom; added = true; }
+  var seenMap = rqSeenMap();
+  var localReq = Object.keys(seenMap).map(function(k){ return String(k) + KID_SEEN_SEP + String(seenMap[k]); });
+  var uReq = kidUniq(box.req.concat(localReq));
+  if(uReq.length !== box.req.length){ box.req = uReq; added = true; }
+  var hReq = kidUniq(hbox.req.concat(kidHideLoad(KID_HIDE_REQ)));
+  if(hReq.length !== hbox.req.length){ hbox.req = hReq; added = true; }
+  var hHist = kidUniq(hbox.hist.concat(kidHideLoad(KID_HIDE_HIST)));
+  if(hHist.length !== hbox.hist.length){ hbox.hist = hHist; added = true; }
+  if(added){ MOM_SEEN_CACHE = null; save(); }
+  return added;
+}
 function histHid(h){ return String((h && h.id) || (((h && h.at) || "") + "|" + ((h && h.label) || "") + "|" + ((h && h.delta) || 0))); }
 function swWrap(kind, id, nw, inner){
   return '<div class="swrow" data-hide-kind="' + kind + '" data-hide-id="' + esc(String(id || "")) + '"'
@@ -1597,9 +1665,15 @@ function rqReqConfirm(id){
 function rqAllConfirm(){
   var gain = pendingPts();                       /* 읽음 처리 전에 보류 중이던 포인트를 먼저 구합니다 */
   momMarkSeen(momGiveLogs());
-  var m = rqSeenMap();
-  (S.pointRequests || []).forEach(function(r){ var k = rqReplyKey(r); if(k) m[rqSeenId(r)] = k; });
+  var m = rqSeenMap(), box = kidSeenBox(), added = false;
+  (S.pointRequests || []).forEach(function(r){
+    var k = rqReplyKey(r); if(!k) return;
+    m[rqSeenId(r)] = k;
+    var tok = String(rqSeenId(r)) + KID_SEEN_SEP + String(k);
+    if(box.req.indexOf(tok) < 0){ box.req.push(tok); added = true; }
+  });
   rqSaveSeenMap(m);
+  if(added) save();                              /* ☁️ 서버로도 */
   burst(gain > 0 ? 18 : 16, ["💖","🌟","✨","🎉"]);
   rqConfirmFx(gain);
 }
@@ -1862,15 +1936,41 @@ function speak(text, lang){
 }
 
 /* ── 홈 ─────────────────────────────── */
+/* v3.4.5 (류류님) — 홈 카드 진행률도 **이번 바퀴** 기준입니다.
+   예전엔 누적(spokeAt·wroteAt)이라 2바퀴째에 들어가도 홈은 20 / 20(100%)로 보였습니다.
+   학습 화면과 같은 바퀴 표시를 쓰되, 상태를 새로 만들지 않는 읽기 전용(peek)으로 봅니다. */
+function roundProgText(done, total, round){
+  if(!total) return "단어 넣기 필요";
+  return (round > 1 ? round + "바퀴 · " : "이번 바퀴 ") + done + " / " + total + " 단어";
+}
+function pathRoundPeek(){
+  const sc = pathScope();
+  const R = (S.rounds && S.rounds.pathways) ? S.rounds.pathways[sc.key] : null;
+  const done = (R && R.done) ? R.done : {};
+  const round = (R && typeof R.round === "number" && R.round >= 1) ? R.round : 1;
+  const n = (sc.list || []).filter(function(w){ return !!done[w.id]; }).length;
+  return {round:round, done:n, total:(sc.list || []).length, key:sc.key};
+}
+function rpRoundPeek(){
+  const sc = rpScope();
+  const R = (S.rounds && S.rounds.reading_planet) ? S.rounds.reading_planet[sc.key] : null;
+  let done = (R && R.done) ? R.done : null;
+  const round = (R && typeof R.round === "number" && R.round >= 1) ? R.round : 1;
+  if(!done){                             /* 아직 이 범위의 바퀴가 없으면 예전 기록(wroteAt)으로 채워 봅니다 */
+    done = {};
+    (sc.base || []).forEach(function(w){ if(w.wroteAt) done[w.id] = true; });
+  }
+  const n = (sc.base || []).filter(function(w){ return !!done[w.id]; }).length;
+  return {round:round, done:n, total:(sc.base || []).length, key:sc.key};
+}
 function renderHome(){
   const path = bookWords("pathways");
   const rp = bookWords("reading_planet");
-  const pathDone = path.filter(w=>w.doneAt || w.spokeAt).length;
-  const rpDone = rp.filter(w=>w.doneAt || w.wroteAt).length;
-  $("#pathProg").textContent = pathDone + " / " + path.length + " 단어";
-  $("#pathBar").style.width = pct(pathDone, path.length) + "%";
-  $("#rpProg").textContent = rp.length ? (rpDone + " / " + rp.length + " 단어") : "단어 넣기 필요";
-  $("#rpBar").style.width = rp.length ? pct(rpDone, rp.length) + "%" : "0%";
+  const ps = pathRoundPeek(), rs = rpRoundPeek();
+  $("#pathProg").textContent = roundProgText(ps.done, ps.total, ps.round);
+  $("#pathBar").style.width = pct(ps.done, ps.total) + "%";
+  $("#rpProg").textContent = roundProgText(rs.done, rs.total, rs.round);
+  $("#rpBar").style.width = pct(rs.done, rs.total) + "%";
 
   const today = todayStr();
   const mAll = missionList();
@@ -1966,8 +2066,8 @@ function momGiveWhy(h){
     .replace(/^💌\s*포인트\s*신청\s*승인\s*/, "").replace(MISSION_LB, "")
     .replace(/^\s*·\s*/, "").replace(/^지난\s*신청\s*/, "").replace(/^·\s*/, "").trim();
 }
-function momSeenIds(){
-  if(MOM_SEEN_CACHE) return MOM_SEEN_CACHE;
+/* 이 폰에 적힌 확인 기록만 (서버 몫 빼고) */
+function momSeenLocal(){
   var ids = [];
   try{
     var raw = localStorage.getItem(MOM_SEEN);
@@ -1979,12 +2079,21 @@ function momSeenIds(){
       try{ localStorage.setItem(MOM_SEEN, JSON.stringify(ids)); }catch(e){}
     }
   }catch(e){ ids = []; }
-  MOM_SEEN_CACHE = ids;
   return ids;
 }
+/* 이 폰 + 서버(S.kidSeen.mom) — 한 폰에서 확인하면 다른 폰도 확인함 ✓ (v3.4.5) */
+function momSeenIds(){
+  if(MOM_SEEN_CACHE) return MOM_SEEN_CACHE;
+  MOM_SEEN_CACHE = kidUniq(momSeenLocal().concat(kidSeenBox().mom));
+  return MOM_SEEN_CACHE;
+}
 function momSaveSeenIds(ids){
+  ids = kidUniq(ids);
   MOM_SEEN_CACHE = ids;
   try{ localStorage.setItem(MOM_SEEN, JSON.stringify(ids)); }catch(e){}
+  var box = kidSeenBox();
+  var u = kidUniq(box.mom.concat(ids));
+  if(u.length !== box.mom.length){ box.mom = u; save(); }
 }
 function isMomNew(h){ return momSeenIds().indexOf(momId(h)) < 0; }
 function momNewLogs(){ return momGiveLogs().filter(isMomNew); }
@@ -4644,6 +4753,7 @@ function renderAll(){ renderGauge(); renderHome(); renderMissions(); renderHanja
 swLoad();
 load();
 rqSeenMigrate();                     /* v3.3 ‘본 답장’ 기록을 신청별 기록으로 이어받기 */
+kidSeenMergeLocal();                 /* v3.4.5 — 이 폰에만 있던 확인·숨김 기록을 S(서버)로 한 번 올리기 */
 renderAll();
 loadAppeals();
 var bootView = "home";

@@ -2986,7 +2986,7 @@ function renderStudyRP(){
   body.innerHTML = '<div class="stcard">'
     /* v3.6.5 — 기회 무제한(남은 기회 없음) + 이번 단어 포인트 칩은 늘 보이게 */
     + '<div class="rpquiz-hint">Reading Planet · 단어 쓰기'
-    +   '<span class="rppts">+' + (hintShown ? rpHintPts() : rpPts()) + 'P</span></div>'
+    +   (isRev ? '' : '<span class="rppts">+' + (hintShown ? rpHintPts() : rpPts()) + 'P</span>') + '</div>'
     + (isRev
         /* v3.6.4 — 정답 확인: 정답 단어 크게 맨 위 · 뜻 작게 바로 아래 (칸 없이) */
         ? '<div class="rpansrow"><div class="rpdef rpans">' + esc(w.w) + '</div>'

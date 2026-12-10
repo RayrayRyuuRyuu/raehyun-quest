@@ -686,6 +686,10 @@ main{padding:10px 12px 0}
 .rpvbtn{width:100%;margin-top:10px;padding:11px 8px;border-radius:12px;background:#fff7fa;border:1.5px solid #f6d6e2;color:#bd3c6c;font-size:14px;font-weight:800;letter-spacing:-.2px}
 .rpvbtn:active{transform:scale(.985)}
 .rpvbtn b{color:#e11d63}
+/* v3.6.6 — 👀 정답 보기 (패스) — 🎤 말로 맞히기 아래에 슬림하게 (정답을 보면 0P) */
+.rpreveal{display:flex;align-items:center;justify-content:center;gap:6px;width:100%;margin-top:9px;padding:9px 10px;border-radius:11px;background:#fff;border:1.5px solid #e6e2f2;color:#6b6490;font-size:13px;font-weight:900;letter-spacing:-.2px;line-height:1.15}
+.rpreveal:active{transform:scale(.985);background:#faf9fe}
+.rpreveal-tag{font-size:10.5px;font-weight:900;color:#9a93b8;background:#f4f2fb;border-radius:7px;padding:2px 6px;letter-spacing:0}
 .rpvoice{margin-top:12px;padding:11px 12px;border-radius:16px;background:#fff4f8;border:2px solid #ffc6dc;animation:pop .18s ease}
 .rpv-row{display:flex;align-items:center;gap:8px}
 .rpv-mic{font-size:19px;line-height:1;animation:rpvbob 1.2s ease-in-out infinite}
@@ -3019,9 +3023,18 @@ function renderStudyRP(){
               + (pin.ok ? "정답! +" + pin.pts + "P 🎉" : "다시 해 봐!") + '</div>'
               + (pin.ok ? "" : aplBtn("rp-pin", !!pin.aplSent)))
         : '')
+    /* v3.6.6 류류님: "얘도 그냥 정답보기버튼 만들어줘 … 정답보면 패스 되구"
+       Pathways와 같이 👀 정답 보기(패스)를 🎤 아래 슬림 버튼으로. 누르면 정답 확인 화면(0P) → ➡️ 다음 단어로 */
+    + ((isRev || (pin && (pin.ok || pin.giveup))) ? '' : rpRevealBtn(w))
     + '</div>';
   tools.innerHTML = stTool("passWord", ' data-book="reading_planet"', "⏭️ 패스")
     + stTool("shuffleQueue", ' data-book="reading_planet"', "🔀 순서 섞기");
+}
+
+/* v3.6.6 — 👀 정답 보기 (패스): 정답을 보면 이번 단어는 0P, 큐 맨 뒤로 */
+function rpRevealBtn(w){
+  return '<button class="rpreveal" data-act="reveal" data-id="' + w.id + '" data-book="reading_planet">'
+    + '👀 정답 보기<span class="rpreveal-tag">패스 · 0P</span></button>';
 }
 
 /* ── 📋 목록 시트 ── */
@@ -5636,7 +5649,11 @@ async function handleAct(act, el){
     }
     case "reveal": {
       const w = S.words.find(x=>x.id===id); if(!w) return;
-      if(w.book === "reading_planet" && RPV.phase === "rec") rpVoiceAbort();
+      if(w.book === "reading_planet"){
+        /* v3.6.6 — 듣던 말·오답 안내가 정답 확인 화면에 남지 않게 정리 */
+        rpVoiceAbort();
+        ST.pin = null;
+      }
       revealed.add(id);                     /* 정답을 봤으니 이번 단어는 패스(0P) */
       speak(w.w, "en-US");
       renderWordPane(w.book);          /* v3.6.2 류류님: "👀 정답 확인 — 이번 단어는 패스(0P)" 토스트도 띄우지 않기 */
@@ -5981,7 +5998,7 @@ try{
 showView(bootView, false);
 swPaint();
 syncBoot();
-window.__questVersion = "3.6.5";
+window.__questVersion = "3.6.6";
 /* 🧪 테스트 모드 — 상단 바를 띄우고, 첫 진입이면 서버 사본으로 한 번 채웁니다(읽기 1회·쓰기 0회) */
 if(TEST_MODE){
   document.body.classList.add("tm");

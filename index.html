@@ -196,6 +196,15 @@ main{padding:10px 12px 0}
 .sealtxt b{display:block;font-size:15.5px;font-weight:900;letter-spacing:-.2px}
 .sealtxt span{font-size:11.5px;opacity:.82;font-weight:700}
 .sealpts{margin-left:auto;font-size:13px;font-weight:900;background:rgba(255,255,255,.2);padding:4px 9px;border-radius:99px;flex:0 0 auto}
+/* v3.6.4 — 미션 카드 앞 칸의 ✅ 완료 / ↩️ 취소 (예전 🔒 자리) */
+.mgo{flex:0 0 auto;min-width:74px;min-height:44px;padding:12px 9px;border-radius:14px;border:0;
+  background:linear-gradient(135deg,#63e6ac,#0eab6b);color:#fff;font-size:13.5px;font-weight:900;letter-spacing:-.3px;
+  box-shadow:0 6px 14px rgba(5,120,80,.34)}
+.mgo:active{transform:scale(.97)}
+.mgo.undo{background:rgba(255,255,255,.18);border:1.5px solid rgba(255,255,255,.46);box-shadow:none}
+.mcard.sealed.pend{filter:saturate(.55);box-shadow:0 8px 18px rgba(70,40,190,.18)}
+.mcard.sealed.pend:before{display:none}
+.mcard.sealed .msmall{color:rgba(255,255,255,.84);font-weight:700}
 .mcard.open{background:#fff;border:2px solid #e4dcff;box-shadow:var(--shadow);animation:pop .35s cubic-bezier(.2,1.4,.4,1)}
 .mcard.done{background:#f4f4f7;border:2px solid #e3e3ea}
 .mcard.wait{background:#f6f6f8;border:2px dashed #d8d8e0;box-shadow:none}
@@ -627,7 +636,7 @@ main{padding:10px 12px 0}
 .ptsbadge:active{transform:scale(.96)}
 .ptsbadge:focus-visible{outline:2.5px solid #e0197a;outline-offset:2px}
 .ptsbadge b{font-variant-numeric:tabular-nums;color:#e0197a;font-size:14px}
-.stdef{margin-top:10px;padding:11px 12px;border-radius:14px;background:#f7f5ff;border:1.5px dashed #ddd5fb;font-size:14.5px;font-weight:800;color:#3a3560;line-height:1.35;word-break:keep-all;text-align:center}
+.stdef{margin-top:4px;margin-bottom:10px;padding:0;background:none;border:0;font-size:14px;font-weight:800;color:#5b5578;line-height:1.35;word-break:keep-all;text-align:center}
 .stex{margin-top:6px;font-size:12.5px;color:#6f6a90;font-style:italic;font-weight:700}
 .stpassnote{margin-top:12px;padding:10px 12px;border-radius:12px;background:#fff8e6;border:1.5px solid #ffe3a3;color:#8a5a00;font-size:13.5px;font-weight:900;text-align:center;line-height:1.4;word-break:keep-all}
 .stpassgo{width:100%;margin-top:9px}
@@ -646,6 +655,9 @@ main{padding:10px 12px 0}
 /* Reading Planet 카드 (31965) */
 .rpquiz-hint{font-size:13.5px;font-weight:900;color:#8f88b0;text-align:center;letter-spacing:.3px;margin:2px 0 26px}
 .rpdef{font-size:24px;font-weight:900;color:#1b2330;text-align:center;line-height:1.25;letter-spacing:-.3px;word-break:keep-all}
+/* v3.6.4 — 정답 확인: 정답 단어 크게 + 뜻 작게 (칸 없이) */
+.rpdef.rpans{font-size:31px;color:#0b3a2c;letter-spacing:-.5px}
+.rpanssub{margin-top:5px;text-align:center;font-size:14px;font-weight:800;color:#65707d;line-height:1.35;word-break:keep-all}
 .rpbtns{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:26px}
 .rpbtns.solo{grid-template-columns:1fr}
 .rpbtn{padding:15px 6px;border-radius:14px;background:#e8fff6;border:1.5px solid #b6ecd9;color:#0b7d5c;font-size:14px;font-weight:900}
@@ -676,7 +688,7 @@ main{padding:10px 12px 0}
 .spktries{display:inline-block;margin:0 auto 8px;font-size:11.5px;font-weight:900;color:#a08fc4;letter-spacing:.2px}
 .spk-out{font-size:13.5px;font-weight:900;color:#c0335a;text-align:center;line-height:1.45;margin-top:10px}
 .stanswer{font-size:30px;font-weight:900;color:#0b7d5c;text-align:center;padding:16px 0 6px;letter-spacing:.3px;animation:pop .25s ease}
-.sthintline{margin-top:9px;text-align:center;font-size:13px;font-weight:900;color:#0b7d5c;background:#e8fff6;border-radius:11px;padding:7px 10px;letter-spacing:2px}
+.sthintline{margin:10px 0 0;text-align:center;font-size:13.5px;font-weight:900;color:#0b7d5c;letter-spacing:1.6px}
 /* 한자 카드 */
 .hjc{text-align:center}
 .hjchar2{font-size:96px;font-weight:900;color:#20164f;line-height:1.06;margin:2px 0 4px;font-family:"Apple SD Gothic Neo","Malgun Gothic","Noto Serif KR",serif}
@@ -799,6 +811,7 @@ main{padding:10px 12px 0}
 .nhmini.ap{background:#fff5f7;border-color:#ffd0dc;color:#c2185b}
 .nhmini.ap.done{background:#eef7f1;border-color:#bfe6cf;color:#0b7d5c;opacity:.9}
 .nhnav-b.off{background:#efeae0;border-color:#e4dccb;color:#b0a48c;box-shadow:none}
+.nhnav-b.pass{flex:0 1 auto;padding:15px 11px;background:#f6f1e6;border-color:#e8dcc6;color:#8a7450;font-size:13px}
 .nhsetnote{margin-top:10px;font-size:11.5px;font-weight:900;color:#b09468;letter-spacing:-.2px}
 .nset em{font-style:normal;font-size:10px;font-weight:900;letter-spacing:-.2px;margin-top:1px}
 .nset em.qz{color:#8a6a3a}
@@ -2526,29 +2539,21 @@ function renderMissions(){
           + '</div>';
       }
       if(pending){
-        return '<div class="mcard wait">'
-          + '<div class="mtop"><span class="mchip wait">⏳ 엄마 확인 중</span><span class="mnum">미션 ' + (i+1) + '</span></div>'
-          + '<div class="mtitle">' + esc(m.title) + '</div>'
-          + '<div class="mdone">엄마가 확인하면 +' + m.pts + 'P가 들어와!</div>'
-          + '<div class="mbtns"><button class="btn ghost mcancel" data-act="cancelMission" data-id="' + m.id + '">↩️ 취소</button></div>'
+        /* v3.6.4 — 확인 중에도 같은 카드 왼쪽 칸에서 바로 ↩️ 취소 */
+        return '<div class="mcard sealed pend">'
+          + '<button class="mgo undo" data-act="cancelMission" data-id="' + m.id + '">↩️ 취소</button>'
+          + '<div class="sealtxt"><b>' + esc(m.title) + '</b><span>⏳ 엄마 확인 중 · 확인하면 +' + m.pts + 'P</span></div>'
+          + '<div class="sealpts">+' + m.pts + 'P</div>'
           + '</div>';
-      }
-      if(open){
-        return '<div class="mcard open">'
-          + '<div class="mtop"><span class="mchip">+' + m.pts + 'P</span><span class="mnum">미션 ' + (i+1) + '</span></div>'
-          + '<div class="mtitle">' + esc(m.title) + '</div>'
-          + '<div class="mbtns">'
-          +   '<button class="btn primary" data-act="clearMission" data-id="' + m.id + '">✅ 미션 클리어! <b>+' + m.pts + 'P</b></button>'
-          +   '<button class="btn ghost" data-act="closeMission" data-id="' + m.id + '">🔒 접기</button>'
-          + '</div></div>';
       }
       const yday = (m.clearedAt && m.clearedAt !== today) ? '<div class="msmall">어제 클리어! 오늘도 도전!</div>'
         : (m.pendingAt && m.pendingAt !== today ? '<div class="msmall">⏳ 어제 보낸 확인 요청 — 엄마가 아직 안 봤어</div>' : '');
-      return '<button class="mcard sealed" data-act="openMission" data-id="' + m.id + '">'
-        + '<div class="seal">🔒</div>'
-        + '<div class="sealtxt"><b>' + esc(m.title) + '</b><span>터치해서 오늘의 미션 열기</span>' + yday + '</div>'
+      /* v3.6.4 — 🔒 자륨식·"터치해서 열기" 없이, 왼쪽 아이콘 자리에 바로 ✅ 완료 버튼 (모달 없음) */
+      return '<div class="mcard sealed">'
+        + '<button class="mgo" data-act="clearMission" data-id="' + m.id + '">✅ 완료</button>'
+        + '<div class="sealtxt"><b>' + esc(m.title) + '</b>' + yday + '</div>'
         + '<div class="sealpts">+' + m.pts + 'P</div>'
-        + '</button>';
+        + '</div>';
     }).join("");
   }
   const clearedToday = mis.filter(m=>m.clearedAt===today).length;
@@ -2852,16 +2857,19 @@ function renderStudyPath(){
     +   (w.p ? '<span class="stpos">' + esc(w.p) + '</span>' : '')
     +   '<div class="stword">' + esc(w.w) + '</div>'
     + '</div>'
-    + '<button class="stlisten" data-act="sayWord" data-id="' + w.id + '">🔊 단어</button>'
+    + (isRev
+        /* v3.6.4 — 정답 확인: 단어(크게) 바로 아래 뜻(작게) → 🔊 단어 읽어주기 */
+        ? '<div class="stdef">' + esc(w.d || "(뜻 없음)") + (w.e ? '<div class="stex">' + esc(w.e) + '</div>' : '') + '</div>'
+        : '<button class="stlisten" data-act="sayWord" data-id="' + w.id + '">🔊 단어</button>')
     + (isRev ? ''
         : '<div class="spkmodes">'
           +   spkModeBtn(w.id, "sentence")
           +   spkModeBtn(w.id, "first")
           +   spkModeBtn(w.id, "none")
           + '</div>')
-    + (isRev ? '<div class="stdef">' + esc(w.d || "(뜻 없음)") + (w.e ? '<div class="stex">' + esc(w.e) + '</div>' : '') + '</div>' : '')
     + (isRev
-        ? '<button class="btn primary wide stpassgo" data-act="revealPass" data-id="' + w.id + '" data-book="pathways">➡️ 다음 단어로</button>'
+        ? '<button class="stlisten" data-act="sayWord" data-id="' + w.id + '">🔊 단어 읽어주기</button>'
+          + '<button class="btn primary wide stpassgo" data-act="revealPass" data-id="' + w.id + '" data-book="pathways">➡️ 다음 단어로</button>'
         : '<button class="btn ghost wide" style="margin-top:9px" data-act="reveal" data-id="' + w.id + '">👀 정답 보기 (패스)</button>')
     + '</div>';
   tools.innerHTML = stTool("passWord", ' data-book="pathways"', "⏭️ 패스")
@@ -2964,25 +2972,30 @@ function renderStudyRP(){
     + '<div class="rpquiz-hint">Reading Planet · 단어 쓰기'
     +   (left > 0 ? ' <span class="rptries">· 남은 기회 <b>' + left + '번</b></span>' : '')
     + '</div>'
-    + '<div class="rpdef">' + esc(w.d || "(뜻 없음)") + '</div>'
+    + (isRev
+        /* v3.6.4 — 정답 확인: 정답 단어 크게 맨 위 · 뜻 작게 바로 아래 (칸 없이) */
+        ? '<div class="rpdef rpans">' + esc(w.w) + '</div>'
+          + '<div class="rpanssub">' + esc(w.d || "(뜻 없음)") + '</div>'
+        : '<div class="rpdef">' + esc(w.d || "(뜻 없음)") + '</div>')
     + '<div class="rpbtns' + (isRev ? ' solo' : '') + '">'
-    +   '<button class="rpbtn" data-act="sayDef" data-id="' + w.id + '">🔊 뜻 읽어주기</button>'
+    +   (isRev
+          ? '<button class="rpbtn" data-act="sayWord" data-id="' + w.id + '">🔊 단어 읽어주기</button>'
+          : '<button class="rpbtn" data-act="sayDef" data-id="' + w.id + '">🔊 뜻 읽어주기</button>')
     +   (isRev
           ? ''
           : (hintShown
               ? '<button class="rpbtn" data-act="reveal" data-id="' + w.id + '">👀 정답 보기 (패스)</button>'
               : '<button class="rpbtn" data-act="rpHint" data-id="' + w.id + '">💡 첫 글자 힌트</button>'))
     + '</div>'
-    + (isRev ? '<div class="stdef" style="margin-top:12px">정답: <b>' + esc(w.w) + '</b></div>' : '')
     + (isRev
         ? '<button class="btn primary wide stpassgo" data-act="revealPass" data-id="' + w.id + '" data-book="reading_planet">➡️ 다음 단어로</button>'
         : (pin && pin.ok)
         ? '<div class="stanswer">' + esc(w.w) + '</div>'
         : listening
           ? rpVoicePanel()
-          : '<input class="rpwrite" id="rpin-' + w.id + '" type="text" inputmode="text" autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false" enterkeyhint="done" placeholder="단어를 써 봐 +10P">'
+          : (hintShown ? '<div class="sthintline">힌트: ' + esc(hintMask(w.w)) + '</div>' : '')
+            + '<input class="rpwrite" id="rpin-' + w.id + '" type="text" inputmode="text" autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false" enterkeyhint="done" placeholder="단어를 써 봐 +10P">'
             + '<button class="rpgo2" data-act="rpCheck" data-id="' + w.id + '">확인</button>'
-            + (hintShown ? '<div class="sthintline">힌트: ' + esc(hintMask(w.w)) + '</div>' : '')
             + voiceBtn)
     + (vmiss
         ? '<div class="rpvfb">' + (RPV.heard ? '🎤 들은 말: “' + esc(RPV.heard) + '”' : "🎤 잘 안 들렸어!")
@@ -3173,12 +3186,12 @@ function hanjaCurrent(){ return HJ.c ? (hanjaPool().find(function(h){ return h.c
         서버에는 hanjaRound.nh 로 그대로 실려 가고, 읽어 올 때 합집합(카운트는 큰 값)으로 합칩니다. */
 var NH_READ_NEED = 3, NH_SET_MAX = 5, NH_COOLDOWN_MS = 7*24*60*60*1000;
 function freshNewHanja(){
-  return {seen:{}, master:{}, wrong:{}, cardRewarded:{}, read:{}, paid:{}, quiz:{}, lock:{}};
+  return {seen:{}, master:{}, wrong:{}, cardRewarded:{}, read:{}, paid:{}, quiz:{}, lock:{}, appealed:{}};
 }
 function newHanjaObj(){
   if(!S.newHanja || typeof S.newHanja !== "object") S.newHanja = freshNewHanja();
   var n = S.newHanja;
-  ["seen","master","wrong","cardRewarded","read","paid","quiz","lock"].forEach(function(k){
+  ["seen","master","wrong","cardRewarded","read","paid","quiz","lock","appealed"].forEach(function(k){
     if(!n[k] || typeof n[k] !== "object") n[k] = {};
   });
   return n;
@@ -3188,7 +3201,10 @@ function nhEntry(ch){ var i = nhIdx(ch); return i >= 0 ? NEW_HANJA[i] : null; }
 function nhHun(x){ return x ? (x.hun + " " + x.eum) : ""; }
 function nhMasterCount(){ var n = newHanjaObj(); return NEW_HANJA.filter(function(x){ return !!n.master[x.ch]; }).length; }
 function nhReadCount(ch){ return Math.max(0, Math.min(NH_READ_NEED, Number(newHanjaObj().read[ch] || 0) || 0)); }
-function nhCardDone(ch){ return nhReadCount(ch) >= NH_READ_NEED; }
+/* v3.6.4 — 3번 읽었거나(3/3) 이의제기를 보낸 카드는 통과로 보고 다음 카드·20문제로 넘어갈 수 있게 합니다
+   (이의제기 카드는 읽기 +3P 를 주지 않고 진도만 통과) */
+function nhCardAppealed(ch){ return !!newHanjaObj().appealed[ch]; }
+function nhCardDone(ch){ return nhReadCount(ch) >= NH_READ_NEED || nhCardAppealed(ch); }
 function nhSetCardDone(no){
   var s = NEW_HANJA_SETS[no-1];
   return s ? s.cards.filter(function(x){ return nhCardDone(x.ch); }).length : 0;
@@ -3235,7 +3251,7 @@ function nhSpeakText(x){
 function nhMergeServer(remote){
   if(!remote || typeof remote !== "object") return;
   var n = newHanjaObj();
-  ["seen","master","cardRewarded","wrong"].forEach(function(k){
+  ["seen","master","cardRewarded","wrong","appealed"].forEach(function(k){
     var r = (remote[k] && typeof remote[k] === "object") ? remote[k] : {};
     Object.keys(r).forEach(function(ch){ if(r[ch]) n[k][ch] = true; });
   });
@@ -3291,9 +3307,17 @@ function nhLocalReset360(){
 }
 
 /* ── 읽기(음성인식) 상태 ── */
-var NHV = {on:false, heard:"", err:"", sent:false, startAt:0, sr:null, restarts:0, fatal:false,
+/* v3.6.4 — parts: 확정(final)된 결과마다의 후보들(최대 maxAlternatives개), inter: 아직 확정 전인 말 */
+var NHV = {on:false, heard:"", inter:"", parts:[], err:"", sent:false, startAt:0, sr:null, restarts:0, fatal:false,
            timer:null, android:null, pass:false};
-function nhSayNorm(s){ return String(s == null ? "" : s).toLowerCase().replace(/[^가-힣a-z0-9]/g, ""); }
+/* v3.6.4 — 안드로이드 STT가 "공 공"을 숫자 "00"으로 적어 보내기도 해서, 숫자를 한자음으로 바꿔 놓고 봅니다
+   "00" → "공공"(공 공 한 번) · "000000" → "공공공공공공"(공 공 세 번) */
+var NH_DIGIT = {"0":"공","1":"일","2":"이","3":"삼","4":"사","5":"오","6":"육","7":"칠","8":"팔","9":"구"};
+function nhSayNorm(s){
+  return String(s == null ? "" : s).toLowerCase()
+    .replace(/[0-9]/g, function(d){ return NH_DIGIT[d] || ""; })
+    .replace(/[^가-힣a-z]/g, "");
+}
 function nhLev(a, b){
   var m = a.length, n = b.length, prev = [], cur = [], i, j;
   for(j=0;j<=n;j++) prev[j] = j;
@@ -3306,56 +3330,148 @@ function nhLev(a, b){
   }
   return prev[n];
 }
-/* 통과로 인정하는 말 — 띄어쓰기 무시 · alt(다른 훈음) · 두음법칙 모두 */
-function nhSayCands(x){
+/* ── v3.6.4 · 한국어 자모(초성·중성·종성) 유사 발음 ──
+   STT는 "공평할 공"을 "공평할 꿈"·"궁평항 알콩"처럼 비슷한 소리로 적어 보냅니다.
+   띄어쓰기를 지운 뒤 한글 음절을 자모로 나눠, 소리가 비슷한 덩어리도 그 횟수만큼 인정합니다. */
+var NH_CHO_LIST  = "ㄱㄲㄴㄷㄸㄹㅁㅂㅃㅅㅆㅇㅈㅉㅊㅋㅌㅍㅎ";
+var NH_JUNG_LIST = "ㅏㅐㅑㅒㅓㅔㅕㅖㅗㅘㅙㅚㅛㅜㅝㅞㅟㅠㅡㅢㅣ";
+var NH_JONG_LIST = ["","ㄱ","ㄲ","ㄳ","ㄴ","ㄵ","ㄶ","ㄷ","ㄹ","ㄺ","ㄻ","ㄼ","ㄽ","ㄾ","ㄿ","ㅀ","ㅁ","ㅂ","ㅄ","ㅅ","ㅆ","ㅇ","ㅈ","ㅊ","ㅋ","ㅌ","ㅍ","ㅎ"];
+/* 소리가 비슷해 자주 바뀌어 들리는 자모 묶음 (ㅇ·ㅎ, ㄱ·ㄲ·ㅋ, ㅗ·ㅜ …) */
+var NH_SIM = {
+  cho:  [["ㄱ","ㄲ","ㅋ"],["ㄷ","ㄸ","ㅌ"],["ㅂ","ㅃ","ㅍ"],["ㅈ","ㅉ","ㅊ"],["ㅅ","ㅆ"],["ㅇ","ㅎ"]],
+  jung: [["ㅗ","ㅜ"],["ㅐ","ㅔ","ㅕ","ㅓ"]],
+  jong: [["ㅇ","ㅁ","ㄴ"],["ㄹ","ㄴ"]]
+};
+function nhJamoe(ch){
+  var c = String(ch || "").charCodeAt(0);
+  if(!(c >= 0xAC00 && c <= 0xD7A3)) return null;         /* 한글 음절이 아니면 null */
+  var i = c - 0xAC00;
+  return [Math.floor(i / 588), Math.floor((i % 588) / 28), i % 28];
+}
+function nhSim(a, b, groups){
+  if(a === b) return 1;
+  if(!a || !b) return 0;
+  for(var i=0;i<groups.length;i++){ if(groups[i].indexOf(a) >= 0 && groups[i].indexOf(b) >= 0) return 0.85; }
+  return 0;
+}
+/* 음절 하나가 얼마나 비슷하게 들렸는지 — 초성 34% · 중성 36% · 종성 30% */
+function nhSylScore(a, b){
+  if(a === b) return 1;
+  var x = nhJamoe(a), y = nhJamoe(b);
+  if(!x || !y) return 0;                                  /* 한글이 아닌 글자는 똑같을 때만 */
+  return nhSim(NH_CHO_LIST.charAt(x[0]),  NH_CHO_LIST.charAt(y[0]),  NH_SIM.cho)  * 0.34
+       + nhSim(NH_JUNG_LIST.charAt(x[1]), NH_JUNG_LIST.charAt(y[1]), NH_SIM.jung) * 0.36
+       + nhSim(NH_JONG_LIST[x[2]],       NH_JONG_LIST[y[2]],       NH_SIM.jong) * 0.30;
+}
+/* 음(마지막 글자)은 초성·중성만 봅니다 — "공" vs "꿈"·"콩"·"궁" */
+function nhEumOK(a, b){
+  if(a === b) return true;
+  var x = nhJamoe(a), y = nhJamoe(b);
+  if(!x || !y) return false;
+  return nhSim(NH_CHO_LIST.charAt(x[0]),  NH_CHO_LIST.charAt(y[0]),  NH_SIM.cho)  >= 0.85
+      && nhSim(NH_JUNG_LIST.charAt(x[1]), NH_JUNG_LIST.charAt(y[1]), NH_SIM.jung) >= 0.85;
+}
+/* 정답으로 인정하는 읽기 — 띄어쓰기 무시 · alt(다른 훈음) · 두음법칙을 [훈, 음] 쌍으로 나눠 둡니다 */
+function nhSayPairs(x){
   if(!x) return [];
-  var hun = String(x.hun || ""), eum = String(x.eum || "");
-  var base = [hun + " " + eum].concat(x.alt || []);
-  var out = [];
-  base.forEach(function(f){
-    var t = String(f || "").trim();
-    if(!t) return;
-    out.push(t);
-    dueumForms(t).forEach(function(v){ out.push(v); });
-    /* "여자 녀" → "여자 여" 처럼 음만 두음으로 바뀐 형태도 */
-    var parts = t.split(/\s+/);
-    if(parts.length > 1){
-      var last = parts[parts.length-1];
-      dueumForms(last).forEach(function(v){
-        if(v !== last) out.push(parts.slice(0, -1).join(" ") + " " + v);
-      });
-    }
-  });
-  var seen = {};
-  return out.map(nhSayNorm).filter(function(v){ if(!v || seen[v]) return false; seen[v] = true; return true; });
-}
-function nhSayOK(x, heard){
-  var h = nhSayNorm(heard);
-  if(!h) return false;
-  var cands = nhSayCands(x);
-  for(var i=0;i<cands.length;i++){
-    var c = cands[i];
-    if(!c) continue;
-    if(h === c) return true;
-    if(c.length >= 2 && h.indexOf(c) >= 0) return true;                       /* "음, 뿔 각!" 처럼 문장 속에 */
-    /* 한 글자쯤 살짝 다르게 들려도 (훈+음을 다 말한 경우에만) 통과 — 훈만 말한 건 통과 아님 */
-    if(c.length >= 3 && h.length >= 3 && Math.abs(c.length - h.length) <= 1 && nhLev(h, c) <= 1) return true;
+  var forms = [String(x.hun || "") + " " + String(x.eum || "")];
+  (x.alt || []).forEach(function(f){ forms.push(String(f || "")); });
+  var out = [], seen = {};
+  function add(hun, eum){
+    if(!eum) return;
+    var key = hun + "|" + eum;
+    if(seen[key]) return;
+    seen[key] = 1;
+    out.push({hun:hun, eum:eum});
   }
-  return false;
+  forms.forEach(function(f){
+    var raw = String(f || "").trim();
+    if(!raw) return;
+    var parts = raw.split(/\s+/);
+    var eumRaw = parts[parts.length-1], hunRaw = parts.slice(0, -1).join("");
+    /* 두음법칙 — "여자 녀" → "여자 여" · "계집 녀" → "계집 여" */
+    dueumForms(eumRaw).forEach(function(e){ add(nhSayNorm(hunRaw), nhSayNorm(e)); });
+  });
+  return out;
 }
-/* v3.6.1 — 한 번 마이크에 대고 말한 말 속에 훈음이 몇 번 나왔는지 (겹치지 않게 세기) */
+/* 들은 말(h, 정규화됨) 속에 그 훈음이 몇 번 나왔는지 — 겹치지 않게 가장 많이 세기
+   한 번 = [훈(비슷해도 OK)] + [사이 0~2글자] + [음(초성·중성이 비슷하면 OK)] */
+function nhSayHit(h, pair){
+  var hun = pair.hun || "", eum = pair.eum || "";
+  var n = h.length, hl = hun.length;
+  if(!n || !eum || n < hl + 1) return 0;
+  function matchEnd(i){                      /* i에서 시작해 가장 빨리 끝나는 한 번의 끝 위치 */
+    for(var g=0; g<=2; g++){
+      var e = i + hl + g;                    /* 음 글자 위치 */
+      if(e >= n) break;
+      var ok = true;
+      if(hl){
+        var sc = 0;
+        for(var k=0;k<hl;k++){
+          var one = nhSylScore(h.charAt(i + k), hun.charAt(k));
+          sc += one;
+          if(!one){ ok = false; break; }
+        }
+        if(ok){
+          sc = sc / hl;
+          /* 훈 전체가 70% 이상 비슷해야 · 훈이 한 글자면 조금 더 또렷해야 */
+          ok = sc >= (hl === 1 ? 0.85 : 0.70);
+        }
+      }
+      if(ok && nhEumOK(h.charAt(e), eum)) return e + 1;
+    }
+    return 0;
+  }
+  var memo = {};
+  function best(i){
+    if(i >= n) return 0;
+    if(memo[i] != null) return memo[i];
+    var end = matchEnd(i);
+    var take = end ? 1 + best(end) : 0;
+    var skip = best(i + 1);
+    memo[i] = take > skip ? take : skip;
+    return memo[i];
+  }
+  return best(0);
+}
+/* 한 번에 말한 말 속에 훈음이 몇 번 나왔는지 (0이면 통과 아님) */
 function nhSayTimes(x, heard){
   var h = nhSayNorm(heard);
   if(!h) return 0;
-  var best = 0, cands = nhSayCands(x);
-  for(var i=0;i<cands.length;i++){
-    var c = cands[i];
-    if(!c) continue;
-    var n = 0, from = 0, at;
-    while((at = h.indexOf(c, from)) >= 0){ n++; from = at + c.length; }
+  var best = 0, pairs = nhSayPairs(x);
+  for(var i=0;i<pairs.length;i++){
+    var n = nhSayHit(h, pairs[i]);
     if(n > best) best = n;
   }
-  return best || 1;               /* 한 글자쯤 다르게 들려도(nhSayOK 통과) 최소 1번 */
+  return best;
+}
+function nhSayOK(x, heard){ return nhSayTimes(x, heard) > 0; }
+/* 마지막 결과들의 1·2·3순위 후보를 각각 이어 붙인 '문장 후보들' */
+function nhHeardHyps(){
+  var parts = NHV.parts || [], out = [], max = 1;
+  parts.forEach(function(a){ if(a.length > max) max = a.length; });
+  for(var k=0;k<max;k++){
+    var s = parts.map(function(a){ return a[k] != null ? a[k] : a[0]; }).join(" ").replace(/\s+/g, " ").trim();
+    if(s && out.indexOf(s) < 0) out.push(s);
+  }
+  if(NHV.inter){
+    var s2 = ((out[0] || "") + " " + NHV.inter).replace(/\s+/g, " ").trim();
+    if(s2 && out.indexOf(s2) < 0) out.push(s2);
+  }
+  return out;
+}
+function nhHeardPrimary(){
+  return (NHV.parts || []).map(function(a){ return a[0] || ""; }).join(" ").replace(/\s+/g, " ").trim();
+}
+/* 후보 중 그 훈음이 가장 많이 들린 것 — 화면 표시와 채점에 함께 씁니다 */
+function nhHeardBest(x){
+  var hyps = nhHeardHyps();
+  var best = {text:(hyps[0] || NHV.heard || ""), n:0};
+  for(var i=0;i<hyps.length;i++){
+    var n = nhSayTimes(x, hyps[i]);
+    if(n > best.n) best = {text:hyps[i], n:n};
+  }
+  return best;
 }
 function nhCardEntry(){
   var s = NEW_HANJA_SETS[HJ.set-1];
@@ -3370,8 +3486,11 @@ function nhListenStop(){
   NHV.sr = null;
   var x = nhCardEntry();
   if(!x) return;
+  /* v3.6.4 — 1·2·3순위 후보 중 그 훈음이 가장 잘 맞는 후보로 채점하고, 화면에도 그 후보를 보여 줍니다 */
+  var pick = nhHeardBest(x);
+  if(pick.text) NHV.heard = pick.text;
   if(!NHV.heard){ NHV.err = NHV.err || "none"; renderStudy(); if(NHV.err === "none") toast("못 들었어! 조금 크게 다시 읽어 볼까?"); return; }
-  if(nhSayOK(x, NHV.heard)){ NHV.pass = true; nhReadPass(x.ch, nhSayTimes(x, NHV.heard)); return; }
+  if(pick.n > 0){ NHV.pass = true; nhReadPass(x.ch, pick.n); return; }
   chime(false);
   renderStudy();
   toast("음… \"" + NHV.heard + "\" 로 들렸어. 다시 또박또박!");
@@ -3380,7 +3499,7 @@ function nhListenStart(){
   var x = nhCardEntry();
   if(!x || HJ.peek) return;
   var SR = srCtor();
-  NHV.heard = ""; NHV.err = ""; NHV.pass = false; NHV.restarts = 0; NHV.fatal = false;
+  NHV.heard = ""; NHV.inter = ""; NHV.parts = []; NHV.err = ""; NHV.pass = false; NHV.restarts = 0; NHV.fatal = false;
   if(!SR){
     NHV.err = "unsupported";
     renderStudy();
@@ -3395,21 +3514,34 @@ function nhListenStart(){
   sr.lang = "ko-KR";
   sr.interimResults = true;
   sr.continuous = !android;           /* 안드로이드 크롬은 false 가 안정적 */
-  sr.maxAlternatives = 1;
+  sr.maxAlternatives = 3;             /* v3.6.4 — 안드로이드는 2·3순위 후보에 정확한 훈음이 들어오기도 합니다 */
   sr.onstart = function(){ NHV.on = true; };
   sr.onresult = function(ev){
-    var finals = "", inter = "";
+    var gotFinal = false, inter = "";
     for(var i=ev.resultIndex; i<ev.results.length; i++){
       var r = ev.results[i];
-      if(r.isFinal) finals += " " + r[0].transcript;
-      else inter += " " + r[0].transcript;
+      if(r.isFinal){
+        var alts = [];
+        for(var k=0;k<r.length;k++){
+          var t = (r[k] && r[k].transcript != null) ? String(r[k].transcript).trim() : "";
+          if(t) alts.push(t);
+        }
+        if(!alts.length) alts.push("");
+        NHV.parts.push(alts);
+        gotFinal = true;
+      }else{
+        inter += " " + ((r[0] && r[0].transcript) || "");
+      }
     }
-    if(finals.trim()) NHV.heard = (NHV.heard + " " + finals).replace(/\s+/g, " ").trim();
-    var live = (NHV.heard + " " + inter).replace(/\s+/g, " ").trim();
+    if(gotFinal) NHV.heard = nhHeardPrimary();
+    NHV.inter = inter.replace(/\s+/g, " ").trim();
+    /* 1·2·3순위 중 그 훈음이 가장 잘 맞는 후보를 화면에 보여 줍니다 */
+    var pick = nhHeardBest(x);
+    var show = (pick.n > 0 ? pick.text : (NHV.heard + " " + NHV.inter)).replace(/\s+/g, " ").trim();
     var hl = $("#nhHeard");
-    if(hl) hl.textContent = live || "듣고 있어…";
+    if(hl) hl.textContent = show || "듣고 있어…";
     clearTimeout(NHV.timer); NHV.timer = setTimeout(nhListenStop, 6000);
-    if(android && finals.trim()){ clearTimeout(NHV.timer); NHV.timer = setTimeout(nhListenStop, 750); }
+    if(android && gotFinal){ clearTimeout(NHV.timer); NHV.timer = setTimeout(nhListenStop, 750); }
   };
   sr.onerror = function(ev){
     var code = (ev && ev.error) || "error";
@@ -3488,7 +3620,7 @@ function nhShowCard(setNo, ci, peek){
   if(!s) return;
   ST.q++;
   try{ if(NHV.on) nhListenStop(); }catch(e){}
-  NHV.on = false; NHV.heard = ""; NHV.err = ""; NHV.pass = false; NHV.sent = false;
+  NHV.on = false; NHV.heard = ""; NHV.inter = ""; NHV.parts = []; NHV.err = ""; NHV.pass = false; NHV.sent = false;
   ci = Math.max(0, Math.min(4, ci));
   HJ.mode = "newcard"; HJ.set = setNo; HJ.ci = ci; HJ.peek = !!peek;
   HJ.c = null; HJ.picked = null; HJ.inp = "";
@@ -3505,18 +3637,23 @@ function renderNewCard(){
   const card = s.cards[ci];
   const got = nhReadCount(card.ch);
   const done = got >= NH_READ_NEED;
+  const appealed = nhCardAppealed(card.ch);
   const setDone = nhSetCardDone(s.no) >= 5;
   const q = nhSetQuizInfo(s.no);
+  const aplSent = NHV.sent || appealed;
   stPills("", "");
   stHead(HJ.peek ? 0 : pct(got, NH_READ_NEED), HJ.peek ? "" : got + " / " + NH_READ_NEED);
   let dots = "";
   for(let i=0;i<NH_READ_NEED;i++) dots += '<i class="nhdot' + (i < got ? " ok" : "") + '"></i>';
-  /* v3.6.1 — 아직 3번을 다 못 읽었을 때의 '🎤 3번 읽으면 다음 카드' 안내 칸은 없앴습니다 (류류님) */
+  /* v3.6.1 — 아직 3번을 다 못 읽었을 때의 '🎤 3번 읽으면 다음 카드' 안내 칸은 없앴습니다 (류류님)
+     v3.6.4 — 이의제기를 보냈거나(done 처럼) 3/3 이면 다음 카드 / 세트가 다 찼으면 20문제 버튼이 바로 생기고,
+              읽기를 다 못 채웠어도 0P 로 넘어갈 수 있게 `⏭️ 패스` 를 항상 둠 */
   let nav = "";
   if(ci > 0) nav += '<button class="nhnav-b" data-act="nhPrev">⬅️ 이전</button>';
   if(HJ.peek) nav += '<button class="nhnav-b go" data-act="nhHome">◀ 도감으로</button>';
   else if(setDone) nav += '<button class="nhnav-b go" data-act="nhQuizStart">🎯 20문제 퀴즈 풀기</button>';
-  else if(done) nav += '<button class="nhnav-b go" data-act="nhNext">다음 카드 ➡️</button>';
+  else if(done || appealed) nav += '<button class="nhnav-b go" data-act="nhNext">다음 카드 ➡️</button>';
+  if(!HJ.peek) nav += '<button class="nhnav-b pass" data-act="nhPass">⏭️ 패스</button>';
   const micText = NHV.on ? "🎤 듣는 중… (다 읽으면 끝나요)"
     : (done ? "🎤 한 번 더 읽기" : "🎤 훈음 " + NH_READ_NEED + "번 읽기 · " + got + " / " + NH_READ_NEED);
   const heardLine = (NHV.on || NHV.heard)
@@ -3534,8 +3671,9 @@ function renderNewCard(){
         + heardLine + errLine
         + '<div class="nhrow2">'
         +   '<button class="nhmini" data-act="nhSay" data-ch="' + esc(card.ch) + '">🔊 미리 듣기</button>'
-        +   '<button class="nhmini ap' + (NHV.sent ? " done" : "") + '" data-act="nhAppeal"' + (NHV.sent ? " disabled" : "") + '>' + (NHV.sent ? "✓ 보냈어!" : "🙋 이의제기") + '</button>'
-        + '</div>')
+        +   '<button class="nhmini ap' + (aplSent ? " done" : "") + '" data-act="nhAppeal"' + (aplSent ? " disabled" : "") + '>' + (aplSent ? "✓ 보냈어!" : "🙋 이의제기") + '</button>'
+        + '</div>'
+        + (appealed && !done ? '<div class="nhsetnote">🙋 이의제기 보냄 · 이 카드는 넘어갈 수 있어 (0P)</div>' : ''))
     + (nav ? '<div class="nhnav">' + nav + '</div>' : '')
     + (q.count ? '<div class="nhsetnote">이 세트 20문제 완주 ' + q.count + ' / ' + NH_SET_MAX + '회</div>' : '')
     + '</div>';
@@ -3574,13 +3712,15 @@ function nhReadPass(ch, times){
   renderStudy(); renderHome(); updatePtsBadge();
   if(got >= NH_READ_NEED) nhAfterCard(ch);
 }
-/* 세트 5자를 다 읽었으면 +10P 단원 열기 보너스(1회) + 화려한 축하, 아니면 다음 카드로 */
+/* 세트 5자를 다 읽었으면 +10P 단원 열기 보너스(1회) + 화려한 축하, 아니면 다음 카드로
+   v3.6.4 — 이의제기로 넘긴 카드는 '읽기'가 아니므로 세트 보너스(+10P)는 5자를 모두 실제로 읽었을 때만 */
 function nhAfterCard(ch){
   const s = NEW_HANJA_SETS[HJ.set-1];
   if(!s || HJ.peek) return;
   const n = newHanjaObj();
   const allDone = s.cards.every(function(x){ return nhCardDone(x.ch); });
-  if(allDone && !n.cardRewarded[s.no]){
+  const allRead = s.cards.every(function(x){ return nhReadCount(x.ch) >= NH_READ_NEED; });
+  if(allDone && allRead && !n.cardRewarded[s.no]){
     n.cardRewarded[s.no] = true;
     save();
     addPoints(10, "🎉 새 한자 " + s.no + "세트 완성 · 5자 읽기 (단원 열기 보너스)");
@@ -3595,6 +3735,43 @@ function nhAfterCard(ch){
       nhShowCard(HJ.set, Math.min(4, (HJ.ci || 0) + 1), false);
     }, 850);
   }
+}
+/* v3.6.4 — 🙋 이의제기를 보내면 이 카드는 통과로 쳐 주고(읽기 +3P 는 주지 않음) 0.8초 뒤 다음으로 */
+function nhAppealDone(){
+  const s = NEW_HANJA_SETS[HJ.set-1], x = nhCardEntry();
+  if(!s || !x || HJ.peek) return;
+  const n = newHanjaObj();
+  n.appealed[x.ch] = true;
+  n.seen[x.ch] = true;
+  save();
+  NHV.sent = true;
+  renderStudy(); renderHome(); updatePtsBadge();
+  nhNextSoon(800);
+}
+/* ⏭️ 패스(0P) — 읽기를 못 채웠어도 다음 카드로. 마지막 카드면 세트가 다 찼을 때 20문제, 아니면 새 한자 홈 */
+function nhPassCard(){
+  if(HJ.mode !== "newcard" || HJ.peek) return;
+  try{ if(NHV.on) nhListenStop(); }catch(e){}
+  NHV.on = false; NHV.heard = ""; NHV.err = ""; NHV.pass = false;
+  toast("⏭️ 0P · 다음으로 넘어갈게!");
+  nhNextSoon(160);
+}
+function nhPassOrHome(){
+  const s = NEW_HANJA_SETS[HJ.set-1];
+  if(s && nhSetCardDone(s.no) >= 5){ nhStartQuiz("set", HJ.set); return; }
+  HJ.mode = "gate"; HJ.tab = "new"; HJ.peek = false;
+  HJ.c = null; HJ.picked = null; HJ.inp = "";
+  ST.q++;
+  renderStudy();
+}
+/* ms 뒤에 다음 카드로 (마지막 카드면 nhPassOrHome) */
+function nhNextSoon(ms){
+  const tok = ++ST.q;
+  setTimeout(function(){
+    if(ST.q !== tok || HJ.mode !== "newcard" || HJ.peek) return;
+    if((HJ.ci || 0) < 4){ nhShowCard(HJ.set, Math.min(4, (HJ.ci || 0) + 1), false); return; }
+    nhPassOrHome();
+  }, Math.max(0, Number(ms) || 0));
 }
 /* 화려한 축하 — 반짝 배너 + 폭죽(컨페티) + 종소리 */
 function bigCelebrate(title, sub){
@@ -3803,7 +3980,7 @@ function aplBtn(kind, sent){
   return '<button class="aplbtn" data-act="appeal" data-kind="' + esc(kind) + '">🙋 이의제기</button>';
 }
 function aplAlready(kind){
-  if(kind === "nhcard") return !!NHV.sent;
+  if(kind === "nhcard"){ const e = nhCardEntry(); return !!NHV.sent || !!(e && nhCardAppealed(e.ch)); }
   if(kind === "hj-pick" || kind === "hj-write") return !!(HJ.picked && HJ.picked.sent);
   if(kind === "nh") return !!(NHQ.picked && NHQ.picked.sent);
   if(kind === "spk") return !!SPK.aplSent;
@@ -3872,6 +4049,7 @@ function aplSend(kind){
   save();
   syncPush();
   chime(true); burst(10, ["🙋","💌","✨"]);
+  if(kind === "nhcard") nhAppealDone();      /* v3.6.4 — 이의제기 뒤에도 다음 카드로 넘어갈 수 있게 */
   if($("#speak") && !$("#speak").hidden) renderSpeak();
   else if(ST.book) renderStudy();
   toast("🙋 엄마 편지함으로 이의제기를 보냈어요!");
@@ -5364,6 +5542,7 @@ async function handleAct(act, el){
     }
     case "nhListen": nhListenStart(); break;
     case "nhAppeal": aplSend("nhcard"); break;
+    case "nhPass": nhPassCard(); break;
     case "nhQuizStart": nhStartQuiz("set", HJ.set); break;
     case "nhWrongQuiz": nhStartQuiz("wrong"); break;
     case "nhAnswer": nhAnswer(el.dataset.o); break;
@@ -5814,7 +5993,7 @@ try{
 showView(bootView, false);
 swPaint();
 syncBoot();
-window.__questVersion = "3.6.3";
+window.__questVersion = "3.6.4";
 /* 🧪 테스트 모드 — 상단 바를 띄우고, 첫 진입이면 서버 사본으로 한 번 채웁니다(읽기 1회·쓰기 0회) */
 if(TEST_MODE){
   document.body.classList.add("tm");

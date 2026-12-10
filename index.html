@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- 래현 퀘스트 v3.6.12 (2026-12-10) — Pathways 인라인 카드에서 ⏱️ 말하기 스탑워치가 흐르게 -->
+<!-- 래현 퀘스트 v3.6.13 (2026-12-10) — 고른 유닛·풀던 자리를 기억해 새로고침해도 그대로 -->
 <html lang="ko">
 <head>
 <meta charset="utf-8">
@@ -1476,6 +1476,57 @@ const filters = {pathways:"all", reading_planet:"all", pathwaysSet:"all", pathwa
                  pathwaysSingle:true, rpSingle:true};
 /* 한 장씩 보기: 단어 순서 큐 (패스하면 맨 뒤로, 순서 섞기로 다시 섞기) */
 const wq = {pathways:null, reading_planet:null};
+/* ══════════ v3.6.13 (류류님) — 고른 유닛·풀던 자리를 이 폰에 기억 ══════════
+   화면(#rp·#path)은 해시로 복원됐지만 고른 유닛은 메모리에만 있어서, 유닛을 골라 풀다가
+   새로고침하면 '전체(1 / 48)'로 돌아갔습니다. 이제 ① 고른 유닛/범위와 ② 그 범위의 남은 단어
+   순서(큐)를 기기에 저장해, 새로고침해도 'Unit 04-1 · 3 / 12'처럼 그 자리에서 이어집니다.
+   · 저장 키는 tkey(...) 로 감싸 테스트 모드(?test=1) 저장소와 섞이지 않습니다.
+   · 저장된 유닛이 숨겨지거나 지워져 목록에 없으면 그때만 안전하게 '전체'로 돌아갑니다. */
+var UNIT_LS = {pathways:"rq_unit_pathways", reading_planet:"rq_unit_reading_planet", pathwaysSet:"rq_unit_pathways_set"};
+var QUEUE_LS = {pathways:"rq_queue_pathways", reading_planet:"rq_queue_reading_planet"};
+function unitScopeSave(){
+  try{
+    localStorage.setItem(tkey(UNIT_LS.pathways), String(filters.pathways || "all"));
+    localStorage.setItem(tkey(UNIT_LS.reading_planet), String(filters.reading_planet || "all"));
+    localStorage.setItem(tkey(UNIT_LS.pathwaysSet), String(filters.pathwaysSet || "all"));
+  }catch(e){}
+}
+function unitScopeLoad(){
+  try{
+    var a = localStorage.getItem(tkey(UNIT_LS.pathways));
+    var b = localStorage.getItem(tkey(UNIT_LS.reading_planet));
+    var c = localStorage.getItem(tkey(UNIT_LS.pathwaysSet));
+    if(a) filters.pathways = String(a);
+    if(b) filters.reading_planet = String(b);
+    if(c) filters.pathwaysSet = String(c);
+  }catch(e){}
+  /* 숨겨지거나 지워진 유닛이면 '전체'로 (목록에 있을 때만 되살린다) */
+  if(filters.pathways !== "all" && unitsOf("pathways").indexOf(filters.pathways) < 0) filters.pathways = "all";
+  if(filters.reading_planet !== "all" && unitsOf("reading_planet").indexOf(filters.reading_planet) < 0) filters.reading_planet = "all";
+  if(["all","A","B"].indexOf(filters.pathwaysSet) < 0) filters.pathwaysSet = "all";
+  if(filters.pathwaysSet !== "all"){
+    var base = filters.pathways === "all" ? bookWords("pathways")
+             : bookWords("pathways").filter(function(w){ return (w.unit || "") === filters.pathways; });
+    if(base.length <= 10) filters.pathwaysSet = "all";      /* A/B세트는 10단어가 넘을 때만 */
+  }
+}
+function queueSave(book){
+  try{
+    var q = wq[book];
+    if(!q || !q.key) return;
+    localStorage.setItem(tkey(QUEUE_LS[book] || ("rq_queue_" + book)), JSON.stringify({key:q.key, ids:q.ids}));
+  }catch(e){}
+}
+function queueLoad(book){
+  try{
+    var raw = localStorage.getItem(tkey(QUEUE_LS[book] || ("rq_queue_" + book)));
+    if(!raw) return;
+    var o = JSON.parse(raw);
+    if(o && typeof o.key === "string" && Array.isArray(o.ids)){
+      wq[book] = {key:o.key, ids:o.ids.filter(function(id){ return typeof id === "string"; })};
+    }
+  }catch(e){}
+}
 let hanjaFilter = "all";
 let hanjaCount = 10;
 let SOUND = true;
@@ -1668,14 +1719,53 @@ function sbRpc(fn, body){
     });
   });
 }
+/* v3.6.13 — 바퀴(rounds)·한자 복습 진도(hanjaRound)를 서버 사본으로 통째로 바꾸면
+   아직 서버로 못 보낸 이 폰의 진도(방금 푼 문제)가 사라집니다(류류님 "풀고 있는데 결과값이 안 간다").
+   바퀴 수가 더 큰 쪽을 쓰고, 같은 바퀴면 done 을 합칩니다 — 같은 바퀴 안에서 진도는 줄지 않습니다. */
+function isRoundScope(v){ return !!v && typeof v === "object" && !!v.done && typeof v.done === "object"; }
+function mergeRoundScope(a, c){
+  const ar = Number(a && a.round) || 1, cr = Number(c && c.round) || 1;
+  if(ar > cr) return a;
+  if(ar < cr) return c;
+  const done = Object.assign({}, (c && c.done) || {});
+  Object.keys((a && a.done) || {}).forEach(function(id){ done[id] = true; });
+  return {round: ar, done: done};
+}
+function mergeRounds(loc, srv){
+  const out = Object.assign({}, srv || {});
+  Object.keys(loc || {}).forEach(function(b){
+    const L = loc[b], Sv = (srv || {})[b];
+    if(!L || typeof L !== "object") return;
+    if(!Sv || typeof Sv !== "object"){ out[b] = L; return; }
+    const o = Object.assign({}, Sv);
+    Object.keys(L).forEach(function(k){
+      if(!isRoundScope(L[k])) return;                  /* 최상위 잔여 키는 서버 값 그대로 */
+      o[k] = isRoundScope(Sv[k]) ? mergeRoundScope(L[k], Sv[k]) : L[k];
+    });
+    out[b] = o;
+  });
+  return out;
+}
+function mergeHanjaRound(loc, srv){
+  const base = Object.assign({}, srv || {});
+  if(!isRoundScope(loc)) return base;
+  const m = mergeRoundScope(loc, base);
+  const o = Object.assign({}, base, {round: m.round, done: m.done});
+  if(isRoundScope(loc.write)) o.write = isRoundScope(base.write) ? mergeRoundScope(loc.write, base.write) : loc.write;
+  if(!o.nh && loc.nh) o.nh = loc.nh;
+  return o;
+}
 function applyServer(st){
   if(!st || typeof st !== "object") return;
   if(st.goal) S.goal = Object.assign({title:"🏝️ 오키나와 포인트", target:300}, st.goal);
   if(typeof st.wordPts !== "undefined") S.wordPts = normWordPts(st.wordPts);
   if(typeof st.momNote === "string") S.momNote = String(st.momNote||"").replace(/^💬\s*엄마의 한마디\s*:\s*/,"").trim();
-  ["points","earned","redeemed","hp","rounds","hanjaRound","dayOk","dayNo","dayReview","sound","day"].forEach(function(k){
+  ["points","earned","redeemed","hp","dayOk","dayNo","dayReview","sound","day"].forEach(function(k){
     if(typeof st[k] !== "undefined" && st[k] !== null) S[k] = st[k];
   });
+  /* v3.6.13 — 바퀴·한자 진도는 서버 사본과 '합쳐서' 받습니다(이 폰의 아직 못 올린 진도 보호) */
+  if(st.rounds && typeof st.rounds === "object") S.rounds = mergeRounds(S.rounds, st.rounds);
+  if(st.hanjaRound && typeof st.hanjaRound === "object") S.hanjaRound = mergeHanjaRound(S.hanjaRound, st.hanjaRound);
   if(Array.isArray(st.history)) S.history = st.history.slice().sort(function(a,b){ return String(b.at||"").localeCompare(String(a.at||"")); });
   if(Array.isArray(st.pointRequests)) S.pointRequests = st.pointRequests;
   if(Array.isArray(st.appeals)) S.appeals = st.appeals;
@@ -1685,7 +1775,24 @@ function applyServer(st){
        서버 사본으로 갈아끼울 때 통째로 사라집니다. 그 단어만 이 기기 사본에서 이어 붙이고,
        기존 단어(UNIT 7 · Unit 04-1/04-2)의 학습 진도(wroteAt·spokeAt·doneAt)는 서버 값 그대로 둡니다. */
     const keep = (S.words || []).filter(function(w){ return w && w.deck; });
-    S.words = st.words;
+    /* v3.6.13 — 아직 서버로 못 보낸 이 폰의 학습 진도가 서버 사본에 덮이지 않게,
+       같은 id 단어의 진도는 '더 최근/더 큰' 값을 남깁니다(엄마가 정한 글자·묶음·숨김은 서버 값 그대로). */
+    const prev = {};
+    (S.words || []).forEach(function(w){ if(w && w.id && !prev[w.id]) prev[w.id] = w; });
+    S.words = st.words.map(function(w){
+      const p = (w && w.id) ? prev[w.id] : null;
+      if(!p) return w;
+      const o = Object.assign({}, w);
+      let newer = false;
+      ["doneAt","spokeAt","wroteAt","rpSpokeAt"].forEach(function(k){
+        if(p[k] && (!o[k] || String(p[k]) > String(o[k]))){ o[k] = p[k]; if(k === "doneAt") newer = true; }
+      });
+      ["speakCount","writeCount","rpSpeakCount"].forEach(function(k){
+        if((Number(p[k]) || 0) > (Number(o[k]) || 0)) o[k] = Number(p[k]) || 0;
+      });
+      if(newer && typeof p.boss !== "undefined") o.boss = p.boss;
+      return o;
+    });
     if(keep.length){
       const have = {};
       S.words.forEach(function(w){ have[normWord(w.w) + "|" + w.book] = true; });
@@ -1742,11 +1849,32 @@ function syncSoon(){
   if(SYNC.timer) clearTimeout(SYNC.timer);
   SYNC.timer = setTimeout(function(){ SYNC.timer = null; syncPush(); }, 1400);
 }
+/* ⏳ 미션 완료는 엄마 확인 전까지 pendingAt 으로 남고, quest_kid_push 가 이 값을 서버에 저장합니다.
+   #165 — '✅ 클리어(clearedAt)' 는 엄마(다이어리)만 정합니다. 아이 폰에 남은 옛 clearedAt 이
+   올라가면 엄마의 ‘↩️ 확인 취소’·‘🔄 완료 리셋’이 되돌려지므로, 보내는 사본에서만 뻬고 보냅니다.
+   (quest_kid_push 는 clearedAt 값이 없으면 서버에 저장된 값을 그대로 둡니다) */
+function pushPayload(){
+  var out = S;
+  try{
+    var ms = Array.isArray(S.missions) ? S.missions : null;
+    if(ms){
+      out = {};
+      for(var k in S) if(Object.prototype.hasOwnProperty.call(S, k) && k !== 'missions') out[k] = S[k];
+      out.missions = ms.map(function(m){
+        if(!m) return m;
+        var c = {};
+        for(var kk in m) if(Object.prototype.hasOwnProperty.call(m, kk) && kk !== 'clearedAt') c[kk] = m[kk];
+        return c;
+      });
+    }
+  }catch(e){ out = S; }
+  return out;
+}
 function syncPush(){
   if(TEST_MODE) return Promise.resolve();                 /* 🧪 테스트 모드 — quest_kid_push 0건 */
   if(SYNC.busy){ SYNC.again = true; return Promise.resolve(); }
   SYNC.busy = true;
-  return sbRpc("quest_kid_push", {p_token:Q_TOKEN, p_state:S}).then(function(r){
+  return sbRpc("quest_kid_push", {p_token:Q_TOKEN, p_state:pushPayload()}).then(function(r){
     SYNC.ok = true;
     if(r && r.rev != null) SYNC.rev = r.rev;
     SYNC.at = Date.now();
@@ -2823,6 +2951,7 @@ function studyQueue(book, poolList, isDone, key){
     ids.forEach(function(id){ if(q.ids.indexOf(id) < 0) q.ids.push(id); });
     if(!q.ids.length) q.ids = shuffle(ids);
   }
+  queueSave(book);              /* v3.6.13 — 새로고침해도 같은 차례에서 이어지게 */
   return q;
 }
 function pathScopeShort(sc){
@@ -5294,9 +5423,14 @@ function rpVoicePass(){
   if(!w){ rpVoiceReset(); renderStudy(); return; }
   if(revealed.has(w.id)){ rpVoiceReset(); renderStudy(); return; }   /* 정답 본 단어는 0P */
   const now = new Date().toISOString();
-  const first = !w.rpSpokeAt;
+  const first = !(w.rpSpokeAt || w.spokeAt);
   w.rpSpokeAt = w.rpSpokeAt || now;
   w.rpSpeakCount = (w.rpSpeakCount || 0) + 1;
+  /* v3.6.13 (류류님 "결과값이 전송이 안되고있어") — 말하기 진도는 서버·엄마 다이어리가 아는
+     필드(spokeAt·speakCount)에도 같이 적어야 전달됩니다. 예전엔 rpSpokeAt·rpSpeakCount 에만
+     적어 서버(quest_kid_push 는 spokeAt·speakCount 만 옮김)에 전혀 올라가지 않았습니다. */
+  if(!w.spokeAt) w.spokeAt = now;
+  w.speakCount = (w.speakCount || 0) + 1;
   w.doneAt = w.doneAt || now;                    /* 홈 진행도에도 반영 */
   rpMark(w.id);                                  /* 이번 바퀴(유닛)에 통과 표시 → 다음 카드로 */
   save();
@@ -5766,15 +5900,16 @@ async function handleAct(act, el){
       syncPush();
       break;
     }
-    case "wordFilter": rpVoiceAbort(); filters[el.dataset.book] = el.dataset.k; renderWordPane(el.dataset.book); break;
+    case "wordFilter": rpVoiceAbort(); filters[el.dataset.book] = el.dataset.k; unitScopeSave(); renderWordPane(el.dataset.book); break;
     case "pathUnit": {
       filters.pathways = el.dataset.k || "all";
       const base = ((filters.pathways === "all") ? bookWords("pathways") : bookWords("pathways").filter(w=>(w.unit||"") === filters.pathways));
       if(base.length <= 10) filters.pathwaysSet = "all";
+      unitScopeSave();                          /* v3.6.13 — 고른 유닛을 기기에 기억 */
       renderWordPane("pathways");
       break;
     }
-    case "pathSet": filters.pathwaysSet = el.dataset.k || "all"; renderWordPane("pathways"); break;
+    case "pathSet": filters.pathwaysSet = el.dataset.k || "all"; unitScopeSave(); renderWordPane("pathways"); break;
     case "shuffleWord": {
       const book = el.dataset.book || "pathways";
       const q = wq[book];
@@ -6188,6 +6323,8 @@ swLoad();
 load();
 rqSeenMigrate();                     /* v3.3 ‘본 답장’ 기록을 신청별 기록으로 이어받기 */
 kidSeenMergeLocal();                 /* v3.4.5 — 이 폰에만 있던 확인·숨김 기록을 S(서버)로 한 번 올리기 */
+unitScopeLoad();                     /* v3.6.13 — 지난번에 고른 유닛/범위를 그대로 (숨긴 유닛이면 '전체') */
+queueLoad("pathways"); queueLoad("reading_planet");   /* v3.6.13 — 그 범위에서 풀던 차례도 그대로 */
 renderAll();
 loadAppeals();
 var bootView = "home";
@@ -6200,7 +6337,7 @@ try{
 showView(bootView, false);
 swPaint();
 syncBoot();
-window.__questVersion = "3.6.12";
+window.__questVersion = "3.6.13";
 /* 🧪 테스트 모드 — 상단 바를 띄우고, 첫 진입이면 서버 사본으로 한 번 채웁니다(읽기 1회·쓰기 0회) */
 if(TEST_MODE){
   document.body.classList.add("tm");

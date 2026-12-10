@@ -345,6 +345,12 @@ main{padding:10px 12px 0}
 .passbox p{margin:0;font-size:13px;font-weight:800;color:#0b7d5c}
 .speakbtns{display:flex;gap:8px;margin-top:12px}
 .speakbtns .btn{flex:1 1 0;width:auto;padding:14px 8px;font-size:14px;white-space:nowrap}
+/* v3.6.7 — 정답 숨기는 모드의 3버튼(다시 말하기 / 정답 보기 / 패스) */
+.speakbtns .pt{font-size:10.5px;font-weight:900;background:rgba(255,255,255,.24);border-radius:99px;padding:2px 7px;letter-spacing:0}
+.speakbtns.two{margin-top:8px}
+.speakbtns .btn.rev{background:#fff;border:1.5px solid #d9d2f2;color:#5b3fd0;box-shadow:0 4px 12px rgba(90,60,220,.12)}
+.speakbtns .btn.pass{background:#f6f4fc;border:1.5px solid #e6e2f2;color:#6f6a90;box-shadow:none}
+.speakbtns .btn.rev:active,.speakbtns .btn.pass:active{transform:scale(.985)}
 .speakutil{display:flex;align-items:center;justify-content:flex-end;gap:8px;margin-top:9px}
 .speakutil .btn{padding:9px 14px;font-size:12.5px;flex:0 0 auto}
 .speakdef{background:linear-gradient(135deg,#f4f0ff,#eaf5ff);border:2px solid #ddd2ff;border-radius:18px;padding:13px 15px;margin-top:12px;text-align:center}
@@ -4038,10 +4044,10 @@ function aplSend(kind){
     }
   }else if(kind === "spk"){
     var w = SPK.word;
-    if(w && (SPK.phase === "fail" || SPK.phase === "out")){
+    if(w && (SPK.phase === "fail" || SPK.phase === "out" || SPK.phase === "seen")){
       var base = spkMode().pts;
       memo = "[이의제기·Pathways] " + w.w + " · 내 답: \"" + aplCut(SPK.heard || "…", 22) + "\" (기준 뜻: " + aplCut(w.d, 18) + ")";
-      want = SPK.hinted ? Math.max(1, Math.round(base / 2)) : base;
+      want = SPK.shown ? spkRevealPts() : (SPK.hinted ? Math.max(1, Math.round(base / 2)) : base);
       ok = true;
     }
   }else if(kind === "rp-pin" || kind === "rp-voice"){
@@ -4574,7 +4580,7 @@ function gradeSpeech(heard, def){
   return { ok: uniq.length ? hits.length >= need : true, hits, matched, kws:uniq, need };
 }
 
-const SPK = { word:null, phase:"ready", hinted:false, heard:"", interim:"", finalText:"", rec:null, stream:null, chunks:[], sr:null, srError:"", blob:null, stopTimer:null, androidTimer:null, startAt:0, award:0, grade:null, roundKey:null, srUsed:false, srFatal:false, srRestarts:0, tries:0, outTimer:null, mode:"sentence" };
+const SPK = { word:null, phase:"ready", hinted:false, heard:"", interim:"", finalText:"", rec:null, stream:null, chunks:[], sr:null, srError:"", blob:null, stopTimer:null, androidTimer:null, startAt:0, award:0, grade:null, roundKey:null, srUsed:false, srFatal:false, srRestarts:0, tries:0, outTimer:null, mode:"sentence", shown:false };
 /* 🎚️ Pathways 말하기 3단계 (2026-12-09 류류님) — 문장을 다 보면 3P, 앞 2~3단어만 보면 10P, 안 보고 하면 15P */
 const SPK_MODES = {
   sentence: {pts:3,  em:"📄", name:"문장 보고 말하기",  btn:"문장 보기",   short:"문장 보고"},
@@ -4604,7 +4610,16 @@ function spkClueHTML(){
 }
 /* 3번까지 도전 — 3번째에도 안 되면 정답을 보여 주고 2초 뒤 다음 단어로 (v3.1.3) */
 function clearSpkOut(){ if(SPK.outTimer){ clearTimeout(SPK.outTimer); SPK.outTimer = null; } }
-function spkTriesLine(){ return '<div class="spktries">기회 ' + Math.min(SPK_MAX_TRIES, (SPK.tries || 0) + 1) + ' / ' + SPK_MAX_TRIES + '</div>'; }
+function spkTriesLine(){ if(spkHideDef() || SPK.shown) return ""; return '<div class="spktries">기회 ' + Math.min(SPK_MAX_TRIES, (SPK.tries || 0) + 1) + ' / ' + SPK_MAX_TRIES + '</div>'; }
+/* v3.6.7 (류류님 2026-12-10 PC 작업실 #117~#119·#121) — 👀 앞 2단어(10P)·🔥 안 보고 도전(15P)의 오답 화면
+   · 틀리거나 못 알아들어도 정답 영영 뜻은 보여 주지 않습니다 — 아이가 말한 것만 보여 줍니다.
+   · 🎤 다시 말하기 = 정답을 보기 전이므로 모드 점수 그대로(+10P/+15P), 횟수 제한 없음.
+   · 👀 정답 보기 = 그때 정답 공개, 그 뒤로는 무한 재도전 · 맞히면 +5P.
+   · ⏭️ 패스 = 정답을 보여 주고 0P로 다음 단어로 (Reading Planet 패스와 같은 방식).
+   · 📄 문장 보고 말하기(3P)는 원래부터 문장을 보고 읽는 모드라 v3.6.6 그대로 (기회 3번 · 3번째에 정답). */
+const SPK_REVEAL_PTS = 5;
+function spkHideDef(){ return SPK.mode === "first" || SPK.mode === "none"; }   /* 정답을 숨기는 두 모드 */
+function spkRevealPts(){ return Math.min(SPK_REVEAL_PTS, spkMode().pts); }      /* 📄 문장 보기(3P)는 3P 그대로 */
 
 function openSpeak(wordId, auto, mode){   /* auto=true — 🎤 카드에서 누르면 대기 화면 없이 바로 듣기(2026-12-09) */
   clearSpkOut();
@@ -4623,7 +4638,7 @@ function openSpeak(wordId, auto, mode){   /* auto=true — 🎤 카드에서 누
   }
   if(revealed.has(w.id)){ return; }   /* 👀 정답 보기(패스) */
   SPK.word = w; SPK.phase = "ready"; SPK.hinted = false; SPK.roundKey = key;
-  SPK.tries = 0; SPK.aplSent = false;
+  SPK.tries = 0; SPK.shown = false; SPK.aplSent = false;
   SPK.heard = ""; SPK.interim = ""; SPK.finalText = ""; SPK.blob = null; SPK.award = 0; SPK.srError = ""; SPK.grade = null;
   SPK.srUsed = false; SPK.srFatal = false; SPK.srRestarts = 0;
   clearTimeout(SPK.stopTimer); clearTimeout(SPK.androidTimer);
@@ -4661,6 +4676,13 @@ function renderSpeak(){
   const utilRow = (appeal)=>'<div class="speakutil">'
     + (appeal ? '<button class="appealmini" data-act="spkAppeal">🛡️ 항의하기</button>' : '')
     + '<button class="btn ghost" data-act="spkClose">닫기</button></div>';
+  /* v3.6.7 — 정답을 숨기는 모드의 3버튼: 🎤 다시 말하기 / 👀 정답 보기 / ⏭️ 패스 */
+  const ptsTag = (p)=>'<span class="pt">+' + p + 'P</span>';
+  const spkRetryRow = ()=>'<div class="speakbtns"><button class="btn blue" data-act="spkStart">🎤 다시 말하기 '
+    + ptsTag(SPK.shown ? spkRevealPts() : spkMode().pts) + '</button></div>';
+  const spkSkipRow = (withReveal)=>'<div class="speakbtns two">'
+    + (withReveal ? '<button class="btn ghost rev" data-act="spkReveal">👀 정답 보기</button>' : '')
+    + '<button class="btn ghost pass" data-act="spkPassBtn">⏭️ 패스</button></div>';
 
   if(SPK.phase === "ready"){
     el.innerHTML = '<div class="quz-hint">' + esc(w.unit || "Pathways") + ' · ' + esc(spkMode().name) + '</div>'
@@ -4685,7 +4707,7 @@ function renderSpeak(){
       + '<div class="livetext">🔎 듣고 있어요…</div>';
   }
   else if(SPK.phase === "pass"){
-    el.innerHTML = '<div class="quz-hint">🎉 통과! <b>' + SPK.award + 'P</b> · ' + esc(spkMode().short) + '</div>'
+    el.innerHTML = '<div class="quz-hint">🎉 통과! <b>' + SPK.award + 'P</b> · ' + esc(spkMode().short) + (SPK.shown ? ' · 정답 본 뒤' : '') + '</div>'
       + '<div class="quz-main">' + head + '</div>'
       + defCard("영영 뜻")
       + (SPK.heard ? heardNote() : '')
@@ -4694,15 +4716,48 @@ function renderSpeak(){
       + utilRow(false);
   }
   else if(SPK.phase === "fail"){
-    const left = Math.max(0, SPK_MAX_TRIES - (SPK.tries || 0));
-    el.innerHTML = '<div class="quz-hint">조금 아쉬워!' + (SPK.tries ? ' · ' + SPK.tries + '번째 도전' : '') + '</div>'
+    if(spkHideDef()){
+      /* v3.6.7 — 틀려도 정답은 숨김 · 내가 말한 것만 · 다시 말하기(원래 점수) / 정답 보기 / 패스 */
+      el.innerHTML = '<div class="quz-hint">조금 아쉬워!</div>'
+        + '<div class="quz-main">' + head + '</div>'
+        + (SPK.heard ? heardNote() : note("아무 말도 못 들었어. 다시 말해 봐!"))
+        + spkRetryRow()
+        + spkSkipRow(true)
+        + note('👀 정답을 보면 다시 맞혀도 +' + spkRevealPts() + 'P야!')
+        + aplBtn("spk", !!SPK.aplSent)
+        + utilRow(false);
+    } else {
+      const left = Math.max(0, SPK_MAX_TRIES - (SPK.tries || 0));
+      el.innerHTML = '<div class="quz-hint">조금 아쉬워!' + (SPK.tries ? ' · ' + SPK.tries + '번째 도전' : '') + '</div>'
+        + '<div class="quz-main">' + head + '</div>'
+        + heardNote()
+        + kwChips(SPK.grade)
+        + aplBtn("spk", !!SPK.aplSent)
+        + '<div class="speakbtns"><button class="btn blue" data-act="spkStart">🔄 다시 말하기' + (left > 0 ? ' (남은 기회 ' + left + '번)' : '') + '</button>'
+        + '<button class="btn primary" data-act="spkNext">➡️ 다음 단어</button></div>'
+        + utilRow(false);                    /* v3.4.5 — 오답 화면의 항의는 🙋 이의제기 하나로 */
+    }
+  }
+  else if(SPK.phase === "seen"){
+    /* v3.6.7 — 👀 정답 보기를 누른 뒤: 정답 공개 · 몇 번이든 다시 · 맞히면 +5P */
+    el.innerHTML = '<div class="quz-hint">👀 정답을 봤어! · 다시 맞히면 +' + spkRevealPts() + 'P</div>'
       + '<div class="quz-main">' + head + '</div>'
-      + heardNote()
+      + defCard("정답 영영 뜻")
+      + (SPK.heard ? heardNote() : '')
       + kwChips(SPK.grade)
+      + spkRetryRow()
+      + spkSkipRow(false)
+      + note('몇 번이든 다시 말해도 돼!')
       + aplBtn("spk", !!SPK.aplSent)
-      + '<div class="speakbtns"><button class="btn blue" data-act="spkStart">🔄 다시 말하기' + (left > 0 ? ' (남은 기회 ' + left + '번)' : '') + '</button>'
-      + '<button class="btn primary" data-act="spkNext">➡️ 다음 단어</button></div>'
-      + utilRow(false);                      /* v3.4.5 — 오답 화면의 항의는 🙋 이의제기 하나로 */
+      + utilRow(false);
+  }
+  else if(SPK.phase === "passview"){
+    /* v3.6.7 — ⏭️ 패스: 정답을 보여 주고 0P · ➡️ 다음 단어로 (Reading Planet 패스와 같은 방식) */
+    el.innerHTML = '<div class="quz-hint">⏭️ 패스 · 0P</div>'
+      + '<div class="quz-main">' + head + '</div>'
+      + defCard("정답 영영 뜻")
+      + '<div class="speakbtns"><button class="btn primary" data-act="spkPassNext">➡️ 다음 단어로</button></div>'
+      + utilRow(false);
   }
   else if(SPK.phase === "out"){
     el.innerHTML = '<div class="quz-hint">' + SPK_MAX_TRIES + '번 도전 완료!</div>'
@@ -4726,10 +4781,10 @@ function renderSpeak(){
       : "";
     el.innerHTML = '<div class="quz-hint">녹음 완료!</div>'
       + '<div class="quz-main">' + head + '</div>'
-      + defCard("영영 뜻")
+      + (spkHideDef() ? '' : defCard("영영 뜻"))
       + note("말이 잘 안 들렸어. (브라우저가 못 알아들을 때도 있어!)")
       + (hint ? note(hint) : "")
-      + mainBtns("spkStart")
+      + (spkHideDef() ? (spkRetryRow() + spkSkipRow(true) + note('👀 정답을 보면 다시 맞혀도 +' + spkRevealPts() + 'P야!')) : mainBtns("spkStart"))
       + utilRow(true);
   }
   else if(SPK.phase === "appealed"){
@@ -4885,6 +4940,16 @@ function finishSpeak(){
   /* 실제로 틀린 답을 했으니 이번 도전을 셉니다 — nosr(못 들었을 때)은 세지 않음 */
   SPK.tries = (SPK.tries || 0) + 1;
   chime(false);
+  if(SPK.shown){                                /* v3.6.7 — 정답을 본 뒤에는 몇 번이든 다시 (정답은 계속 보임) */
+    SPK.phase = "seen";
+    renderSpeak();
+    return;
+  }
+  if(spkHideDef()){                             /* v3.6.7 — 앞 2단어·안 보고는 횟수 제한 없이, 정답은 숨김 */
+    SPK.phase = "fail";
+    renderSpeak();
+    return;
+  }
   if(SPK.tries >= SPK_MAX_TRIES){
     /* v3.4.5 — 2초 뒤 자동으로 닫지 않고, 정답과 🙋 이의제기를 남겨 둡니다(아이가 ➡️ 다음 단어) */
     SPK.phase = "out";
@@ -4906,13 +4971,14 @@ function passSpeak(){
   const first = !w.spokeAt;
   const M = spkMode();
   const base = M.pts;                                /* 📖 3P · 💡 10P · 🎤 15P */
-  const pts = SPK.hinted ? Math.max(1, Math.round(base/2)) : base;
+  /* v3.6.7 — 정답을 본 뒤 맞히면 +5P, 보기 전이면 모드 점수 그대로 (힌트는 절반) */
+  const pts = SPK.shown ? spkRevealPts() : (SPK.hinted ? Math.max(1, Math.round(base/2)) : base);
   if(!w.spokeAt){ w.spokeAt = new Date().toISOString(); w.doneAt = w.doneAt || new Date().toISOString(); }
   w.speakCount = (w.speakCount||0) + 1;
   roundMark(w.id, SPK.roundKey || pathScope().key);   /* 이번 바퀴에 통과 표시 */
   save();
   SPK.award = pts;
-  addPoints(pts, "🎤 " + wordScopeLabel(w) + " · " + M.short + " · " + w.w + (first ? "" : " (반복)"), {fly:{x:innerWidth/2, y:innerHeight*0.4}});
+  addPoints(pts, "🎤 " + wordScopeLabel(w) + " · " + M.short + " · " + w.w + (SPK.shown ? " (정답 본 뒤)" : (first ? "" : " (반복)")), {fly:{x:innerWidth/2, y:innerHeight*0.4}});
   SPK.phase = "pass"; renderSpeak();
   chime(true); burst(20, ["🎤","⭐","🎉","✨"]);
   if(VIEW === "path") renderWordPane("pathways");
@@ -5713,6 +5779,34 @@ async function handleAct(act, el){
     case "rpSample": closeSheet(); startTyping(RP_SAMPLES.map(x=>Object.assign({id:"sample-"+normWord(x.w)}, x)), {sample:true}); break;
     /* 말하기 */
     case "spkStart": clearSpkOut(); await startSpeak(); break;
+    case "spkReveal": {                     /* v3.6.7 — 👀 정답 보기: 정답 공개 뒤로는 무한 재도전 · 맞히면 +5P */
+      clearSpkOut();
+      if(!SPK.word || SPK.shown) break;
+      SPK.shown = true;
+      SPK.phase = "seen";
+      renderSpeak();
+      break;
+    }
+    case "spkPassBtn": {                     /* v3.6.7 — ⏭️ 패스: 정답을 보여 주고 0P */
+      clearSpkOut();
+      if(!SPK.word) break;
+      SPK.shown = true;
+      SPK.phase = "passview";
+      renderSpeak();
+      break;
+    }
+    case "spkPassNext": {                    /* ➡️ 다음 단어로 — 0P · 이번 단어는 큐 맨 뒤로 */
+      clearSpkOut();
+      const pid = SPK.word && SPK.word.id;
+      const pq = wq.pathways;
+      if(pq && pid && pq.ids.length > 1){
+        const pi = pq.ids.indexOf(pid);
+        if(pi > 0) pq.ids.push(pq.ids.splice(pi, 1)[0]);
+        else pq.ids.push(pq.ids.shift());
+      }
+      closeSpeak();
+      break;
+    }
     case "spkStop": stopSpeak(); break;
     case "spkListen": if(SPK.word) speak(SPK.word.w, "en-US"); break;
     case "spkHint": {
@@ -5998,7 +6092,7 @@ try{
 showView(bootView, false);
 swPaint();
 syncBoot();
-window.__questVersion = "3.6.6";
+window.__questVersion = "3.6.7";
 /* 🧪 테스트 모드 — 상단 바를 띄우고, 첫 진입이면 서버 사본으로 한 번 채웁니다(읽기 1회·쓰기 0회) */
 if(TEST_MODE){
   document.body.classList.add("tm");

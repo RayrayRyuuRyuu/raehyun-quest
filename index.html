@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- 래현 퀘스트 v3.6.9 (2026-12-10) — 한자 받침 끝소리 규칙(7종성 동음 받침) 반영 -->
+<!-- 래현 퀘스트 v3.6.10 (2026-12-10) — Reading Planet Unit 03-1 · 03-2 (24단어) 추가 -->
 <html lang="ko">
 <head>
 <meta charset="utf-8">
@@ -1356,6 +1356,39 @@ const RP_UNIT04_2 = [
   {w:"loss",         p:"", d:"when you no longer have something",  e:""}
 ].map(w => Object.assign(w, {unit:"Unit 04-2 (Music to Your Ears)", src:"Reading Planet · Unit 04-2 (Music to Your Ears)"}));
 
+/* 2026-12-10 류류님 사진 — 화목 Reading Planet UNIT 03 Lesson 1 (Key Vocabulary 12개)
+   ※ Unit 04-1(사진 3장 중 하나)은 이미 위 RP_UNIT04(Unit 04-1 (Wonder Ears))와 같은 12단어라 새로 넣지 않았습니다. */
+const RP_UNIT03_1 = [
+  {w:"cruel",        p:"", d:"very unkind",                                    e:""},
+  {w:"absence",      p:"", d:"a situation where something or someone is not present", e:""},
+  {w:"donation",     p:"", d:"the act of giving money in support of something",  e:""},
+  {w:"venue",        p:"", d:"a place to hold an event",                         e:""},
+  {w:"originate",    p:"", d:"to start; to begin",                              e:""},
+  {w:"identical",    p:"", d:"exactly the same as",                              e:""},
+  {w:"sympathy",     p:"", d:"understanding how someone or something else feels", e:""},
+  {w:"criticize",    p:"", d:"to point out the flaws or problems with something", e:""},
+  {w:"contemporary", p:"", d:"modern; of the current time",                      e:""},
+  {w:"lament",       p:"", d:"to express sadness, regret, or disappointment",     e:""},
+  {w:"limb",         p:"", d:"an arm or leg",                                    e:""},
+  {w:"abnormality",  p:"", d:"an unusual part or feature",                       e:""}
+].map(w => Object.assign(w, {unit:"Unit 03-1", src:"Reading Planet · Unit 03-1"}));
+
+/* 2026-12-10 류류님 사진 — 화목 Reading Planet UNIT 03 Lesson 2 (Key Vocabulary 12개) */
+const RP_UNIT03_2 = [
+  {w:"international", p:"", d:"involving two or more countries",  e:""},
+  {w:"arrival",       p:"", d:"the act of coming to a place",     e:""},
+  {w:"removal",       p:"", d:"the act of taking away something", e:""},
+  {w:"permanent",     p:"", d:"lasting forever",                  e:""},
+  {w:"falter",        p:"", d:"to suddenly grow weaker",          e:""},
+  {w:"passion",       p:"", d:"something that you are very interested in", e:""},
+  {w:"state",         p:"", d:"a country, the government of a country",     e:""},
+  {w:"uncertain",     p:"", d:"not certain; not known",           e:""},
+  {w:"gradually",     p:"", d:"slowly; continually; constantly",  e:""},
+  {w:"appeal",        p:"", d:"to be attractive or interesting",  e:""},
+  {w:"revolution",    p:"", d:"a great change in conditions; when a government is forcibly removed", e:""},
+  {w:"acrobatic",     p:"", d:"physically flexible, powerful, and impressive (e.g. circus performers or gymnasts)", e:""}
+].map(w => Object.assign(w, {unit:"Unit 03-2", src:"Reading Planet · Unit 03-2"}));
+
 /* 눌러 보는 '예시' 3개(저장 안 됨) — 단어장이 비었을 때만 나와요 */
 const RP_SAMPLES = [
   {w:"Protect", p:"V",   d:"To keep someone or something safe",        e:"We protect the animals."},
@@ -1461,7 +1494,9 @@ function defaultState(){
     /* Pathways는 UNIT 7부터 시작합니다 (UNIT 6은 2026-12-08 제외, 필요하면 엄마 모드에서 삭제/추가) */
     words: UNIT7.map(w=>mkWord(w,"pathways"))
              .concat(RP_UNIT04.map(w=>mkWord(w,"reading_planet")))
-             .concat(RP_UNIT04_2.map(w=>mkWord(w,"reading_planet"))),
+             .concat(RP_UNIT04_2.map(w=>mkWord(w,"reading_planet")))
+             .concat(RP_UNIT03_1.map(w=>mkWord(w,"reading_planet")))
+             .concat(RP_UNIT03_2.map(w=>mkWord(w,"reading_planet"))),
     hp: {},
     /* Pathways 말하기 바퀴 — 이번 바퀴에 통과한 단어를 표시하고, 완주하면 다음 바퀴(20단어)로 돌립니다 */
     rounds: {pathways:{round:1, done:{}}},
@@ -1478,18 +1513,33 @@ function defaultState(){
   };
 }
 
-/* 예전 단어장(book 없음)을 Pathways로 올리고, 새 단어장(UNIT 7 · Reading Planet Unit 04)을 한 번만 합칩니다 */
-function mergeDeck(st, list, book){
+/* 예전 단어장(book 없음)을 Pathways로 올리고, 새 단어장(UNIT 7 · Reading Planet Unit 04·03)을 한 번만 합칩니다
+   tag — v3.6.10: 코드에만 있는 새 유닛(Unit 03-1·03-2)은 서버 단어 목록에 아직 없어서
+         서버 상태를 받을 때(applyServer) 사라집니다. 그 단어에 표를 남겨(deck) 다시 붙입니다. */
+function mergeDeck(st, list, book, tag){
   const have = new Set(st.words.filter(w=>w.book===book).map(w=>normWord(w.w)));
   list.forEach(u=>{
     const k = normWord(u.w);
     if(have.has(k)) return;
     have.add(k);
-    st.words.push(mkWord(u, book));
+    const nw = mkWord(u, book);
+    if(tag) nw.deck = tag;
+    st.words.push(nw);
   });
 }
-function hid(){ return "h" + Date.now().toString(36) + Math.random().toString(36).slice(2,7); }
-function migrate(st){
+/* v3.6.10 — 새 유닛(Unit 03-1 · 03-2)은 코드에만 있고 서버 단어 목록에는 아직 없습니다.
+   어느 경로로 들어온 단어든(기본값·예전 저장·불러오기) 이 표(deck)를 달아 두어
+   서버 사본을 받을 때(applyServer) 사라지지 않게 합니다. */
+function tagDeck(st){
+  const set = {};
+  RP_UNIT03_1.forEach(function(u){ set["reading_planet|" + normWord(u.w)] = "3.6.10"; });
+  RP_UNIT03_2.forEach(function(u){ set["reading_planet|" + normWord(u.w)] = "3.6.10"; });
+  (st.words || []).forEach(function(w){
+    const k = (w.book || "pathways") + "|" + normWord(w.w);
+    if(set[k] && !w.deck) w.deck = set[k];
+  });
+}
+function hid(){ return "h" + Date.now().toString(36) + Math.random().toString(36).slice(2,7); }function migrate(st){
   st.v = 3;
   if(!Array.isArray(st.history)) st.history = [];
   st.history.forEach(h=>{ if(!h.id) h.id = hid(); });
@@ -1517,6 +1567,10 @@ function migrate(st){
   st.words.forEach(w=>{ if(w.book === "reading_planet" && w.unit === "Unit 04 (Wonder Ears)") w.unit = "Unit 04-1 (Wonder Ears)"; });
   mergeDeck(st, RP_UNIT04, "reading_planet");
   mergeDeck(st, RP_UNIT04_2, "reading_planet");
+  /* v3.6.10 — 새로 받은 Unit 03-1 · 03-2 (24단어). 서버 단어 목록에 아직 없어도 이 기기에서 사라지지 않게 표를 남깁니다 */
+  mergeDeck(st, RP_UNIT03_1, "reading_planet", "3.6.10");
+  mergeDeck(st, RP_UNIT03_2, "reading_planet", "3.6.10");
+  tagDeck(st);
   return st;
 }
 
@@ -1619,7 +1673,21 @@ function applyServer(st){
   if(Array.isArray(st.history)) S.history = st.history.slice().sort(function(a,b){ return String(b.at||"").localeCompare(String(a.at||"")); });
   if(Array.isArray(st.pointRequests)) S.pointRequests = st.pointRequests;
   if(Array.isArray(st.appeals)) S.appeals = st.appeals;
-  if(Array.isArray(st.words) && st.words.length) S.words = st.words;
+  if(Array.isArray(st.words) && st.words.length){
+    /* v3.6.10 — 단어 목록은 서버(엄마 다이어리)가 기준입니다. 엄마가 묶음을 지우면 이 기기에서도 사라져요.
+       다만 코드로만 넣은 새 유닛(deck 표 · Unit 03-1·03-2)은 서버 단어 목록에 아직 없어서
+       서버 사본으로 갈아끼울 때 통째로 사라집니다. 그 단어만 이 기기 사본에서 이어 붙이고,
+       기존 단어(UNIT 7 · Unit 04-1/04-2)의 학습 진도(wroteAt·spokeAt·doneAt)는 서버 값 그대로 둡니다. */
+    const keep = (S.words || []).filter(function(w){ return w && w.deck; });
+    S.words = st.words;
+    if(keep.length){
+      const have = {};
+      S.words.forEach(function(w){ have[normWord(w.w) + "|" + w.book] = true; });
+      keep.forEach(function(w){
+        if(!have[normWord(w.w) + "|" + w.book]) S.words.push(w);
+      });
+    }
+  }
   if(Array.isArray(st.missions)) S.missions = mergeMissionPending(st.missions);   /* 빈 목록도 서버(엄마) 값 그대로 — 다이어리와 1:1 */
   /* ☁️ 확인·숨김 기록 — 서버 값을 받고, 이 폰에만 있던 것은 합쳐서 다시 올립니다 (v3.4.5) */
   if(st.kidSeen && typeof st.kidSeen === "object"){
@@ -2596,7 +2664,20 @@ function allBookWords(book){ return S.words.filter(w=>w.book === book); }
 function unitsOf(book){
   const out = [];
   bookWords(book).forEach(w=>{ if(w.unit && out.indexOf(w.unit) < 0) out.push(w.unit); });
-  return out;
+  /* v3.6.10 — 유닛 칩을 번호 순서로 (Unit 03-1 → 03-2 → 04-1 → 04-2).
+     번호가 없는 묶음은 뒤에 원래 순서 그대로 둡니다. */
+  const key = function(u){
+    const m = String(u || "").match(/unit\s*(\d+)(?:\s*-\s*(\d+))?/i);
+    return m ? [parseInt(m[1], 10), parseInt(m[2] || "0", 10)] : null;
+  };
+  return out.map(function(u, i){ return {u:u, i:i, k:key(u)}; })
+            .sort(function(a, b){
+              if(a.k && b.k) return (a.k[0] - b.k[0]) || (a.k[1] - b.k[1]) || (a.i - b.i);
+              if(a.k) return -1;
+              if(b.k) return 1;
+              return a.i - b.i;
+            })
+            .map(function(x){ return x.u; });
 }
 
 /* ── Pathways 도전 범위(단위 · A/B세트)와 바퀴 ─────────── */
@@ -6101,7 +6182,7 @@ try{
 showView(bootView, false);
 swPaint();
 syncBoot();
-window.__questVersion = "3.6.9";
+window.__questVersion = "3.6.10";
 /* 🧪 테스트 모드 — 상단 바를 띄우고, 첫 진입이면 서버 사본으로 한 번 채웁니다(읽기 1회·쓰기 0회) */
 if(TEST_MODE){
   document.body.classList.add("tm");

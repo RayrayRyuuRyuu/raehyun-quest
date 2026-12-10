@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- 래현 퀘스트 v3.3 (2026-12-09) — ⏱️ Pathways 말하기 스탑워치 ON/OFF (한 바퀴 누적·완주 시간) -->
+<!-- 래현 퀘스트 v3.6.3 (2026-12-10) — 🧪 테스트 모드(?test=1) · 오늘의 미션 배너 테두리 없애기 -->
 <html lang="ko">
 <head>
 <meta charset="utf-8">
@@ -86,10 +86,11 @@ body.mom .hdr{background:rgba(247,246,251,.97)}
 .homegrid{display:grid;grid-template-columns:1fr 1fr;gap:11px;margin-top:12px}
 /* 📋 오늘의 미션 — 홈 맨 위 배너 (v3.4.2 류류님: "오늘의 미션 칸 크게해줘 ㅎㅎ 잘보이게")
    v3.6.2 류류님: v3.6.1에서 줄였던 크기를 v3.6.0처럼 크게 되돌리고,
-   바깥 흰색·주황 고리(그림자 링)를 없애 테두리는 한 줄만 */
-.mbig{display:flex;align-items:center;gap:12px;width:100%;margin-top:12px;padding:16px 15px;border-radius:22px;text-align:left;color:#fff;
+   바깥 흰색·주황 고리(그림자 링)를 없애 테두리는 한 줄만
+   v3.6.3 류류님: 그 한 줄마저 없애(border:none) 테두리 없는 깔끔한 카드로 — 높이는 v3.6.2와 같게 패딩으로 맞춤 */
+.mbig{display:flex;align-items:center;gap:12px;width:100%;margin-top:12px;padding:18px 17px;border-radius:22px;text-align:left;color:#fff;
   background:linear-gradient(135deg,#ff4d3d 0%,#ff7a18 52%,#ffb703 100%);
-  border:2px solid #ffe3b8;
+  border:none;
   box-shadow:0 12px 26px rgba(255,105,20,.42);
   position:relative;overflow:hidden}
 /* 아직 남은 숙제가 있으면 한 번 더 눈에 띄게 (v3.6) */
@@ -827,10 +828,31 @@ main{padding:10px 12px 0}
 .wlrow .s{flex:0 0 auto;font-size:12px}
 .wlrow.done{background:#f0fff9}
 .wlrow.done .w{color:#0b7d5c}
-@media (max-width:360px){.hchar{font-size:74px}.qopt{font-size:16px;padding:13px 10px}.g-num{font-size:24px}.speakword{font-size:31px}.hc-title{font-size:15.5px}.hc-sub{font-size:10.5px}.mbig{padding:14px 12px;gap:9px}.mbig-ico{font-size:29px}.mbig-ttl{font-size:17px}.mbig-sub{font-size:11px}.mbig-cnt{font-size:14px;padding:5px 9px}.mbig-chip{font-size:10.5px;padding:3px 8px}}
+@media (max-width:360px){.hchar{font-size:74px}.qopt{font-size:16px;padding:13px 10px}.g-num{font-size:24px}.speakword{font-size:31px}.hc-title{font-size:15.5px}.hc-sub{font-size:10.5px}.mbig{padding:16px 14px;gap:9px}.mbig-ico{font-size:29px}.mbig-ttl{font-size:17px}.mbig-sub{font-size:11px}.mbig-cnt{font-size:14px;padding:5px 9px}.mbig-chip{font-size:10.5px;padding:3px 8px}}
+/* 🧪 v3.6.3 테스트 모드(?test=1) 전용 — 실제 앱 화면에는 나오지 않습니다 */
+body.tm{--tmh:31px}
+body.tm .tbar{position:fixed;top:0;left:0;right:0;z-index:145;display:flex;align-items:center;gap:8px;
+  height:calc(var(--tmh) + env(safe-area-inset-top,0px));
+  padding:env(safe-area-inset-top,0px) 10px 0;
+  background:linear-gradient(90deg,#111827 0%,#374151 100%);color:#fff;
+  font-size:12px;font-weight:900;letter-spacing:-.2px;line-height:1.2;
+  box-shadow:0 2px 10px rgba(0,0,0,.30)}
+body.tm .tbar .tb-t{flex:1 1 auto;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+body.tm .tbar .tb-b{flex:0 0 auto;font:inherit;font-size:11.5px;font-weight:900;color:#3b2200;
+  background:#fbbf24;border:0;border-radius:99px;padding:4px 10px;box-shadow:0 2px 6px rgba(0,0,0,.25)}
+body.tm .tbar .tb-b:active{transform:scale(.97)}
+body.tm .hdr{padding-top:calc(max(20px, calc(env(safe-area-inset-top) + 14px)) + var(--tmh))}
+body.tm .overlay{padding-top:calc(env(safe-area-inset-top,0px) + 30px + var(--tmh))}
+body.tm .overlay.study{padding-top:calc(max(46px, calc(env(safe-area-inset-top) + 40px)) + var(--tmh))}
+body.tm .ptsbadge{top:calc(env(safe-area-inset-top, 0px) + 6px + var(--tmh))}
 </style>
 </head>
 <body>
+<!-- 🧪 v3.6.3 테스트 모드 상단 바 — 주소에 ?test=1 이 있을 때만 나옵니다 -->
+<div class="tbar" id="tbar" hidden>
+  <span class="tb-t">🧪 테스트 모드 · 서버 저장 안 됨</span>
+  <button class="tb-b" id="tbReset" type="button">🔄 초기화</button>
+</div>
 <div id="app">
   <header class="hdr">
     <div class="hdrow">
@@ -1316,7 +1338,54 @@ const BOOKS = {
 const BOOK_ORDER = ["pathways", "reading_planet"];
 
 
-const LS_KEY = "raehyunQuestV1";
+/* ══════════ 🧪 테스트 모드 (v3.6.3) ══════════
+   주소에 ?test=1(또는 ?test=true)을 붙이면 '테스트 모드'로 열립니다.
+   · 서버(Supabase)로 보내는 쓰기 요청을 아예 실행하지 않습니다(quest_kid_push 등 0건).
+   · 저장소도 실제 앱과 완전히 분리합니다(raehyunQuestTestV1 · rqtest: 접두어 · 별도 IndexedDB).
+   · 첫 진입에만 서버(quest_kid_get)에서 지금 상태를 읽기 전용으로 한 번 받아 초기화합니다. */
+function rqQuery(k){
+  try{
+    var s = String(location.search || "").replace(/^\?/, "");
+    var parts = s ? s.split("&") : [];
+    for(var i=0;i<parts.length;i++){
+      var kv = parts[i].split("=");
+      if(decodeURIComponent(kv[0] || "") === k) return decodeURIComponent(kv[1] || "");
+    }
+  }catch(e){}
+  return "";
+}
+var TEST_MODE = (function(){ var v = rqQuery("test"); return v === "1" || v.toLowerCase() === "true"; })();
+var TEST = {mode: TEST_MODE, netGet: false, hasLS: false};
+function tkey(k){ return TEST_MODE ? "rqtest:" + k : k; }   /* 🧪 테스트 모드의 보조 저장 키는 따로 */
+const LS_KEY = TEST_MODE ? "raehyunQuestTestV1" : "raehyunQuestV1";
+function tlsHas(){ try{ return localStorage.getItem(LS_KEY) != null; }catch(e){ return false; } }
+/* 🔄 초기화 — 테스트 저장소를 비우고 서버의 지금 상태로 다시 시작 */
+function testResetAll(){
+  try{
+    var del = [], i, k;
+    for(i=0;i<localStorage.length;i++){
+      k = localStorage.key(i);
+      if(k && (k === "raehyunQuestTestV1" || k.indexOf("rqtest:") === 0)) del.push(k);
+    }
+    del.forEach(function(x){ localStorage.removeItem(x); });
+  }catch(e){}
+  try{ indexedDB.deleteDatabase("raehyunQuestTestDB"); }catch(e){}
+  try{ location.reload(); }catch(e){}
+}
+/* 첫 진입 — 서버 사본을 읽기 전용으로 한 번 받아 테스트 저장소에 넣습니다(쓰기·push 없음) */
+function testInitFromServer(){
+  if(!TEST_MODE) return Promise.resolve(false);
+  TEST.hasLS = tlsHas();
+  if(TEST.hasLS) return Promise.resolve(false);      /* 이미 테스트 저장소가 있으면 그대로 이어서 */
+  TEST.netGet = true;
+  return sbRpc("quest_kid_get", {p_token:Q_TOKEN}).then(function(r){
+    TEST.netGet = false;
+    var st = (r && r.state) || null;
+    if(!st || typeof st !== "object") return false;
+    try{ localStorage.setItem(LS_KEY, JSON.stringify(st)); TEST.hasLS = true; return true; }
+    catch(e){ return false; }
+  }).catch(function(){ TEST.netGet = false; return false; });
+}
 const $  = (s, r) => (r||document).querySelector(s);
 const $$ = (s, r) => Array.from((r||document).querySelectorAll(s));
 
@@ -1492,6 +1561,9 @@ var Q_TOKEN = "aFTqCEeAV3bOzZ0WpCJ0fzEHAZMM5vWKunSApzCV";
 var SYNC = {rev:-1, busy:false, again:false, ok:false, err:"", timer:null, at:0};
 
 function sbRpc(fn, body){
+  /* 🧪 테스트 모드 — 첫 진입의 읽기(quest_kid_get) 한 번 말고는 아무 요청도 보내지 않습니다.
+     (quest_kid_push·quest_kid_appeal 같은 쓰기 RPC 는 호출 자체를 건너뜁니다) */
+  if(TEST_MODE && !(TEST.netGet && fn === "quest_kid_get")) return Promise.resolve(null);
   return fetch(SB_URL + "/rest/v1/rpc/" + fn, {
     method:"POST",
     headers:{apikey:SB_KEY, "Content-Type":"application/json"},
@@ -1555,14 +1627,17 @@ function mergeMissionPending(list){
 function updateSyncLine(){
   var el = $("#rqSync");
   if(!el) return;
+  if(TEST_MODE){ el.classList.remove("on"); el.textContent = "🧪 테스트 모드 — 여기서 한 기록은 엄마 폰·서버로 가지 않아요"; return; }
   if(SYNC.ok){ el.classList.add("on"); el.textContent = "☁️ 엄마 폰과 연결됨"; }
   else { el.classList.remove("on"); el.textContent = "📴 지금은 오프라인 — 나중에 자동으로 맞춰져요"; }
 }
 function syncSoon(){
+  if(TEST_MODE) return;                                  /* 🧪 테스트 모드 — 서버 저장 예약 없음 */
   if(SYNC.timer) clearTimeout(SYNC.timer);
   SYNC.timer = setTimeout(function(){ SYNC.timer = null; syncPush(); }, 1400);
 }
 function syncPush(){
+  if(TEST_MODE) return Promise.resolve();                 /* 🧪 테스트 모드 — quest_kid_push 0건 */
   if(SYNC.busy){ SYNC.again = true; return Promise.resolve(); }
   SYNC.busy = true;
   return sbRpc("quest_kid_push", {p_token:Q_TOKEN, p_state:S}).then(function(r){
@@ -1587,6 +1662,7 @@ function syncRefreshUI(){
   if(VIEW === "request") renderRequestPane();
 }
 function syncPull(){
+  if(TEST_MODE) return Promise.resolve();
   return sbRpc("quest_kid_get", {p_token:Q_TOKEN}).then(function(r){
     if(!r) return;
     if(r.rev != null && r.rev !== SYNC.rev){
@@ -1597,6 +1673,7 @@ function syncPull(){
   }).catch(function(){ SYNC.ok = false; updateSyncLine(); });
 }
 function syncPoll(){
+  if(TEST_MODE) return;
   if(document.hidden || SYNC.busy) return;
   sbRpc("quest_kid_ver", {p_token:Q_TOKEN}).then(function(r){
     if(!r) return;
@@ -1653,6 +1730,8 @@ function nhAdoptServerProgress(st){
   if((!S.hp || !Object.keys(S.hp).length) && st.hp && Object.keys(st.hp).length) S.hp = st.hp;
 }
 function syncBoot(){
+  /* 🧪 테스트 모드 — 여긴 서버로 보내지 않고, 연결 문구만 테스트 모드로 바꿔 둡니다 */
+  if(TEST_MODE){ updateSyncLine(); return; }
   /* v3.6.0 — 2026-12-09 테스트 잔재를 이 기기에서 딱 한 번 비우고, 그 뒤에 서버 사본을 받아 옵니다 */
   nhLocalReset360();
   nhBootPull().then(function(){ syncPush().then(function(){ syncRefreshUI(); }); });
@@ -1668,18 +1747,18 @@ var RQ = {want:0, tab:"all", parts:{}};
 /* v3.4.4 (류류님) — 새로고침해도 보던 화면·편지함 탭 그대로. 주소 해시(#request)와 이 폰 저장값을 함께 쓴다. */
 var RQ_LAST_VIEW = "rq_last_view", RQ_LAST_TAB = "rq_last_tab";
 var RQ_VIEWS = ["home","missions","request","path","rp","hanja"];
-function rqSaveView(view){ try{ localStorage.setItem(RQ_LAST_VIEW, view); }catch(e){} }
+function rqSaveView(view){ try{ localStorage.setItem(tkey(RQ_LAST_VIEW), view); }catch(e){} }
 function rqSavedView(){
   var v = "";
   try{ v = String(location.hash || "").replace(/^#/, ""); }catch(e){ v = ""; }
   if(v !== "mission" && RQ_VIEWS.indexOf(v) < 0){
-    try{ v = String(localStorage.getItem(RQ_LAST_VIEW) || ""); }catch(e){ v = ""; }
+    try{ v = String(localStorage.getItem(tkey(RQ_LAST_VIEW)) || ""); }catch(e){ v = ""; }
   }
   if(v === "mission") v = "missions";          /* 부르는 이름이 조금 달라도 알아본다 */
   return RQ_VIEWS.indexOf(v) >= 0 ? v : "home";
 }
-try{ var _rqTab0 = localStorage.getItem(RQ_LAST_TAB); if(_rqTab0 === "mom" || _rqTab0 === "req") RQ.tab = _rqTab0; else RQ.tab = "all"; }catch(e){}   /* 옛 'hist' 저장값은 '전체'로 */
-function rqSaveTab(){ try{ localStorage.setItem(RQ_LAST_TAB, rqTab()); }catch(e){} }
+try{ var _rqTab0 = localStorage.getItem(tkey(RQ_LAST_TAB)); if(_rqTab0 === "mom" || _rqTab0 === "req") RQ.tab = _rqTab0; else RQ.tab = "all"; }catch(e){}   /* 옛 'hist' 저장값은 '전체'로 */
+function rqSaveTab(){ try{ localStorage.setItem(tkey(RQ_LAST_TAB), rqTab()); }catch(e){} }
 function rqClamp(v){ v = Math.round(Number(v) || 0); return Math.max(0, Math.min(999, v)); }
 /* 엄마 답장(승인·다시에 또·한마디)이 새로 왔는지 — 신청별로 본 상태를 기기에 적어 둔다 */
 var RQ_SEEN_KEY = "rq_seen_req_sig";          /* v3.3까지 쓰던 옛 열쇠(처음 한 번 이어받기용) */
@@ -1702,10 +1781,10 @@ function rqReplyKey(r){
 }
 function rqSeenId(r){ return String((r && r.id) || ((r && r.at) || "") + "|" + ((r && r.memo) || "")); }
 function rqSeenMap(){
-  try{ var o = JSON.parse(localStorage.getItem(RQ_SEEN_MAP) || "{}"); return (o && typeof o === "object") ? o : {}; }
+  try{ var o = JSON.parse(localStorage.getItem(tkey(RQ_SEEN_MAP)) || "{}"); return (o && typeof o === "object") ? o : {}; }
   catch(e){ return {}; }
 }
-function rqSaveSeenMap(m){ try{ localStorage.setItem(RQ_SEEN_MAP, JSON.stringify(m)); }catch(e){} }
+function rqSaveSeenMap(m){ try{ localStorage.setItem(tkey(RQ_SEEN_MAP), JSON.stringify(m)); }catch(e){} }
 /* 이 폰(localStorage) + 서버(S.kidSeen.req) 어느 쪽에서 봤어도 확인한 것 (v3.4.5) */
 function rqSeenHit(id, key){
   if(!id || !key) return false;
@@ -1724,8 +1803,8 @@ function rqHasNew(){ return (Array.isArray(S.pointRequests) ? S.pointRequests : 
 /* v3.3의 ‘마지막으로 본 답장 서명’이 지금과 같으면 이미 다 본 것으로 보고 신청별 상태를 채워 둡니다 */
 function rqSeenMigrate(){
   try{
-    if(localStorage.getItem(RQ_SEEN_MAP) != null) return;
-    var legacy = localStorage.getItem(RQ_SEEN_KEY) || "";
+    if(localStorage.getItem(tkey(RQ_SEEN_MAP)) != null) return;
+    var legacy = localStorage.getItem(tkey(RQ_SEEN_KEY)) || "";
     if(!legacy || legacy !== rqReplySig()) return;
     var m = {};
     (Array.isArray(S.pointRequests) ? S.pointRequests : []).forEach(function(r){ var k = rqReplyKey(r); if(k) m[rqSeenId(r)] = k; });
@@ -1823,8 +1902,8 @@ function kidHideBox(){
 }
 var KID_SEEN_SEP = "\u0001";               /* "신청id ␁ status:award:say" */
 function kidHideKey(k){ return k === KID_HIDE_REQ ? "req" : "hist"; }
-function kidHideLoad(k){ try{ var a = JSON.parse(localStorage.getItem(k) || "[]"); return Array.isArray(a) ? a : []; }catch(e){ return []; } }
-function kidHideSet(k, a){ try{ localStorage.setItem(k, JSON.stringify(a.slice(-900))); }catch(e){} }
+function kidHideLoad(k){ try{ var a = JSON.parse(localStorage.getItem(tkey(k)) || "[]"); return Array.isArray(a) ? a : []; }catch(e){ return []; } }
+function kidHideSet(k, a){ try{ localStorage.setItem(tkey(k), JSON.stringify(a.slice(-900))); }catch(e){} }
 /* 이 폰(localStorage) + 서버(S.kidHide) 어느 쪽에 있어도 숨김 */
 function kidHidden(k, id){ id = String(id || ""); if(!id) return false; return kidHideLoad(k).indexOf(id) >= 0 || kidHideBox()[kidHideKey(k)].indexOf(id) >= 0; }
 function kidHide(k, id){
@@ -2351,13 +2430,13 @@ function momGiveWhy(h){
 function momSeenLocal(){
   var ids = [];
   try{
-    var raw = localStorage.getItem(MOM_SEEN);
+    var raw = localStorage.getItem(tkey(MOM_SEEN));
     if(raw != null){
       var a = JSON.parse(raw); ids = Array.isArray(a) ? a.map(String) : [];
     }else{
-      var legacy = localStorage.getItem(PR_SEEN) || "";
+      var legacy = localStorage.getItem(tkey(PR_SEEN)) || "";
       if(legacy) ids = momGiveLogs().filter(function(h){ return String(h.at||"") <= legacy; }).map(momId);
-      try{ localStorage.setItem(MOM_SEEN, JSON.stringify(ids)); }catch(e){}
+      try{ localStorage.setItem(tkey(MOM_SEEN), JSON.stringify(ids)); }catch(e){}
     }
   }catch(e){ ids = []; }
   return ids;
@@ -2371,7 +2450,7 @@ function momSeenIds(){
 function momSaveSeenIds(ids){
   ids = kidUniq(ids);
   MOM_SEEN_CACHE = ids;
-  try{ localStorage.setItem(MOM_SEEN, JSON.stringify(ids)); }catch(e){}
+  try{ localStorage.setItem(tkey(MOM_SEEN), JSON.stringify(ids)); }catch(e){}
   var box = kidSeenBox();
   var u = kidUniq(box.mom.concat(ids));
   if(u.length !== box.mom.length){ box.mom = u; save(); }
@@ -2647,8 +2726,8 @@ function pathScopeShort(sc){
    · 한 바퀴를 다 돌면 자동으로 멈추고 완주 화면에 "이번 바퀴 N분 NN초"를 보여 줍니다. */
 const SW_LS = "rq_stopwatch";
 const SW = {on:false, run:false, at:0, acc:0, key:"", tick:null, shown:"", last:0, lastKey:""};
-function swLoad(){ try{ SW.on = localStorage.getItem(SW_LS) === "1"; }catch(e){ SW.on = false; } }
-function swSave(){ try{ localStorage.setItem(SW_LS, SW.on ? "1" : "0"); }catch(e){} }
+function swLoad(){ try{ SW.on = localStorage.getItem(tkey(SW_LS)) === "1"; }catch(e){ SW.on = false; } }
+function swSave(){ try{ localStorage.setItem(tkey(SW_LS), SW.on ? "1" : "0"); }catch(e){} }
 function swMs(){ return Math.max(0, SW.acc + (SW.run ? (Date.now() - SW.at) : 0)); }
 function swFmt(ms){
   const t = Math.floor(Math.max(0, ms) / 1000);
@@ -3178,7 +3257,8 @@ function nhMergeServer(remote){
 var NH_RESET360 = false;      /* 이번 부팅에서 1회 초기화가 돌았는지 — 그 부팅에서는 서버의 옛 nh 를 합치지 않습니다 */
 function nhLocalReset360(){
   try{
-    if(localStorage.getItem("rq_nh_reset") === "360") return false;
+    if(TEST_MODE) return false;      /* 🧪 테스트 모드 — 기기 1회 초기화 로직은 돌리지 않습니다 */
+    if(localStorage.getItem(tkey("rq_nh_reset")) === "360") return false;
     S.newHanja = freshNewHanja();
     if(!S.hanjaRound || typeof S.hanjaRound !== "object") S.hanjaRound = {round:1, done:{}};
     S.hanjaRound.nh = freshNewHanja();
@@ -3203,7 +3283,7 @@ function nhLocalReset360(){
         if(typeof S.earned === "number") S.earned = Math.max(0, S.earned - _cutPlus);
       }
     }
-    localStorage.setItem("rq_nh_reset", "360");
+    localStorage.setItem(tkey("rq_nh_reset"), "360");
     NH_RESET360 = true;
     try{ localStorage.setItem(LS_KEY, JSON.stringify(S)); }catch(e){}
     return true;
@@ -5092,7 +5172,7 @@ let APPEALS = [];
 let APURLS = [];
 function dbOpen(){
   return new Promise((res,rej)=>{
-    const r = indexedDB.open("raehyunQuestDB", 1);
+    const r = indexedDB.open(TEST_MODE ? "raehyunQuestTestDB" : "raehyunQuestDB", 1);
     r.onupgradeneeded = ()=>{ const db = r.result; if(!db.objectStoreNames.contains("appeals")) db.createObjectStore("appeals", {keyPath:"id", autoIncrement:true}); };
     r.onsuccess = ()=>res(r.result);
     r.onerror = ()=>rej(r.error);
@@ -5734,7 +5814,21 @@ try{
 showView(bootView, false);
 swPaint();
 syncBoot();
-window.__questVersion = "3.6.2";
+window.__questVersion = "3.6.3";
+/* 🧪 테스트 모드 — 상단 바를 띄우고, 첫 진입이면 서버 사본으로 한 번 채웁니다(읽기 1회·쓰기 0회) */
+if(TEST_MODE){
+  document.body.classList.add("tm");
+  var _tb = $("#tbar"); if(_tb) _tb.hidden = false;
+  var _tbR = $("#tbReset"); if(_tbR) _tbR.addEventListener("click", function(){ testResetAll(); });
+  testInitFromServer().then(function(got){
+    if(!got) return;
+    load(); renderAll();
+    if(bootView !== "home") showView(bootView, false);
+    swPaint(); updateSyncLine();
+    try{ console.log("[테스트 모드] 서버 사본으로 초기화했어요"); }catch(e){}
+  });
+  updateSyncLine();
+}
 </script>
 </body>
 </html>

@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- 래현 퀘스트 v3.6.10 (2026-12-10) — Reading Planet Unit 03-1 · 03-2 (24단어) 추가 -->
+<!-- 래현 퀘스트 v3.6.11 (2026-12-10) — 오늘의 미션 완료 칸: 빈 네모 → 완료하면 초록 체크 -->
 <html lang="ko">
 <head>
 <meta charset="utf-8">
@@ -196,24 +196,32 @@ main{padding:10px 12px 0}
 .sealtxt b{display:block;font-size:15.5px;font-weight:900;letter-spacing:-.2px}
 .sealtxt span{font-size:11.5px;opacity:.82;font-weight:700}
 .sealpts{margin-left:auto;font-size:13px;font-weight:900;background:rgba(255,255,255,.2);padding:4px 9px;border-radius:99px;flex:0 0 auto}
-/* v3.6.4 — 미션 카드 앞 칸의 ✅ 완료 / ↩️ 취소 (예전 🔒 자리) */
-.mgo{flex:0 0 auto;min-width:74px;min-height:44px;padding:12px 9px;border-radius:14px;border:0;
-  background:linear-gradient(135deg,#63e6ac,#0eab6b);color:#fff;font-size:13.5px;font-weight:900;letter-spacing:-.3px;
-  box-shadow:0 6px 14px rgba(5,120,80,.34)}
-.mgo:active{transform:scale(.97)}
-.mgo.undo{background:rgba(255,255,255,.18);border:1.5px solid rgba(255,255,255,.46);box-shadow:none}
-.mcard.sealed.pend{filter:saturate(.55);box-shadow:0 8px 18px rgba(70,40,190,.18)}
-.mcard.sealed.pend:before{display:none}
+/* v3.6.11 — 미션 완료 칸: 아직 안 했으면 빈 네모, 완료하면 초록으로 채운 체크 (류류님)
+   누르기 전 = 빈 칸 / 누른 뒤(엄마 확인 중) = 초록 체크 칸(다시 누르면 취소) — 글자 없이 한눈에 */
+.mgo{flex:0 0 auto;width:46px;height:46px;padding:0;border-radius:15px;border:2.5px solid rgba(255,255,255,.78);
+  background:rgba(255,255,255,.13);color:#fff;font-size:22px;font-weight:900;line-height:1;letter-spacing:0;
+  display:grid;place-items:center;box-shadow:none;transition:transform .12s,background-color .15s}
+.mgo:active{transform:scale(.92)}
+.mgo.on{background:linear-gradient(135deg,#5cf0b4,#0aab6b);border-color:#0aab6b;box-shadow:0 6px 14px rgba(5,120,80,.4)}
+.mgo.on:active{transform:scale(.92)}
+.mck{flex:0 0 auto;width:46px;height:46px;border-radius:15px;display:grid;place-items:center;
+  background:linear-gradient(135deg,#5cf0b4,#0aab6b);color:#fff;font-size:22px;font-weight:900;line-height:1;
+  box-shadow:0 4px 10px rgba(5,120,80,.18);animation:mckpop .45s cubic-bezier(.2,1.6,.5,1)}
+@keyframes mckpop{0%{transform:scale(.5);opacity:0}70%{opacity:1}100%{transform:scale(1);opacity:1}}
+.mcard.sealed.pend{box-shadow:0 8px 18px rgba(70,40,190,.18)}
+/* v3.6.11 — 확인 중 카드는 살짝 가라앉히되, 초록 체크 칸은 선명하게(z-index 로 딤 위에) */
+.mcard.sealed.pend:before{display:block;content:"";position:absolute;inset:0;background:rgba(26,16,62,.22);animation:none;transform:none}
+.mcard.sealed.pend .mgo{position:relative;z-index:1}
 .mcard.sealed .msmall{color:rgba(255,255,255,.84);font-weight:700}
 .mcard.open{background:#fff;border:2px solid #e4dcff;box-shadow:var(--shadow);animation:pop .35s cubic-bezier(.2,1.4,.4,1)}
-.mcard.done{background:#f4f4f7;border:2px solid #e3e3ea}
+.mcard.done{background:#f4f4f7;border:2px solid #e3e3ea;display:flex;align-items:center;gap:13px}
+.mcard.done .mtext{flex:1;min-width:0}
 .mcard.wait{background:#f6f6f8;border:2px dashed #d8d8e0;box-shadow:none}
 /* 끝낸 미션(확인 중·클리어)은 회색으로 가라앉히고, 아직 안 한 미션만 또럇하게 (2026-12-09 류류님) */
 .mcard.done .mtitle{color:#a4a4ae}
 .mcard.wait .mtitle{color:#9c9ca6}
 .mcard.done .mdone{color:#a8a8b2}
 .mcard.wait .mdone{color:#a8a8b2}
-.mcard.done .stamp{background:#ececf1;color:#c0c0ca;border-color:#dfdfe7}
 .mchip.wait{background:#e7e7ed;color:#7e7e8a}
 .mtop{display:flex;align-items:center;gap:8px;margin-bottom:8px}
 .mchip{font-size:11.5px;font-weight:900;color:#b26a00;background:#fff3d1;padding:3px 9px;border-radius:99px}
@@ -224,11 +232,8 @@ main{padding:10px 12px 0}
 .mbtns .btn.ghost{flex:0 0 74px;font-size:13px}
 .mbtns .btn.mcancel{flex:1;padding:11px;font-size:13.5px;font-weight:900;color:#a86a00;background:#fffdf6;border:1.5px solid #f1d49b;border-radius:14px}
 .mbtns .btn.mcancel:active{transform:scale(.98);background:#fff6e2}
-.stamp{position:absolute;right:12px;top:10px;width:52px;height:52px;border-radius:50%;display:grid;place-items:center;background:#d5fbec;color:#0f9d6f;font-size:26px;font-weight:900;transform:rotate(-14deg);border:3px dashed #7fe0bf;animation:stamp .45s cubic-bezier(.2,1.6,.5,1)}
-@keyframes stamp{0%{transform:rotate(-14deg) scale(2.2);opacity:0}60%{opacity:1}100%{transform:rotate(-14deg) scale(1);opacity:1}}
 @keyframes pop{0%{transform:scale(.94);opacity:.5}100%{transform:scale(1);opacity:1}}
 .mdone{font-size:12.5px;font-weight:900;color:#0f9d6f;margin-top:6px}
-.mcard.done .mtitle{padding-right:58px}
 .msmall{font-size:11.5px;color:var(--muted);font-weight:700;margin-top:4px}
 .empty{padding:26px 16px;text-align:center;color:var(--muted);font-weight:800;font-size:13.5px;background:#fff;border-radius:var(--r);border:2px dashed var(--line)}
 
@@ -2615,26 +2620,31 @@ function renderMissions(){
       const pending = !cleared && m.pendingAt === today;      /* ⏳ 엄마 확인 기다리는 중 */
       const open = !cleared && !pending && m.openAt === today;
       if(cleared){
+        /* v3.6.11 — 엄마 확인까지 끝난 미션도 같은 초록 체크 칸(누를 수는 없음 — 기존 규칙 그대로) */
         return '<div class="mcard done">'
-          + '<div class="stamp">✅</div>'
+          + '<div class="mck" aria-hidden="true">✓</div>'
+          + '<div class="mtext">'
           + '<div class="mnum">미션 ' + (i+1) + '</div>'
           + '<div class="mtitle">' + esc(m.title) + '</div>'
           + '<div class="mdone">오늘 클리어! +' + m.pts + 'P</div>'
+          + '</div>'
           + '</div>';
       }
       if(pending){
-        /* v3.6.4 — 확인 중에도 같은 카드 왼쪽 칸에서 바로 ↩️ 취소 */
+        /* v3.6.11 — 확인 중에도 같은 초록 체크 칸. 다시 누르면 완료 취소(v3.4.3 규칙 그대로) */
         return '<div class="mcard sealed pend">'
-          + '<button class="mgo undo" data-act="cancelMission" data-id="' + m.id + '">↩️ 취소</button>'
+          + '<button class="mgo on" data-act="cancelMission" data-id="' + m.id + '"'
+          + ' aria-pressed="true" aria-label="완료 취소" title="다시 누르면 완료 취소">✓</button>'
           + '<div class="sealtxt"><b>' + esc(m.title) + '</b><span>⏳ 엄마 확인 중 · 확인하면 +' + m.pts + 'P</span></div>'
           + '<div class="sealpts">+' + m.pts + 'P</div>'
           + '</div>';
       }
       const yday = (m.clearedAt && m.clearedAt !== today) ? '<div class="msmall">어제 클리어! 오늘도 도전!</div>'
         : (m.pendingAt && m.pendingAt !== today ? '<div class="msmall">⏳ 어제 보낸 확인 요청 — 엄마가 아직 안 봤어</div>' : '');
-      /* v3.6.4 — 🔒 자륨식·"터치해서 열기" 없이, 왼쪽 아이콘 자리에 바로 ✅ 완료 버튼 (모달 없음) */
+      /* v3.6.11 — 왼쪽 아이콘 자리는 그대로, 초록 버튼 대신 '빈 체크 칸'(누르면 완료) */
       return '<div class="mcard sealed">'
-        + '<button class="mgo" data-act="clearMission" data-id="' + m.id + '">✅ 완료</button>'
+        + '<button class="mgo" data-act="clearMission" data-id="' + m.id + '"'
+        + ' aria-pressed="false" aria-label="미션 완료" title="누르면 완료"></button>'
         + '<div class="sealtxt"><b>' + esc(m.title) + '</b>' + yday + '</div>'
         + '<div class="sealpts">+' + m.pts + 'P</div>'
         + '</div>';
@@ -6183,7 +6193,7 @@ try{
 showView(bootView, false);
 swPaint();
 syncBoot();
-window.__questVersion = "3.6.10";
+window.__questVersion = "3.6.11";
 /* 🧪 테스트 모드 — 상단 바를 띄우고, 첫 진입이면 서버 사본으로 한 번 채웁니다(읽기 1회·쓰기 0회) */
 if(TEST_MODE){
   document.body.classList.add("tm");

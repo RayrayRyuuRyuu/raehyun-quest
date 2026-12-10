@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- 래현 퀘스트 v3.6.11 (2026-12-10) — 오늘의 미션 완료 칸: 빈 네모 → 완료하면 초록 체크 -->
+<!-- 래현 퀘스트 v3.6.12 (2026-12-10) — Pathways 인라인 카드에서 ⏱️ 말하기 스탑워치가 흐르게 -->
 <html lang="ko">
 <head>
 <meta charset="utf-8">
@@ -2771,6 +2771,7 @@ function closeStudy(){
   rpVoiceAbort();                     /* ✕·뒤로가기로 닫으면 듣기를 끔 */
   stClearCurWord();                   /* 다시 들어왔을 때 정답이 열려 있지 않게 */
   ST.book = null; ST.pin = null;
+  swStop();                           /* v3.6.12 — 학습 화면을 나가면 스탑워치는 멈춤(누적은 이어짐) */
   document.body.style.overflow = ($("#quiz").hidden && $("#speak").hidden && $("#typer").hidden && $("#sheet").hidden) ? "" : "hidden";
 }
 function renderStudy(){
@@ -2939,12 +2940,14 @@ function renderStudyPath(){
   if(!words.length){
     body.innerHTML = stEmptyCard("pathways");
     tools.innerHTML = "";
+    swStop();                                  /* v3.6.12 — 보여 줄 단어가 없으면 흐르지 않게 */
     return;
   }
   if(st.all || !st.total){
     body.innerHTML = stDoneCard("🎉", pathScopeShort(sc) + " 한 바퀴 완주!",
       st.total + "단어를 다 통과했어! 엄마한테 자랑해 봐 💪" + swRoundLine(sc), "pathNextRound", "🔄 " + pathScopeShort(sc) + " 다시 시작");
     tools.innerHTML = "";
+    swStop();                                  /* v3.6.12 — 완주 화면에서는 멈춤 */
     return;
   }
   const q = studyQueue("pathways", sc.list, function(w){ return roundDone(w.id, sc.key); }, "path|" + sc.key);
@@ -2953,10 +2956,12 @@ function renderStudyPath(){
     body.innerHTML = stDoneCard("🎉", pathScopeShort(sc) + " 한 바퀴 완주!",
       st.total + "단어를 다 통과했어!" + swRoundLine(sc), "pathNextRound", "🔄 다시 시작");
     tools.innerHTML = "";
+    swStop();                                  /* v3.6.12 — 완주 화면에서는 멈춤 */
     return;
   }
   const w = cur;
   stCurWord(w.id);
+  if(SW.on) swStart(sc.key);                   /* v3.6.12 — 켜 둔 스탑워치면 Pathways 카드가 열릴 때부터 흐름 */
   const isRev = revealed.has(w.id);
   body.innerHTML = '<div class="stcard">'
     + '<div class="sthint">' + esc(pathScopeShort(sc)) + ' · ' + st.round + '바퀴째</div>'
@@ -5934,6 +5939,8 @@ async function handleAct(act, el){
     case "swOn": {
       SW.on = true; swSave();
       if($("#speak") && !$("#speak").hidden) swStart(SPK.roundKey || pathScope().key);
+      /* v3.6.12 — Pathways는 말하기 팝업이 아니라 #study 인라인 카드(v3.6.5) — 카드에서 켜도 바로 흐르게 */
+      else if(ST.book === "pathways" && $("#study") && !$("#study").hidden) swStart(pathScope().key);
       else swKey(pathScope().key);
       swPaint();
       break;
@@ -6193,7 +6200,7 @@ try{
 showView(bootView, false);
 swPaint();
 syncBoot();
-window.__questVersion = "3.6.11";
+window.__questVersion = "3.6.12";
 /* 🧪 테스트 모드 — 상단 바를 띄우고, 첫 진입이면 서버 사본으로 한 번 채웁니다(읽기 1회·쓰기 0회) */
 if(TEST_MODE){
   document.body.classList.add("tm");

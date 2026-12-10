@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- 래현 퀘스트 v3.6.3 (2026-12-10) — 🧪 테스트 모드(?test=1) · 오늘의 미션 배너 테두리 없애기 -->
+<!-- 래현 퀘스트 v3.6.8 (2026-12-10) — Pathways 채점 90% · 결과 화면 키워드 칸/칩 삭제 -->
 <html lang="ko">
 <head>
 <meta charset="utf-8">
@@ -360,11 +360,6 @@ main{padding:10px 12px 0}
 .appealmini{background:linear-gradient(135deg,#ffe08a,#ffc233);color:#5a3300;border:0;border-radius:99px;padding:8px 12px;font-size:11.5px;font-weight:900;box-shadow:0 2px 8px rgba(255,180,40,.22);flex:0 0 auto}
 .appealmini:active{transform:scale(.97)}
 .appealbtn{background:linear-gradient(135deg,#ffd166,#ffb020);color:#5a3300;box-shadow:0 7px 18px rgba(255,170,30,.35)}
-.kwline{font-size:11.5px;font-weight:900;color:#8a85a8;text-align:center;margin-top:10px}
-.kwchips{display:flex;flex-wrap:wrap;gap:5px;justify-content:center;margin-top:6px}
-.kw{font-size:11px;font-weight:900;padding:4px 8px;border-radius:99px;background:#f1f0f8;color:#8c87a8}
-.kw.ok{background:#d8fff0;color:#0b6b4c}
-.kw.miss{background:#ffe6ea;color:#a1132c}
 
 /* 쓰기 카드 */
 .tydef{font-size:19px;font-weight:900;line-height:1.34;color:#0d2b23;word-break:keep-all;text-align:center}
@@ -4509,7 +4504,12 @@ function closeQuiz(){
 }
 
 /* ══════════════ 🎤 단어 보고 영영 뜻 말하기 (Pathways) ══════════════ */
-const STOP = new Set(("a an the to is are was were be been being of in on at for with and or but that this these those it its i you he she they we my your his her their something someone very much many more most some any not no do does did have has had can could will would should may might as by from into about over under than then so if also just only really thing things one ones").split(" "));
+/* v3.6.8 (류류님 2026-12-10) — 통과 기준 90%
+   영영 뜻의 **모든 단어**(관사·전치사·접속사 포함) 중 90% 이상을 말하면 통과입니다.
+   대소문자·문장부호·공백 차이는 무시하고, 음성인식이 흔히 틀리는 한 글자·동음이의어는 살려 줍니다.
+   예) "Unusual or surprising" 3단어에서 "unusual surprising" = 2/3 = 66.7% → 불통과
+       10단어 중 9단어 = 90% → 통과 */
+const DEF_PASS_RATE = 0.9;
 
 function stem(w){
   w = String(w||"").toLowerCase().replace(/[^a-z']/g,"");
@@ -4549,35 +4549,44 @@ const HOMOPHONES = [["know","no"],["write","right"],["one","won"],["see","sea"],
 function isHomophone(a, b){
   return HOMOPHONES.some(p=>(p[0]===a && p[1]===b) || (p[1]===a && p[0]===b));
 }
-function keywords(def){
-  return String(def||"").toLowerCase().replace(/[^a-z\s']/g," ").split(/\s+/)
-    .filter(w=>w && w.length>2 && !STOP.has(w))
-    .map(w=>w.replace(/'s$/,""));
+/* 들은 말·영영 뜻을 낱말로 — 소문자로 바꾸고, 아포스트로피는 붙이고(don't→dont), 나머지 문장부호는 공백 */
+function speechWords(s){
+  return String(s||"").toLowerCase().replace(/[\u2019']/g,"").replace(/[^a-z0-9\s]/g," ")
+    .split(/\s+/).filter(Boolean);
+}
+/* 같은 낱말로 볼지 — 정확히 같거나, 음성인식이 흔히 틀리는 범위(어간·동음이의어·한 글자)까지 */
+function sameWord(t, k){
+  if(t === k) return true;
+  const ts = stem(t), ks = stem(k);
+  if(!ts || !ks) return false;
+  if(ts === ks) return true;
+  if(isHomophone(ts, ks)) return true;                                   /* know ↔ no · write ↔ right … */
+  if(ts.length < 3 || ks.length < 3) return false;
+  if(ts.length >= 4 && ks.length >= 4 && (ts.includes(ks) || ks.includes(ts))) return true;
+  if(ks.length >= 5 && ts.length >= 5 && near1(ts, ks)) return true;     /* 5글자 이상은 한 글자 차이까지 */
+  return false;
 }
 function gradeSpeech(heard, def){
-  const kws = keywords(def);
-  const uniq = Array.from(new Set(kws));
-  const heardTokens = String(heard||"").toLowerCase().replace(/[^a-z\s']/g," ").split(/\s+/).filter(Boolean);
-  const heardStems = new Set(heardTokens.map(stem));
-  const matched = uniq.map(k=>{
-    const ks = stem(k);
-    let hit = heardStems.has(ks);
-    if(!hit){
-      hit = heardTokens.some(t=>{
-        const ts = stem(t);
-        if(!ts) return false;
-        if(isHomophone(ts, ks)) return true;                       /* know ↔ no · write ↔ right … */
-        if(ts.length < 3) return false;
-        if(ts.length >= 4 && ks.length >= 4 && (ts.includes(ks) || ks.includes(ts))) return true;
-        if(ks.length >= 5 && ts.length >= 5 && near1(ts, ks)) return true;   /* 5글자 이상은 한 글자 차이까지 */
-        return false;
-      });
-    }
-    return {k:k, ok:hit};
+  const want = speechWords(def);
+  const got = speechWords(heard);
+  const used = got.map(()=>false);
+  const hitIdx = want.map(()=>false);
+  /* 1차: 똑같은 낱말끼리 먼저 짝지어 둡니다 (비슷한 낱말이 정확한 낱말 자리를 가져가지 않게) */
+  want.forEach((k, wi)=>{
+    const i = got.findIndex((t, gi)=>!used[gi] && t === k);
+    if(i >= 0){ used[i] = true; hitIdx[wi] = true; }
   });
+  /* 2차: 남은 낱말은 음성인식 오차(어간·동음이의어·한 글자)까지 봐 줍니다 */
+  want.forEach((k, wi)=>{
+    if(hitIdx[wi]) return;
+    const i = got.findIndex((t, gi)=>!used[gi] && sameWord(t, k));
+    if(i >= 0){ used[i] = true; hitIdx[wi] = true; }
+  });
+  const matched = want.map((k, wi)=>({k:k, ok:hitIdx[wi]}));
   const hits = matched.filter(m=>m.ok).map(m=>m.k);
-  const need = uniq.length;                 /* v3.4.2 — 핵심 단어 100% (류류님: "100% 맞아야 ok") */
-  return { ok: uniq.length ? hits.length >= need : true, hits, matched, kws:uniq, need };
+  const need = want.length;                        /* 뜻 문장의 모든 단어 수 */
+  const gotAll = hits.length >= Math.ceil(need * DEF_PASS_RATE);   /* 90% 이상이면 통과 */
+  return { ok: need ? gotAll : true, hits, matched, kws:want, need, rate: need ? hits.length / need : 1 };
 }
 
 const SPK = { word:null, phase:"ready", hinted:false, heard:"", interim:"", finalText:"", rec:null, stream:null, chunks:[], sr:null, srError:"", blob:null, stopTimer:null, androidTimer:null, startAt:0, award:0, grade:null, roundKey:null, srUsed:false, srFatal:false, srRestarts:0, tries:0, outTimer:null, mode:"sentence", shown:false };
@@ -4650,11 +4659,6 @@ function openSpeak(wordId, auto, mode){   /* auto=true — 🎤 카드에서 누
   swPaint();
   if(auto) startSpeak();                      /* 분홍 대기 화면을 건너뛰고 바로 녹음 (버튼 두 번 누를 필요 없음) */
 }
-function kwChips(g){
-  if(!g || !g.matched || !g.matched.length) return "";
-  return '<div class="kwline">키워드 ' + g.hits.length + ' / ' + g.kws.length + ' 맞음</div>'
-    + '<div class="kwchips">' + g.matched.map(m=>'<span class="kw ' + (m.ok?"ok":"miss") + '">' + (m.ok?"✓ ":"· ") + esc(m.k) + '</span>').join("") + '</div>';
-}
 function renderSpeak(){
   const el = $("#spkCard");
   const w = SPK.word;
@@ -4711,7 +4715,6 @@ function renderSpeak(){
       + '<div class="quz-main">' + head + '</div>'
       + defCard("영영 뜻")
       + (SPK.heard ? heardNote() : '')
-      + kwChips(SPK.grade)
       + mainBtns("spkAgain")
       + utilRow(false);
   }
@@ -4731,7 +4734,6 @@ function renderSpeak(){
       el.innerHTML = '<div class="quz-hint">조금 아쉬워!' + (SPK.tries ? ' · ' + SPK.tries + '번째 도전' : '') + '</div>'
         + '<div class="quz-main">' + head + '</div>'
         + heardNote()
-        + kwChips(SPK.grade)
         + aplBtn("spk", !!SPK.aplSent)
         + '<div class="speakbtns"><button class="btn blue" data-act="spkStart">🔄 다시 말하기' + (left > 0 ? ' (남은 기회 ' + left + '번)' : '') + '</button>'
         + '<button class="btn primary" data-act="spkNext">➡️ 다음 단어</button></div>'
@@ -4744,7 +4746,6 @@ function renderSpeak(){
       + '<div class="quz-main">' + head + '</div>'
       + defCard("정답 영영 뜻")
       + (SPK.heard ? heardNote() : '')
-      + kwChips(SPK.grade)
       + spkRetryRow()
       + spkSkipRow(false)
       + note('몇 번이든 다시 말해도 돼!')
@@ -6092,7 +6093,7 @@ try{
 showView(bootView, false);
 swPaint();
 syncBoot();
-window.__questVersion = "3.6.7";
+window.__questVersion = "3.6.8";
 /* 🧪 테스트 모드 — 상단 바를 띄우고, 첫 진입이면 서버 사본으로 한 번 채웁니다(읽기 1회·쓰기 0회) */
 if(TEST_MODE){
   document.body.classList.add("tm");

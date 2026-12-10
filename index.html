@@ -1539,7 +1539,8 @@ function tagDeck(st){
     if(set[k] && !w.deck) w.deck = set[k];
   });
 }
-function hid(){ return "h" + Date.now().toString(36) + Math.random().toString(36).slice(2,7); }function migrate(st){
+function hid(){ return "h" + Date.now().toString(36) + Math.random().toString(36).slice(2,7); }
+function migrate(st){
   st.v = 3;
   if(!Array.isArray(st.history)) st.history = [];
   st.history.forEach(h=>{ if(!h.id) h.id = hid(); });

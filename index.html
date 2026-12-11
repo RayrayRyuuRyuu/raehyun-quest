@@ -252,6 +252,46 @@ main{padding:10px 12px 0}
 .msmall{font-size:11.5px;color:var(--muted);font-weight:700;margin-top:4px}
 .empty{padding:26px 16px;text-align:center;color:var(--muted);font-weight:800;font-size:13.5px;background:#fff;border-radius:var(--r);border:2px dashed var(--line)}
 
+/* ══ #175 📋 오늘의 미션 — 날짜 · 🌿 매일 생활 루틴 타일(3×2 정사각형) · 📚 공부 미션 ══ */
+.pane-date{font-size:12.5px;font-weight:900;color:var(--muted);margin:-6px 2px 10px;letter-spacing:.1px}
+.lifecard{background:#fff;border:2px solid #d7ecdf;border-radius:var(--r);padding:12px;box-shadow:var(--shadow-s);margin-bottom:12px}
+.lifehead{display:flex;align-items:baseline;gap:8px;margin:0 2px 9px;flex-wrap:wrap}
+.lifehead b{font-size:14.5px;font-weight:900;letter-spacing:-.2px;color:#127a52}
+.lifehead span{font-size:11px;font-weight:800;color:var(--muted)}
+.lifegrid{display:grid;grid-template-columns:repeat(3,1fr);gap:7px}
+.lifetile{position:relative;aspect-ratio:1/1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;
+  border-radius:16px;border:2px solid #e0efe6;background:linear-gradient(160deg,#f5fbf8,#e9f6ef);color:#135a3f;
+  padding:6px 4px;transition:transform .12s,background-color .15s;overflow:hidden;text-align:center}
+.lifetile:active{transform:scale(.95)}
+.lifetile .lt-emoji{font-size:30px;line-height:1}
+.lifetile .lt-name{font-size:12.5px;font-weight:900;letter-spacing:-.2px;line-height:1.15}
+.lifetile .lt-pts{font-size:10.5px;font-weight:900;color:#0d8a5e;background:#fff;border:1px solid #cfe9dc;border-radius:99px;padding:1px 7px;white-space:nowrap;max-width:96%;overflow:hidden;text-overflow:ellipsis}
+.lifetile .lt-badge{position:absolute;top:5px;right:5px;font-size:9.5px;font-weight:900;color:#fff;background:#0f9d6f;border-radius:99px;padding:1px 5px;line-height:1.5}
+.lifetile.pend{border-color:#f0c98a;background:linear-gradient(160deg,#fffdf6,#fff3dd);color:#8a5a12}
+.lifetile.pend .lt-pts{color:#b86f0c;border-color:#f0dcbc}
+.lifetile.pend .lt-badge{background:#e08a1e}
+.lifetile.done{border-color:#d4e3da;background:#f5f7f6;color:#78877f}
+.lifetile.done .lt-pts{color:#6f7e77;border-color:#e3e8e5}
+.lifetile.done .lt-badge{background:#7fa694}
+.lifetile.late{border-color:#e8ded2;background:#fbf7f1;color:#9a8873}
+.lifetile.late .lt-pts{color:#a08a70;border-color:#ece0d0}
+.lifehint{font-size:10.5px;font-weight:700;color:var(--muted);margin:9px 2px 0;line-height:1.45;word-break:keep-all}
+.mishead{display:flex;align-items:baseline;gap:8px;margin:14px 2px 8px}
+.mishead b{font-size:13.5px;font-weight:900;color:#4a3aa0;letter-spacing:-.2px}
+@media (min-width:600px){
+  .pane-date{font-size:14px;margin-bottom:12px}
+  .lifehead b{font-size:17px}
+  .lifehead span{font-size:12.5px}
+  .lifegrid{gap:9px}
+  .lifetile{border-radius:20px;gap:5px}
+  .lifetile .lt-emoji{font-size:38px}
+  .lifetile .lt-name{font-size:15px}
+  .lifetile .lt-pts{font-size:11.5px;padding:2px 9px}
+  .lifetile .lt-badge{font-size:10.5px;top:7px;right:7px}
+  .lifehint{font-size:11.5px}
+  .mishead b{font-size:16px}
+}
+
 /* ── 배너 ─────────────────────────── */
 .review-banner,.speak-banner{display:flex;align-items:center;gap:10px;width:100%;padding:12px 14px;margin-bottom:10px;border-radius:18px;text-align:left;box-shadow:0 6px 16px rgba(150,120,20,.14)}
 .review-banner{background:linear-gradient(135deg,#fff6d8,#ffe9a8);border:2px solid #ffd873;color:#6b4300}
@@ -1778,9 +1818,16 @@ body.tm .ptsbadge{top:calc(env(safe-area-inset-top, 0px) + 6px + var(--tmh))}
 
     </section>
 
-    <!-- ══ 📋 오늘의 미션 (오늘 숙제장 · 최대 10개) ══ -->
+    <!-- ══ 📋 오늘의 미션 (오늘 숙제장) — #175 🌿 매일 생활 루틴 타일이 맨 위 ══ -->
     <section id="pane-missions" class="pane" hidden>
       <div class="pane-head"><h2>📋 오늘의 미션</h2><span class="pane-sub" id="missionCount"></span></div>
+      <div class="pane-date" id="missionDate"></div>
+      <div class="lifecard">
+        <div class="lifehead"><b>🌿 매일 생활 루틴</b><span id="lifeSub"></span></div>
+        <div class="lifegrid" id="lifeGrid"></div>
+        <div class="lifehint">누르면 엄마 확인(⏳)을 거쳐 포인트가 들어와요 · 여러 번 누를 수 있어요</div>
+      </div>
+      <div class="mishead"><b>📚 오늘의 공부 미션</b></div>
       <div class="cards" id="missionList"></div>
     </section>
 
@@ -4004,13 +4051,127 @@ function updateHeaderSub(){
 }
 
 /* ── 미션 ─────────────────────────────── */
-/* 📋 오늘의 미션 (2026-12-09 류류님: "미션을 오늘 숙제장으로 하게 '오늘의미션'으로 … 최대 10개") */
-const MISSION_MAX = 10;
-function missionList(){ return (Array.isArray(S.missions) ? S.missions : []).slice(0, MISSION_MAX); }
+/* 📋 오늘의 미션 (2026-12-09 류류님: "미션을 오늘 숙제장으로 하게 '오늘의미션'으로 … 최대 10개")
+   #172 (2026-12-11) 개수 제한(MISSION_MAX=10)을 없앴다 — 엄마가 넣은 미션을 모두 보여 준다. */
+function missionList(){ return (Array.isArray(S.missions) ? S.missions : []); }
+
+/* ══ #175 🌿 매일 생활 루틴 타일 — 📋 오늘의 미션 맨 위(공부 미션보다 위)에 3×2 정사각형 버튼 6개.
+   누르면 바로 포인트가 아니라 엄마 확인(⏳) 대기로 pointRequests 에 올라간다(기존 승인·동기화 경로 그대로).
+   · 일반 타일(양치·정리·가방·밥·씻기)은 하루에 여러 번 누를 수 있다.
+   · 🌙 자러가요는 하루 1번, 누른 시각으로 포인트를 계산한다(21:00 전 200 · 21:30 전 100 · 22:00 전 50 · 그 뒤 0). */
+const LIFE_TILES = [
+  {k:"brush", emoji:"🪥", name:"양치", pts:50},
+  {k:"tidy",  emoji:"🧸", name:"정리", pts:50},
+  {k:"bag",   emoji:"🎒", name:"가방", pts:50},
+  {k:"meal",  emoji:"🍚", name:"밥",   pts:150},
+  {k:"wash",  emoji:"🚿", name:"씻기", pts:50},
+  {k:"sleep", emoji:"🌙", name:"자러가요", pts:0, once:true}
+];
+function lifeKstNow(){ return new Date(Date.now() + 9 * 3600 * 1000); }
+function lifeNowHM(){
+  const d = lifeKstNow();
+  return String(d.getUTCHours()).padStart(2, "0") + ":" + String(d.getUTCMinutes()).padStart(2, "0");
+}
+function sleepPtsNow(){
+  const d = lifeKstNow();
+  const m = d.getUTCHours() * 60 + d.getUTCMinutes();
+  if(m <= 21 * 60) return 200;
+  if(m <= 21 * 60 + 30) return 100;
+  if(m <= 22 * 60) return 50;
+  return 0;
+}
+function lifeDayOf(r){
+  const t = String((r && r.lifeDate) || "").slice(0, 10);
+  if(t) return t;
+  const ms = Date.parse(String((r && r.at) || ""));
+  if(!isFinite(ms)) return "";
+  const d = new Date(ms + 9 * 3600 * 1000);
+  return d.getUTCFullYear() + "-" + String(d.getUTCMonth() + 1).padStart(2, "0") + "-" + String(d.getUTCDate()).padStart(2, "0");
+}
+function lifeStat(k){
+  const t = todayStr();
+  const rs = (Array.isArray(S.pointRequests) ? S.pointRequests : [])
+    .filter(r => r && r.life === k && lifeDayOf(r) === t);
+  const ok = rs.filter(r => r.status === "ok");
+  const pend = rs.filter(r => r.status === "pending");
+  const sum = (a, f) => a.reduce((s, r) => s + Math.max(0, Math.round(Number(f(r)) || 0)), 0);
+  return {n:rs.length, okN:ok.length, pendN:pend.length,
+          okPts:sum(ok, r => r.award), pendPts:sum(pend, r => r.want),
+          last:rs.length ? rs[0] : null, lastPend:pend.length ? pend[0] : null,
+          lastOk:ok.length ? ok[0] : null};
+}
+function todayLabelKR(){
+  const d = lifeKstNow();
+  const w = ["일","월","화","수","목","금","토"][d.getUTCDay()];
+  return (d.getUTCMonth() + 1) + "월 " + d.getUTCDate() + "일 " + w + "요일";
+}
+function lifeTileHTML(t){
+  const st = lifeStat(t.k);
+  const isSleep = !!t.once;
+  let pts = isSleep ? sleepPtsNow() : t.pts;
+  let cls = "lifetile", sub = "+" + pts + "P", badge = "";
+  if(isSleep){
+    if(st.pendN){ cls += " pend"; sub = "⏳ 확인 중"; badge = (st.lastPend && st.lastPend.lifeHM) ? "" : ""; }
+    else if(st.okN){ cls += " done"; sub = "✓ " + (st.lastOk.lifeHM || "") + (st.okPts ? " +" + st.okPts + "P" : ""); }
+    else if(!pts){ cls += " late"; sub = "포인트 없음"; }
+    if(st.pendN) badge = "⏳";
+    else if(st.okN) badge = "✓";
+  }else{
+    if(st.pendN){ cls += " pend"; badge = "⏳" + st.pendN; }
+    else if(st.okN){ badge = "오늘 " + st.okN + "번"; }
+    if(st.pendN && !st.okN) sub = "+" + t.pts + "P";
+  }
+  return '<button class="' + cls + '" data-act="lifeTap" data-k="' + t.k + '"'
+    + ' aria-label="' + esc(t.name + (isSleep ? " — 누르면 엄마가 확인해요" : " — 누르면 엄마 확인 후 " + t.pts + "P")) + '">'
+    + '<span class="lt-emoji" aria-hidden="true">' + t.emoji + '</span>'
+    + '<span class="lt-name">' + esc(t.name) + '</span>'
+    + '<span class="lt-pts">' + sub + '</span>'
+    + (badge ? '<span class="lt-badge">' + badge + '</span>' : '')
+    + '</button>';
+}
+function renderLifeTiles(){
+  const box = $("#lifeGrid");
+  if(box) box.innerHTML = LIFE_TILES.map(lifeTileHTML).join("");
+  const sub = $("#lifeSub");
+  if(sub){
+    const okP = LIFE_TILES.reduce((a, t) => a + lifeStat(t.k).okPts, 0);
+    const pendN = LIFE_TILES.reduce((a, t) => a + lifeStat(t.k).pendN, 0);
+    sub.textContent = (okP ? "오늘 +" + okP + "P" : "") + (pendN ? (okP ? " · " : "") + "⏳ " + pendN + "개 확인 중" : "");
+  }
+}
+function lifeTap(k){
+  const t = LIFE_TILES.filter(x => x.k === k)[0];
+  if(!t) return;
+  const st = lifeStat(k);
+  if(t.once && (st.okN || st.pendN)){
+    toast(st.pendN ? "🌙 이미 눌렀어 — 엄마가 확인하면 포인트가 들어와!" : "🌙 오늘은 이미 자러가요를 눌렀어");
+    return;
+  }
+  const hm = lifeNowHM();
+  const pts = t.once ? sleepPtsNow() : t.pts;
+  const day = todayStr();
+  const rec = {id:"L" + Date.now().toString(36) + uid(), at:new Date().toISOString(), ts:Date.now(),
+               memo:(t.emoji + " " + t.name + (t.once ? " · " + hm : "")).slice(0, 60),
+               want:pts, status:"pending", life:k, lifeDate:day, lifeHM:hm,
+               lifeAt:(Number(day.slice(5, 7)) + "/" + Number(day.slice(8, 10)) + " " + hm)};
+  S.pointRequests = [rec].concat(S.pointRequests || []);
+  if(S.pointRequests.length > 200) S.pointRequests.length = 200;
+  save();
+  renderMissions();
+  if(VIEW === "request") renderRequestPane();
+  chime(true); burst(10, [t.emoji, "⏳", "✨"]);
+  toast(t.once
+    ? (pts ? ("🌙 자러가요 " + hm + " — 엄마 확인하면 +" + pts + "P!") : ("🌙 자러가요 " + hm + " — 22시가 지나 포인트는 없지만 기록은 남겨 둘게"))
+    : (t.emoji + " " + t.name + " — 엄마 확인하면 +" + pts + "P!" + (st.okN ? " (오늘 " + (st.n + 1) + "번째)" : "")));
+  syncPush();
+}
 function renderMissions(){
   const today = todayStr();
   const list = $("#missionList");
-  const mis = missionList();                      /* 오늘 숙제장 — 최대 10개 (v3.4.2) */
+  const mis = missionList();                      /* 오늘 숙제장 — #172 개수 제한 없이 전부 */
+  const dEl = $("#missionDate");
+  if(dEl) dEl.textContent = "📅 " + todayLabelKR();
+  renderLifeTiles();
   if(!mis.length){
     list.innerHTML = '<div class="empty">오늘의 미션이 아직 없어요.<br>엄마가 다이어리에서 숙제장처럼 넣어 주면 여기에 떠요!</div>';
   }else{
@@ -4054,8 +4215,7 @@ function renderMissions(){
   const progToday = Math.min(mis.length, clearedToday + waitToday);   /* ⏳ 확인 중도 진행으로 (v3.4.3) */
   $("#missionCount").textContent = mis.length
     ? ("오늘 " + progToday + " / " + mis.length + " 끝냈어"
-       + (waitToday ? (progToday >= mis.length ? " · ⏳ 모두 확인 중!" : " · ⏳ 확인 중 " + waitToday) : "")
-       + (S.missions.length > MISSION_MAX ? " · " + MISSION_MAX + "개까지" : ""))
+       + (waitToday ? (progToday >= mis.length ? " · ⏳ 모두 확인 중!" : " · ⏳ 확인 중 " + waitToday) : ""))
     : "미션 없음";
 }
 
@@ -7440,6 +7600,7 @@ async function handleAct(act, el){
     case "nhNextWrong": nhNextWrong(); break;
     /* 칭찬포인트 */
     /* 미션 */
+    case "lifeTap": lifeTap(el.dataset.k || ""); break;   /* #175 🌿 생활 루틴 타일 */
     case "openMission": {
       const m = S.missions.find(x=>x.id===id); if(!m) return;
       m.openAt = todayStr(); save(); renderMissions(); break;
@@ -8016,7 +8177,7 @@ try{
 showView(bootView, false);
 swPaint();
 syncBoot();
-window.__questVersion = "3.6.19";
+window.__questVersion = "3.6.20";
 /* 🧪 테스트 모드 — 상단 바를 띄우고, 첫 진입이면 서버 사본으로 한 번 채웁니다(읽기 1회·쓰기 0회) */
 if(TEST_MODE){
   document.body.classList.add("tm");

@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- 래현 퀘스트 v3.6.17 (2026-12-11) — 👛 래현이 지갑(10,000P 반복 목표) · 🎁 1,000P(+100P)/10,000P(+500P) 편지함 선물 · 🌟 칭찬 팝업 -->
+<!-- 래현 퀘스트 v3.6.19 (2026-12-11) — 📱 태블릿 글씨·버튼·여백 한 단계 더 (polish of v3.6.18 넓은 화면) -->
 <html lang="ko">
 <head>
 <meta charset="utf-8">
@@ -485,7 +485,9 @@ main{padding:10px 12px 0}
   transform:translate(-50%,-50%) scale(.55);opacity:0;pointer-events:none;
   transition:transform .34s cubic-bezier(.2,1.5,.4,1), opacity .22s ease}
 #praise.on{transform:translate(-50%,-50%) scale(1);opacity:1}
-.praise-box{pointer-events:auto;background:linear-gradient(160deg,#fffdf2 0%,#ffe9f4 100%);
+/* v3.6.19 — 사라진 뒤에는 터치를 받지 않습니다(보이지 않는 팝업이 화면 가운데 탭·슬라이딩을 막던 문제) */
+#praise.on .praise-box{pointer-events:auto}
+.praise-box{background:linear-gradient(160deg,#fffdf2 0%,#ffe9f4 100%);
   border:3px solid #fff;border-radius:26px;padding:16px 20px 17px;text-align:center;
   box-shadow:0 18px 44px rgba(120,40,120,.34),0 0 0 2px #ffd7e8 inset;word-break:keep-all}
 .praise-box .em{font-size:38px;line-height:1;animation:praisewink 1.1s ease-in-out infinite}
@@ -532,6 +534,16 @@ main{padding:10px 12px 0}
 .syncline.on{color:#0b7d5c}
 /* 🎁 v3.6.17 편지함 위 '축하 선물' 칸 */
 .rqgifts{margin-bottom:8px}
+/* 🎁 v3.6.19 — 다 받은 선물 카드는 ✕ 로 정리(숨기기). 포인트는 그대로 (류류님 "받은 포인트가 삭제가 안돼") */
+.rqgdel{width:38px;height:38px;border-radius:12px;background:#f4f1ff;border:1.5px solid #e6dcfb;color:#8a85a8;
+  font-size:15px;font-weight:900;display:grid;place-items:center;flex:0 0 auto;line-height:1;margin-left:2px}
+.rqgdel:active{transform:scale(.94);background:#efe9ff;color:#6a3df5}
+/* 🎁 v3.6.19 — 다 받은 선물 카드는 좌우로 밀어도 정리(✕ 버튼과 함께). 밀면 손가락을 따라가다 임계 75px 에서 날아갑니다 */
+.gsw{position:relative;transition:transform .22s cubic-bezier(.2,.9,.3,1),opacity .22s;will-change:transform;
+  touch-action:pan-y;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.gsw.drag{transition:none}
+.gsw.gone{opacity:0}
+.gsw .rqcard.gift.done{cursor:grab}
 .rqgifts[hidden]{display:none}
 .rqgift-head{display:flex;align-items:center;gap:6px;flex-wrap:wrap;background:linear-gradient(120deg,#fff4d6,#ffe6f2);
   border:1.5px solid #ffd58a;border-radius:15px;padding:9px 12px;margin-bottom:8px;
@@ -1319,16 +1331,363 @@ body.tm .ptsbadge{top:calc(env(safe-area-inset-top, 0px) + 6px + var(--tmh))}
   .ptsbadge{right:14px;font-size:14.5px;padding:7px 14px 7px 11px}
   .ptsbadge b{font-size:16px}
 }
+/* ══ 📱 v3.6.19 태블릿·넓은 화면 — 글씨·버튼·여백을 한 단계 더 (류류님 "글씨가 좀 작아! 옆으로만 길어")
+   v3.6.18에서 폭만 넓어진 태블릿 화면의 글자·패딩·체크칸·아이콘·배지를 시원하게 키웁니다.
+   폰(360~430px)은 위 값 그대로 — 아래 규칙은 폭 600px 이상에서만 적용됩니다. */
+@media (min-width:600px){
+  /* ── 바깥 틀·헤더 ── */
+  #app{max-width:900px}
+  .hdr{padding-left:22px;padding-right:22px;padding-bottom:10px}
+  main{padding:18px 22px 0}
+  .hdrow{gap:12px}
+  .brandlogo{width:36px;height:36px;border-radius:10px}
+  .brandname{font-size:20px}
+  .brandsub{font-size:13.5px}
+  .backbtn{width:44px;height:44px;border-radius:14px;font-size:19px}
+  .mombtn{width:46px;height:44px;border-radius:14px;font-size:18px}
+  .mombtn .badge{min-width:22px;height:22px;font-size:11.5px}
+  .ptsbadge{right:16px;font-size:17px;padding:9px 17px 9px 13px}
+  .ptsbadge b{font-size:18px}
+
+  /* ── 👛 래현이 지갑 ── */
+  .gauge{padding:24px 28px 20px;border-radius:32px}
+  .gauge.compact{padding:22px 26px 18px;border-radius:30px}
+  .g-top{gap:14px}
+  .g-emoji{font-size:40px}
+  .gauge.compact .g-emoji{font-size:36px}
+  .g-label b{font-size:22px;max-width:none}
+  .g-label span{font-size:14px}
+  .g-num{font-size:38px;letter-spacing:-1.2px}
+  .gauge.compact .g-num{font-size:36px}
+  .g-num small{font-size:18px}
+  .bar{height:16px;margin:16px 0 12px}
+  .gauge.compact .bar{height:16px;margin:15px 0 11px}
+  .g-badge{font-size:14px;padding:6px 14px}
+  .g-step{font-size:16px;margin:0 0 10px}
+  .g-step b{font-size:20px}
+  .g-step .of{font-size:14.5px}
+  .g-step .rest{font-size:14.5px}
+  .g-note{font-size:16px;padding:12px 16px;border-radius:14px;margin:10px 0 8px}
+  .g-bot{font-size:15px;gap:14px}
+  .ghist{font-size:15px;padding:7px 14px}
+  .redeem{padding:16px;border-radius:18px;font-size:18px}
+  .redeem b{font-size:14px}
+
+  /* ── 📋 오늘의 미션 배너 ── */
+  .mbig{padding:28px 30px;gap:20px;border-radius:30px;margin-top:16px}
+  .mbig-ico{font-size:48px}
+  .mbig-ttl{font-size:28px}
+  .mbig-sub{font-size:15px}
+  .mbig-r{gap:10px}
+  .mbig-cnt{font-size:20px;padding:9px 17px}
+  .mbig-chip{font-size:17px;padding:7px 15px}
+
+  /* ── 홈 학습 카드 2×2 ── */
+  .homegrid{gap:16px;margin-top:16px}
+  .hcard{min-height:252px;padding:24px 22px 20px;border-radius:30px}
+  .hc-emoji{font-size:44px}
+  .hc-tag{font-size:14px;padding:5px 11px}
+  .hc-title{font-size:26px;margin-top:14px}
+  .hc-sub{font-size:15px;margin-top:8px}
+  .hc-bar{height:9px;margin-top:13px}
+  .hc-foot{font-size:15px;padding-top:14px;gap:10px}
+  .hc-foot .arr{font-size:20px}
+  .hc-new{font-size:14px;padding:7px 13px}
+  .hc-gift{font-size:13.5px;padding:5px 11px}
+  .hsub{gap:14px;margin-top:16px}
+  .sbtn{padding:19px 10px;font-size:15.5px;border-radius:20px}
+  .noticebox{padding:18px 20px;margin-top:16px;border-radius:20px;font-size:14.5px;gap:13px}
+  .noticebox b{font-size:16px}
+  .noticebox .nb-i{font-size:28px}
+
+  /* ── 📋 오늘의 미션 목록 ── */
+  .pane-head{margin:4px 2px 14px;gap:12px}
+  .pane-head h2{font-size:24px}
+  .pane-sub{font-size:15px}
+  .cards{gap:14px}
+  .mcard{padding:20px 24px;border-radius:28px}
+  .mcard.sealed{gap:20px}
+  .seal{width:58px;height:58px;border-radius:19px;font-size:29px}
+  .sealtxt b{font-size:22px}
+  .sealtxt span{font-size:15px}
+  .sealpts{font-size:16px;padding:7px 14px}
+  .mgo,.mck{width:60px;height:60px;border-radius:20px;font-size:30px;border-width:3px}
+  .mtop{gap:12px;margin-bottom:12px}
+  .mtitle{font-size:22px}
+  .mchip{font-size:14.5px;padding:5px 12px}
+  .mnum{font-size:14px}
+  .mdone,.msmall{font-size:15px}
+  .mbtns{gap:12px;margin-top:16px}
+  .mbtns .btn{padding:17px;font-size:18px}
+  .mbtns .btn.ghost{flex:0 0 120px;font-size:16px}
+  .mbtns .btn.mcancel{font-size:16.5px;padding:15px}
+  .empty{font-size:16.5px;padding:40px 20px}
+  .review-banner,.speak-banner{padding:18px 20px;gap:14px;border-radius:22px;margin-bottom:14px}
+  .review-banner .rb-i{font-size:30px}
+  .review-banner b{font-size:17px}
+  .review-banner span{font-size:14px}
+  .bigmode{padding:20px;border-radius:24px;gap:15px;margin-bottom:14px}
+  .bigmode .bm-i{font-size:34px}
+  .bigmode .bm-t b{font-size:19px}
+  .bigmode .bm-t span{font-size:14px}
+  .roundcard{padding:18px 20px;border-radius:22px;margin-bottom:14px}
+  .roundcard .rc-top b{font-size:17px}
+  .roundcard .rc-line{font-size:15px}
+
+  /* ── 📘📗 단어 카드 ── */
+  .wcard{padding:20px 24px;border-radius:28px}
+  .pos{font-size:13px;padding:5px 10px}
+  .wdef{font-size:19px}
+  .wdef.dim{font-size:15px}
+  .wordbox{padding:16px;min-height:74px;border-radius:18px}
+  .wordbox .word{font-size:34px}
+  .wordbox .hidden{font-size:26px}
+  .waudio button{padding:13px 6px;font-size:15px}
+  .wex{font-size:16px}
+  .wbtns{gap:10px}
+  .wbtns .btn{font-size:17px;padding:15px 16px}
+  .wbtns .btn.ghost{font-size:15px}
+
+  /* ── 🀄 한자 카드 ── */
+  .hanjacard{padding:26px 26px 22px;border-radius:32px;margin-bottom:14px}
+  .hj-char{font-size:124px}
+  .hj-ask{font-size:16px;margin-bottom:14px}
+  .hj-num{font-size:13.5px}
+  .hjopts{gap:12px}
+  .hjopt2 .qopt2,.hjopts .qopt2{font-size:22px;padding:19px 10px}
+  .hstats{gap:12px;margin-bottom:14px}
+  .hstat{padding:15px;border-radius:20px}
+  .hstat b{font-size:24px}
+  .hstat span{font-size:13px}
+  .startcard{padding:30px;border-radius:32px}
+  .startcard .big{font-size:58px}
+  .startcard h3{font-size:22px}
+  .startcard p{font-size:15px}
+  .startcard .btn{font-size:20px;padding:19px}
+  .rowseg{gap:10px}
+  .seg{font-size:15px;padding:11px 17px;border-radius:15px}
+  .linkrow button{font-size:15px;padding:13px 18px}
+  .hanja-list{grid-template-columns:repeat(8,1fr);gap:10px}
+  .hj{padding:11px 5px;border-radius:16px}
+  .hj b{font-size:30px}
+  .hj span{font-size:12px}
+  .chips{padding:2px 2px 14px}
+  .chip{font-size:15px;padding:11px 16px}
+
+  /* ── 💌 편지함 · 포인트 신청 ── */
+  .rqbox{padding:20px 24px;border-radius:28px;margin-bottom:12px}
+  .rqlbl{font-size:16px;margin-bottom:12px}
+  .rqmemo{font-size:18px;padding:16px;line-height:1.5;min-height:132px;border-radius:18px}
+  .rqmemorow{gap:12px;margin-top:12px}
+  .rqmic{font-size:19px;min-height:56px;border-radius:17px}
+  .rqmic .ic{font-size:20px}
+  .rqmcnt{font-size:14px;min-width:70px}
+  .rqmstat{font-size:14px}
+  .rqchips{gap:10px;margin:12px 0}
+  .rqchip{font-size:15px;padding:10px 16px}
+  .rqchips input{width:96px;font-size:15px;padding:9px 13px}
+  .rqwantsum{font-size:15px;min-height:22px}
+  .rqwantsum b{font-size:20px}
+  .rqsendrow{gap:12px}
+  .rqreset{padding:17px 20px;font-size:17px;border-radius:18px}
+  .rqhint{font-size:14px}
+  .syncline{font-size:14px}
+  .rqgdel{width:44px;height:44px;border-radius:14px;font-size:17px}
+  .rqgift-head{font-size:15px;padding:13px 16px;border-radius:19px}
+  .rqgift-head b{font-size:17px}
+  .rqgift-head span{font-size:14px}
+  .rqnewbar{font-size:15px;padding:13px 16px;border-radius:18px}
+  .rqtabs{gap:10px;margin:16px 2px 12px}
+  .rqtab{font-size:15px;padding:11px 16px}
+  .rqhead{font-size:16px;margin:18px 2px 10px}
+  .rqcard{padding:16px 18px;border-radius:20px;margin-bottom:12px}
+  .rqkind{font-size:14px;padding:5px 12px}
+  .rqpts{font-size:30px}
+  .rqwhy{font-size:16.5px}
+  .rqmemo2{font-size:17px}
+  .rqmeta{font-size:13px}
+  .rqst{font-size:14px;padding:6px 13px}
+  .rqok{font-size:15px;padding:10px 17px}
+  .rqsay{font-size:19px;padding:14px 16px}
+  .giftbtn{font-size:17px;padding:14px 20px}
+  .rqhist{padding:2px 18px;border-radius:20px}
+  .histrow{font-size:15px;padding:13px 2px}
+  .histrow.isnew{margin:0 -18px;padding-left:18px;padding-right:18px}
+  .rqhist .swrow .histrow.isnew{padding-left:9px;padding-right:9px}
+  .swdel{width:120px;font-size:16px}
+  .praise-top{font-size:16px;padding:16px;border-radius:20px}
+  .praise-top b{font-size:26px}
+  .why{font-size:15px;padding:11px 15px}
+  .pgrid{gap:12px}
+  .pbtn{padding:24px 10px;font-size:26px;border-radius:22px}
+  .pbtn small{font-size:12.5px}
+  .ptab{font-size:16px;padding:15px 10px}
+  .momsec{padding:20px;border-radius:24px;margin-bottom:14px}
+  .momsec h3{font-size:18px}
+  .momtop{padding:20px;border-radius:26px;margin-bottom:14px}
+  .momtop b{font-size:20px}
+  .momtop span{font-size:14px}
+  .momtop .btn{font-size:15px;padding:13px 17px}
+  .apcard{padding:16px;border-radius:20px;margin-bottom:12px}
+  .aprow b{font-size:20px}
+  .apdef{font-size:15px}
+  .apheard{font-size:15px}
+  .pinrow input{font-size:19px;padding:15px}
+  .grid2{gap:12px}
+  .row2{gap:12px}
+  .histrow b{min-width:72px}
+  .hintline{font-size:13.5px}
+  .unitrow{font-size:15px;padding:11px 2px 11px 14px}
+
+  /* ── 학습 화면(오버레이) — 카드가 넓고 글씨도 크게 ── */
+  .overlay{padding-left:28px;padding-right:28px}
+  .overlay.study{padding-left:28px;padding-right:28px}
+  .quz{max-width:820px;gap:17px}
+  .quz-card{padding:28px 28px 26px;border-radius:32px}
+  .quz-main{min-height:150px;gap:10px}
+  .quz-hint{font-size:15px;margin-bottom:12px}
+  .qopt{padding:22px 16px;font-size:22px;border-radius:20px}
+  .qdef{font-size:24px}
+  .qex{font-size:15px}
+  .hchar{font-size:130px}
+  .quz-opts{gap:12px;margin-top:18px}
+  .fb{font-size:17px;padding:16px}
+  .fb .ans{font-size:20px}
+  .fb-next{padding:18px;font-size:19px;border-radius:19px}
+  .quz-sum .em{font-size:70px}
+  .quz-sum h3{font-size:28px}
+  .quz-sum p{font-size:17px}
+  .st-wrap{max-width:860px;gap:13px}
+  .st-head{gap:14px}
+  .stcard{max-width:780px;padding:34px 32px 30px;border-radius:34px}
+  .sthint{font-size:15px;margin-bottom:16px}
+  .stword{font-size:54px}
+  .stpos{font-size:13.5px;padding:5px 12px}
+  .stlisten{padding:16px;font-size:17px;border-radius:18px}
+  .stmic{margin-top:13px;padding:21px;font-size:21px}
+  .stdef{font-size:18px;margin:8px 0 14px}
+  .stex{font-size:15px}
+  .stanswer{font-size:40px}
+  .stpassnote{font-size:17px;padding:14px 16px}
+  .stfb{font-size:17px;padding:14px 16px}
+  .aplbtn{font-size:18px;padding:17px 14px}
+  .stdone .em{font-size:70px}
+  .stdone h3{font-size:27px}
+  .stdone p{font-size:17px}
+  .spkmodes{gap:12px;margin-top:16px}
+  .spk3{padding:16px 8px 14px;border-radius:20px;font-size:15px;gap:8px}
+  .spk3 .em{font-size:30px}
+  .spk3 .pt{font-size:13px;padding:4px 10px}
+  .spkclue{padding:13px 16px;border-radius:19px}
+  .spkclue .tx{font-size:18px}
+  .spkclue.first .tx{font-size:20px}
+  .swpill{font-size:16px;padding:6px 8px 6px 16px}
+  .swpill .swtimer{font-size:19px}
+  .swbtn{width:33px;height:33px;font-size:17px}
+  .st-tools.big2{gap:14px;padding:10px 2px 8px}
+  .st-tools.big2 .sttool{font-size:19px;padding:19px 10px;border-radius:20px}
+  .st-tools.big2 .sttool.streset{font-size:16px;padding:14px 10px}
+  .st-pills{gap:10px;padding:6px 1px 8px}
+  .stpill{font-size:14px;min-height:36px;padding:8px 15px}
+  .st-pills .hjtab{font-size:17px;min-height:58px;padding:16px 10px}
+  .rppts{font-size:14px;padding:5px 12px}
+  .rpquiz-hint{font-size:15.5px;margin:3px 0 21px}
+  .rpdef{font-size:40px}
+  .rpdef.mid{font-size:34px}
+  .rpdef.long{font-size:28px}
+  .rpdef.rpans{font-size:44px}
+  .rpanssub{font-size:17px}
+  .spkmini{width:44px;height:44px;font-size:20px}
+  .rpbtns{gap:12px;margin-top:24px}
+  .rpbtn{font-size:15px;padding:14px 10px}
+  .rpwrite{font-size:34px;padding:24px 14px;margin-top:26px;border-radius:20px}
+  .rpwrite::placeholder{font-size:28px}
+  .rpgo2{font-size:22px;padding:22px;border-radius:20px}
+  .rpvbtn{font-size:17px;padding:15px 12px}
+  .rpreveal{font-size:16px;padding:13px 14px}
+  .tydef{font-size:26px}
+  .tyinput{font-size:28px;padding:20px 16px}
+  .tyans{font-size:36px}
+  .tyaudio button{font-size:15px;padding:15px 10px}
+  .hjchar2{font-size:140px}
+  .hjask2{font-size:16px}
+  .hjopt2{gap:12px}
+  .hjw-in{font-size:28px;padding:20px 14px}
+  .hjw-go{font-size:22px;padding:21px}
+  .hjw-ans{font-size:28px}
+  .hgate{max-width:780px;gap:18px}
+  .hbig{padding:28px 26px;border-radius:32px;gap:18px}
+  .hbig-em{font-size:72px}
+  .hbig-tx b{font-size:34px}
+  .hbig-tx span{font-size:17px}
+  .hbig-tx em{font-size:21px;padding:5px 13px}
+  .hbig-arr{font-size:29px}
+  .nhhome{max-width:780px;gap:14px}
+  .nhbook{padding:20px 20px 22px;border-radius:26px}
+  .nhbook-top b{font-size:19px}
+  .nhbook-top span{font-size:13.5px}
+  .nhdok{grid-template-columns:repeat(8,1fr);gap:9px}
+  .ncard{font-size:30px;border-radius:16px}
+  .nhwrong{font-size:19px;padding:18px 14px;border-radius:24px}
+  .nhsets{gap:11px}
+  .nset{padding:13px 6px;border-radius:18px}
+  .nset b{font-size:19px}
+  .nset span{font-size:13px}
+  .nset i{font-size:14px}
+  .nhsetline{font-size:15px}
+  .nhchar{font-size:136px}
+  .nhhun{font-size:38px}
+  .nhwords{gap:10px;margin-top:14px}
+  .nhword{font-size:18px;padding:9px 14px}
+  .nhtip{font-size:16.5px;padding:14px 15px}
+  .nhtip.inline{font-size:16.5px}
+  .nhsay{font-size:18px;padding:16px}
+  .nhnav{gap:12px;margin-top:15px}
+  .nhnav-b{font-size:18px;padding:19px 12px}
+  .nhmic{font-size:20px;padding:20px 14px}
+  .nhheard{font-size:16.5px;padding:13px 14px}
+  .nhrow2{gap:11px;margin-top:13px}
+  .nhmini{font-size:16.5px;padding:16px 11px}
+  .nhw-lb{font-size:14px}
+  .nhw-in{font-size:20px;padding:16px 13px}
+  .nhw-go{font-size:18px;padding:0 22px}
+
+  /* ── 시트·팝업 ── */
+  .sheet{width:100%;max-width:700px;margin:0 auto;max-height:86dvh}
+  .sheet-head{padding:18px 22px 14px}
+  .sheet-head h3{font-size:20px}
+  .sheet-head .x{width:40px;height:40px;border-radius:14px;font-size:18px}
+  .sheet-body{padding:18px 22px calc(24px + env(safe-area-inset-bottom))}
+  .sheet-body h4{font-size:16px}
+  .field label{font-size:14px}
+  .field input,.field textarea,.field select{padding:15px 16px}
+  .field textarea{min-height:200px;font-size:17px}
+  .wlist .wlrow{padding:12px}
+  .wlrow .w{font-size:17px}
+  .wlrow .d{font-size:14px}
+  .toast{font-size:16px;padding:15px 24px;max-width:min(88vw,600px)}
+  #praise{max-width:min(88vw,460px)}
+  .praise-box{padding:22px 28px 23px;border-radius:32px}
+  .praise-box .em{font-size:52px}
+  .praise-box b{font-size:23px}
+  .praise-box small{font-size:15px}
+  .nhcele-box{max-width:min(86vw,460px);padding:28px 26px 26px}
+  .nhcele-box .em{font-size:54px}
+  .nhcele-box b{font-size:28px}
+  .nhcele-box span{font-size:16px}
+}
 @media (min-width:1000px){
   #app{max-width:960px}
-  .hdr{padding-left:26px;padding-right:26px}
-  main{padding:18px 26px 0}
-  .hc-title{font-size:24px}
-  .mbig-ttl{font-size:28px}
-  .wordbox .word{font-size:32px}
-  .rpdef{font-size:38px}
-  .stword{font-size:50px}
-  .nhchar{font-size:132px}
+  .hdr{padding-left:28px;padding-right:28px}
+  main{padding:20px 28px 0}
+  .brandname{font-size:21px}
+  .hc-title{font-size:28px}
+  .mbig-ttl{font-size:30px}
+  .hj-char{font-size:132px}
+  .wordbox .word{font-size:36px}
+  .rpdef{font-size:42px}
+  .stword{font-size:58px}
+  .nhchar{font-size:144px}
 }
 </style>
 </head>
@@ -2153,7 +2512,8 @@ function walletMirror(){
     if(!S || !Array.isArray(S.walletGifts)) return;
     if(!S.hanjaRound || typeof S.hanjaRound !== "object") S.hanjaRound = {round:1, done:{}};
     S.hanjaRound.wg = S.walletGifts.map(function(g){
-      return {id:g.id, m:g.m, amount:g.amount, at:g.at || null, claimedAt:g.claimedAt || null};
+      return {id:g.id, m:g.m, amount:g.amount, at:g.at || null, claimedAt:g.claimedAt || null,
+              dismissedAt:g.dismissedAt || null};
     });
   }catch(e){}
 }
@@ -2997,13 +3357,35 @@ function showView(view, push){
 function go(view){ showView(view, true); }
 /* 팝업 닫기 — 기록에 팝업 상태가 쌓여 있으면 함께 정리한다(뒤로가기와 같은 길) */
 function modalBackOr(fn){
-  if(history.state && history.state.modal){ try{ history.back(); return; }catch(e){} }
+  /* v3.6.19 — 예전에는 history.back() 만 하고 popstate 에서 닫아, 팝업을 열고 닫을 때마다
+     기록이 한 칸씩 쌓였습니다. 이제는 **바로 닫고**(close 함수가 기록 한 칸을 정리) 즉시 반응합니다. */
   fn();
 }
-/* 학습 화면 ✕ — 들어올 때 쌓은 기록으로 되돌아간다 */
+/* 학습 화면 ✕ — **한 번에** 빠져나갑니다 (v3.6.19)
+   · 새 한자 카드·20문제 퀴즈 → 새 한자 홈, 그다음 ✕ 한 번이면 메인 홈
+   · 한자 고르기/쓰기 → 입장 화면, 그다음 ✕ 한 번이면 메인 홈
+   · 그 밖(Pathways·RP·편지함 등) → 바로 홈 */
 function studyBack(){
   const open = $("#study") && !$("#study").hidden;
-  if(open && history.state && history.state.view === VIEW){ try{ history.back(); return; }catch(e){} }
+  if(!open){ backHome(); return; }
+  if(VIEW === "hanja" && HJ.tab === "new" && (HJ.mode === "newcard" || HJ.mode === "newquiz")){
+    HJ.mode = "gate"; HJ.tab = "new"; HJ.peek = false;
+    HJ.c = null; HJ.picked = null; HJ.inp = "";
+    ST.q++;
+    renderStudy();
+    return;
+  }
+  if(VIEW === "hanja" && (HJ.mode === "pick" || HJ.mode === "write")
+     && history.state && history.state.hj){ try{ history.back(); return; }catch(e){} }
+  if(history.state && history.state.view === VIEW){ try{ history.back(); return; }catch(e){} }
+  showView("home", false);
+}
+/* 엄마 화면 밖으로 — 뒤로가기 기록을 되돌리고, 기록이 없으면 홈으로 */
+function backHome(){
+  closeTopOverlay();
+  if(history.state && history.state.view && history.state.view !== "home"){
+    try{ history.back(); return; }catch(e){}
+  }
   showView("home", false);
 }
 /* 열려 있는 팝업이 있으면 뒤로가기로 닫는다 */
@@ -3014,21 +3396,20 @@ function closeTopOverlay(){
   return false;
 }
 window.addEventListener("popstate", function(e){
-  if(closeTopOverlay()){
-    var keep = {view:VIEW};                                  /* 팝업만 닫고 화면은 그대로 */
-    if(VIEW === "hanja" && HJ.mode !== "gate") keep.hj = HJ.mode;
-    try{ history.pushState(keep, ""); }catch(err){}
-    return;
-  }
+  /* v3.6.19 — 뒤로가기 한 번 = 한 칸. 팝업이 떠 있으면 팝업만 닫고(화면 그대로),
+     같은 화면으로 돌아왔으면 다시 그리지 않습니다. 예전처럼 기록을 다시 push 하지 않습니다. */
+  if(closeTopOverlay()) return;
   var v = (e.state && e.state.view) || "home";
   if(v === "hanja"){
     /* 입장 화면 → 고르기/쓰기 사이의 뒤로가기 (v3.2) */
     var m = (e.state && e.state.hj) || "gate";
+    if(VIEW === "hanja" && HJ.mode === m && HJ.c === null && HJ.picked === null) return;
     showView("hanja", false);
     HJ.mode = m; HJ.c = null; HJ.picked = null; HJ.inp = "";
     renderStudy();
     return;
   }
+  if(v === VIEW) return;                                 /* 같은 화면 — 그대로 */
   showView(v, false);
 });
 /* ✍️ 훈음 쓰기 — 엔터로 확인 */
@@ -3152,11 +3533,13 @@ function walletMergeServer(src){
     var cur = byId[String(s.id)];
     if(!cur){
       var g = {id:String(s.id), m:m, amount:Number(s.amount) || walletGiftAmount(m),
-               at:s.at || new Date().toISOString(), claimedAt:s.claimedAt || null};
+               at:s.at || new Date().toISOString(), claimedAt:s.claimedAt || null,
+               dismissedAt:s.dismissedAt || null};
       list.push(g); byId[g.id] = g; added++;
       return;
     }
     if(!cur.claimedAt && s.claimedAt){ cur.claimedAt = s.claimedAt; added++; }   /* 받은 기록은 합집합 */
+    if(!cur.dismissedAt && s.dismissedAt){ cur.dismissedAt = s.dismissedAt; added++; }   /* v3.6.19 정리(숨김)도 합집합 */
   });
   if(added) list.sort(function(a, b){ return (Number(a.m)||0) - (Number(b.m)||0); });
   return added;
@@ -3185,7 +3568,11 @@ function walletGiftCard(g){
   var ms = Date.parse(g.at || "");
   return '<div class="rqcard gift' + (big ? " big" : "") + (done ? " done" : "") + '" data-gift="' + esc(g.id) + '">'
     + '<div class="rqrow"><span class="rqkind">' + (big ? "🎉 1만P 축하 선물" : "🎁 축하 선물") + '</span>'
-    + '<span class="rqrowR">' + (done ? '<span class="rqst ok">수령 완료 ✓</span>' : '<span class="rqnewb">NEW</span>') + '</span></div>'
+    + '<span class="rqrowR">' + (done
+        ? '<span class="rqst ok">수령 완료 ✓</span>'
+          + '<button class="rqgdel" data-act="walletDismiss" data-id="' + esc(g.id) + '"'
+          + ' aria-label="이 선물 카드 지우기" title="지우기">✕</button>'
+        : '<span class="rqnewb">NEW</span>') + '</span></div>'
     + '<div class="rqmomp"><span class="rqpts">+' + fmtP(g.amount) + 'P</span>'
     + '<span class="rqwhy">' + esc(fmtP(g.m)) + 'P 모았어! 축하해 🎉</span></div>'
     + '<div class="rqfoot"><span class="rqmeta">' + (isNaN(ms) ? "" : whenStr(ms)) + '</span>'
@@ -3198,14 +3585,34 @@ function renderGiftBox(){
   var box = $("#rqGifts"); if(!box) return;
   var all = walletGifts().slice().sort(function(a, b){ return (Number(a.m)||0) - (Number(b.m)||0); });
   var un = all.filter(function(g){ return !g.claimedAt; });
-  var got = all.filter(function(g){ return !!g.claimedAt; }).slice(-2).reverse();
+  /* v3.6.19 — ✕ 로 정리한(dismissedAt) 카드는 화면에서만 숨깁니다. 선물 객체는 남겨 두어 다시 생기지 않습니다 */
+  var got = all.filter(function(g){ return !!g.claimedAt && !g.dismissedAt; }).slice(-2).reverse();
   var list = un.concat(got);
   if(!list.length){ box.hidden = true; box.innerHTML = ""; return; }
   box.hidden = false;
   box.innerHTML = '<div class="rqgift-head">🎁 래현이에게 온 축하 선물 <b>' + un.length + '개</b>'
-    + '<span>' + (un.length ? "받고 싶을 때 ‘지갑에 넣기’를 눌러 봐!" : "다 받았어! 다음 선물을 모아 보자 💪") + '</span></div>'
-    + list.map(walletGiftCard).join("");
+    + '<span>' + (un.length ? "받고 싶을 때 ‘지갑에 넣기’를 눌러 봐!"
+               : (got.length ? "다 받았어! 다 받은 카드는 ✕ 로 정리할 수 있어 💪"
+                             : "다 받았어! 다음 선물을 모아 보자 💪")) + '</span></div>'
+    + list.map(function(g){
+        return '<div class="gsw" data-gift-id="' + esc(g.id) + '"' + (g.claimedAt ? ' data-done="1"' : '') + '>'
+          + walletGiftCard(g) + '</div>';
+      }).join("");
 }
+/* 🎁 v3.6.19 — 다 받은 선물 카드 정리(✕ 버튼·좌우 슬라이딩 공통).
+   선물 객체는 지우지 않고 dismissedAt 만 남겨 화면에서만 감춥니다(다시 생성되지 않게). 포인트는 그대로. */
+function giftDismiss(id){
+  var g = walletGifts().filter(function(x){ return x && String(x.id) === String(id); })[0];
+  if(!g || !g.claimedAt || g.dismissedAt) return false;
+  g.dismissedAt = new Date().toISOString();
+  walletMirror();
+  save();
+  renderGiftBox();
+  renderHome();
+  toast("🎁 선물 카드 정리 완료 — 받은 포인트는 지갑에 그대로 있어!");
+  return true;
+}
+
 /* 🌟 칭찬 말 팝업 (v3.6.17 · 류류님 "뭐 하고 나면 잘했다고 칭찬하는 말도 팝업으로 띄워 줘")
    · 토스트보다 크고 반짝이지만 화면 조작을 막지 않습니다(2.4초 뒤 저절로 닫힘 · 팝업을 톡 누르면 바로 닫힘) */
 var PRAISE_WORDS = [
@@ -5871,6 +6278,7 @@ function closeQuiz(){
   document.body.style.overflow = ($("#speak").hidden && $("#typer").hidden && $("#sheet").hidden) ? "" : "hidden";
   Q = null;
   renderHanja();
+  modalConsume();                     /* v3.6.19 */
 }
 
 /* ══════════════ 🎤 단어 보고 영영 뜻 말하기 (Pathways) ══════════════ */
@@ -6811,6 +7219,7 @@ function closeTyping(){
   TY.items = [];
   if(VIEW === "rp") renderWordPane("reading_planet");
   renderHome();
+  modalConsume();                     /* v3.6.19 */
 }
 
 /* ── IndexedDB: 항의함 ─────────────── */
@@ -6879,7 +7288,18 @@ async function saveAppeal(){
 
 /* ── 엄마 모드 ─────────────────────── */
 /* ── 시트 ───────────────────────────── */
-function pushModal(){ try{ history.pushState({view:VIEW, modal:1}, ""); }catch(e){} }
+/* 🧭 v3.6.19 — 팝업(말하기·퀴즈·시트)은 **기록을 쌓지 않고 지금 화면 기록에 표시만** 합니다.
+   (예전에는 팝업을 열 때마다 기록이 한 칸씩 쌓여, 퀘스트를 하고 나면 뒤로가기·✕ 를 10번 눌러야
+    홈으로 나갈 수 있었습니다.) 닫으면 표시만 지우므로 기록 깊이는 화면 전환 횟수와 똑같습니다. */
+function pushModal(){
+  try{ history.replaceState({view:VIEW, modal:1}, "", "#" + VIEW); }catch(e){}
+}
+/* 팝업을 닫으면 '팝업 열림' 표시만 지웁니다 (기록 깊이는 그대로) */
+function modalConsume(){
+  if(history.state && history.state.modal){
+    try{ history.replaceState({view:VIEW}, "", "#" + VIEW); }catch(e){}
+  }
+}
 function openSheet(title, html){
   $("#sheetTitle").textContent = title;
   $("#sheetBody").innerHTML = html;
@@ -6890,6 +7310,7 @@ function openSheet(title, html){
 function closeSheet(){
   $("#sheet").hidden = true;
   document.body.style.overflow = ($("#quiz").hidden && $("#speak").hidden && $("#typer").hidden) ? "" : "hidden";
+  modalConsume();                     /* v3.6.19 — 열 때 쌓은 기록 한 칸 정리 */
 }
 function historySheetHTML(){
   const earned = S.history.filter(h=>h.delta>0).reduce((a,h)=>a+h.delta,0);
@@ -7326,6 +7747,12 @@ async function handleAct(act, el){
       renderRequestPane(); renderHome();
       break;
     }
+    case "walletDismiss": {
+      /* 🎁 v3.6.19 — 다 받은 선물 카드를 편지함에서 정리(숨기기). 객체는 남겨 두고 화면에서만 감춥니다.
+         (객체를 지우면 checkWalletMilestones 가 같은 마일스톤을 다시 만들어 냅니다) 포인트는 그대로입니다. */
+      giftDismiss(id);
+      break;
+    }
     case "redeem": {
       const t = WALLET_STEP;
       if(S.points < t) return;
@@ -7354,6 +7781,7 @@ function closeSpeak(){
   swStop();                                   /* ⏱️ 팝업을 닫으면 재던 시간은 멈춤(누적은 이어짐) */
   if(VIEW === "path") renderWordPane("pathways");
   document.body.style.overflow = ($("#quiz").hidden && $("#typer").hidden && $("#sheet").hidden) ? "" : "hidden";
+  modalConsume();                     /* v3.6.19 */
 }
 
 /* ── 왼쪽으로 밀어 지우기: 포인터/터치 공통, 가로 이동이 세로보다 클 때만 민다 ── */
@@ -7425,6 +7853,67 @@ if(window.PointerEvent){
   document.addEventListener("mousemove", swMove, true);
   document.addEventListener("mouseup", swUp, true);
 }
+/* 🎁 v3.6.19 — 다 받은 선물 카드 좌우 슬라이딩 정리 (류류님 "슬라이딩으로 없애주랑")
+   · 손가락/마우스를 따라 translateX 로 움직이고 투명해지다가, 75px 를 넘겨 놓으면 날아가며 정리
+   · 임계 미만이면 제자리로 부드럽게 복귀 · 카드 안 버튼(✕·지갑에 넣기)을 누를 때는 밀지 않음 */
+var GSW = {el:null, x0:0, y0:0, dx:0, lock:false, moved:false, suppress:0};
+var GSW_FAR = 75;
+function gswOf(t){ return (t && t.closest) ? t.closest(".gsw") : null; }
+function gswDown(e){
+  if(e.button != null && e.button !== 0) return;
+  var w = gswOf(e.target); if(!w) return;
+  if(w.dataset.done !== "1") return;                      /* 미수령 선물은 밀어도 그대로 */
+  if(e.target.closest && e.target.closest("button, a, input, textarea")) return;
+  GSW.el = w; GSW.x0 = e.clientX; GSW.y0 = e.clientY; GSW.dx = 0; GSW.lock = false; GSW.moved = false;
+  w.classList.add("drag");
+}
+function gswMove(e){
+  var w = GSW.el; if(!w) return;
+  var dx = e.clientX - GSW.x0, dy = e.clientY - GSW.y0;
+  if(!GSW.lock){
+    if(Math.abs(dx) < 10 || Math.abs(dx) <= Math.abs(dy)) return;
+    GSW.lock = true;
+  }
+  GSW.moved = true; GSW.dx = dx;
+  w.style.transform = "translateX(" + dx + "px)";
+  w.style.opacity = String(Math.max(0.12, 1 - Math.abs(dx) / 170));
+  if(e.cancelable) e.preventDefault();
+}
+function gswUp(){
+  var w = GSW.el; if(!w) return;
+  GSW.el = null;
+  var dx = GSW.dx, moved = GSW.moved;
+  w.classList.remove("drag");
+  if(!moved){ w.style.transform = ""; w.style.opacity = ""; return; }
+  GSW.suppress = Date.now();
+  if(Math.abs(dx) >= GSW_FAR){
+    var dir = dx < 0 ? -1 : 1;
+    var dist = Math.max(340, Math.round(w.getBoundingClientRect().width * 0.92));
+    w.classList.add("gone");
+    w.style.transform = "translateX(" + (dir * dist) + "px)";
+    w.style.opacity = "0";
+    var id = w.dataset.giftId;
+    setTimeout(function(){ giftDismiss(id); }, 230);
+    return;
+  }
+  w.style.transform = "";
+  w.style.opacity = "";
+  w.style.transition = "";
+}
+if(window.PointerEvent){
+  document.addEventListener("pointerdown", gswDown, true);
+  document.addEventListener("pointermove", gswMove, {passive:false, capture:true});
+  document.addEventListener("pointerup", gswUp, true);
+  document.addEventListener("pointercancel", gswUp, true);
+} else {
+  document.addEventListener("touchstart", function(e){ if(e.touches.length === 1) gswDown(e.touches[0]); }, {passive:true, capture:true});
+  document.addEventListener("touchmove", function(e){ if(e.touches.length === 1) gswMove(e.touches[0]); }, {passive:false, capture:true});
+  document.addEventListener("touchend", gswUp, true);
+  document.addEventListener("mousedown", gswDown, true);
+  document.addEventListener("mousemove", gswMove, true);
+  document.addEventListener("mouseup", gswUp, true);
+}
+
 document.addEventListener("click", function(e){
   if(!SWP.suppress || Date.now() - SWP.suppress > 400) return;
   SWP.suppress = 0;
@@ -7456,7 +7945,8 @@ document.addEventListener("input", (e)=>{
 document.addEventListener("visibilitychange", ()=>{
   if(document.hidden && RQMIC.on) rqMicEnd("ok", true);
 });
-$("#backBtn").addEventListener("click", ()=>go("home"));
+/* v3.6.19 — 뒤로가기(←)는 기록을 되돌립니다. go("home") 은 기록을 또 쌓아 뒤로가기가 막혔습니다. */
+$("#backBtn").addEventListener("click", backHome);
 /* 💎 포인트 배지 — 누르면 전체 포인트 내역(단어·독서·한자·미션·엄마 포인트 전부)이 📜 시트로 열립니다 (v3.4.4) */
 (function(){
   const pg = $("#ptsBadge");
@@ -7526,7 +8016,7 @@ try{
 showView(bootView, false);
 swPaint();
 syncBoot();
-window.__questVersion = "3.6.18";
+window.__questVersion = "3.6.19";
 /* 🧪 테스트 모드 — 상단 바를 띄우고, 첫 진입이면 서버 사본으로 한 번 채웁니다(읽기 1회·쓰기 0회) */
 if(TEST_MODE){
   document.body.classList.add("tm");

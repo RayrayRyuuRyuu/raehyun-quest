@@ -976,6 +976,360 @@ body.tm .hdr{padding-top:calc(max(20px, calc(env(safe-area-inset-top) + 14px)) +
 body.tm .overlay{padding-top:calc(env(safe-area-inset-top,0px) + 30px + var(--tmh))}
 body.tm .overlay.study{padding-top:calc(max(46px, calc(env(safe-area-inset-top) + 40px)) + var(--tmh))}
 body.tm .ptsbadge{top:calc(env(safe-area-inset-top, 0px) + 6px + var(--tmh))}
+/* ══ 📱 v3.6.18 태블릿·넓은 화면 — "태블릿에서도 꽉 차게 보이게" (류류님)
+   폰(360~430px)은 위 값 그대로. 아래 규칙은 폭 600px 이상에서만 적용됩니다.
+   바깥 틀(#app)을 넓히고, 카드·글자·체크칸·버튼을 폭에 맞춰 함께 키웁니다. */
+@media (min-width:600px){
+  /* ── 바깥 틀 ── */
+  #app{max-width:900px}
+  .hdr{padding-left:20px;padding-right:20px}
+  main{padding:16px 20px 0}
+  .hdrow{gap:10px}
+  .brandlogo{width:32px;height:32px;border-radius:9px}
+  .brandname{font-size:17px}
+  .brandsub{font-size:11.5px}
+  .backbtn{width:37px;height:37px;border-radius:12px;font-size:17px}
+  .mombtn{width:40px;height:37px;border-radius:12px;font-size:16px}
+
+  /* ── 👛 래현이 지갑 ── */
+  .gauge{padding:19px 22px 16px;border-radius:28px}
+  .gauge.compact{padding:18px 22px 16px;border-radius:26px}
+  .g-top{gap:12px}
+  .g-emoji{font-size:36px}
+  .gauge.compact .g-emoji{font-size:33px}
+  .g-label b{font-size:19px;max-width:none}
+  .g-label span{font-size:12px}
+  .g-num{font-size:38px;letter-spacing:-1.2px}
+  .gauge.compact .g-num{font-size:36px}
+  .g-num small{font-size:17px}
+  .bar{height:17px;margin:14px 0 11px}
+  .gauge.compact .bar{height:16px;margin:13px 0 10px}
+  .g-badge{font-size:13px;padding:5px 12px}
+  .g-step{font-size:14px;margin:0 0 8px}
+  .g-step b{font-size:18px}
+  .g-step .of{font-size:13.5px}
+  .g-step .rest{font-size:13px}
+  .g-note{font-size:13px;padding:8px 12px;border-radius:12px}
+  .g-bot{font-size:13px;gap:12px}
+  .ghist{font-size:12.5px;padding:6px 12px}
+  .redeem{padding:14px;border-radius:16px;font-size:17px}
+  .redeem b{font-size:13px}
+
+  /* ── 📋 오늘의 미션 배너 ── */
+  .mbig{padding:24px 26px;gap:18px;border-radius:26px;margin-top:14px}
+  .mbig-ico{font-size:46px}
+  .mbig-ttl{font-size:27px}
+  .mbig-sub{font-size:14px}
+  .mbig-r{gap:8px}
+  .mbig-cnt{font-size:19px;padding:8px 15px}
+  .mbig-chip{font-size:13px;padding:5px 12px}
+
+  /* ── 홈 학습 카드 2×2 ── */
+  .homegrid{gap:14px;margin-top:14px}
+  .hcard{min-height:214px;padding:20px 19px 18px;border-radius:26px}
+  .hc-emoji{font-size:36px}
+  .hc-tag{font-size:11.5px;padding:4px 9px}
+  .hc-title{font-size:23px;margin-top:13px}
+  .hc-sub{font-size:13px;margin-top:6px}
+  .hc-bar{height:7px;margin-top:11px}
+  .hc-foot{font-size:12.5px;padding-top:11px;gap:8px}
+  .hc-foot .arr{font-size:17px}
+  .hc-new{font-size:12.5px;padding:6px 12px}
+  .hc-gift{font-size:12px;padding:5px 11px}
+  .hsub{gap:12px;margin-top:14px}
+  .sbtn{padding:16px 8px;font-size:13.5px;border-radius:18px}
+  .noticebox{padding:15px 17px;margin-top:14px;border-radius:18px;font-size:12.5px;gap:11px}
+  .noticebox b{font-size:13.5px}
+  .noticebox .nb-i{font-size:24px}
+
+  /* ── 📋 오늘의 미션 목록 ── */
+  .pane-head{margin:2px 2px 12px;gap:10px}
+  .pane-head h2{font-size:22px}
+  .pane-sub{font-size:12.5px}
+  .cards{gap:12px}
+  .mcard{padding:18px 20px;border-radius:24px}
+  .mcard.sealed{gap:17px}
+  .seal{width:52px;height:52px;border-radius:17px;font-size:26px}
+  .sealtxt b{font-size:18px}
+  .sealtxt span{font-size:12.5px}
+  .sealpts{font-size:14px;padding:5px 12px}
+  .mgo,.mck{width:54px;height:54px;border-radius:18px;font-size:26px;border-width:3px}
+  .mtop{gap:10px;margin-bottom:10px}
+  .mtitle{font-size:19px}
+  .mchip{font-size:13px;padding:4px 11px}
+  .mnum{font-size:12.5px}
+  .mdone,.msmall{font-size:13px}
+  .mbtns{gap:10px;margin-top:14px}
+  .mbtns .btn{padding:15px;font-size:16px}
+  .mbtns .btn.ghost{flex:0 0 100px;font-size:14px}
+  .mbtns .btn.mcancel{font-size:14.5px;padding:13px}
+  .empty{font-size:14.5px;padding:34px 18px}
+  .review-banner,.speak-banner{padding:15px 17px;gap:12px;border-radius:20px;margin-bottom:12px}
+  .review-banner .rb-i{font-size:27px}
+  .review-banner b{font-size:15px}
+  .review-banner span{font-size:12px}
+  .bigmode{padding:17px;border-radius:22px;gap:13px;margin-bottom:12px}
+  .bigmode .bm-i{font-size:30px}
+  .bigmode .bm-t b{font-size:17px}
+  .bigmode .bm-t span{font-size:12px}
+  .roundcard{padding:15px 18px;border-radius:20px;margin-bottom:12px}
+  .roundcard .rc-top b{font-size:15px}
+  .roundcard .rc-line{font-size:13px}
+
+  /* ── 📘📗 단어 카드 ── */
+  .wcard{padding:18px 20px;border-radius:24px}
+  .pos{font-size:11.5px;padding:4px 9px}
+  .wdef{font-size:17px}
+  .wdef.dim{font-size:13.5px}
+  .wordbox{padding:14px;min-height:64px;border-radius:16px}
+  .wordbox .word{font-size:30px}
+  .wordbox .hidden{font-size:24px}
+  .waudio button{padding:11px 6px;font-size:13px}
+  .wex{font-size:14px}
+  .wbtns{gap:9px}
+  .wbtns .btn{font-size:15px;padding:13px 14px}
+  .wbtns .btn.ghost{font-size:13.5px}
+
+  /* ── 🀄 한자 카드 ── */
+  .hanjacard{padding:22px 22px 20px;border-radius:28px;margin-bottom:12px}
+  .hj-char{font-size:112px}
+  .hj-ask{font-size:14px;margin-bottom:12px}
+  .hj-num{font-size:12px}
+  .hjopts{gap:10px}
+  .hjopt2 .qopt2,.hjopts .qopt2{font-size:19px;padding:17px 8px}
+  .hstats{gap:10px;margin-bottom:12px}
+  .hstat{padding:13px;border-radius:18px}
+  .hstat b{font-size:22px}
+  .hstat span{font-size:11.5px}
+  .startcard{padding:26px;border-radius:28px}
+  .startcard .big{font-size:54px}
+  .startcard h3{font-size:20px}
+  .startcard p{font-size:13px}
+  .startcard .btn{font-size:18px;padding:17px}
+  .rowseg{gap:8px}
+  .seg{font-size:13px;padding:9px 15px;border-radius:13px}
+  .linkrow button{font-size:13.5px;padding:11px 16px}
+  .hanja-list{grid-template-columns:repeat(8,1fr);gap:8px}
+  .hj{padding:9px 4px;border-radius:14px}
+  .hj b{font-size:27px}
+  .hj span{font-size:10.5px}
+  .chips{padding:2px 2px 12px}
+  .chip{font-size:13px;padding:9px 14px}
+
+  /* ── 💌 편지함 · 포인트 신청 ── */
+  .rqbox{padding:18px 20px;border-radius:24px;margin-bottom:10px}
+  .rqlbl{font-size:14px;margin-bottom:10px}
+  .rqmemo{font-size:17px;padding:14px;line-height:1.5;min-height:112px;border-radius:16px}
+  .rqmemorow{gap:10px;margin-top:10px}
+  .rqmic{font-size:17px;min-height:50px;border-radius:15px}
+  .rqmic .ic{font-size:18px}
+  .rqmcnt{font-size:12.5px;min-width:64px}
+  .rqmstat{font-size:12.5px}
+  .rqchips{gap:8px;margin:11px 0}
+  .rqchip{font-size:13px;padding:8px 14px}
+  .rqchips input{width:86px;font-size:13px;padding:7px 12px}
+  .rqwantsum{font-size:13px;min-height:19px}
+  .rqwantsum b{font-size:17px}
+  .rqsendrow{gap:10px}
+  .rqreset{padding:15px 18px;font-size:15px;border-radius:16px}
+  .rqhint{font-size:12px}
+  .syncline{font-size:12px}
+  .rqgift-head{font-size:13.5px;padding:11px 14px;border-radius:17px}
+  .rqgift-head b{font-size:15px}
+  .rqgift-head span{font-size:12px}
+  .rqnewbar{font-size:13px;padding:11px 14px;border-radius:16px}
+  .rqtabs{gap:8px;margin:14px 2px 10px}
+  .rqtab{font-size:13px;padding:9px 14px}
+  .rqhead{font-size:14px;margin:16px 2px 9px}
+  .rqcard{padding:14px 16px;border-radius:18px;margin-bottom:10px}
+  .rqkind{font-size:12.5px;padding:4px 10px}
+  .rqpts{font-size:26px}
+  .rqwhy{font-size:14.5px}
+  .rqmemo2{font-size:15px}
+  .rqmeta{font-size:11.5px}
+  .rqst{font-size:12.5px;padding:5px 11px}
+  .rqok{font-size:13.5px;padding:8px 15px}
+  .rqsay{font-size:17px;padding:12px 14px}
+  .giftbtn{font-size:15px;padding:12px 18px}
+  .rqhist{padding:2px 16px;border-radius:18px}
+  .histrow{font-size:13.5px;padding:11px 2px}
+  .histrow.isnew{margin:0 -16px;padding-left:16px;padding-right:16px}
+  .rqhist .swrow .histrow.isnew{padding-left:8px;padding-right:8px}
+  .swdel{width:110px;font-size:14px}
+  .praise-top{font-size:14px;padding:14px;border-radius:18px}
+  .praise-top b{font-size:22px}
+  .why{font-size:13.5px;padding:9px 13px}
+  .pgrid{gap:10px}
+  .pbtn{padding:20px 8px;font-size:22px;border-radius:20px}
+  .pbtn small{font-size:11px}
+  .ptab{font-size:14px;padding:13px 8px}
+  .momsec{padding:17px;border-radius:22px;margin-bottom:12px}
+  .momsec h3{font-size:15.5px}
+  .momtop{padding:17px;border-radius:24px;margin-bottom:12px}
+  .momtop b{font-size:18px}
+  .momtop span{font-size:12px}
+  .momtop .btn{font-size:13.5px;padding:11px 15px}
+  .apcard{padding:14px;border-radius:18px;margin-bottom:11px}
+  .aprow b{font-size:18px}
+  .apdef{font-size:13px}
+  .apheard{font-size:13px}
+  .pinrow input{font-size:17px;padding:13px}
+  .grid2{gap:10px}
+  .row2{gap:10px}
+  .histrow b{min-width:64px}
+  .hintline{font-size:11.5px}
+  .unitrow{font-size:13px;padding:9px 2px 9px 12px}
+
+  /* ── 학습 화면(오버레이) — 카드가 넓게 ── */
+  .overlay{padding-left:24px;padding-right:24px}
+  .overlay.study{padding-left:24px;padding-right:24px}
+  .quz{max-width:760px;gap:15px}
+  .quz-card{padding:24px 24px 22px;border-radius:30px}
+  .quz-main{min-height:126px;gap:8px}
+  .quz-hint{font-size:13.5px;margin-bottom:10px}
+  .qopt{padding:19px 14px;font-size:20px;border-radius:18px}
+  .qdef{font-size:21px}
+  .qex{font-size:13.5px}
+  .hchar{font-size:120px}
+  .quz-opts{gap:10px;margin-top:16px}
+  .fb{font-size:15px;padding:14px}
+  .fb .ans{font-size:18px}
+  .fb-next{padding:16px;font-size:17px;border-radius:17px}
+  .quz-sum .em{font-size:64px}
+  .quz-sum h3{font-size:25px}
+  .quz-sum p{font-size:15px}
+  .st-wrap{max-width:800px;gap:11px}
+  .st-head{gap:12px}
+  .stcard{max-width:720px;padding:30px 28px 26px;border-radius:30px}
+  .sthint{font-size:13px;margin-bottom:14px}
+  .stword{font-size:48px}
+  .stpos{font-size:12px;padding:4px 11px}
+  .stlisten{padding:14px;font-size:15px;border-radius:16px}
+  .stmic{margin-top:11px;padding:19px;font-size:19px}
+  .stdef{font-size:16px;margin:6px 0 12px}
+  .stex{font-size:13.5px}
+  .stanswer{font-size:36px}
+  .stpassnote{font-size:15px;padding:12px 14px}
+  .stfb{font-size:15px;padding:12px 14px}
+  .aplbtn{font-size:16px;padding:15px 12px}
+  .stdone .em{font-size:64px}
+  .stdone h3{font-size:24px}
+  .stdone p{font-size:15px}
+  .spkmodes{gap:10px;margin-top:14px}
+  .spk3{padding:14px 6px 12px;border-radius:18px;font-size:13.5px;gap:6px}
+  .spk3 .em{font-size:26px}
+  .spk3 .pt{font-size:11.5px;padding:3px 9px}
+  .spkclue{padding:11px 14px;border-radius:17px}
+  .spkclue .tx{font-size:16px}
+  .spkclue.first .tx{font-size:18px}
+  .swpill{font-size:14px;padding:5px 7px 5px 14px}
+  .swpill .swtimer{font-size:17px}
+  .swbtn{width:29px;height:29px;font-size:15px}
+  .st-tools.big2{gap:12px;padding:8px 2px 6px}
+  .st-tools.big2 .sttool{font-size:17px;padding:17px 8px;border-radius:18px}
+  .st-tools.big2 .sttool.streset{font-size:14px;padding:12px 8px}
+  .st-pills{gap:8px;padding:5px 1px 6px}
+  .stpill{font-size:12.5px;min-height:32px;padding:7px 13px}
+  .st-pills .hjtab{font-size:15px;min-height:53px;padding:14px 8px}
+  .rppts{font-size:12.5px;padding:4px 10px}
+  .rpquiz-hint{font-size:13.5px;margin:2px 0 19px}
+  .rpdef{font-size:36px}
+  .rpdef.mid{font-size:30px}
+  .rpdef.long{font-size:25px}
+  .rpdef.rpans{font-size:40px}
+  .rpanssub{font-size:15px}
+  .spkmini{width:40px;height:40px;font-size:18px}
+  .rpbtns{gap:10px;margin-top:22px}
+  .rpbtn{font-size:13.5px;padding:12px 8px}
+  .rpwrite{font-size:30px;padding:22px 12px;margin-top:24px;border-radius:18px}
+  .rpwrite::placeholder{font-size:26px}
+  .rpgo2{font-size:20px;padding:20px;border-radius:18px}
+  .rpvbtn{font-size:15px;padding:13px 10px}
+  .rpreveal{font-size:14px;padding:11px 12px}
+  .tydef{font-size:23px}
+  .tyinput{font-size:26px;padding:18px 14px}
+  .tyans{font-size:32px}
+  .tyaudio button{font-size:13.5px;padding:13px 8px}
+  .hjchar2{font-size:132px}
+  .hjask2{font-size:14px}
+  .hjopt2{gap:10px}
+  .hjw-in{font-size:26px;padding:18px 12px}
+  .hjw-go{font-size:20px;padding:19px}
+  .hjw-ans{font-size:26px}
+  .hgate{max-width:720px;gap:16px}
+  .hbig{padding:24px 22px;border-radius:28px;gap:16px}
+  .hbig-em{font-size:66px}
+  .hbig-tx b{font-size:31px}
+  .hbig-tx span{font-size:15px}
+  .hbig-tx em{font-size:19px;padding:4px 11px}
+  .hbig-arr{font-size:26px}
+  .nhhome{max-width:720px;gap:12px}
+  .nhbook{padding:16px 16px 18px;border-radius:22px}
+  .nhbook-top b{font-size:16px}
+  .nhbook-top span{font-size:11.5px}
+  .nhdok{grid-template-columns:repeat(8,1fr);gap:7px}
+  .ncard{font-size:25px;border-radius:14px}
+  .nhwrong{font-size:17px;padding:16px 12px;border-radius:20px}
+  .nhsets{gap:9px}
+  .nset{padding:11px 5px;border-radius:16px}
+  .nset b{font-size:16px}
+  .nset span{font-size:11px}
+  .nset i{font-size:12px}
+  .nhsetline{font-size:13px}
+  .nhchar{font-size:126px}
+  .nhhun{font-size:34px}
+  .nhwords{gap:8px;margin-top:12px}
+  .nhword{font-size:16px;padding:7px 12px}
+  .nhtip{font-size:14.5px;padding:12px 13px}
+  .nhtip.inline{font-size:14.5px}
+  .nhsay{font-size:16px;padding:14px}
+  .nhnav{gap:10px;margin-top:13px}
+  .nhnav-b{font-size:16px;padding:17px 10px}
+  .nhmic{font-size:18px;padding:18px 12px}
+  .nhheard{font-size:14.5px;padding:11px 12px}
+  .nhrow2{gap:9px;margin-top:11px}
+  .nhmini{font-size:14.5px;padding:14px 9px}
+  .nhw-lb{font-size:12.5px}
+  .nhw-in{font-size:18px;padding:14px 11px}
+  .nhw-go{font-size:16px;padding:0 20px}
+
+  /* ── 시트·팝업 ── */
+  .sheet{width:100%;max-width:660px;margin:0 auto;max-height:84dvh}
+  .sheet-head{padding:16px 20px 12px}
+  .sheet-head h3{font-size:18px}
+  .sheet-head .x{width:36px;height:36px;border-radius:12px}
+  .sheet-body{padding:16px 20px calc(22px + env(safe-area-inset-bottom))}
+  .sheet-body h4{font-size:14px}
+  .field label{font-size:12.5px}
+  .field input,.field textarea,.field select{padding:13px 14px}
+  .field textarea{min-height:180px;font-size:15px}
+  .wlist .wlrow{padding:10px}
+  .wlrow .w{font-size:15px}
+  .wlrow .d{font-size:12.5px}
+  .toast{font-size:14.5px;padding:13px 22px;max-width:min(88vw,560px)}
+  #praise{max-width:min(88vw,420px)}
+  .praise-box{padding:20px 26px 21px;border-radius:30px}
+  .praise-box .em{font-size:46px}
+  .praise-box b{font-size:20px}
+  .praise-box small{font-size:13px}
+  .nhcele-box{max-width:min(86vw,420px);padding:26px 24px 24px}
+  .nhcele-box .em{font-size:48px}
+  .nhcele-box b{font-size:25px}
+  .nhcele-box span{font-size:14px}
+  .ptsbadge{right:14px;font-size:14.5px;padding:7px 14px 7px 11px}
+  .ptsbadge b{font-size:16px}
+}
+@media (min-width:1000px){
+  #app{max-width:960px}
+  .hdr{padding-left:26px;padding-right:26px}
+  main{padding:18px 26px 0}
+  .hc-title{font-size:24px}
+  .mbig-ttl{font-size:28px}
+  .wordbox .word{font-size:32px}
+  .rpdef{font-size:38px}
+  .stword{font-size:50px}
+  .nhchar{font-size:132px}
+}
 </style>
 </head>
 <body>
@@ -7172,7 +7526,7 @@ try{
 showView(bootView, false);
 swPaint();
 syncBoot();
-window.__questVersion = "3.6.17";
+window.__questVersion = "3.6.18";
 /* 🧪 테스트 모드 — 상단 바를 띄우고, 첫 진입이면 서버 사본으로 한 번 채웁니다(읽기 1회·쓰기 0회) */
 if(TEST_MODE){
   document.body.classList.add("tm");

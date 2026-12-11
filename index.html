@@ -1,11 +1,11 @@
 <!DOCTYPE html>
-<!-- 래현 퀘스트 v3.6.16 (2026-12-11) — 💌 엄마한테 편지 보내기: 이유 칸에 🎤 말로 쓰기(한국어 음성인식) -->
+<!-- 래현 퀘스트 v3.6.17 (2026-12-11) — 👛 래현이 지갑(10,000P 반복 목표) · 🎁 1,000P(+100P)/10,000P(+500P) 편지함 선물 · 🌟 칭찬 팝업 -->
 <html lang="ko">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>래현 퀘스트 · 오늘의 미션 &amp; 단어보스</title>
-<meta name="description" content="래현이의 단어 두 권(Pathways·Reading Planet), 오늘의 미션, 한자 7급 — 모은 포인트로 오키나와!">
+<meta name="description" content="래현이의 단어 두 권(Pathways·Reading Planet), 오늘의 미션, 한자 7급 — 모은 포인트는 👛 래현이 지갑에!">
 <meta name="theme-color" content="#4b2fd6">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -79,6 +79,15 @@ body.mom .hdr{background:rgba(247,246,251,.97)}
 .g-note{font-size:11.5px;font-weight:800;color:#111827;background:#ffffff;border:1px solid rgba(255,255,255,.5);border-radius:11px;padding:6px 9px;margin:7px 0 6px;line-height:1.3;letter-spacing:-.2px;word-break:keep-all;text-align:center;display:none;box-shadow:0 2px 8px rgba(20,10,60,.12)}
 .g-note.on{display:block}
 .ghist{font-size:11px;font-weight:800;background:rgba(255,255,255,.18);padding:4px 9px;border-radius:99px}
+/* 👛 v3.6.17 래현이 지갑 — 10,000P 마다 반복 달성 */
+.g-badge{display:inline-flex;align-items:center;gap:4px;margin-top:8px;background:linear-gradient(90deg,#ffe27a,#ffb020);color:#5a2d00;
+  font-size:11.5px;font-weight:900;letter-spacing:-.2px;padding:4px 10px;border-radius:99px;
+  box-shadow:0 3px 10px rgba(255,170,30,.42);animation:pop .45s ease}
+.g-badge[hidden]{display:none}
+.g-step{display:flex;align-items:baseline;gap:4px;font-size:12px;font-weight:900;letter-spacing:-.3px;opacity:.99;margin:-1px 0 6px}
+.g-step b{font-size:14px;font-weight:900;letter-spacing:-.5px}
+.g-step .of{font-size:11.5px;font-weight:800;opacity:.9}
+.g-step .rest{margin-left:auto;font-size:11px;font-weight:800;opacity:.92}
 .redeem{width:100%;margin-top:9px;padding:11px;border-radius:14px;background:linear-gradient(90deg,#ffe27a,#ffb020);color:#5a2d00;font-weight:900;font-size:15px;box-shadow:0 6px 16px rgba(255,170,30,.45);animation:pop .5s ease}
 .redeem b{font-size:12px;opacity:.75;margin-left:4px}
 
@@ -114,6 +123,12 @@ body.mom .hdr{background:rgba(247,246,251,.97)}
 .hc-new{position:absolute;top:8px;right:8px;z-index:2;background:linear-gradient(135deg,#ff2d66,#ff6b3d);color:#fff;font-size:11.5px;font-weight:900;letter-spacing:.6px;padding:5px 10px;border-radius:99px;box-shadow:0 0 0 3px #fff, 0 4px 12px rgba(255,45,102,.45);animation:newpulse 1.1s ease-in-out infinite}
 .hc-new[hidden]{display:none}
 .hcard.req.hasnew .hc-tag{visibility:hidden}
+/* 🎁 v3.6.17 편지함 카드의 미수령 축하 선물 배지 */
+.hc-gift{position:absolute;top:8px;left:8px;z-index:2;background:linear-gradient(135deg,#ffd23d,#ff8a1e);color:#4a2200;
+  font-size:11px;font-weight:900;letter-spacing:-.3px;padding:4px 9px;border-radius:99px;
+  box-shadow:0 0 0 2.5px #fff, 0 4px 12px rgba(255,140,30,.42);animation:newpulse 1.1s ease-in-out infinite}
+.hc-gift[hidden]{display:none}
+.hcard.req.hasgift .hc-emoji{visibility:hidden}
 @keyframes newpulse{0%,100%{transform:scale(1)}50%{transform:scale(1.12) rotate(-4deg)}}
 .hcard:active{transform:scale(.972)}
 .hcard.path{background:linear-gradient(140deg,#3b6bff,#6a3df5 62%,#9161ff)}
@@ -465,6 +480,19 @@ main{padding:10px 12px 0}
 .fx i{position:absolute;font-style:normal;font-size:22px;animation:fxfly 1s ease-out forwards}
 @keyframes fxfly{0%{transform:translate(0,0) scale(.6);opacity:0}25%{opacity:1}100%{transform:translate(var(--dx),var(--dy)) scale(1.25) rotate(var(--rot));opacity:0}}
 .fly{position:fixed;z-index:86;pointer-events:none;font-weight:900;font-size:22px;color:#ffb020;text-shadow:0 2px 8px rgba(255,150,0,.5);animation:flyup .95s ease-out forwards}
+/* 🌟 v3.6.17 칭찬 말 팝업 — 미션·세트 완주·선물 수령 때 반짝 (자동/터치 닫힘, 화면 조작을 막지 않음) */
+#praise{position:fixed;left:50%;top:33%;z-index:96;width:max-content;max-width:min(88vw,340px);
+  transform:translate(-50%,-50%) scale(.55);opacity:0;pointer-events:none;
+  transition:transform .34s cubic-bezier(.2,1.5,.4,1), opacity .22s ease}
+#praise.on{transform:translate(-50%,-50%) scale(1);opacity:1}
+.praise-box{pointer-events:auto;background:linear-gradient(160deg,#fffdf2 0%,#ffe9f4 100%);
+  border:3px solid #fff;border-radius:26px;padding:16px 20px 17px;text-align:center;
+  box-shadow:0 18px 44px rgba(120,40,120,.34),0 0 0 2px #ffd7e8 inset;word-break:keep-all}
+.praise-box .em{font-size:38px;line-height:1;animation:praisewink 1.1s ease-in-out infinite}
+.praise-box b{display:block;margin-top:7px;font-size:17px;font-weight:900;letter-spacing:-.5px;line-height:1.35;color:#3b2154}
+.praise-box small{display:block;margin-top:5px;font-size:11.5px;font-weight:800;color:#8a6a9a;letter-spacing:-.2px}
+@keyframes praisewink{0%,100%{transform:rotate(-6deg) scale(1)}50%{transform:rotate(6deg) scale(1.12)}}
+@media (prefers-reduced-motion: reduce){.praise-box .em{animation:none}}
 @keyframes flyup{0%{transform:translate(-50%,0) scale(.7);opacity:0}20%{opacity:1;transform:translate(-50%,-14px) scale(1.1)}100%{transform:translate(-50%,-74px) scale(1);opacity:0}}
 @media (prefers-reduced-motion: reduce){*{animation-duration:.01ms !important;transition-duration:.01ms !important}}
 /* 2026-12-08 v3 — 엄마 모드 제거 · 포인트 신청 · 화목 카드 안에서 바로 쓰기 */
@@ -502,6 +530,27 @@ main{padding:10px 12px 0}
 .rqreset:active{transform:scale(.97);background:#fff3f7}
 .syncline{font-size:11px;font-weight:800;color:#9b8aa8;text-align:center;margin-top:4px}
 .syncline.on{color:#0b7d5c}
+/* 🎁 v3.6.17 편지함 위 '축하 선물' 칸 */
+.rqgifts{margin-bottom:8px}
+.rqgifts[hidden]{display:none}
+.rqgift-head{display:flex;align-items:center;gap:6px;flex-wrap:wrap;background:linear-gradient(120deg,#fff4d6,#ffe6f2);
+  border:1.5px solid #ffd58a;border-radius:15px;padding:9px 12px;margin-bottom:8px;
+  font-size:12.5px;font-weight:900;color:#8a4a00;letter-spacing:-.2px}
+.rqgift-head b{color:#d97706;font-size:13.5px}
+.rqgift-head span{flex:1 1 100%;font-size:11px;font-weight:800;color:#a9791a;letter-spacing:-.2px}
+.rqcard.gift{border-color:#ffd58a;background:linear-gradient(160deg,#fffdf3,#fff5dc)}
+.rqcard.gift.big{border-color:#ffb020;background:linear-gradient(160deg,#fff8e1,#ffe9b8);box-shadow:0 8px 20px rgba(255,170,30,.22)}
+.rqcard.gift .rqkind{color:#a25b00;background:#ffe9bd}
+.rqcard.gift.isnew{border-color:#ffb020;box-shadow:0 8px 20px rgba(255,170,30,.28),0 0 0 2px #fff3d0 inset}
+.rqcard.gift.done{border-color:#efe6f7;background:#fbfaff;box-shadow:none;opacity:.92}
+.rqcard.gift.done .rqkind{color:#6b5f8a;background:#efe9f7}
+.rqcard.gift.done .rqpts{color:#8a7c99}
+.giftbtn{font-size:13.5px;font-weight:900;letter-spacing:-.3px;white-space:nowrap;padding:10px 14px;min-height:40px;
+  display:inline-flex;align-items:center;justify-content:center;
+  background:linear-gradient(135deg,#ffd23d,#ff9a1e);color:#4a2200;border-radius:99px;
+  box-shadow:0 5px 14px rgba(255,150,20,.35);animation:giftpulse 1.4s ease-in-out infinite}
+@keyframes giftpulse{0%,100%{box-shadow:0 5px 14px rgba(255,150,20,.35)}50%{box-shadow:0 7px 20px rgba(255,120,0,.62)}}
+.giftbtn:active{transform:scale(.97)}
 .rqhead{font-size:13px;font-weight:900;color:#5b5580;margin:14px 2px 8px}
 .rqcard{background:#fff;border:1.5px solid #efe6f7;border-radius:15px;padding:11px 12px;margin-bottom:8px;box-shadow:var(--shadow-s)}
 .rqrow{display:flex;align-items:center;gap:7px;justify-content:space-between}
@@ -950,16 +999,18 @@ body.tm .ptsbadge{top:calc(env(safe-area-inset-top, 0px) + 6px + var(--tmh))}
   <main>
     <!-- ══ 홈 ══ -->
     <section id="pane-home" class="pane">
-      <div class="gauge compact">
+      <div class="gauge compact" id="walletCard">
         <div class="g-top">
-          <span class="g-emoji" id="gEmoji">🏝️</span>
-          <div class="g-label"><b id="gTitle">오키나와 포인트</b><span id="gPrice">목표 300P</span></div>
+          <span class="g-emoji" id="gEmoji">👛</span>
+          <div class="g-label"><b id="gTitle">래현이 지갑</b><span id="gPrice">목표 10,000P</span></div>
           <div class="g-num"><span id="gPts">0</span><small>P</small></div>
         </div>
+        <div class="g-badge" id="gBadge" hidden>🏆 10,000P 달성 ×0회</div>
         <div class="bar"><div class="barfill" id="gFill"></div></div>
+        <div class="g-step" id="gStep"><b>0</b><span class="of">&nbsp;/ 10,000P</span><span class="rest">다음 선물까지 10,000P</span></div>
         <div class="g-note" id="gNote"></div>
-        <div class="g-bot"><span id="gPct">0%</span><span id="gLeft">남은 300P</span><button class="ghist" id="btnHist">📜 내역</button></div>
-        <button class="redeem" id="btnRedeem" hidden>🎁 건담 교환하기 <b>-300P</b></button>
+        <div class="g-bot"><span id="gPct">0%</span><span id="gLeft">남은 10,000P</span><button class="ghist" id="btnHist">📜 내역</button></div>
+        <button class="redeem" id="btnRedeem" hidden>🎁 10,000P 꺼내 쓰기 <b>-10,000P</b></button>
       </div>
 
       <button class="mbig" id="btnMissionHome">
@@ -998,6 +1049,7 @@ body.tm .ptsbadge{top:calc(env(safe-area-inset-top, 0px) + 6px + var(--tmh))}
         </button>
         <button class="hcard req" data-act="go" data-view="request">
           <span class="hc-new" id="rqNew" hidden>NEW</span>
+          <span class="hc-gift" id="rqGift" hidden>🎁 선물 0개</span>
           <div class="hc-top"><span class="hc-emoji">💌</span><span class="hc-tag">엄마에게</span></div>
           <div class="hc-title">편지함</div>
           <div class="hc-sub">오늘 잘한 일<br>엄마에게 보내기</div>
@@ -1022,6 +1074,7 @@ body.tm .ptsbadge{top:calc(env(safe-area-inset-top, 0px) + 6px + var(--tmh))}
     <!-- ══ 💌 편지함 (포인트 신청) ══ -->
     <section id="pane-request" class="pane" hidden>
       <div class="pane-head"><h2>💌 편지함</h2><span class="pane-sub" id="rqSub"></span></div>
+      <div class="rqgifts" id="rqGifts" hidden></div>
       <div class="rqnewbar" id="rqNewBar" hidden></div>
       <div class="rqbox">
         <div class="rqlbl">오늘 잘한 일을 엄마한테 보내 볼까?</div>
@@ -1111,6 +1164,7 @@ body.tm .ptsbadge{top:calc(env(safe-area-inset-top, 0px) + 6px + var(--tmh))}
 
 <div id="ptsBadge" class="ptsbadge" role="button" tabindex="0" aria-label="포인트 내역 보기" title="포인트 내역 보기">💎 <b id="ptsBadgeN">0</b>P</div>
 <div id="toast" class="toast"></div>
+<div id="praise" role="status" aria-live="polite"></div>
 <div id="fx" class="fx"></div>
 <input type="file" id="importFile" accept="application/json,.json" hidden>
 
@@ -1617,7 +1671,8 @@ function defaultState(){
     appeals:[],                       /* 🛡️ 항의 (녹음은 이 기기에만, 목록만 엄마와 공유) */
     /* v3.4.5 — 아이가 누른 💖 확인과 스와이프로 숨긴 편지를 서버에도 (다른 폰과 합집합) */
     kidSeen: {mom:[], req:[]},        /* mom: 확인한 엄마 포인트 id · req: "신청id\u0001status:award:say" */
-    kidHide: {req:[], hist:[]}        /* req: 숨긴 편지(신청) id · hist: 숨긴 엄마 포인트 id */
+    kidHide: {req:[], hist:[]},        /* req: 숨긴 편지(신청) id · hist: 숨긴 엄마 포인트 id */
+    walletGifts: []                    /* 👛 v3.6.17 — 1,000P마다(+100P)·10,000P마다(+500P) 축하 선물 (아이가 수령) */
   };
 }
 
@@ -1654,6 +1709,7 @@ function migrate(st){
   st.history.forEach(h=>{ if(!h.id) h.id = hid(); });
   if(!Array.isArray(st.pointRequests)) st.pointRequests = [];
   if(!Array.isArray(st.appeals)) st.appeals = [];
+  if(!Array.isArray(st.walletGifts)) st.walletGifts = [];   /* 👛 v3.6.17 축하 선물 */
   if(!Array.isArray(st.words)) st.words = [];
   st.words.forEach(w=>{
     if(!w.id) w.id = uid();
@@ -1732,6 +1788,20 @@ function load(){
   if(typeof st.earned !== "number") st.earned = st.history.reduce((a,h)=>h.delta>0?a+h.delta:a,0);
   SOUND = st.sound !== false;
   S = migrate(st);
+  /* 👛 v3.6.17 — 이 폰에 남아 있던 축하 선물 상태(서버에 미러링해 둔 hanjaRound.wg 포함)를 합칩니다 */
+  if(S.hanjaRound && Array.isArray(S.hanjaRound.wg)) walletMergeServer(S.hanjaRound.wg);
+}
+/* 👛 v3.6.17 — 축하 선물 상태(S.walletGifts)를 서버가 그대로 저장하는 hanjaRound 에 미러링합니다.
+   (quest_kid_push 는 hanjaRound 를 아이 값 그대로 저장하므로, DB 함수를 고치지 않아도
+    다른 폰·새 폰에서 수령 기록이 살아납니다. newHanja → hanjaRound.nh 와 같은 방식) */
+function walletMirror(){
+  try{
+    if(!S || !Array.isArray(S.walletGifts)) return;
+    if(!S.hanjaRound || typeof S.hanjaRound !== "object") S.hanjaRound = {round:1, done:{}};
+    S.hanjaRound.wg = S.walletGifts.map(function(g){
+      return {id:g.id, m:g.m, amount:g.amount, at:g.at || null, claimedAt:g.claimedAt || null};
+    });
+  }catch(e){}
 }
 function save(){
   /* v3.5 — 🌱 새 한자 진도는 S.newHanja 에 저장하고, 서버가 그대로 받아 주는 hanjaRound 에도 같은 값을 실어 둡니다.
@@ -1743,6 +1813,7 @@ function save(){
       S.hanjaRound.nh = S.newHanja;
     }
   }catch(e){}
+  walletMirror();   /* 👛 v3.6.17 — 축하 선물 수령 기록도 서버로 */
   try{ localStorage.setItem(LS_KEY, JSON.stringify(S)); }catch(e){ console.warn("저장 실패", e); } syncSoon(); }
 
 /* ══════════════ ☁️ 엄마 폰(다이어리)과 맞추기 — Supabase ══════════════
@@ -1818,6 +1889,8 @@ function applyServer(st){
   /* v3.6.13 — 바퀴·한자 진도는 서버 사본과 '합쳐서' 받습니다(이 폰의 아직 못 올린 진도 보호) */
   if(st.rounds && typeof st.rounds === "object") S.rounds = mergeRounds(S.rounds, st.rounds);
   if(st.hanjaRound && typeof st.hanjaRound === "object") S.hanjaRound = mergeHanjaRound(S.hanjaRound, st.hanjaRound);
+  /* 👛 v3.6.17 — 축하 선물 수령 기록(hanjaRound.wg)도 서버 사본과 합칩니다 */
+  if(st.hanjaRound && Array.isArray(st.hanjaRound.wg)) walletMergeServer(st.hanjaRound.wg);
   if(Array.isArray(st.history)) S.history = st.history.slice().sort(function(a,b){ return String(b.at||"").localeCompare(String(a.at||"")); });
   if(Array.isArray(st.pointRequests)) S.pointRequests = st.pointRequests;
   if(Array.isArray(st.appeals)) S.appeals = st.appeals;
@@ -1869,6 +1942,7 @@ function applyServer(st){
   if(st.newHanja && typeof st.newHanja === "object") nhMergeServer(st.newHanja);
   applyApprovedHanjaAppeals();          /* v3.6.15 — 엄마가 승인한 한자 이의제기는 그 글자를 통과로 */
   if(typeof S.points !== "number" || isNaN(S.points)) S.points = 0;
+  checkWalletMilestones();              /* 👛 v3.6.17 — 서버에서 포인트가 올라왔으면 새 축하 선물 */
   try{ localStorage.setItem(LS_KEY, JSON.stringify(S)); }catch(e){}
   kidSeenMergeLocal();
   updateSyncLine();
@@ -1985,6 +2059,8 @@ function nhBootPull(){
        서버의 바퀴·한자 복습 진도를 덮지 않게, 이 기기에 진행이 없으면 서버 사본을 이어받습니다.
        (초기화 부팅에서도 nh 만 비우고 복습 진도는 살립니다) */
     try{ nhAdoptServerProgress(st); }catch(e){}
+    /* 👛 v3.6.17 — 새 폰에서도 이미 받은 축하 선물이 다시 생기지 않게 서버 사본을 먼저 합칩니다 */
+    if(st.hanjaRound && Array.isArray(st.hanjaRound.wg)) walletMergeServer(st.hanjaRound.wg);
     /* 이어서 push 할 때 서버 사본(hanjaRound.nh)이 빈 값으로 덮이지 않게 미러를 다시 채웁니다 */
     try{ if(S.hanjaRound && S.newHanja) S.hanjaRound.nh = S.newHanja; }catch(e){}
     return st;
@@ -2247,6 +2323,8 @@ function rqListHTML(reqs, moms){
    보낸 신청은 서버로 올라가 엄마 다이어리에만 뜨고, 엄마가 답장(승인·거절)·한마디를 하면 그때 목록에 나타납니다. */
 function rqKidVisible(r){ return !!r && (r.status !== "pending" || !!r.say); }
 function renderRequestPane(){
+  checkWalletMilestones();     /* 👛 v3.6.17 — 편지함을 열 때 새 축하 선물이 있으면 먼저 만들어 둡니다 */
+  renderGiftBox();
   var reqs = (S.pointRequests || []).slice()
     .filter(rqKidVisible)
     .filter(function(r){ return !kidHidden(KID_HIDE_REQ, rqSeenId(r)); })
@@ -2647,6 +2725,7 @@ function addPoints(delta, label, opts){
   save();
   renderGauge();
   if(opts && opts.fly) flyPoints(delta, opts.fly);
+  checkWalletMilestones();   /* 👛 v3.6.17 — 1,000P·10,000P를 넘으면 편지함에 축하 선물 */
 }
 
 /* ══════════ 🎉 한 세트/유닛 완주 보너스 +30P (v3.6.14 · 류류님)
@@ -2671,6 +2750,7 @@ function setBonusAward(key, name){
   addPoints(SET_BONUS_PTS, "🎉 " + name + " 완료 보너스 +" + SET_BONUS_PTS + "P");
   bigCelebrate("🎉 " + name + " 완료!", "축하 보너스 +" + SET_BONUS_PTS + "P · 포인트 내역에 남았어");
   burst(22, ["🎉","🎊","⭐","✨"]);
+  praisePop(praiseNext("big"), name + " 완주!");   /* 🌟 v3.6.17 — 세트 완주 칭찬 팝업 */
   return SET_BONUS_PTS;
 }
 function pathSetName(sc){
@@ -2685,23 +2765,164 @@ function rpSetName(sc){
   return "Reading " + (sc.unit === "all" ? "전체" : fcShort(sc.unit));
 }
 
+/* ══════════ 👛 래현이 지갑 · 🎁 축하 선물 (v3.6.17 · 류류님)
+   "오키나와 포인트라고 하는 거 말고 래현이 지갑이라고 표현을 해주고, 목표는 10,000포인트로 해줘."
+   · 10,000P 마다 한 번씩 달성 — 달성 횟수는 따로 배지로 남기고 게이지는 다음 10,000P를 향해 0부터
+   · 1,000P 를 넘을 때마다 💌 편지함으로 🎁 +100P, 10,000P 배수(10,000·20,000…)는 🎉 +500P 축하 선물
+   · 선물은 저절로 더하지 않고, 아이가 편지함에서 '지갑에 넣기'를 누를 때 들어갑니다 */
+const WALLET_STEP = 10000;
+const WALLET_TITLE = "래현이 지갑";
+function walletTitle(){ return WALLET_TITLE; }
+function walletPoints(){ return Math.max(0, Math.round(Number(shownPoints()) || 0)); }
+function walletGifts(){
+  if(!Array.isArray(S.walletGifts)) S.walletGifts = [];
+  return S.walletGifts;
+}
+function walletGiftAmount(m){ return (Number(m) % WALLET_STEP === 0) ? 500 : 100; }
+function walletGiftOf(m){
+  var k = String(m), hit = null;
+  walletGifts().forEach(function(g){ if(g && String(g.m) === k) hit = g; });
+  return hit;
+}
+function walletUnclaimed(){ return walletGifts().filter(function(g){ return g && !g.claimedAt; }); }
+function walletCompleted(){ return Math.floor(walletPoints() / WALLET_STEP); }
+/* 서버가 hanjaRound 를 아이 값 그대로 저장하는 것을 이용해 선물 수령 기록을 미러링합니다 */
+function walletMergeServer(src){
+  if(!Array.isArray(src)) return 0;
+  var list = walletGifts(), byId = {}, added = 0;
+  list.forEach(function(g){ if(g && g.id) byId[String(g.id)] = g; });
+  src.forEach(function(s){
+    if(!s || !s.id) return;
+    var m = Number(s.m) || 0;
+    if(m < 1000) return;
+    var cur = byId[String(s.id)];
+    if(!cur){
+      var g = {id:String(s.id), m:m, amount:Number(s.amount) || walletGiftAmount(m),
+               at:s.at || new Date().toISOString(), claimedAt:s.claimedAt || null};
+      list.push(g); byId[g.id] = g; added++;
+      return;
+    }
+    if(!cur.claimedAt && s.claimedAt){ cur.claimedAt = s.claimedAt; added++; }   /* 받은 기록은 합집합 */
+  });
+  if(added) list.sort(function(a, b){ return (Number(a.m)||0) - (Number(b.m)||0); });
+  return added;
+}
+/* 1,000 · 2,000 … 을 하나씩 넘을 때마다 선물을 만들어 둡니다 (이미 만든 마일스톤은 다시 만들지 않음) */
+function checkWalletMilestones(){
+  var pts = walletPoints(), top = Math.floor(pts / 1000) * 1000;
+  var list = walletGifts(), added = 0;
+  for(var m = 1000; m <= top; m += 1000){
+    if(walletGiftOf(m)) continue;
+    list.push({id:"g" + m, m:m, amount:walletGiftAmount(m), at:new Date().toISOString(), claimedAt:null});
+    added++;
+  }
+  if(added){
+    list.sort(function(a, b){ return (Number(a.m)||0) - (Number(b.m)||0); });
+    walletMirror();
+    save();
+    renderGiftBox();
+    renderHome();
+  }
+  return added;
+}
+function walletGiftCard(g){
+  var done = !!g.claimedAt;
+  var big = Number(g.amount) >= 500;
+  var ms = Date.parse(g.at || "");
+  return '<div class="rqcard gift' + (big ? " big" : "") + (done ? " done" : "") + '" data-gift="' + esc(g.id) + '">'
+    + '<div class="rqrow"><span class="rqkind">' + (big ? "🎉 1만P 축하 선물" : "🎁 축하 선물") + '</span>'
+    + '<span class="rqrowR">' + (done ? '<span class="rqst ok">수령 완료 ✓</span>' : '<span class="rqnewb">NEW</span>') + '</span></div>'
+    + '<div class="rqmomp"><span class="rqpts">+' + fmtP(g.amount) + 'P</span>'
+    + '<span class="rqwhy">' + esc(fmtP(g.m)) + 'P 모았어! 축하해 🎉</span></div>'
+    + '<div class="rqfoot"><span class="rqmeta">' + (isNaN(ms) ? "" : whenStr(ms)) + '</span>'
+    + (done ? '<span class="rqok gray">지갑에 넣었어 ✓</span>'
+            : '<button class="rqok giftbtn" data-act="walletClaim" data-id="' + esc(g.id) + '">🎁 지갑에 넣기 (+' + fmtP(g.amount) + 'P)</button>')
+    + '</div></div>';
+}
+/* 💌 편지함 맨 위 '축하 선물' 칸 — 아직 안 받은 선물을 먼저, 받은 선물은 최근 2개만 남깁니다 */
+function renderGiftBox(){
+  var box = $("#rqGifts"); if(!box) return;
+  var all = walletGifts().slice().sort(function(a, b){ return (Number(a.m)||0) - (Number(b.m)||0); });
+  var un = all.filter(function(g){ return !g.claimedAt; });
+  var got = all.filter(function(g){ return !!g.claimedAt; }).slice(-2).reverse();
+  var list = un.concat(got);
+  if(!list.length){ box.hidden = true; box.innerHTML = ""; return; }
+  box.hidden = false;
+  box.innerHTML = '<div class="rqgift-head">🎁 래현이에게 온 축하 선물 <b>' + un.length + '개</b>'
+    + '<span>' + (un.length ? "받고 싶을 때 ‘지갑에 넣기’를 눌러 봐!" : "다 받았어! 다음 선물을 모아 보자 💪") + '</span></div>'
+    + list.map(walletGiftCard).join("");
+}
+/* 🌟 칭찬 말 팝업 (v3.6.17 · 류류님 "뭐 하고 나면 잘했다고 칭찬하는 말도 팝업으로 띄워 줘")
+   · 토스트보다 크고 반짝이지만 화면 조작을 막지 않습니다(2.4초 뒤 저절로 닫힘 · 팝업을 톡 누르면 바로 닫힘) */
+var PRAISE_WORDS = [
+  "우와, 끝까지 해낸 래현이 최고!",
+  "스스로 해내니까 더 멋지다!",
+  "오늘도 해냈어! 엄마가 다 봤어 👀",
+  "끈기 대장 래현이! 멋져!",
+  "이렇게 하나씩 크는 거야 🌱",
+  "와! 진짜 멋있다! 계속 가 보자!",
+  "래현이의 노력이 반짝반짝 빛나!",
+  "집중해서 해내는 모습, 정말 좋아!",
+  "엄지 척! 👍 오늘의 래현이!",
+  "해내는 기분, 최고지? 😆"
+];
+var PRAISE_BIG = [
+  "우와! 한 세트를 다 끝냈어! 최고! 🎉",
+  "끝까지 포기하지 않은 래현이, 정말 대단해!",
+  "이만큼 해냈어! 스스로도 뿌듯하지? ✨",
+  "완주! 래현이 진짜 장하다! 👏",
+  "노력이 반짝! 다음 세트도 할 수 있어! 💪"
+];
+var praiseTimer = null, praiseLast = "";
+function praiseNext(kind){
+  var pool = (kind === "big") ? PRAISE_BIG : PRAISE_WORDS;
+  var list = pool.filter(function(x){ return x !== praiseLast; });
+  var t = pick(list.length ? list : pool);
+  praiseLast = t;
+  return t;
+}
+function praisePop(msg, sub){
+  var el = $("#praise"); if(!el) return;
+  var text = msg || praiseNext();
+  el.innerHTML = '<div class="praise-box"><div class="em">' + pick(["🌟","💖","🎉","👏","✨","🥳"]) + '</div>'
+    + '<b>' + esc(text) + '</b>' + (sub ? '<small>' + esc(sub) + '</small>' : '') + '</div>';
+  el.classList.add("on");
+  clearTimeout(praiseTimer);
+  praiseTimer = setTimeout(function(){ el.classList.remove("on"); }, 2400);
+}
+function praiseClose(){
+  clearTimeout(praiseTimer);
+  var el = $("#praise"); if(el) el.classList.remove("on");
+}
+
 function renderGauge(){
   const wp = wordPts();
   const pbs = $("#pathBigSub"), rbs = $("#rpBigSub");
   if(pbs) pbs.textContent = "음성인식 · 통과하면 +" + wp + "P";
   if(rbs) rbs.textContent = "쓰면 +" + rpPts() + "P · 말하면 +" + RP_SAY_PTS + "P";
-  const t = Math.max(1, Number(S.goal.target)||300);
-  const sp = shownPoints();                     /* 💖 확인 전 포인트는 보류 — 보이는 포인트 */
-  const p = Math.max(0, Math.min(sp, t));
-  const p2 = Math.min(100, Math.round(p / t * 1000) / 10);
-  const gtitle = S.goal.title || "🏝️ 오키나와 포인트";
-  $("#gTitle").textContent = gtitle;
-  $("#gEmoji").textContent = /오키나와/.test(gtitle) ? "🏝️" : (/건담|로봇/.test(gtitle) ? "🤖" : "🎯");
-  $("#gPrice").textContent = "목표 " + fmtP(t) + "P 모으는 중";
+  /* 👛 v3.6.17 — 래현이 지갑: 10,000P마다 한 번 달성하고, 게이지는 '다음 10,000P'를 향해 다시 0부터 */
+  const sp = walletPoints();                    /* 💖 확인 전 포인트는 보류 — 보이는 포인트 */
+  const cur = sp % WALLET_STEP;
+  const done10k = Math.floor(sp / WALLET_STEP);
+  const p2 = Math.min(100, Math.round(cur / WALLET_STEP * 1000) / 10);
+  $("#gTitle").textContent = walletTitle();
+  $("#gEmoji").textContent = "👛";
+  $("#gPrice").textContent = "목표 " + fmtP(WALLET_STEP) + "P";
+  const gb = $("#gBadge");
+  if(gb){
+    gb.hidden = done10k < 1;
+    if(done10k >= 1) gb.textContent = "🏆 " + fmtP(WALLET_STEP) + "P 달성 ×" + done10k + "회";
+  }
   $("#gFill").style.width = p2 + "%";
+  const gs = $("#gStep");
+  if(gs){
+    const leftK = Math.max(0, Math.ceil((cur + 1) / 1000) * 1000 - cur);
+    gs.innerHTML = "<b>" + fmtP(cur) + "</b><span class=\"of\">&nbsp;/ " + fmtP(WALLET_STEP) + "P</span>"
+      + "<span class=\"rest\">다음 선물까지 " + fmtP(leftK) + "P</span>";
+  }
   $("#gPct").textContent = p2 + "%";
-  const left = Math.max(0, t - sp);
-  $("#gLeft").textContent = left>0 ? "남은 " + fmtP(left) + "P" : "목표 달성! 🎉";
+  const left = Math.max(0, WALLET_STEP - cur);
+  $("#gLeft").textContent = left > 0 ? "남은 " + fmtP(left) + "P" : "10,000P 달성! 🎉";
   countTo($("#gPts"), sp);
   const gn = $("#gNote");
   if(gn){
@@ -2710,9 +2931,11 @@ function renderGauge(){
     gn.classList.toggle("on", !!note);
   }
   updatePtsBadge();      /* 💎 화면 우측 상단에 늘 보이는 포인트 (v3.3) */
+  /* 👛 v3.6.17 — 지갑은 '모으는 곳'입니다. 10,000P를 자동으로 빼 쓰는 교환 버튼은 숨깁니다
+     (류류님: "10,000포인트 모은 거는 한 번 모으면 따로 표시가 되고, 또 두 번째 10,000포인트 … 다시 모으는 걸로").
+     돈을 쓰는 일은 엄마가 다이어리에서 정합니다. */
   const rb = $("#btnRedeem");
-  if(sp >= t){ rb.hidden = false; rb.innerHTML = "🎁 " + esc(S.goal.title||"오키나와 포인트") + " 교환하기 <b>-"+fmtP(t)+"P</b>"; }
-  else rb.hidden = true;
+  if(rb) rb.hidden = true;
 }
 let countRaf = null;
 function updatePtsBadge(){
@@ -2880,16 +3103,19 @@ function renderHome(){
   const rqReplyNew = reqs.filter(isReqNew).length;
   const rqNew = momNew.length > 0 || rqReplyNew > 0;
   const rqProg = $("#rqProg"), rqBarEl = $("#rqBar");
+  const giftUn = walletUnclaimed().length;   /* 👛 v3.6.17 — 아직 안 받은 축하 선물 */
   /* 홈 카드 문구 — 엄마가 새로 준 포인트가 있으면 그걸 먼저 알려 줍니다 */
   if(rqProg) rqProg.textContent = momNew.length
       ? ("🌟 엄마가 포인트 보냈어!" + (momNew.length > 1 ? " " + momNew.length + "개" : ""))
     : rqReplyNew ? ("💌 엄마 답장 왔어!" + (rqReplyNew > 1 ? " " + rqReplyNew + "개" : ""))
-    : (rqOk ? ("받은 신청 " + rqOk + "개") : "아직 신청 없음");
-  if(rqBarEl) rqBarEl.style.width = (rqNew || rqOk ? 100 : 0) + "%";
+    : (giftUn ? ("🎁 선물 " + giftUn + "개 도착!") : (rqOk ? ("받은 신청 " + rqOk + "개") : "아직 신청 없음"));
+  if(rqBarEl) rqBarEl.style.width = (rqNew || rqOk || giftUn ? 100 : 0) + "%";
   const rqBadge = $("#rqNew");
   if(rqBadge){ rqBadge.hidden = !rqNew; }
+  const rqGiftBadge = $("#rqGift");
+  if(rqGiftBadge){ rqGiftBadge.hidden = !giftUn; if(giftUn) rqGiftBadge.textContent = "🎁 선물 " + giftUn + "개"; }
   const rqCard = document.querySelector(".hcard.req");
-  if(rqCard) rqCard.classList.toggle("hasnew", rqNew);
+  if(rqCard){ rqCard.classList.toggle("hasnew", rqNew); rqCard.classList.toggle("hasgift", !!giftUn); }
 
   $("#rpNotice").hidden = bookWords("reading_planet").length > 0;
   updateHeaderSub();   /* 서버 상태를 받은 뒤(applyServer) 머리글도 바로 맞춘다 */
@@ -3010,7 +3236,8 @@ function updateHeaderSub(){
   const t = todayStr();
   if(VIEW !== "home"){ return; }
   const cleared = S.missions.filter(m=>m.clearedAt===t).length;
-  $("#brandsub").textContent = shownPoints() >= (S.goal.target||300) ? "목표 달성! 🎉"
+  const wc = walletCompleted();
+  $("#brandsub").textContent = wc >= 1 ? ("1만P " + wc + "회 달성! 🎉")
     : (!S.missions.length ? "오늘의 미션은 엄마가 넣어 줘요"
     : (cleared ? "오늘 " + cleared + "개 클리어!" : "오늘도 미션 클리어!"));
 }
@@ -4506,6 +4733,7 @@ function nhAfterCard(ch){
     save();
     addPoints(SET_BONUS_PTS, "🎉 한자 " + s.no + "세트 완료 보너스 +" + SET_BONUS_PTS + "P");
     bigCelebrate("🎉 한자 " + s.no + "세트 완료!", "5자를 다 읽었어 · +" + SET_BONUS_PTS + "P 보너스! 이제 20문제 퀴즈");
+    praisePop(praiseNext("big"), "한자 " + s.no + "세트 완주!");   /* 🌟 v3.6.17 */
     renderStudy(); renderHome(); updatePtsBadge();
     return;
   }
@@ -6324,7 +6552,7 @@ function historySheetHTML(){
       + '<span class="when">' + when + '</span></div>';
   }).join("") : '<div class="empty">아직 내역이 없어요. 미션을 클리어해 보세요!</div>';
   return `
-    <div class="momnote">지금 <b>${fmtP(shownPoints())}P</b> · 모은 <b class="plus">${fmtP(earned)}P</b> · 쓴 <b class="minus">${fmtP(Math.abs(spent))}P</b> · 목표 <b>${fmtP(Number(S.goal.target)||300)}P</b></div>
+    <div class="momnote">지금 <b>${fmtP(shownPoints())}P</b> · 모은 <b class="plus">${fmtP(earned)}P</b> · 쓴 <b class="minus">${fmtP(Math.abs(spent))}P</b> · ${walletCompleted() ? '1만P <b>' + walletCompleted() + '회</b> 달성 · ' : ''}목표 <b>${fmtP(WALLET_STEP)}P</b></div>
     <div style="margin-top:10px">${rows}</div>
   `;
 }
@@ -6456,6 +6684,7 @@ async function handleAct(act, el){
       m.pendingTs = Date.now();          /* 이번에 보낸 확인 요청 시각 — 엄마가 되돌려 보낸 뒤 옛 요청이 되살아나지 않게 (v3.4.2) */
       save(); renderMissions(); renderHome();
       chime(false); burst(10, ["✉️","⏳","💫"]);
+      praisePop();     /* 🌟 v3.6.17 — 미션을 끝낸 래현이에게 칭찬 팝업 */
       syncPush();
       break;
     }
@@ -6725,17 +6954,35 @@ async function handleAct(act, el){
       if(typeof fn === "function") fn();
       break;
     }
+    case "walletClaim": {
+      /* 🎁 v3.6.17 — 편지함의 축하 선물을 아이가 원할 때 지갑에 넣습니다 (한 번만) */
+      const g = walletGifts().filter(x=>x && String(x.id) === String(id))[0];
+      if(!g || g.claimedAt) break;
+      g.claimedAt = new Date().toISOString();
+      walletMirror();
+      addPoints(Number(g.amount) || 0, "🎁 " + fmtP(g.m) + "P 달성 축하 선물 +" + fmtP(g.amount) + "P");
+      chime(true);
+      burst(20, ["🎁","🎉","⭐","✨","💖"]);
+      flyPoints(Number(g.amount) || 0, {x: innerWidth/2, y: innerHeight*0.38});
+      praisePop(pick([
+        "선물까지 받았어! 지갑이 두둑해졌네 💰",
+        "모은 만큼 선물이 와! 래현이 최고!",
+        "와! 또 하나 모았네! 계속 가 보자 🎁"
+      ]));
+      renderRequestPane(); renderHome();
+      break;
+    }
     case "redeem": {
-      const t = Number(S.goal.target)||300;
+      const t = WALLET_STEP;
       if(S.points < t) return;
-      needConfirm("🎁 " + (S.goal.title||"오키나와 포인트") + " 교환! " + fmtP(t) + "P를 쓸까요?", "교환하기", ()=>{
+      needConfirm("🎁 " + walletTitle() + "에서 " + fmtP(t) + "P를 꺼낼까요?", "꺼내기", ()=>{
         S.points -= t; S.redeemed = (S.redeemed||0)+1;
-        S.history.unshift({at:new Date().toISOString(), delta:-t, label:"🎁 " + (S.goal.title||"오키나와 포인트") + " 교환"});
+        S.history.unshift({at:new Date().toISOString(), delta:-t, label:"🎁 " + walletTitle() + " " + fmtP(t) + "P 꺼내기"});
         save(); renderGauge(); closeSheet();
-        openSheet("🎉 목표 달성!", '<div class="quz-sum"><div class="em">🏝️</div><h3>' + esc(S.goal.title||"오키나와 포인트") + ' 받을 시간!</h3>'
-          + '<p>엄마에게 이 화면을 보여 줘!<br>다음 목표를 향해 다시 모아 보자.</p>'
+        openSheet("🎉 1만P 달성!", '<div class="quz-sum"><div class="em">👛</div><h3>' + esc(walletTitle()) + '에서 꺼냈어!</h3>'
+          + '<p>엄마에게 이 화면을 보여 줘!<br>다음 10,000P를 향해 다시 모아 보자.</p>'
           + '<button class="btn blue wide" data-close="1">좋아!</button></div>');
-        burst(34, ["🏝️","🎁","⭐","🎉","✨"]); chime(true);
+        burst(34, ["👛","🎁","⭐","🎉","✨"]); chime(true);
       });
       break;
     }
@@ -6879,6 +7126,8 @@ $("#typer").addEventListener("keydown", (e)=>{
   if(e.key === "Enter"){ e.preventDefault(); checkType(); }
 });
 $("#btnRedeem").addEventListener("click", ()=>handleAct("redeem", $("#btnRedeem")));
+/* 🌟 v3.6.17 — 칭찬 팝업을 톡 누르면 바로 닫힘 */
+(function(){ const pr = $("#praise"); if(pr) pr.addEventListener("click", praiseClose); })();
 $("#sheet").addEventListener("click", (e)=>{ if(e.target.dataset.close) closeSheet(); });
 document.addEventListener("keydown", (e)=>{
   if(e.key !== "Escape") return;
@@ -6911,6 +7160,7 @@ kidSeenMergeLocal();                 /* v3.4.5 — 이 폰에만 있던 확인·
 unitScopeLoad();                     /* v3.6.13 — 지난번에 고른 유닛/범위를 그대로 (숨긴 유닛이면 '전체') */
 queueLoad("pathways"); queueLoad("reading_planet");   /* v3.6.13 — 그 범위에서 풀던 차례도 그대로 */
 renderAll();
+checkWalletMilestones();             /* 👛 v3.6.17 — 1,000P·10,000P 마일스톤 선물을 편지함에 */
 loadAppeals();
 var bootView = "home";
 try{
@@ -6922,7 +7172,7 @@ try{
 showView(bootView, false);
 swPaint();
 syncBoot();
-window.__questVersion = "3.6.16";
+window.__questVersion = "3.6.17";
 /* 🧪 테스트 모드 — 상단 바를 띄우고, 첫 진입이면 서버 사본으로 한 번 채웁니다(읽기 1회·쓰기 0회) */
 if(TEST_MODE){
   document.body.classList.add("tm");
@@ -6931,6 +7181,7 @@ if(TEST_MODE){
   testInitFromServer().then(function(got){
     if(!got) return;
     load(); renderAll();
+    checkWalletMilestones();
     if(bootView !== "home") showView(bootView, false);
     swPaint(); updateSyncLine();
     try{ console.log("[테스트 모드] 서버 사본으로 초기화했어요"); }catch(e){}

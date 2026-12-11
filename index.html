@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- 래현 퀘스트 v3.6.14 (2026-12-10) — RP 힌트·감점 없이 +10P/+3P · 항의 버튼 · 세트 리셋 · 완주 +30P -->
+<!-- 래현 퀘스트 v3.6.15 (2026-12-11) — 새 한자 카드: 음성 대신 훈음 직접 쓰기(+5P) -->
 <html lang="ko">
 <head>
 <meta charset="utf-8">
@@ -844,6 +844,25 @@ main{padding:10px 12px 0}
 .nhmini:active{transform:scale(.98)}
 .nhmini.ap{background:#fff5f7;border-color:#ffd0dc;color:#c2185b}
 .nhmini.ap.done{background:#eef7f1;border-color:#bfe6cf;color:#0b7d5c;opacity:.9}
+/* ✍️ v3.6.15 — 음성인식이 잘 안 될 때 훈음을 직접 써서 통과 (+5P) */
+.nhw{margin-top:10px}
+.nhw-lb{font-size:11.5px;font-weight:900;color:#a8906a;letter-spacing:-.2px;margin-bottom:6px}
+.nhw-lb em{font-style:normal;color:#c2185b;font-size:11px}
+.nhw-row{display:flex;gap:7px;align-items:stretch}
+.nhw-in{flex:1 1 0;min-width:0;padding:12px 9px;border-radius:13px;border:2px solid #f0d9a8;background:#fffdf7;
+  color:#3a2206;font-size:16px;font-weight:900;text-align:center;letter-spacing:-.3px}
+.nhw-in:focus{outline:0;border-color:#d99a20}
+.nhw-in::placeholder{color:#b0a48c;font-weight:900;font-size:13.5px;letter-spacing:-.5px}
+.nhw-go{flex:0 0 auto;padding:0 17px;border-radius:13px;background:linear-gradient(135deg,#f5b93a,#e08c0c);color:#fff;
+  font-size:15px;font-weight:900;box-shadow:0 6px 16px rgba(224,140,12,.3)}
+.nhw-go:active{transform:scale(.97)}
+.nhw-row.bad .nhw-in{border-color:#e2434b;background:#fff7f7;color:#b3261e}
+.nhw-row.shake{animation:nhwshake .34s ease}
+@keyframes nhwshake{0%,100%{transform:translateX(0)}18%{transform:translateX(-6px)}38%{transform:translateX(6px)}58%{transform:translateX(-4px)}78%{transform:translateX(4px)}}
+.nhw-msg{margin-top:6px;font-size:11.5px;font-weight:900;color:#b3261e;text-align:center;line-height:1.3;word-break:keep-all}
+.nhw-msg.ok{color:#0b7d5c}
+.nhw-msg:empty{display:none}
+.nhw-row.ok .nhw-in{border-color:#4ecb8d;background:#f5fffa}
 .nhnav-b.off{background:#efeae0;border-color:#e4dccb;color:#b0a48c;box-shadow:none}
 .nhnav-b.pass{flex:0 1 auto;padding:15px 11px;background:#f6f1e6;border-color:#e8dcc6;color:#8a7450;font-size:13px}
 .nhsetnote{margin-top:10px;font-size:11.5px;font-weight:900;color:#b09468;letter-spacing:-.2px}
@@ -1825,6 +1844,7 @@ function applyServer(st){
   /* v3.5 — 🌱 새 한자 진도는 서버 값과 이 폰 값을 합칩니다(외운 글자는 '다시 볼'에서 빠짐) */
   if(S.hanjaRound && S.hanjaRound.nh && typeof S.hanjaRound.nh === "object") nhMergeServer(S.hanjaRound.nh);
   if(st.newHanja && typeof st.newHanja === "object") nhMergeServer(st.newHanja);
+  applyApprovedHanjaAppeals();          /* v3.6.15 — 엄마가 승인한 한자 이의제기는 그 글자를 통과로 */
   if(typeof S.points !== "number" || isNaN(S.points)) S.points = 0;
   try{ localStorage.setItem(LS_KEY, JSON.stringify(S)); }catch(e){}
   kidSeenMergeLocal();
@@ -1974,6 +1994,7 @@ function nhAdoptServerProgress(st){
   if((!S.hp || !Object.keys(S.hp).length) && st.hp && Object.keys(st.hp).length) S.hp = st.hp;
 }
 function syncBoot(){
+  applyApprovedHanjaAppeals();          /* v3.6.15 — 이 기기에 이미 들어와 있는 승인 건도 한 번 반영 */
   /* 🧪 테스트 모드 — 여긴 서버로 보내지 않고, 연결 문구만 테스트 모드로 바꿔 둡니다 */
   if(TEST_MODE){ updateSyncLine(); return; }
   /* v3.6.0 — 2026-12-09 테스트 잔재를 이 기기에서 딱 한 번 비우고, 그 뒤에 서버 사본을 받아 옵니다 */
@@ -2371,6 +2392,7 @@ document.addEventListener("keydown", function(e){
   if(e.key !== "Enter") return;
   var t = e.target;
   if(t && t.id === "hjwIn"){ e.preventDefault(); hjwCheck(); }
+  if(t && t.id === "nhwIn"){ e.preventDefault(); nhwCheck(); }   /* v3.6.15 — 새 한자 카드 글자로 쓰기 */
 });
 
 /* ── 포인트 ─────────────────────────── */
@@ -3624,6 +3646,71 @@ function nhMergeServer(remote){
   Object.keys(n.master).forEach(function(ch){ delete n.wrong[ch]; });
   try{ localStorage.setItem(LS_KEY, JSON.stringify(S)); }catch(e){}
 }
+/* ══════════ 💌 엄마 승인 → 그 한자는 '통과' (v3.6.15 · 류류님)
+   "한자 '이' 제기한 거 있잖아. 그거는 내가 확인을 해주면 3포인트 인정만 되고, 통과가 안 되더라고. 통과하는 것도 해줘."
+   엄마가 다이어리 💌 편지함에서 이의제기를 승인(status:"ok")하면 포인트만 들어오고 그 글자는 계속 미통과로 남았습니다.
+   서버 사본을 받을 때(applyServer) 승인된 한자 이의제기를 찾아 그 글자를 통과로 바꿔 줍니다.
+   · 한 번 반영한 신청 id 는 S.appliedReqIds 에 남겨 두 번 처리하지 않고,
+     나중에 🔄 세트 리셋으로 진도를 지워도 옛 승인 기록 때문에 다시 살아나지 않습니다.
+   · 포인트는 이미 엄마가 줬으니 여기서 addPoints 는 하지 않습니다(paid 만 찍음). */
+function appliedReqBox(){
+  if(!S.appliedReqIds || typeof S.appliedReqIds !== "object" || Array.isArray(S.appliedReqIds)) S.appliedReqIds = {};
+  return S.appliedReqIds;
+}
+function applyApprovedHanjaAppeals(){
+  var reqs = Array.isArray(S.pointRequests) ? S.pointRequests : [];
+  var box = appliedReqBox(), changed = false;
+  reqs.forEach(function(r){
+    if(!r || String(r.status) !== "ok") return;
+    var id = String(r.id || "");
+    if(!id || box[id]) return;
+    var m = /^\[이의제기·(한자|새한자|새한자읽기)\]\s*(\S)/.exec(String(r.memo || ""));
+    if(!m) return;                                  /* 한자 이의제기가 아니면 그대로 */
+    box[id] = true;
+    changed = true;
+    var kind = m[1], ch = m[2];
+    if(kind === "한자"){
+      /* 7급 복습 — want 10 이면 ✍️ 훈음 쓰기 바퀴, 1·3 이면 🎯 고르기 바퀴 */
+      var want = Number(r.want) || 0;
+      var rw = hanjaWriteObj(), ro = hanjaRoundObj();
+      if(want === 10){ rw.done[ch] = true; }
+      else { ro.done[ch] = true; }
+    }else if(kind === "새한자"){
+      /* 🌱 새 한자 20문제 — 그 글자를 외운 것으로 */
+      var n1 = newHanjaObj();
+      n1.master[ch] = true;
+      n1.seen[ch] = true;
+      try{ delete n1.wrong[ch]; }catch(e){ n1.wrong[ch] = false; }
+      /* 지금 그 문제를 틀려서 화면에 머물러 있으면 통과로 보여 주고 다음 문제로 */
+      try{
+        if(HJ.mode === "newquiz" && NHQ && NHQ.items && NHQ.items[NHQ.i]
+           && NHQ.items[NHQ.i].ch === ch && !(NHQ.picked && NHQ.picked.ok)){
+          NHQ.picked = {opt:nhHun(nhEntry(ch)), ok:true, byMom:true};
+          NHQ.prog = Math.min(NHQ.goal, NHQ.prog + 1);
+          var tok = ++ST.q;
+          setTimeout(function(){
+            if(ST.q !== tok || HJ.mode !== "newquiz") return;
+            NHQ.i++; NHQ.picked = null; NHQ.opts = [];
+            renderStudy();
+          }, 1200);
+        }
+      }catch(e){}
+    }else{
+      /* 🌱 새 한자 카드 읽기 — 3번 읽은 것으로 (포인트는 엄마가 이미 줬으니 paid 만) */
+      var n2 = newHanjaObj();
+      n2.read[ch] = NH_READ_NEED;
+      n2.paid[ch] = true;
+      n2.seen[ch] = true;
+      n2.appealed[ch] = true;
+    }
+  });
+  if(changed){
+    save();
+    try{ if(VIEW === "hanja") renderStudy(); }catch(e){}
+    try{ renderHome(); updatePtsBadge(); }catch(e){}
+  }
+  return changed;
+}
 /* v3.6.0 — 2026-12-09 테스트로 이 폰에 남은 1세트 잔재를 딱 한 번 비웁니다.
    (서버도 같은 시점에 비워 두었고, 초기화 뒤 nhBootPull 이 서버 사본을 다시 받아 옵니다.
     3.6.0 이후에 새로 쌓은 진도는 이 초기화가 건드리지 않아요 — 기기마다 한 번만) */
@@ -3666,7 +3753,7 @@ function nhLocalReset360(){
 /* ── 읽기(음성인식) 상태 ── */
 /* v3.6.4 — parts: 확정(final)된 결과마다의 후보들(최대 maxAlternatives개), inter: 아직 확정 전인 말 */
 var NHV = {on:false, heard:"", inter:"", parts:[], err:"", sent:false, startAt:0, sr:null, restarts:0, fatal:false,
-           timer:null, android:null, pass:false};
+           timer:null, android:null, pass:false, writeVal:""};
 /* v3.6.4 — 안드로이드 STT가 "공 공"을 숫자 "00"으로 적어 보내기도 해서, 숫자를 한자음으로 바꿔 놓고 봅니다
    "00" → "공공"(공 공 한 번) · "000000" → "공공공공공공"(공 공 세 번) */
 var NH_DIGIT = {"0":"공","1":"일","2":"이","3":"삼","4":"사","5":"오","6":"육","7":"칠","8":"팔","9":"구"};
@@ -3724,9 +3811,16 @@ function nhSylScore(a, b){
   if(a === b) return 1;
   var x = nhJamoe(a), y = nhJamoe(b);
   if(!x || !y) return 0;                                  /* 한글이 아닌 글자는 똑같을 때만 */
-  return nhSim(NH_CHO_LIST.charAt(x[0]),  NH_CHO_LIST.charAt(y[0]),  NH_SIM.cho)  * 0.34
-       + nhSim(NH_JUNG_LIST.charAt(x[1]), NH_JUNG_LIST.charAt(y[1]), NH_SIM.jung) * 0.36
-       + nhSim(NH_JONG_LIST[x[2]],       NH_JONG_LIST[y[2]],       NH_SIM.jong) * 0.30;
+  var cho  = nhSim(NH_CHO_LIST.charAt(x[0]),  NH_CHO_LIST.charAt(y[0]),  NH_SIM.cho);
+  var jung = nhSim(NH_JUNG_LIST.charAt(x[1]), NH_JUNG_LIST.charAt(y[1]), NH_SIM.jung);
+  var ja = NH_JONG_LIST[x[2]], jb = NH_JONG_LIST[y[2]];
+  var jong = nhSim(ja, jb, NH_SIM.jong);
+  /* v3.6.15 — 받침을 아예 안 적거나(각→가·카·까) 다른 받침으로 적은 경우
+     (류류님 "받침 글자들 대부분 인식을 못 하는 것 같아. '각각각'도 '카카카'로 돼")
+     초성·중성이 같거나 비슷할 때만(ㅅ·ㅆ·ㅈ·ㅉ·ㅊ …) 받침 하나가 빠지거나 붙은 것을 같은 소리로 봅니다.
+     초성·중성이 다른 말까지 받쳐 주지 않아 엉뚱한 말은 그대로 불통과입니다. */
+  if(!jong && (!ja || !jb) && cho >= 0.85 && jung >= 0.85) jong = 1;
+  return cho * 0.34 + jung * 0.36 + jong * 0.30;
 }
 /* 음(마지막 글자)은 초성·중성만 봅니다 — "공" vs "꿈"·"콩"·"궁" */
 function nhEumOK(a, b){
@@ -3863,6 +3957,7 @@ function nhListenStop(){
 function nhListenStart(){
   var x = nhCardEntry();
   if(!x || HJ.peek) return;
+  var wIn = $("#nhwIn"); if(wIn) NHV.writeVal = wIn.value;   /* v3.6.15 — 다시 그려도 쓰던 글자는 남김 */
   var SR = srCtor();
   NHV.heard = ""; NHV.inter = ""; NHV.parts = []; NHV.err = ""; NHV.pass = false; NHV.restarts = 0; NHV.fatal = false;
   if(!SR){
@@ -3958,7 +4053,7 @@ function renderNewHanjaHome(){
   const wrong = nhWrongList();
   body.innerHTML = '<div class="nhhome">'
     + (wrong.length ? '<button class="nhwrong" data-act="nhWrongQuiz">🔁 다시 볼 한자 ' + wrong.length + '자 — 지금 풀기</button>' : '')
-    + '<div class="nhbook"><div class="nhbook-top"><b>🃏 5자씩 배우기</b><span>카드 5자를 3번씩 읽고 → 20문제</span></div>'
+    + '<div class="nhbook"><div class="nhbook-top"><b>🃏 5자씩 배우기</b><span>카드 5자를 3번씩 읽거나 글로 써서 → 20문제</span></div>'
     +   '<div class="nhsets">' + sets + '</div></div>'
     + '<div class="nhbook"><div class="nhbook-top"><b>🌱 내 한자 도감</b><span>봄 ' + seen + '자 · 금색 ★ = 20문제 통과</span></div>'
     +   '<div class="nhdok">' + dok + '</div></div>'
@@ -3986,6 +4081,7 @@ function nhShowCard(setNo, ci, peek){
   ST.q++;
   try{ if(NHV.on) nhListenStop(); }catch(e){}
   NHV.on = false; NHV.heard = ""; NHV.inter = ""; NHV.parts = []; NHV.err = ""; NHV.pass = false; NHV.sent = false;
+  NHV.writeVal = "";
   ci = Math.max(0, Math.min(4, ci));
   HJ.mode = "newcard"; HJ.set = setNo; HJ.ci = ci; HJ.peek = !!peek;
   HJ.c = null; HJ.picked = null; HJ.inp = "";
@@ -4034,6 +4130,15 @@ function renderNewCard(){
         '<div class="nhdotrow">' + dots + '<span>' + got + ' / ' + NH_READ_NEED + '</span></div>'
         + '<button class="nhmic' + (NHV.on ? " rec" : "") + '" data-act="nhListen">' + micText + '</button>'
         + heardLine + errLine
+        + '<div class="nhw">'
+        +   '<div class="nhw-lb">✍️ 글로 써도 돼요 <em>+5P</em></div>'
+        +   '<div class="nhw-row" id="nhwRow">'
+        +     '<input id="nhwIn" class="nhw-in" type="text" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false"'
+        +       ' placeholder="훈음 직접 쓰기 (예: 나라 국)" value="' + esc(NHV.writeVal || "") + '">'
+        +     '<button class="nhw-go" data-act="nhwCheck">확인</button>'
+        +   '</div>'
+        +   '<div class="nhw-msg" id="nhwMsg"></div>'
+        + '</div>'
         + '<div class="nhrow2">'
         +   '<button class="nhmini" data-act="nhSay" data-ch="' + esc(card.ch) + '">🔊 미리 듣기</button>'
         +   '<button class="nhmini ap' + (aplSent ? " done" : "") + '" data-act="nhAppeal"' + (aplSent ? " disabled" : "") + '>' + (aplSent ? "✓ 보냈어!" : "🙋 이의제기") + '</button>'
@@ -4043,6 +4148,23 @@ function renderNewCard(){
     + (q.count ? '<div class="nhsetnote">이 세트 20문제 완주 ' + q.count + ' / ' + NH_SET_MAX + '회</div>' : '')
     + '</div>';
   tools.innerHTML = '<button class="sttool" data-act="nhHome">◀ 새 한자</button>';
+  /* v3.6.15 — 카드가 화면보다 길면(작은 폰·키보드가 올라온 때) 카드 안을 스크롤할 수 있게 합니다 */
+  body.classList.remove("scroll");
+  requestAnimationFrame(function(){
+    if(body && body.scrollHeight > body.clientHeight + 2) body.classList.add("scroll");
+  });
+  /* 쓰던 글자는 그대로 두고, 다시 치기 시작하면 빨간 표시·안내를 지웁니다 */
+  const wIn = $("#nhwIn");
+  if(wIn) wIn.addEventListener("input", function(){
+    NHV.writeVal = wIn.value;
+    const r = $("#nhwRow"); if(r) r.classList.remove("bad", "shake", "ok");
+    const m = $("#nhwMsg"); if(m){ m.className = "nhw-msg"; m.textContent = ""; }
+  });
+  /* 글자 칸을 누르면 키보드가 올라와 카드가 가려질 수 있어, 그때는 카드 안을 스크롤할 수 있게 */
+  if(wIn) wIn.addEventListener("focus", function(){ body.classList.add("scroll"); });
+  if(wIn) wIn.addEventListener("blur", function(){
+    setTimeout(function(){ if(body.scrollHeight <= body.clientHeight + 2) body.classList.remove("scroll"); }, 120);
+  });
 }
 function nhErrText(code, heard){
   if(code === "unsupported") return "이 브라우저엔 음성인식이 없어요 · 🔊 미리 듣기로 연습!";
@@ -4052,6 +4174,85 @@ function nhErrText(code, heard){
   if(code === "none") return "못 들었어 · 조금 크게 다시!";
   if(code === "start-failed") return "마이크를 켤 수 없어요";
   return "다시 한 번 읽어 볼까?";
+}
+/* ══════════ ✍️ 훈음 직접 쓰기 (v3.6.15 · 류류님)
+   "한자 음성 인식이 진짜 안 될 때가 많거든? 그거 글자로 써도 되게 바꿔줘" · "글자쓴건 포인트5 p로 해줭"
+   · 정답: 그 글자의 훈음("나라 국") 과 alt 훈음 모두 · 띄어쓰기는 무시("나라국" = "나라 국")
+   · 맞히면 카드를 바로 통과(3/3) + **+5P** — 그 글자에 읽기 3P·쓰기 5P 중 **먼저 받은 하나만**(n.paid)
+   · 틀리면 빨간 칸·흔들림에 가벼운 안내만, 카드는 그대로 */
+var NH_WRITE_PTS = 5;
+function nhwNorm(s){
+  return String(s == null ? "" : s)
+    .replace(/[\s\u00a0]+/g, "")
+    .replace(/[.,!?·、。~'"”“‘’()\[\]{}<>:;\/\\-]/g, "");
+}
+function nhwForms(x){
+  if(!x) return [];
+  var out = [];
+  function add(k){ if(k && out.indexOf(k) < 0) out.push(k); }
+  add(nhwNorm(nhHun(x)));
+  (x.alt || []).forEach(function(f){ add(nhwNorm(f)); });
+  /* 두음법칙까지 — 女 "계집 녀" 를 "계집 여" 로 써도 정답(음성인식과 같은 기준) */
+  nhSayPairs(x).forEach(function(p){ add(nhwNorm(p.hun + p.eum)); });
+  return out;
+}
+function nhwOK(x, val){
+  var k = nhwNorm(val);
+  if(!k || !x) return false;
+  return nhwForms(x).indexOf(k) >= 0;
+}
+function nhwMsg(text, ok){
+  var m = $("#nhwMsg");
+  if(!m) return;
+  m.className = "nhw-msg" + (ok ? " ok" : "");
+  m.textContent = text || "";
+}
+function nhwBad(){
+  var row = $("#nhwRow");
+  if(row){
+    row.classList.remove("shake", "ok");
+    row.classList.add("bad");
+    void row.offsetWidth;               /* 같은 흔들림이 다시 돌게 */
+    row.classList.add("shake");
+  }
+  var inp = $("#nhwIn");
+  if(inp) try{ inp.focus(); }catch(e){}
+}
+/* 확인 / 엔터 */
+function nhwCheck(){
+  if(HJ.mode !== "newcard" || HJ.peek) return;
+  var x = nhCardEntry();
+  if(!x) return;
+  var inp = $("#nhwIn");
+  NHV.writeVal = inp ? inp.value : (NHV.writeVal || "");
+  if(!nhwNorm(NHV.writeVal)){ nhwMsg("✍️ 훈음을 써 봐!"); nhwBad(); return; }
+  if(nhwOK(x, NHV.writeVal)){
+    if(nhReadCount(x.ch) >= NH_READ_NEED){      /* 이미 통과한 카드 — 포인트·진도 그대로, 칭찬만 */
+      var row0 = $("#nhwRow"); if(row0){ row0.classList.remove("bad", "shake"); row0.classList.add("ok"); }
+      nhwMsg("정답! 이 카드는 이미 통과했어 😊", true);
+      return;
+    }
+    nhWritePass(x.ch); return;
+  }
+  chime(false);
+  nhwMsg("다시 써 볼까? 훈과 음을 함께 써 봐 · 예) " + nhHun(x));
+  nhwBad();
+}
+/* 글자로 맞히면 바로 3/3 통과 + 5P (그 글자에 포인트를 아직 안 받았을 때만) */
+function nhWritePass(ch){
+  var x = nhEntry(ch), n = newHanjaObj();
+  if(!x) return;
+  var wasDone = nhCardDone(ch);
+  var first = !n.paid[ch];
+  n.seen[ch] = true;
+  n.read[ch] = NH_READ_NEED;
+  n.paid[ch] = true;
+  NHV.writeVal = "";
+  save();
+  if(first) addPoints(NH_WRITE_PTS, "🌱 새 한자 쓰기 · " + x.ch + " (" + nhHun(x) + ") 통과");
+  chime(true); burst(first ? 14 : 8, ["🌱","✍️","⭐","✨"]);
+  renderStudy(); renderHome(); updatePtsBadge();
+  if(!wasDone) nhAfterCard(ch);
 }
 /* 한 번에 1·2·3번 말한만큼 올린다 (남은 횟수 한도). 3/3 이 되면 +3P (그 글자 최초 1회만) */
 function nhReadPass(ch, times){
@@ -4115,7 +4316,7 @@ function nhAppealDone(){
 function nhPassCard(){
   if(HJ.mode !== "newcard" || HJ.peek) return;
   try{ if(NHV.on) nhListenStop(); }catch(e){}
-  NHV.on = false; NHV.heard = ""; NHV.err = ""; NHV.pass = false;
+  NHV.on = false; NHV.heard = ""; NHV.err = ""; NHV.pass = false; NHV.writeVal = "";
   nhNextSoon(160);
 }
 function nhPassOrHome(){
@@ -6009,6 +6210,7 @@ async function handleAct(act, el){
       break;
     }
     case "nhListen": nhListenStart(); break;
+    case "nhwCheck": nhwCheck(); break;   /* v3.6.15 — ✍️ 훈음 직접 쓰기 */
     case "nhAppeal": aplSend("nhcard"); break;
     case "nhPass": nhPassCard(); break;
     case "nhQuizStart": nhStartQuiz("set", HJ.set); break;
@@ -6495,7 +6697,7 @@ try{
 showView(bootView, false);
 swPaint();
 syncBoot();
-window.__questVersion = "3.6.14";
+window.__questVersion = "3.6.15";
 /* 🧪 테스트 모드 — 상단 바를 띄우고, 첫 진입이면 서버 사본으로 한 번 채웁니다(읽기 1회·쓰기 0회) */
 if(TEST_MODE){
   document.body.classList.add("tm");

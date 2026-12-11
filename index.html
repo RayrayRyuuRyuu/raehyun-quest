@@ -4131,7 +4131,7 @@ function renderNewCard(){
         + '<button class="nhmic' + (NHV.on ? " rec" : "") + '" data-act="nhListen">' + micText + '</button>'
         + heardLine + errLine
         + '<div class="nhw">'
-        +   '<div class="nhw-lb">✍️ 글로 써도 돼요 <em>+5P</em></div>'
+        +   '<div class="nhw-lb">✍️ 글로 써도 돼요' + (done ? '' : ' <em>+5P</em>') + '</div>'
         +   '<div class="nhw-row" id="nhwRow">'
         +     '<input id="nhwIn" class="nhw-in" type="text" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false"'
         +       ' placeholder="훈음 직접 쓰기 (예: 나라 국)" value="' + esc(NHV.writeVal || "") + '">'

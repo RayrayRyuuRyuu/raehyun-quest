@@ -892,6 +892,15 @@ main{padding:10px 12px 0}
 .nhbook-top{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin-bottom:9px}
 .nhbook-top b{font-size:14.5px;font-weight:900;color:#5a3300;letter-spacing:-.3px}
 .nhbook-top span{font-size:10.5px;font-weight:900;color:#a8906a;letter-spacing:-.2px}
+.nhlegend{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;margin:-3px 0 8px}
+.nhlegend span{display:inline-flex;align-items:center;gap:3px;font-size:9.5px;font-weight:900;color:#a8906a;letter-spacing:-.3px}
+.nhlegend .lg{width:10px;height:10px;border-radius:3px;flex:0 0 auto;border:1.5px solid #d8cfbe}
+.nhlegend .lg.seen{background:#dceaff;border-color:#4a8cf7}
+.nhlegend .lg.t1{background:linear-gradient(140deg,#ffe9a8,#f5b93a);border-color:#c98a0a}
+.nhlegend .lg.t2{background:linear-gradient(140deg,#fff,#c2d1de);border-color:#93a9bb}
+.nhlegend .lg.t3{background:linear-gradient(140deg,#ffe487,#d99b13);border-color:#a86f05}
+.nhlegend .lg.t4{background:linear-gradient(140deg,#fff,#e0d4ff 45%,#d5f7ee);border-color:#c5b6dc}
+.nhlegend .lg.t5{background:linear-gradient(140deg,#9fe0ff,#d9ccff 55%,#b6ffe8);border-color:#63c6e8}
 .nhdok{display:grid;grid-template-columns:repeat(5,1fr);gap:5px}
 .ncard{position:relative;aspect-ratio:1/1;display:flex;align-items:center;justify-content:center;border-radius:12px;
   background:#f2efe7;border:2px solid #e6e1d4;color:#cfc9bb;font-size:22px;font-weight:900;
@@ -900,6 +909,39 @@ main{padding:10px 12px 0}
 .ncard.seen{background:#eaf3ff;border-color:#5a9bff;color:#1c4f9c}
 .ncard.got{background:linear-gradient(140deg,#ffe9a8,#f5b93a);border-color:#c98a0a;color:#5a3300;box-shadow:0 3px 10px rgba(201,138,10,.3)}
 .ncard.got::after{content:"★";position:absolute;right:2px;top:0;font-size:9px;color:#8a5400;font-family:sans-serif}
+/* ✨ v3.6.23 (류류님·래현이 "2차때는 은색, 3차 금색, 4차 진주색, 5차 다이아몬드색") — 20문제 완주 횟수별 카드 등급
+   1차 노랑(기본 ★) → 2차 은색 → 3차 금색 → 4차 진주 → 5차 다이아몬드. 샤인은 transform/opacity 만 움직입니다. */
+.ncard{overflow:hidden}
+.ncard .nch{position:relative;z-index:2;display:block;line-height:1}
+.ncard.got.tier2{background:linear-gradient(140deg,#ffffff 0%,#e4edf4 34%,#c2d1de 62%,#eef5fa 100%);border-color:#93a9bb;color:#2e4252;
+  box-shadow:0 3px 10px rgba(102,128,150,.34),inset 0 1px 0 rgba(255,255,255,.9)}
+.ncard.got.tier3{background:linear-gradient(140deg,#fff3b8 0%,#f6cc55 26%,#d99b13 54%,#ffe487 76%,#e9ad25 100%);border-color:#a86f05;color:#472600;
+  box-shadow:0 4px 12px rgba(180,120,8,.44),inset 0 1px 0 rgba(255,250,215,.95)}
+.ncard.got.tier4{background:linear-gradient(150deg,#ffffff 0%,#f5ecff 26%,#dff6f0 50%,#ffeaf4 72%,#fdfdff 100%);border-color:#c5b6dc;color:#493a5d;
+  box-shadow:0 3px 12px rgba(150,130,185,.32),inset 0 1px 0 #fff}
+.ncard.got.tier5{background:linear-gradient(135deg,#f2fdff 0%,#bde9ff 22%,#e8f8ff 40%,#e6e2ff 58%,#d8fff2 76%,#ffffff 100%);border-color:#63c6e8;color:#0b4463;
+  box-shadow:0 0 0 1.5px rgba(255,255,255,.85),0 4px 14px rgba(60,170,220,.4),0 0 14px rgba(120,215,255,.55);
+  animation:nhdiapulse 2.8s ease-in-out infinite}
+.ncard.got.tier2::after{color:#6e8497}
+.ncard.got.tier3::after{color:#7a4e00}
+.ncard.got.tier4::after{color:#8b76ad}
+.ncard.got.tier5::after{content:"💎";right:3px;top:2px;font-size:10.5px;line-height:1;color:#0b4463}
+.ncard.got.tier2::before,.ncard.got.tier3::before,.ncard.got.tier4::before,.ncard.got.tier5::before{
+  content:"";position:absolute;top:-45%;bottom:-45%;left:-60%;width:58%;z-index:1;pointer-events:none;opacity:0;
+  background:linear-gradient(100deg,rgba(255,255,255,0) 0%,rgba(255,255,255,.78) 50%,rgba(255,255,255,0) 100%);
+  transform:translateX(-130%) rotate(9deg);will-change:transform,opacity;
+  animation:nhshine 3.6s ease-in-out infinite}
+.ncard.got.tier4::before{background:linear-gradient(100deg,rgba(255,255,255,0) 0%,rgba(255,236,255,.85) 34%,rgba(224,255,246,.85) 62%,rgba(255,255,255,0) 100%)}
+.ncard.got.tier5::before{background:linear-gradient(100deg,rgba(255,255,255,0) 0%,rgba(255,255,255,.9) 30%,rgba(210,240,255,.85) 54%,rgba(235,220,255,.8) 74%,rgba(255,255,255,0) 100%)}
+.nhdok .ncard:nth-child(3n+2)::before{animation-delay:1.2s}
+.nhdok .ncard:nth-child(3n)::before{animation-delay:2.4s}
+@keyframes nhshine{0%{transform:translateX(-130%) rotate(9deg);opacity:0}8%{opacity:1}48%{opacity:1}
+  62%{transform:translateX(300%) rotate(9deg);opacity:0}100%{transform:translateX(300%) rotate(9deg);opacity:0}}
+@keyframes nhdiapulse{0%,100%{box-shadow:0 0 0 1.5px rgba(255,255,255,.85),0 4px 14px rgba(60,170,220,.4),0 0 12px rgba(120,215,255,.5)}
+  50%{box-shadow:0 0 0 2px rgba(255,255,255,1),0 5px 18px rgba(60,170,220,.55),0 0 22px rgba(150,230,255,.9)}}
+@media (prefers-reduced-motion: reduce){
+  .ncard.got.tier2::before,.ncard.got.tier3::before,.ncard.got.tier4::before,.ncard.got.tier5::before{animation:none!important;opacity:0}
+  .ncard.got.tier5{animation:none!important}}
 .nhwrong{width:100%;padding:14px 10px;border-radius:18px;background:linear-gradient(135deg,#ffe08a,#ffc233);
   border:2px solid #f0b429;color:#5a3300;font-size:15px;font-weight:900;letter-spacing:-.3px;
   box-shadow:0 8px 18px rgba(240,180,40,.3)}
@@ -913,6 +955,16 @@ main{padding:10px 12px 0}
 .nset i{font-style:normal;font-size:11px;font-weight:900;color:#b07a10}
 .nset.done{background:linear-gradient(140deg,#fff4d6,#ffe0a0);border-color:#e5b24a}
 .nset.done i{color:#8a5a00}
+/* v3.6.23 — 세트 타일도 지금 등급 색으로 살짝 (2차 은 · 3차 금 · 4차 진주 · 5차 다이아) */
+.nset.done.t2{background:linear-gradient(140deg,#fff,#e6eef5);border-color:#a9bccd}
+.nset.done.t3{background:linear-gradient(140deg,#fff3c0,#f4c94e);border-color:#c08a12}
+.nset.done.t4{background:linear-gradient(140deg,#fff,#f2eaff 45%,#e2f8f1);border-color:#c8b9e2}
+.nset.done.t5{background:linear-gradient(135deg,#eafaff,#cbeaff 40%,#eee6ff 70%,#e8fff6);border-color:#8ad5f0}
+/* 잠금(5회 완주) 타일도 등급 색 위에서 글자가 흐려지지 않게 */
+.nset.done.t2 b,.nset.done.t2 i.rd{color:#33465a}
+.nset.done.t3 b,.nset.done.t3 i.rd{color:#4a2a00}
+.nset.done.t4 b,.nset.done.t4 i.rd{color:#3f3157}
+.nset.done.t5 b,.nset.done.t5 i.rd{color:#0b4463}
 .nhc{text-align:center}
 .nhsetline{font-size:12px;font-weight:900;color:#b09468;letter-spacing:-.2px;margin-bottom:2px}
 .nhchar{font-size:104px;font-weight:900;color:#20164f;line-height:1.05;margin:0 0 2px;
@@ -1315,6 +1367,8 @@ body.tm .ptsbadge{top:calc(env(safe-area-inset-top, 0px) + 6px + var(--tmh))}
   .nhbook{padding:16px 16px 18px;border-radius:22px}
   .nhbook-top b{font-size:16px}
   .nhbook-top span{font-size:11.5px}
+  .nhlegend span{font-size:11px}
+  .nhlegend .lg{width:12px;height:12px}
   .nhdok{grid-template-columns:repeat(8,1fr);gap:7px}
   .ncard{font-size:25px;border-radius:14px}
   .nhwrong{font-size:17px;padding:16px 12px;border-radius:20px}
@@ -1662,6 +1716,8 @@ body.tm .ptsbadge{top:calc(env(safe-area-inset-top, 0px) + 6px + var(--tmh))}
   .nhbook{padding:20px 20px 22px;border-radius:26px}
   .nhbook-top b{font-size:19px}
   .nhbook-top span{font-size:13.5px}
+  .nhlegend span{font-size:12.5px}
+  .nhlegend .lg{width:13px;height:13px}
   .nhdok{grid-template-columns:repeat(8,1fr);gap:9px}
   .ncard{font-size:30px;border-radius:16px}
   .nhwrong{font-size:19px;padding:18px 14px;border-radius:24px}
@@ -5836,14 +5892,25 @@ function renderNewHanjaHome(){
   stHead(pct(got, NEW_HANJA.length), got + " / " + NEW_HANJA.length);
   stPills(hjTabsHTML(), "");
   if(body) body.classList.add("scroll");
-  const dok = NEW_HANJA.map(function(x){
-    const cls = n.master[x.ch] ? " got" : ((n.seen[x.ch] || nhReadCount(x.ch) > 0) ? " seen" : "");
-    return '<button class="ncard' + cls + '" data-act="nhPeek" data-ch="' + esc(x.ch) + '" aria-label="' + esc(nhHun(x)) + '">' + esc(x.ch) + '</button>';
+  /* v3.6.23 (류류님·래현이) — 세트 20문제를 몇 번 완주했는지(1차·2차…)로 도감 카드 색 등급을 정합니다.
+     master 를 못한 글자는 그대로 파랑(봄)/회색. 5회 완주는 7일 잠금 중에도 다이아몬드색 유지. */
+  const qcnt = {};
+  NEW_HANJA_SETS.forEach(function(s){ qcnt[s.no] = nhSetQuizInfo(s.no).count; });
+  const dok = NEW_HANJA.map(function(x, idx){
+    const no = Math.floor(idx / 5) + 1;
+    const tier = n.master[x.ch] ? Math.max(1, Math.min(5, qcnt[no] || 0)) : 0;
+    const cls = tier ? (" got" + (tier >= 2 ? " tier" + tier : ""))
+      : ((n.seen[x.ch] || nhReadCount(x.ch) > 0) ? " seen" : "");
+    return '<button class="ncard' + cls + '" data-act="nhPeek" data-ch="' + esc(x.ch) + '"'
+      + ' data-tier="' + tier + '" aria-label="' + esc(nhHun(x)) + '">'
+      + '<span class="nch">' + esc(x.ch) + '</span></button>';
   }).join("");
   const sets = NEW_HANJA_SETS.map(function(s){
     const d = nhSetCardDone(s.no);
     const q = nhSetQuizInfo(s.no);
-    const cls = "nset" + (d >= 5 ? " done" : "") + (q.locked ? " lock" : "");
+    const cls = "nset" + (d >= 5 ? " done" : "")
+      + (d >= 5 && q.count >= 2 ? " t" + Math.min(5, q.count) : "")
+      + (q.locked ? " lock" : "");
     return '<button class="' + cls + '" data-act="nhSet" data-set="' + s.no + '">'
       + '<b>' + s.no + '세트</b>'
       + '<i class="rd">🎤 ' + d + ' / 5</i>'
@@ -5855,7 +5922,15 @@ function renderNewHanjaHome(){
     + (wrong.length ? '<button class="nhwrong" data-act="nhWrongQuiz">🔁 다시 볼 한자 ' + wrong.length + '자 — 지금 풀기</button>' : '')
     + '<div class="nhbook"><div class="nhbook-top"><b>🃏 5자씩 배우기</b><span>카드 5자를 3번씩 읽거나 글로 써서 → 20문제</span></div>'
     +   '<div class="nhsets">' + sets + '</div></div>'
-    + '<div class="nhbook"><div class="nhbook-top"><b>🌱 내 한자 도감</b><span>봄 ' + seen + '자 · 금색 ★ = 20문제 통과</span></div>'
+    + '<div class="nhbook"><div class="nhbook-top"><b>🌱 내 한자 도감</b><span>봄 ' + seen + '자 · 2차부터 색이 바뀌어요 ✨</span></div>'
+    +   '<div class="nhlegend">'
+    +     '<span><i class="lg seen"></i>봄</span>'
+    +     '<span><i class="lg t1"></i>1차</span>'
+    +     '<span><i class="lg t2"></i>2차 은</span>'
+    +     '<span><i class="lg t3"></i>3차 금</span>'
+    +     '<span><i class="lg t4"></i>4차 진주</span>'
+    +     '<span><i class="lg t5"></i>5차 다이아</span>'
+    +   '</div>'
     +   '<div class="nhdok">' + dok + '</div></div>'
     + '</div>';
   tools.innerHTML = "";
@@ -8646,7 +8721,7 @@ try{
 showView(bootView, false);
 swPaint();
 syncBoot();
-window.__questVersion = "3.6.22";
+window.__questVersion = "3.6.23";
 /* 🧪 테스트 모드 — 상단 바를 띄우고, 첫 진입이면 서버 사본으로 한 번 채웁니다(읽기 1회·쓰기 0회) */
 if(TEST_MODE){
   document.body.classList.add("tm");

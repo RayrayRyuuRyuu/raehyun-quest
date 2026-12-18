@@ -1,0 +1,1553 @@
+"use strict";
+/* 래현 퀘스트 — js/app.js · 상태 초기화(S·migrate) · 홈 화면 · 라우팅 · 이벤트 위임 · 부트스트랩 */
+const $  = (s, r) => (r||document).querySelector(s);const $$ = (s, r) => Array.from((r||document).querySelectorAll(s));
+/* 오늘 날짜 — 한국 시간(KST, UTC+9) 기준이었으나 v3.6.23 부터 **새벽 2시(02:00 KST)** 에 날짜가 바뀝니다.
+   류류님(2026-12-13): “기록 리셋 새벽 2시로 바꿔주라 ㅜㅜ 오늘꺼 아직못보냈어 ㅜㅜ”
+   → +7시간(= KST +9h 에서 2시간 뺀 값) 해서 구합니다. 엄마 다이어리(qIsoDay)와 같은 하루 경계! */
+function todayStr(){ const d=new Date(Date.now() + 7*3600000); return d.getUTCFullYear()+"-"+String(d.getUTCMonth()+1).padStart(2,"0")+"-"+String(d.getUTCDate()).padStart(2,"0"); }/* v3.6.42 — 미션 clearedAt 은 이제 아이가 누른 시각(ISO)으로 들어옵니다(즉시 완료).
+   날짜만 있는 옛 값('2026-12-18')은 그대로, ISO 시각은 하루 경계(+7h · 새벽 2시 KST)로 날짜를 맞춥니다. */
+function dayOfTs(s){
+  const v = String(s == null ? "" : s);
+  if(!v) return "";
+  if(/^\d{4}-\d{2}-\d{2}$/.test(v)) return v;
+  const ms = Date.parse(v);
+  if(!isFinite(ms)) return v.slice(0, 10);
+  const d = new Date(ms + 7 * 3600 * 1000);
+  return d.getUTCFullYear() + "-" + String(d.getUTCMonth() + 1).padStart(2, "0") + "-" + String(d.getUTCDate()).padStart(2, "0");
+}function uid(){ return Math.random().toString(36).slice(2,9); }function esc(s){ return String(s==null?"":s).replace(/[&<>"']/g, c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])); }function shuffle(a){ a=a.slice(); for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]];} return a; }function pick(a){ return a[Math.floor(Math.random()*a.length)]; }function whenStr(ms){ const d=new Date(ms); return (d.getMonth()+1)+"/"+d.getDate()+" "+String(d.getHours()).padStart(2,"0")+":"+String(d.getMinutes()).padStart(2,"0"); }function normWord(s){ return String(s||"").toLowerCase().replace(/[^a-z0-9]/g,""); }function pct(a,b){ return b>0 ? Math.round(a/b*100) : 0; }
+/* ── 상태 ────────────────────────────── */
+let S = null;const revealed = new Set();const filters = {pathways:"all", reading_planet:"all", pathwaysSet:"all", pathwaysShowDone:false,
+                 pathwaysSingle:true, rpSingle:true};/* 한 장씩 보기: 단어 순서 큐 (패스하면 맨 뒤로, 순서 섞기로 다시 섞기) */
+const wq = {pathways:null, reading_planet:null};/* ══════════ v3.6.13 (류류님) — 고른 유닛·풀던 자리를 이 폰에 기억 ══════════
+   화면(#rp·#path)은 해시로 복원됐지만 고른 유닛은 메모리에만 있어서, 유닛을 골라 풀다가
+   새로고침하면 '전체(1 / 48)'로 돌아갔습니다. 이제 ① 고른 유닛/범위와 ② 그 범위의 남은 단어
+   순서(큐)를 기기에 저장해, 새로고침해도 'Unit 04-1 · 3 / 12'처럼 그 자리에서 이어집니다.
+   · 저장 키는 tkey(...) 로 감싸 테스트 모드(?test=1) 저장소와 섞이지 않습니다.
+   · 저장된 유닛이 숨겨지거나 지워져 목록에 없으면 그때만 안전하게 '전체'로 돌아갑니다. */
+var UNIT_LS = {pathways:"rq_unit_pathways", reading_planet:"rq_unit_reading_planet", pathwaysSet:"rq_unit_pathways_set"};var QUEUE_LS = {pathways:"rq_queue_pathways", reading_planet:"rq_queue_reading_planet"};function unitScopeSave(){
+  try{
+    localStorage.setItem(tkey(UNIT_LS.pathways), String(filters.pathways || "all"));
+    localStorage.setItem(tkey(UNIT_LS.reading_planet), String(filters.reading_planet || "all"));
+    localStorage.setItem(tkey(UNIT_LS.pathwaysSet), String(filters.pathwaysSet || "all"));
+  }catch(e){}
+}function unitScopeLoad(){
+  try{
+    var a = localStorage.getItem(tkey(UNIT_LS.pathways));
+    var b = localStorage.getItem(tkey(UNIT_LS.reading_planet));
+    var c = localStorage.getItem(tkey(UNIT_LS.pathwaysSet));
+    if(a) filters.pathways = String(a);
+    if(b) filters.reading_planet = String(b);
+    if(c) filters.pathwaysSet = String(c);
+  }catch(e){}
+  /* 숨겨지거나 지워진 유닛이면 '전체'로 (목록에 있을 때만 되살린다) */
+  if(filters.pathways !== "all" && unitsOf("pathways").indexOf(filters.pathways) < 0) filters.pathways = "all";
+  if(filters.reading_planet !== "all" && unitsOf("reading_planet").indexOf(filters.reading_planet) < 0) filters.reading_planet = "all";
+  if(["all","A","B"].indexOf(filters.pathwaysSet) < 0) filters.pathwaysSet = "all";
+  if(filters.pathwaysSet !== "all"){
+    var base = filters.pathways === "all" ? bookWords("pathways")
+             : bookWords("pathways").filter(function(w){ return (w.unit || "") === filters.pathways; });
+    if(base.length <= 10) filters.pathwaysSet = "all";      /* A/B세트는 10단어가 넘을 때만 */
+  }
+}function queueSave(book){
+  try{
+    var q = wq[book];
+    if(!q || !q.key) return;
+    localStorage.setItem(tkey(QUEUE_LS[book] || ("rq_queue_" + book)), JSON.stringify({key:q.key, ids:q.ids}));
+  }catch(e){}
+}function queueLoad(book){
+  try{
+    var raw = localStorage.getItem(tkey(QUEUE_LS[book] || ("rq_queue_" + book)));
+    if(!raw) return;
+    var o = JSON.parse(raw);
+    if(o && typeof o.key === "string" && Array.isArray(o.ids)){
+      wq[book] = {key:o.key, ids:o.ids.filter(function(id){ return typeof id === "string"; })};
+    }
+  }catch(e){}
+}let hanjaFilter = "all";let hanjaCount = 10;let SOUND = true;let VIEW = "home";let pendingConfirm = null;
+function mkWord(src, book){
+  const o = {id:uid(), w:src.w, p:src.p||"", d:src.d||"", e:src.e||"",
+          src:src.src||"", book:book, unit:src.unit||"",
+          doneAt:null, boss:false, spokeAt:null, speakCount:0, wroteAt:null, writeCount:0};
+  if(src.hint) o.hint = src.hint;          /* 💡 v3.6.44 — Reading Planet 한글 힌트 */
+  if(src.hidden) o.hidden = true;          /* v3.6.44 — 처음엔 숨김(Race) — 서버 사본이 있으면 그 hidden 을 따름 */
+  return o;
+}function defaultState(){
+  return {
+    v:2,
+    goal:{ title:"🏝️ 오키나와 포인트", target:300 },
+    wordPts:10,                       /* 단어 1개 보상 — Pathways 말하기 10P (v3.6.16부터 Reading Planet 쓰기는 RP_WRITE_PTS 20P) */
+    momNote:"오늘도 끝까지 해내는 멋진 래현이!",
+    points:0, earned:0, redeemed:0,
+    history:[],
+    missions: [],                       /* 미션은 엄마 다이어리에서 넣습니다(기본 지령 세트 없음, v3.4) */
+    /* Pathways는 UNIT 7부터 시작합니다 (UNIT 6은 2026-12-08 제외, 필요하면 엄마 모드에서 삭제/추가) */
+    words: UNIT7.map(w=>mkWord(w,"pathways"))
+             .concat(RP_UNIT04.map(w=>mkWord(w,"reading_planet")))
+             .concat(RP_UNIT04_2.map(w=>mkWord(w,"reading_planet")))
+             .concat(RP_UNIT03_1.map(w=>mkWord(w,"reading_planet")))
+             .concat(RP_UNIT03_2.map(w=>mkWord(w,"reading_planet")))
+             .concat(RP_UNIT05_1.map(w=>mkWord(w,"reading_planet")))
+             .concat(RP_UNIT05_2.map(w=>mkWord(w,"reading_planet"))),
+    hp: {},
+    /* Pathways 말하기 바퀴 — 이번 바퀴에 통과한 단어를 표시하고, 완주하면 다음 바퀴(20단어)로 돌립니다 */
+    rounds: {pathways:{round:1, done:{}}},
+    hanjaRound: {round:1, done:{}},
+    /* v3.5 — 🌱 준6급 새 한자 75자 진도: 봄(seen)·통과(master)·틀림(wrong)·세트 보상(cardRewarded) */
+    newHanja: {seen:{}, master:{}, wrong:{}, cardRewarded:{}},
+    day: todayStr(), dayOk:0, dayNo:0, dayReview:0,
+    sound:true,
+    pointRequests:[],                 /* 💌 포인트 신청 (아이가 보내고 엄마가 승인) */
+    appeals:[],                       /* 🛡️ 항의 (녹음은 이 기기에만, 목록만 엄마와 공유) */
+    /* v3.4.5 — 아이가 누른 💖 확인과 스와이프로 숨긴 편지를 서버에도 (다른 폰과 합집합) */
+    kidSeen: {mom:[], req:[]},        /* mom: 확인한 엄마 포인트 id · req: "신청id\u0001status:award:say" */
+    kidHide: {req:[], hist:[]},        /* req: 숨긴 편지(신청) id · hist: 숨긴 엄마 포인트 id */
+    walletGifts: [],                   /* 👛 v3.6.17 — 1,000P마다(+100P)·10,000P마다(+500P) 축하 선물 (아이가 수령) */
+    afRead: {day:"", at:"", txt:""},   /* 💬 v3.6.25 — 오늘의 한 마디를 읽은 날(하루 1회 +10P) */
+    reqCancel: [],                     /* 🌿 v3.6.25 — 아이가 취소한 생활 루틴 신청 id (서버 합집합은 삭제를 몰라서 따로 기억) */
+    /* 🛡️ v3.6.42 — 미션 즉시 완료: 서버가 마지막으로 확인해 준 미션 clearedAt (id → 값).
+       이 값과 달라진 미션만 quest_kid_push 의 missions[].clearedAt 으로 올려, 엄마의 취소·리셋을 되돌리지 않습니다 */
+    misAck: {}
+  };
+}function hid(){ return "h" + Date.now().toString(36) + Math.random().toString(36).slice(2,7); }function migrate(st){
+  st.v = 3;
+  if(!Array.isArray(st.history)) st.history = [];
+  st.history.forEach(h=>{ if(!h.id) h.id = hid(); });
+  if(!Array.isArray(st.pointRequests)) st.pointRequests = [];
+  if(!Array.isArray(st.appeals)) st.appeals = [];
+  if(!Array.isArray(st.walletGifts)) st.walletGifts = [];   /* 👛 v3.6.17 축하 선물 */
+  if(!Array.isArray(st.reqCancel)) st.reqCancel = [];      /* 🌿 v3.6.25 아이가 취소한 생활 신청 id */
+  st.reqCancel = kidUniq(st.reqCancel).slice(-400);
+  /* 🎁 v3.6.45 — 상자 기준점(chestLastK): 최초 1회 현재 천 단위로 잡아 지나간 과거 천 단위는 소급하지 않습니다.
+     (포인트가 아직 0인 새 기기는 서버 사본·첫 포인트를 받을 때 checkWalletMilestones 가 기준점을 잡습니다) */
+  if(!st.chestShown || typeof st.chestShown !== "object" || Array.isArray(st.chestShown)) st.chestShown = {};
+  if(typeof st.chestLastK !== "number" || !isFinite(st.chestLastK) || st.chestLastK < 0){
+    if((Number(st.points) || 0) >= CHEST_UNIT || (Array.isArray(st.history) && st.history.length > 0) || Number(st.earned) > 0){
+      var _baseK = Math.floor(Math.max(0, Number(st.points) || 0) / CHEST_UNIT) * CHEST_UNIT;
+      st.chestLastK = _baseK;
+      /* v3.6.44 까지 소급 생성된 옛 미수령 선물은 정리(이미 받은 기록·기준점 위 기록만 남김) */
+      if(Array.isArray(st.walletGifts)) st.walletGifts = st.walletGifts.filter(function(g){ return !!(g && (g.claimedAt || (Number(g.m) || 0) > _baseK)); });
+    }
+  }
+  /* 🛡️ v3.6.42 — 미션 즉시 완료 확인값(서버가 마지막으로 준 clearedAt). 옛 저장값은 지금 값으로 채워 둡니다 */
+  if(!st.misAck || typeof st.misAck !== "object" || Array.isArray(st.misAck)){
+    st.misAck = {};
+    (Array.isArray(st.missions) ? st.missions : []).forEach(function(m){ if(m && m.id) st.misAck[String(m.id)] = String(m.clearedAt || ""); });
+  }
+  if(!st.afRead || typeof st.afRead !== "object") st.afRead = {day:"", at:"", txt:""};   /* 💬 v3.6.25 */
+  if(!Array.isArray(st.words)) st.words = [];
+  st.words.forEach(w=>{
+    if(!w.id) w.id = uid();
+    if(!w.book) w.book = "pathways";
+    if(!w.unit){
+      const src = String(w.src||"");
+      const m = src.match(/unit\s*(\d+)/i);
+      w.unit = m ? ("UNIT " + m[1]) : "";
+    }
+    if(w.spokeAt && !w.doneAt) w.doneAt = w.spokeAt;
+  });
+  /* v3.1 — 묶음 숨김(hiddenUnits)이 있으면 단어별 hidden 플래그로 옮깁니다 */
+  if(Array.isArray(st.hiddenUnits) && st.hiddenUnits.length){
+    st.words.forEach(function(w){
+      if(st.hiddenUnits.indexOf(w.unit || "") >= 0) w.hidden = true;
+    });
+    delete st.hiddenUnits;
+  }
+  mergeDeck(st, UNIT7, "pathways");
+  st.words.forEach(w=>{ if(w.book === "reading_planet" && w.unit === "Unit 04 (Wonder Ears)") w.unit = "Unit 04-1 (Wonder Ears)"; });
+  mergeDeck(st, RP_UNIT04, "reading_planet");
+  mergeDeck(st, RP_UNIT04_2, "reading_planet");
+  /* v3.6.10 — 새로 받은 Unit 03-1 · 03-2 (24단어). 서버 단어 목록에 아직 없어도 이 기기에서 사라지지 않게 표를 남깁니다 */
+  mergeDeck(st, RP_UNIT03_1, "reading_planet", "3.6.10");
+  mergeDeck(st, RP_UNIT03_2, "reading_planet", "3.6.10");
+  /* v3.6.44 — Reading Planet Lesson 5 Unit 1(Alaska) · Unit 2(Race, 처음엔 숨김) 24단어.
+     이미 서버 사본에 있는 단어는 mergeDeck 이 건너뛰므로 그 hidden 상태를 덮어쓰지 않습니다. */
+  mergeDeck(st, RP_UNIT05_1, "reading_planet", "3.6.44");
+  mergeDeck(st, RP_UNIT05_2, "reading_planet", "3.6.44");
+  tagDeck(st);
+  return st;
+}
+function load(){
+  let raw = null;
+  try{ raw = localStorage.getItem(LS_KEY); }catch(e){}
+  let st = null;
+  if(raw){ try{ st = JSON.parse(raw); }catch(e){ st = null; } }
+  if(!st || typeof st !== "object") st = defaultState();
+  st.goal = Object.assign({title:"🏝️ 오키나와 포인트", target:300}, st.goal||{});
+  st.wordPts = normWordPts(st.wordPts);
+  if(typeof st.rpPts !== "undefined") delete st.rpPts;   /* v3.1.3: RP도 wordPts 하나로 (옛 5P 값은 지움) */
+  if(typeof st.momNote !== "string") st.momNote = "오늘도 끝까지 해내는 멋진 래현이!";
+  st.momNote = String(st.momNote||"").replace(/^💬\s*엄마의 한마디\s*:\s*/,"").trim();   /* v3: 접두어 없이 글만 */
+  if(!st.goal.title || st.goal.title === "건담") st.goal.title = "🏝️ 오키나와 포인트";   // v1의 건담 목표는 오키나와로
+  if(typeof st.points !== "number" || isNaN(st.points)) st.points = 0;
+  if(!Array.isArray(st.history)) st.history = [];
+  /* missions 는 빈 목록([])도 그대로 둡니다 — 엄마가 다이어리에서 다 지운 상태를 이 기기에서 되살리지 않도록 */
+  if(!Array.isArray(st.missions)) st.missions = defaultState().missions;
+  if(!st.hp || typeof st.hp !== "object") st.hp = {};
+  if(!st.rounds || typeof st.rounds !== "object") st.rounds = {};
+  if(!st.rounds.pathways || typeof st.rounds.pathways !== "object") st.rounds.pathways = {round:1, done:{}};
+  if(typeof st.rounds.pathways.round !== "number" || st.rounds.pathways.round < 1) st.rounds.pathways.round = 1;
+  if(!st.rounds.pathways.done || typeof st.rounds.pathways.done !== "object") st.rounds.pathways.done = {};
+  if(!st.hanjaRound || typeof st.hanjaRound !== "object") st.hanjaRound = {round:1, done:{}};
+  if(typeof st.hanjaRound.round !== "number" || st.hanjaRound.round < 1) st.hanjaRound.round = 1;
+  if(!st.hanjaRound.done || typeof st.hanjaRound.done !== "object") st.hanjaRound.done = {};
+  if(!st.newHanja || typeof st.newHanja !== "object") st.newHanja = {seen:{}, master:{}, wrong:{}, cardRewarded:{}};
+  ["seen","master","wrong","cardRewarded","read","paid","quiz","lock","dia"].forEach(function(k){
+    if(!st.newHanja[k] || typeof st.newHanja[k] !== "object") st.newHanja[k] = {};
+  });
+  /* v3.5/v3.6 — 서버가 hanjaRound.nh 로 실어 준 새 한자 진도도 이어받습니다
+     (불리언은 합집합, 읽은 횟수·완주 횟수·잠금 시각은 큰 값) */
+  if(st.hanjaRound.nh && typeof st.hanjaRound.nh === "object"){
+    var _nhk = ["seen","master","wrong","cardRewarded","paid"];
+    _nhk.forEach(function(k){
+      var src = st.hanjaRound.nh[k];
+      if(src && typeof src === "object") Object.keys(src).forEach(function(ch){ if(src[ch]) st.newHanja[k][ch] = true; });
+    });
+    ["read","quiz","lock","dia"].forEach(function(k){
+      var src = st.hanjaRound.nh[k];
+      if(src && typeof src === "object") Object.keys(src).forEach(function(ch){
+        var v = Number(src[ch]) || 0, cur = Number(st.newHanja[k][ch]) || 0;
+        if(v > cur) st.newHanja[k][ch] = v;
+      });
+    });
+    Object.keys(st.newHanja.master).forEach(function(ch){ delete st.newHanja.wrong[ch]; });
+  }
+  if(st.day !== todayStr()){ st.day = todayStr(); st.dayOk = 0; st.dayNo = 0; st.dayReview = 0; }
+  if(typeof st.earned !== "number") st.earned = st.history.reduce((a,h)=>h.delta>0?a+h.delta:a,0);
+  SOUND = st.sound !== false;
+  S = migrate(st);
+  /* 👛 v3.6.17 — 이 폰에 남아 있던 축하 선물 상태(서버에 미러링해 둔 hanjaRound.wg 포함)를 합칩니다 */
+  if(S.hanjaRound && Array.isArray(S.hanjaRound.wg)) walletMergeServer(S.hanjaRound.wg);
+}/* 👛 v3.6.17 — 축하 선물 상태(S.walletGifts)를 서버가 그대로 저장하는 hanjaRound 에 미러링합니다.
+   (quest_kid_push 는 hanjaRound 를 아이 값 그대로 저장하므로, DB 함수를 고치지 않아도
+    다른 폰·새 폰에서 수령 기록이 살아납니다. newHanja → hanjaRound.nh 와 같은 방식) */
+function walletMirror(){
+  try{
+    if(!S || !Array.isArray(S.walletGifts)) return;
+    if(!S.hanjaRound || typeof S.hanjaRound !== "object") S.hanjaRound = {round:1, done:{}};
+    S.hanjaRound.wg = S.walletGifts.map(function(g){
+      return {id:g.id, m:g.m, amount:g.amount, at:g.at || null, claimedAt:g.claimedAt || null,
+              dismissedAt:g.dismissedAt || null};
+    });
+  }catch(e){}
+}/* v3.6.29 — 서버(quest_kid_push)가 정식 키로 받지 않는 값들을, 통째로 받아 주는 hanjaRound 에 실어 둡니다.
+   nh(새 한자 진도) · wg(축하 선물) · af(오늘의 한 마디 읽음) · rc(아이 취소 목록) 네 가지.
+   save() 와 부팅(nhBootPull) 끝에서 불러, 첫 push 부터 이 값들이 함께 올라가게 합니다. */
+function mirrorExtras(){
+  try{
+    if(!S) return;
+    if(!S.hanjaRound || typeof S.hanjaRound !== "object") S.hanjaRound = {round:1, done:{}};
+    if(S.newHanja) S.hanjaRound.nh = S.newHanja;
+    walletMirror();   /* 👛 v3.6.17 — 축하 선물 수령 기록도 서버로 */
+    if(S.afRead && S.afRead.day) S.hanjaRound.af = {day:S.afRead.day, at:S.afRead.at||"", txt:String(S.afRead.txt||"").slice(0,120)};
+    S.hanjaRound.rc = kidUniq(S.reqCancel || []).slice(-400);
+    /* ⌨️ v3.6.38 — 타자 연습 기록(오늘 세트 수·최고 타수)도 hanjaRound 에 실어 다른 폰에서 이어받습니다 */
+    if(S.typing && typeof S.typing === "object")
+      S.hanjaRound.ty = {day:S.typing.day || "", sets:Number(S.typing.sets) || 0, best:Number(S.typing.best) || 0,
+                         mode:(S.typing.mode === "en" ? "en" : "ko")};
+  }catch(e){}
+}function save(){
+  /* v3.5 — 🌱 새 한자 진도는 S.newHanja 에 저장하고, 서버가 그대로 받아 주는 hanjaRound 에도 같은 값을 실어 둡니다.
+     (quest_kid_push 는 hanjaRound 를 아이 값 그대로 저장하므로, 아직 newHanja 병합 SQL 을 넣지 않은 DB 에서도
+      다른 폰에서 도감이 그대로 살아납니다. setup.sql 에 newHanja 합집합을 넣으면 그쪽이 정식 경로입니다.)
+     💬 v3.6.25 — 오늘의 한 마디 읽음·생활 취소 기록도 같은 자리에. (v3.6.29 — mirrorExtras 로 모음) */
+  mirrorExtras();
+  try{ localStorage.setItem(LS_KEY, JSON.stringify(S)); }catch(e){ console.warn("저장 실패", e); }
+  SYNC.saves = (SYNC.saves || 0) + 1;    /* v3.6.22 — push 가 이 값을 확인해 dirty 를 내립니다 */
+  SYNC.dirty = true;
+  syncSoon(); }
+/* ── 화면 전환 + 뒤로가기 ───────────────── */
+function showView(view, push){
+  if(view !== "request") rqMicAbort();     /* v3.6.16 — 편지함을 떠나면 듣던 말을 끊습니다 */
+  /* v3.6.26 — 화면 사이 이동은 **기록을 쌓지 않고 지금 칸을 바꿉니다**(replaceState).
+     그래서 기록은 늘 [홈 바닥][지금 화면] 두 칸이고, ←·✕ 를 여러 번 눌러도 칸이 쌓이지 않습니다.
+     (v3.6.25 까지는 화면마다 한 칸씩 쌓아, ← 가 history.back() 으로 그 칸을 되돌렸습니다.) */
+  if(push && view !== VIEW && (MODAL_PUSH || MODAL_TIMER)){
+    /* 팝업을 닫고 바로 화면을 옮기는 길 — 팝업 칸 정리를 그만두고 지금 칸을 이 화면 칸으로 쓴다 */
+    modalFlush();
+  }
+  const themed = (view === "path" || view === "rp" || view === "hanja" || view === "typing");
+  VIEW = view;
+  /* 보던 화면을 이 폰에 적어 두고 주소에도 남긴다 — 새로고침해도 그 화면 그대로 (v3.4.4) */
+  rqSaveView(view);
+  try{
+    var _prev = history.state || null;
+    var keep = {view:view, rq:1};
+    if(_prev && _prev.view === view && _prev.hj) keep.hj = _prev.hj;
+    if(_prev && _prev.base) keep.base = 1;      /* v3.6.26 — 앱의 바닥 칸은 바닥으로 남긴다 */
+    history.replaceState(keep, "", "#" + view);
+  }catch(e){}
+  $("#brandname").textContent = "래현 퀘스트";
+  $$(".pane").forEach(p=>{ p.hidden = p.id !== "pane-" + view; });
+  $("#backBtn").hidden = (view === "home") || themed;
+  if(themed) openStudy(view); else closeStudy();
+  window.scrollTo(0,0);
+  if(view === "home") renderHome();
+  if(view === "missions") renderMissions();
+  if(view === "request") renderRequestPane();
+  updateBadge();
+  updateHeaderSub();
+}function go(view){ showView(view, true); }/* 팝업 닫기 — 기록에 팝업 상태가 쌓여 있으면 함께 정리한다(뒤로가기와 같은 길) */
+function modalBackOr(fn){
+  /* v3.6.19 — 예전에는 history.back() 만 하고 popstate 에서 닫아, 팝업을 열고 닫을 때마다
+     기록이 한 칸씩 쌓였습니다. 이제는 **바로 닫고**(close 함수가 기록 한 칸을 정리) 즉시 반응합니다. */
+  fn();
+}/* 학습 화면 ✕ — **한 번에** 빠져나갑니다 (v3.6.19)
+   · 새 한자 카드·20문제 퀴즈 → 새 한자 홈, 그다음 ✕ 한 번이면 메인 홈
+   · 한자 고르기/쓰기 → 입장 화면, 그다음 ✕ 한 번이면 메인 홈
+   · 그 밖(Pathways·RP·편지함 등) → 바로 홈 */
+function studyBack(){
+  const open = $("#study") && !$("#study").hidden;
+  if(!open){ backHome(); return; }
+  if(VIEW === "hanja" && HJ.tab === "new" && (HJ.mode === "newcard" || HJ.mode === "newquiz")){
+    HJ.mode = "gate"; HJ.tab = "new"; HJ.peek = false;
+    HJ.c = null; HJ.picked = null; HJ.inp = "";
+    ST.q++;
+    renderStudy();
+    return;
+  }
+  if(VIEW === "hanja" && (HJ.mode === "pick" || HJ.mode === "write")
+     && history.state && history.state.hj){ try{ history.back(); return; }catch(e){} }
+  showView("home", false);   /* v3.6.26 — ✕ 도 기록을 되돌리지 않고 바로 홈(앱이 꺼지지 않는다) */
+}/* 앱 안 ← 버튼 · 학습 화면 밖으로 — **기록을 되돌리지 않고 바로 홈** (v3.6.26)
+   v3.6.25 까지는 history.state.view 가 홈이 아니면 history.back() 으로 돌아갔는데,
+   안드로이드 크롬은 **손대기 전에 쌓인 칸을 뒤로가기에서 건너뛰기** 때문에(History Manipulation
+   Intervention) 그 한 번이 앱을 닫아 버렸습니다(류류님 "여기에서 뒤로 가면 자꾸 꺼져", #58505).
+   이제 ← 는 기록을 건드리지 않고 화면만 홈으로 바꾸므로, 어떤 경우에도 앱이 꺼지지 않습니다. */
+function backHome(){
+  if(closeTopOverlay()) return;             /* 팝업이 있었으면 팝업만 닫는다 */
+  showView("home", false);
+}/* 열려 있는 팝업이 있으면 뒤로가기로 닫는다 */
+function closeTopOverlay(){
+  if($("#sheet") && !$("#sheet").hidden){ closeSheet(); return true; }
+  if($("#quiz") && !$("#quiz").hidden){ closeQuiz(); return true; }
+  if($("#speak") && !$("#speak").hidden){ closeSpeak(); return true; }
+  if($("#typer") && !$("#typer").hidden){ closeTyping(); return true; }   /* v3.6.22 — ✍️ 쓰기 팝업도 */
+  return false;
+}var BACKNOOP = 0;          /* 첫 칸에서 뒤로가기를 누른 시각 — 2.5초 안에 또 누르면 나간다 *//* v3.6.26 — 뒤로가기를 받을 **화면 칸**을 다시 깔아 둡니다(홈 바닥 바로 위). */
+function navPushHome(){
+  try{ history.pushState({view:"home", rq:1}, "", "#home"); }catch(e){}
+}/* v3.6.26 — 보던 화면으로 바로 열렸을 때: **손대기 전에 쌓은 칸**은 안드로이드 크롬이 뒤로가기에서
+   건너뜁니다(History Manipulation Intervention). 그래서 첫 손짓(탭·키)이 들어오는 순간, 그 화면 칸을
+   홈 바닥 위에 다시 올려 둡니다 — 그때부터는 폰 뒤로가기가 확실히 앱 안 홈으로 옵니다. */
+var NAV_SEEDED = false;function navSeedHome(v){
+  if(!v || v === "home"){ NAV_SEEDED = true; return; }
+  var seed = function(){
+    if(NAV_SEEDED) return;
+    NAV_SEEDED = true;
+    document.removeEventListener("pointerdown", seed, true);
+    document.removeEventListener("touchstart", seed, true);
+    document.removeEventListener("keydown", seed, true);
+    try{
+      if(overlayOpen()) return;                        /* 팝업을 여는 손짓이면 그대로 */
+      var st = history.state;
+      if(!st || st.base || st.view !== VIEW) return;   /* 이미 바닥 위 칸임 */
+      history.replaceState({view:"home", base:1, rq:1}, "", "#home");   /* 지금 칸 = 홈 바닥 */
+      history.pushState(st, "", "#" + VIEW);                            /* 보던 화면을 그 위에 */
+    }catch(e){}
+  };
+  document.addEventListener("pointerdown", seed, true);
+  document.addEventListener("touchstart", seed, true);
+  document.addEventListener("keydown", seed, true);
+}window.addEventListener("popstate", function(e){
+  /* v3.6.26 — 뒤로가기 한 번 = 한 칸.
+     ① 우리가 정리한 칸이면 아무 것도 하지 않음 ② 팝업이 떠 있으면 팝업만 닫기(화면 그대로)
+     ③ 학습 하위 화면이면 그 위 화면 ④ 바닥 칸·모르는 칸이면 **홈**으로(앱은 꺼지지 않는다)
+     ⑤ 그 밖에는 화면 하나 뒤로. */
+  if(POP_SELF){ POP_SELF = false; return; }
+  if(overlayOpen()){ MODAL_PUSH = 0; closeTopOverlay(); return; }   /* 이 칸은 방금 뒤로가기로 사라졌다 */
+  var st = e.state || null;
+  var v = (st && st.view) || "home";
+  if(st && st.base){
+    /* 앱의 바닥 칸 — 어떤 화면이 적혀 있든 홈으로. 다음 뒤로가기를 받을 칸을 다시 깔아 둔다 */
+    if(VIEW !== "home"){ BACKNOOP = 0; showView("home", false); navPushHome(); return; }
+    var nowT = Date.now();
+    if(BACKNOOP && nowT - BACKNOOP < 2500){ BACKNOOP = 0; try{ history.back(); }catch(x){} return; }
+    BACKNOOP = nowT;
+    navPushHome();
+    toast("한 번 더 누르면 앱을 닫아요");
+    return;
+  }
+  if(!st){
+    /* 우리 칸이 아닌 자리로 돌아왔을 때 — 화면은 살아 있으니 홈으로 두고 칸을 다시 깐다 */
+    BACKNOOP = 0; showView("home", false); navPushHome(); return;
+  }
+  if(v === "hanja"){
+    /* 입장 화면 → 고르기/쓰기 사이의 뒤로가기 (v3.2) */
+    var m = (e.state && e.state.hj) || "gate";
+    if(VIEW === "hanja" && HJ.mode === m && HJ.c === null && HJ.picked === null) return;
+    showView("hanja", false);
+    HJ.mode = m; HJ.c = null; HJ.picked = null; HJ.inp = "";
+    renderStudy();
+    return;
+  }
+  if(v === VIEW) return;    /* 같은 화면 — 그대로 */
+  BACKNOOP = 0;
+  showView(v, false);
+});/* ✍️ 훈음 쓰기 — 엔터로 확인 */
+document.addEventListener("keydown", function(e){
+  if(e.key !== "Enter") return;
+  var t = e.target;
+  if(t && t.id === "hjwIn"){ e.preventDefault(); hjwCheck(); }
+  if(t && t.id === "nhwIn"){ e.preventDefault(); nhwCheck(); }   /* v3.6.15 — 새 한자 카드 글자로 쓰기 */
+});
+/* ── 포인트 ─────────────────────────── */
+/* 단어 1개당 보상 — 엄마 모드 🎯 설정에서 1~100P로 바꿀 수 있습니다 */
+function normWordPts(v){
+  const n = Math.round(Number(v));
+  return (isFinite(n) && n >= 1 && n <= 100) ? n : 10;
+}function wordPts(){ return normWordPts(S && S.wordPts); }function hintPts(){ return Math.max(1, Math.round(wordPts()/2)); }   /* 힌트를 보면 절반 *//* 화목 Reading Planet(단어 쓰기) — v3.6.16 (류류님 사진: 10P→20P) — Pathways 말하기는 그대로 wordPts() 10P
+   (v3.1.3 · 2026-12-08 류류님: "단어쓰기구나 10p로 하자" · 말로 맞히면 3P)
+   v3.6.14 (류류님 "힌트안나와도 될거같어..") — 자동 힌트를 없애고 **힌트·감점 없이** 기본 점수 그대로
+   v3.6.16 (류류님) — 쓰기 10P→**20P** · 말로 맞히기 3P→**5P** (Pathways 10P 는 그대로) */
+const RP_WRITE_PTS = 20;function rpPts(){ return RP_WRITE_PTS; }function rpHintPts(){ return Math.max(1, Math.round(RP_WRITE_PTS*0.8)); }   /* 힌트를 보면 80% (20P→16P) */function fmtP(n){ return Math.round(Number(n) || 0).toLocaleString("ko-KR"); }   /* 100,000P 처럼 *//* 포인트 내역에 어느 책·묶음·세트에서 받았는지 남깁니다 — 🎤 Pathways (UNIT 7 · A세트) · Be Called */
+function wordScopeLabel(w){
+  if(!w) return "";
+  const book = w.book || "pathways";
+  const name = book === "pathways" ? "Pathways" : "Reading Planet";
+  const unit = String(w.unit || "").replace(/\s*\(.*\)\s*$/, "").trim();
+  let set = "";
+  if(book === "pathways"){
+    const base = unit ? bookWords("pathways").filter(x=>(x.unit || "") === (w.unit || "")) : bookWords("pathways");
+    const idx = base.findIndex(x=>x.id === w.id);
+    if(base.length > 10 && idx >= 0) set = (idx < 10 ? " · A세트" : " · B세트");
+  }
+  const inner = unit ? (unit + set) : (set ? set.replace(/^ · /, "") : "묶음 없음");
+  return name + " (" + inner + ")";
+}function addPoints(delta, label, opts){
+  if(!delta) return;
+  S.points = Math.max(0, Math.round(S.points + delta));
+  if(delta > 0) S.earned = (S.earned||0) + delta;
+  S.history.unshift({id:(opts && opts.id) ? String(opts.id) : hid(), at:new Date().toISOString(), delta:Math.round(delta), label:label});
+  if(S.history.length > 400) S.history.length = 400;
+  save();
+  renderGauge();
+  if(opts && opts.fly) flyPoints(delta, opts.fly);
+  checkWalletMilestones();   /* 👛 v3.6.17 — 1,000P·10,000P를 넘으면 편지함에 축하 선물 */
+}
+/* ══════════ 🎉 한 세트/유닛 완주 보너스 +30P (v3.6.14 · 류류님)
+   "a세트나 b세트 완료하면 축하포인트 30p주랑. 그럼 그 포인트기록으로 세트 완료도 알 수 있겠어"
+   · Pathways(A/B/전체·유닛) · Reading Planet(유닛/전체) — 한 바퀴를 다 채운 그 순간에 지급합니다.
+   · 같은 세트는 **하루 한 번**만: 화면을 다시 그리거나(새로고침·재입장) 세트 리셋 뒤 다시 돌려도
+     같은 날 또 나가지 않습니다(포인트 내역으로 세트 완료를 알 수 있게 남기는 것이 목적).
+   · 포인트 내역 라벨 예: `🎉 Pathways A세트 완료 보너스 +30P` · `🎉 Reading Unit 04-1 완료 보너스 +30P` */
+const SET_BONUS_PTS = 30;function bonusDay(){
+  const d = new Date(Date.now() + 7 * 3600 * 1000);            /* 퀘스트 하루 날짜(새벽 2시 경계) */
+  return d.toISOString().slice(0, 10);
+}function setBonusDone(key){
+  const b = (S.setBonus && typeof S.setBonus === "object") ? S.setBonus[key] : null;
+  return !!(b && b.day === bonusDay());
+}function setBonusAward(key, name){
+  if(!key || !name || setBonusDone(key)) return 0;
+  if(!S.setBonus || typeof S.setBonus !== "object") S.setBonus = {};
+  S.setBonus[key] = {day:bonusDay(), at:new Date().toISOString()};
+  addPoints(SET_BONUS_PTS, "🎉 " + name + " 완료 보너스 +" + SET_BONUS_PTS + "P");
+  bigCelebrate("🎉 " + name + " 완료!", "축하 보너스 +" + SET_BONUS_PTS + "P · 포인트 내역에 남았어", null, false, "en");
+  burst(22, ["🎉","🎊","⭐","✨"]);
+  praisePop(praiseNext("big"), name + " 완주!");   /* 🌟 v3.6.17 — 세트 완주 칭찬 팝업 */
+  return SET_BONUS_PTS;
+}function pathSetName(sc){
+  if(!sc) return "Pathways";
+  if(sc.set === "A") return "Pathways A세트";
+  if(sc.set === "B") return "Pathways B세트";
+  if(sc.f && sc.f !== "all") return "Pathways " + fcShort(sc.f);
+  return "Pathways 전체";
+}function rpSetName(sc){
+  if(!sc) return "Reading";
+  return "Reading " + (sc.unit === "all" ? "전체" : fcShort(sc.unit));
+}
+/* 🌟 칭찬 말 팝업 (v3.6.17 · 류류님 "뭐 하고 나면 잘했다고 칭찬하는 말도 팝업으로 띄워 줘")
+   · 토스트보다 크고 반짝이지만 화면 조작을 막지 않습니다(2.4초 뒤 저절로 닫힘 · 팝업을 톡 누르면 바로 닫힘) */
+var PRAISE_WORDS = [
+  "우와, 끝까지 해낸 래현이 최고!",
+  "스스로 해내니까 더 멋지다!",
+  "오늘도 해냈어! 엄마가 다 봤어 👀",
+  "끈기 대장 래현이! 멋져!",
+  "이렇게 하나씩 크는 거야 🌱",
+  "와! 진짜 멋있다! 계속 가 보자!",
+  "래현이의 노력이 반짝반짝 빛나!",
+  "집중해서 해내는 모습, 정말 좋아!",
+  "엄지 척! 👍 오늘의 래현이!",
+  "해내는 기분, 최고지? 😆",
+  "스스로 해낸 게 진짜 멋져!",
+  "집중하는 모습 최고였어!",
+  "꾸준히 하는 래현이, 정말 대견해!",
+  "한 걸음씩 실력이 쑥쑥 크고 있어!",
+  "포기하지 않고 끝까지 해냈네!",
+  "어려운 것도 척척! 정말 장해!",
+  "래현이 덕분에 엄마도 기뻐 💖",
+  "오늘의 래현이, 정말 자랑스러워!",
+  "스스로 생각해서 해내다니 대단해!",
+  "집중력이 반짝! 오늘 최고의 순간이야!",
+  "쉬지 않고 해내는 힘이 있어 💪",
+  "래현이는 할 수 있는 아이야! 엄마는 믿어!",
+  "하나 더 해낼 때마다 더 멋져져!",
+  "천천히 해도 괜찮아, 지금 잘 가고 있어!",
+  "스스로 칭찬할 줄 아는 래현이, 최고!",
+  "래현이의 하루가 빛나고 있어 ✨",
+  "이 노력은 절대로 사라지지 않아!"
+];var PRAISE_BIG = [
+  "우와! 한 세트를 다 끝냈어! 최고! 🎉",
+  "끝까지 포기하지 않은 래현이, 정말 대단해!",
+  "이만큼 해냈어! 스스로도 뿌듯하지? ✨",
+  "완주! 래현이 진짜 장하다! 👏",
+  "노력이 반짝! 다음 세트도 할 수 있어! 💪",
+  "와! 이걸 다 해내다니 자랑스러워!",
+  "꾸준함이 이렇게 큰 힘이 되는구나!",
+  "오늘의 완주, 엄마가 꼭 기억할게 💖",
+  "실력이 눈에 보여! 다음엔 더 잘할 거야 🚀",
+  "한 세트 완주! 스스로 박수 짝짝짝 👏",
+  "이 기세로 쭉 가 보자! 응원해! 🌟",
+  "끝까지 해내는 래현이, 정말 믿음직스러워!"
+];/* 🌟 v3.6.21 — 학습·미션을 해냈을 때 짧게 건네는 칭찬·응원 한 마디(토스트) */
+var CHEER_WORDS = [
+  "잘했어! 오늘도 반짝 ✨",
+  "정확해! 최고야! 👍",
+  "스스로 해냈네! 멋져!",
+  "집중력 최고! 👏",
+  "한 걸음 더! 💪",
+  "포기하지 않는 게 제일 멋져!",
+  "이 실력이면 다음도 문제없어!",
+  "꾸준히 하는 래현이가 진짜 대단해!",
+  "와! 소리 지를 만큼 잘했어 😆",
+  "엄마가 다 봤어! 👀",
+  "오늘의 래현이 최고!",
+  "쑥쑥 크고 있어 🌱",
+  "하나씩 쌓이는 중! ✨",
+  "이건 진짜 멋진 걸! 💖",
+  "실력이 반짝반짝!",
+  "끝까지 해내는 힘, 대단해!",
+  "래현이라서 할 수 있었어!",
+  "정말 장해! 계속 가자!",
+  "어려운 것도 해냈네! 👏",
+  "스스로 칭찬받을 만했어!",
+  "오늘도 최선을 다했구나 💛",
+  "이 기세로 쭉! 🚀",
+  "믿음직스러운 래현이!",
+  "멋진 하루를 만들고 있어 ✨"
+];/* 홈 화면(#brandsub)의 다정한 응원 문구 — 날짜·시각으로 고르므로 화면을 다시 그려도 같은 줄 */
+var ENCOURAGE = {
+  none: ["오늘도 반가워, 래현이! 🌱", "오늘은 뭐 하고 놀까? 😄", "천천히 해도 괜찮아 💛",
+         "오늘도 미션 클리어!", "래현이의 하루를 응원해! 🌟"],
+  todo: ["오늘도 미션 클리어!", "래현이라면 할 수 있어! 💪", "한 걸음씩 가 보자 🌟",
+         "엄마가 응원하고 있어! 💖", "오늘도 멋진 하루 만들자!"],
+  done: ["정말 대견해!", "오늘 최고였어! 👏", "엄마가 다 봤어! 💖", "스스로 해냈네! 멋져!"]
+};function pickByDay(pool, salt){
+  if(!pool || !pool.length) return "";
+  var d = lifeKstNow();
+  var s = d.getUTCFullYear() + "-" + d.getUTCMonth() + "-" + d.getUTCDate() + "-" + d.getUTCHours() + "|" + (salt || "");
+  var h = 0;
+  for(var i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) % 100000;
+  return pool[h % pool.length];
+}var praiseTimer = null, praiseLast = "", cheerLast = "";function praiseNext(kind){
+  var pool = (kind === "big") ? PRAISE_BIG : PRAISE_WORDS;
+  var list = pool.filter(function(x){ return x !== praiseLast; });
+  var t = pick(list.length ? list : pool);
+  praiseLast = t;
+  return t;
+}/* v3.6.21 — 방금과 다른 짧은 칭찬·응원 한 마디 */
+function cheerLine(){
+  var list = CHEER_WORDS.filter(function(x){ return x !== cheerLast; });
+  var t = pick(list.length ? list : CHEER_WORDS);
+  cheerLast = t;
+  return t;
+}/* 생활 타일 칭찬 — 타일마다 방금 문구와 다른 것으로 */
+var LIFE_CHEER_LAST = {};function lifeCheer(t){
+  var pool = (t && t.cheers && t.cheers.length) ? t.cheers : CHEER_WORDS;
+  var list = pool.filter(function(x){ return x !== LIFE_CHEER_LAST[t.k]; });
+  var v = pick(list.length ? list : pool);
+  LIFE_CHEER_LAST[t.k] = v;
+  return v;
+}/* 학습을 통과했을 때 너무 자주 깨지 않도록 살짝 건네는 칭찬 토스트(4초에 한 번 이내) */
+var cheerAt = 0;function maybeCheer(prob){
+  var p = (prob == null) ? 0.45 : prob;
+  if(Date.now() - cheerAt < 4000) return;
+  if(Math.random() > p) return;
+  cheerAt = Date.now();
+  toast(cheerLine());
+}function praisePop(msg, sub){
+  var el = $("#praise"); if(!el) return;
+  var text = msg || praiseNext();
+  el.innerHTML = '<div class="praise-box"><div class="em">' + pick(["🌟","💖","🎉","👏","✨","🥳"]) + '</div>'
+    + '<b>' + esc(text) + '</b>' + (sub ? '<small>' + esc(sub) + '</small>' : '') + '</div>';
+  el.classList.add("on");
+  clearTimeout(praiseTimer);
+  praiseTimer = setTimeout(function(){ el.classList.remove("on"); }, 2400);
+}function praiseClose(){
+  clearTimeout(praiseTimer);
+  var el = $("#praise"); if(el) el.classList.remove("on");
+}
+function renderGauge(){
+  const wp = wordPts();
+  const pbs = $("#pathBigSub"), rbs = $("#rpBigSub");
+  if(pbs) pbs.textContent = "음성인식 · 통과하면 +" + wp + "P";
+  if(rbs) rbs.textContent = "쓰면 +" + rpPts() + "P · 말하면 +" + RP_SAY_PTS + "P";
+  /* 👛 v3.6.17 — 래현이 지갑: 10,000P마다 한 번 달성하고, 게이지는 '다음 10,000P'를 향해 다시 0부터 */
+  const sp = walletPoints();                    /* 💖 확인 전 포인트는 보류 — 보이는 포인트 */
+  const step = walletStep();                    /* v3.6.29 — 엄마 다이어리 🎯 목표가 이 값입니다 */
+  const cur = sp % step;
+  const done10k = Math.floor(sp / step);
+  const p2 = Math.min(100, Math.round(cur / step * 1000) / 10);
+  $("#gTitle").textContent = walletTitle();
+  $("#gEmoji").textContent = "👛";
+  $("#gPrice").textContent = "목표 " + fmtP(step) + "P";
+  const gb = $("#gBadge");
+  if(gb){
+    gb.hidden = done10k < 1;
+    if(done10k >= 1) gb.textContent = "🏆 " + fmtP(step) + "P 달성 ×" + done10k + "회";
+  }
+  $("#gFill").style.width = p2 + "%";
+  const gs = $("#gStep");
+  if(gs){
+    const leftK = Math.max(0, Math.ceil((cur + 1) / 1000) * 1000 - cur);
+    gs.innerHTML = "<b>" + fmtP(cur) + "</b><span class=\"of\">&nbsp;/ " + fmtP(step) + "P</span>"
+      + "<span class=\"rest\">다음 선물까지 " + fmtP(leftK) + "P</span>";
+  }
+  $("#gPct").textContent = p2 + "%";
+  const left = Math.max(0, step - cur);
+  $("#gLeft").textContent = left > 0 ? "남은 " + fmtP(left) + "P" : fmtP(step) + "P 달성! 🎉";
+  countTo($("#gPts"), sp);
+  const gn = $("#gNote");
+  if(gn){
+    const note = String(S.momNote || "").trim();
+    gn.textContent = note;
+    gn.classList.toggle("on", !!note);
+  }
+  updatePtsBadge();      /* 💎 화면 우측 상단에 늘 보이는 포인트 (v3.3) */
+  /* 👛 v3.6.17 — 지갑은 '모으는 곳'입니다. 10,000P를 자동으로 빼 쓰는 교환 버튼은 숨깁니다
+     (류류님: "10,000포인트 모은 거는 한 번 모으면 따로 표시가 되고, 또 두 번째 10,000포인트 … 다시 모으는 걸로").
+     돈을 쓰는 일은 엄마가 다이어리에서 정합니다. */
+  const rb = $("#btnRedeem");
+  if(rb) rb.hidden = true;
+}let countRaf = null;function updatePtsBadge(){
+  const n = $("#ptsBadgeN");
+  if(n) n.textContent = fmtP(shownPoints());
+}function countTo(el, to){
+  if(!el) return;
+  const from = Number(el.textContent.replace(/[^0-9-]/g,"")) || 0;
+  if(from === to){ el.textContent = fmtP(to); return; }
+  cancelAnimationFrame(countRaf);
+  const t0 = performance.now();
+  const step = now => {
+    const k = Math.min(1, (now - t0)/420);
+    el.textContent = fmtP(from + (to-from) * (1-Math.pow(1-k,3)));
+    if(k < 1) countRaf = requestAnimationFrame(step);
+  };
+  countRaf = requestAnimationFrame(step);
+}function burst(n, emojis){
+  if(window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  const layer = $("#fx");
+  const list = emojis || ["⭐","✨","🎉","💥","🌟"];
+  for(let i=0;i<(n||14);i++){
+    const s = document.createElement("i");
+    s.textContent = pick(list);
+    s.style.left = (18 + Math.random()*64) + "vw";
+    s.style.top  = (34 + Math.random()*18) + "vh";
+    s.style.setProperty("--dx", (Math.random()*220-110) + "px");
+    s.style.setProperty("--dy", (-90 - Math.random()*180) + "px");
+    s.style.setProperty("--rot", (Math.random()*300-150) + "deg");
+    s.style.animationDelay = (Math.random()*0.12) + "s";
+    layer.appendChild(s);
+    setTimeout(()=>s.remove(), 1200);
+  }
+}function flyPoints(delta, at){
+  const el = document.createElement("div");
+  el.className = "fly";
+  el.textContent = (delta>0?"+":"") + delta + "P";
+  const x = at && at.x ? at.x : window.innerWidth/2;
+  const y = at && at.y ? at.y : window.innerHeight*0.42;
+  el.style.left = x + "px"; el.style.top = y + "px";
+  document.body.appendChild(el);
+  setTimeout(()=>el.remove(), 1000);
+}let toastTimer = null;/* v3.6.25 — anchor(누른 타일·카드)를 주면 그 **바로 아래**에 뜹니다(생활 타일 칭찬 — 저학년 시선 높이).
+   화면 밖으로 나가면 칸 위쪽으로 올리고, 그래도 안 되면 화면 가운데로 둡니다. */
+function toast(msg, anchor){
+  const t = $("#toast");
+  if(!t) return;
+  t.textContent = msg;
+  var near = null;
+  if(anchor && anchor.getBoundingClientRect){
+    var r = anchor.getBoundingClientRect();
+    if(r && (r.width || r.height)) near = r;
+  }
+  if(near){
+    var top = near.bottom + 10;
+    if(top > window.innerHeight - 120) top = near.top - 56;
+    top = Math.max(62, Math.min(window.innerHeight - 96, top));
+    t.style.top = Math.round(top) + "px";
+    t.classList.add("near");
+  }else{
+    t.classList.remove("near");
+    t.style.top = "";
+  }
+  t.classList.add("on");
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(()=>t.classList.remove("on"), 2100);
+}
+/* ── 홈 ─────────────────────────────── */
+/* 📊 v3.6.45 — 홈 카드 하단 '오늘 N개' (퀘스트 하루 = 새벽 2시 KST 경계 · dayOfTs)
+   · Pathways / Reading Planet: 오늘 완료된 단어 수 (단어의 완료 시각 + 오늘 포인트 내역의 🎤/✍️ 줄, 같은 단어는 한 번)
+   · 한자 도전: 오늘 맞힌 한자 수 (오늘 포인트 내역의 한자 성공 줄 · dayOk 중 큰 값) */
+function todayWordCount(book){
+  var t = todayStr(), seen = {}, name = book === "pathways" ? "Pathways" : "Reading Planet";
+  function dayIs(s){ return !!s && dayOfTs(s) === t; }
+  (S.words || []).forEach(function(w){
+    if(!w || (w.book || "pathways") !== book) return;
+    var on = (book === "pathways")
+      ? (dayIs(w.doneAt) || dayIs(w.spokeAt) || dayIs(w.wroteAt))
+      : (dayIs(w.doneAt) || dayIs(w.wroteAt) || dayIs(w.rpSpokeAt) || dayIs(w.spokeAt));
+    if(on) seen[normWord(w.w)] = 1;
+  });
+  (S.history || []).forEach(function(h){
+    if(!h || dayOfTs(h.at) !== t) return;
+    var lb = String(h.label || "");
+    if(lb.indexOf("🎤 " + name + " ") !== 0 && lb.indexOf("✍️ " + name + " ") !== 0) return;
+    var seg = lb.split(" · ");
+    var w = seg.length > 1 ? seg[seg.length - 1] : "";
+    w = w.replace(/\s*\((?:반복|말하기|정답 본 뒤|정답 본 뒤 반복)\)\s*$/, "").trim();
+    if(w) seen[normWord(w)] = 1;
+  });
+  return Object.keys(seen).length;
+}function todayHanjaCount(){
+  var t = todayStr(), n = 0;
+  (S.history || []).forEach(function(h){
+    if(!h || dayOfTs(h.at) !== t) return;
+    var lb = String(h.label || "");
+    if(lb.indexOf("🌱 새 한자 읽기") === 0 || lb.indexOf("🌱 새 한자 쓰기") === 0 || lb.indexOf("🎯 새 한자 퀴즈") === 0
+       || lb.indexOf("✍️ 한자 쓰기") === 0 || lb.indexOf("⚡ 한자 복습") === 0 || lb.indexOf("🀄 한자") === 0) n++;
+  });
+  var okApp = (String(S.day || "") === t) ? Math.round(Number(S.dayOk) || 0) : 0;
+  return Math.max(n, okApp);
+}
+/* v3.4.5 (류류님) — 홈 카드 진행률도 **이번 바퀴** 기준입니다.
+   예전엔 누적(spokeAt·wroteAt)이라 2바퀴째에 들어가도 홈은 20 / 20(100%)로 보였습니다.
+   학습 화면과 같은 바퀴 표시를 쓰되, 상태를 새로 만들지 않는 읽기 전용(peek)으로 봅니다. */
+function roundProgText(done, total, round){
+  if(!total) return "단어 넣기 필요";
+  return (round > 1 ? round + "바퀴 · " : "이번 바퀴 ") + done + " / " + total + " 단어";
+}function pathRoundPeek(){
+  const sc = pathScope();
+  const R = (S.rounds && S.rounds.pathways) ? S.rounds.pathways[sc.key] : null;
+  const done = (R && R.done) ? R.done : {};
+  const round = (R && typeof R.round === "number" && R.round >= 1) ? R.round : 1;
+  const n = (sc.list || []).filter(function(w){ return !!done[w.id]; }).length;
+  return {round:round, done:n, total:(sc.list || []).length, key:sc.key};
+}function rpRoundPeek(){
+  const sc = rpScope();
+  const R = (S.rounds && S.rounds.reading_planet) ? S.rounds.reading_planet[sc.key] : null;
+  let done = (R && R.done) ? R.done : null;
+  const round = (R && typeof R.round === "number" && R.round >= 1) ? R.round : 1;
+  if(!done){                             /* 아직 이 범위의 바퀴가 없으면 예전 기록(wroteAt)으로 채워 봅니다 */
+    done = {};
+    (sc.base || []).forEach(function(w){ if(w.wroteAt) done[w.id] = true; });
+  }
+  const n = (sc.base || []).filter(function(w){ return !!done[w.id]; }).length;
+  return {round:round, done:n, total:(sc.base || []).length, key:sc.key};
+}/* 📘 v3.6.44 — 새 유닛 판정: 그 책의 '보이는' 유닛 중 아직 한 단어도 풀지 않은(0개) 유닛이 있는지.
+   1단어라도 풀면(말하기·쓰기·처치 어느 쪽이든 doneAt/spokeAt/wroteAt/rpSpokeAt) NEW 가 사라집니다. */
+function hasNewUnit(book){
+  const seen = {};
+  bookWords(book).forEach(function(w){
+    const u = String(w.unit || "");
+    if(!u) return;
+    if(!(u in seen)) seen[u] = false;
+    if(w.doneAt || w.spokeAt || w.wroteAt || w.rpSpokeAt) seen[u] = true;
+  });
+  return Object.keys(seen).some(function(u){ return !seen[u]; });
+}function renderHome(){
+  const path = bookWords("pathways");
+  const rp = bookWords("reading_planet");
+  const ps = pathRoundPeek(), rs = rpRoundPeek();
+  /* 📊 v3.6.45 — `N바퀴 · X / Y 단어` 대신 오늘 한 개수만: `오늘 N개` (0이면 `오늘 0개`) */
+  $("#pathProg").textContent = "오늘 " + todayWordCount("pathways") + "개";
+  $("#pathBar").style.width = pct(ps.done, ps.total) + "%";
+  $("#rpProg").textContent = "오늘 " + todayWordCount("reading_planet") + "개";
+  $("#rpBar").style.width = pct(rs.done, rs.total) + "%";
+
+  const today = todayStr();
+  const mAll = missionList();
+  /* v3.6.33 — 완료·대기는 날짜와 무관하게 유지(엄마가 🔄 완료 리셋할 때까지) */
+  const mDone = mAll.filter(misCleared).length;
+  const mWait = mAll.filter(misWaiting).length;
+  /* ⏳ 엄마 확인 중인 미션도 '끝낸 것'으로 쳐서 남은 개수를 바로 줄인다 (2026-12-09 류류님:
+     "자기가 완료 누르면 남은것 개수에 반영 … 내가 확인하기 전에 아이가 몇개남았는지") */
+  const mProg = Math.min(mAll.length, mDone + mWait);
+  const msMini = $("#msMini");
+  if(msMini) msMini.textContent = mProg + " / " + mAll.length;
+  /* 📘 v3.6.44 — Pathways·Reading Planet 홈 카드: 보이는 유닛 중 아직 0개만 푼 새 유닛이 있으면 반짝이는 NEW */
+  const pathNewEl = $("#pathNew"), rpNewEl = $("#rpNew");
+  if(pathNewEl) pathNewEl.hidden = !hasNewUnit("pathways");
+  if(rpNewEl) rpNewEl.hidden = !hasNewUnit("reading_planet");
+  const msChip = $("#msChip");
+  if(msChip){
+    const allDone = mAll.length > 0 && mDone >= mAll.length;
+    const allWait = mAll.length > 0 && mProg >= mAll.length && mWait > 0;
+    msChip.className = "mbig-chip" + (allDone ? " done" : (mWait ? " wait" : ""));
+    msChip.textContent = !mAll.length ? "아직 없어" : (allDone ? "🎉 다 했어!"
+      : (allWait ? "⏳ 모두 확인 중!" : (mWait ? "⏳ 확인 중 " + mWait : "지금 하자!")));
+  }
+
+  const msBig = $("#btnMissionHome");
+  if(msBig) msBig.classList.toggle("todo", mAll.length > 0 && mProg < mAll.length);
+
+  const hs = hanjaStat();
+  const hnP = $("#hnProg"), hnB = $("#hnBar");
+  if(hnP) hnP.textContent = "오늘 " + todayHanjaCount() + "개";
+  if(hnB) hnB.style.width = pct(hs.done, hs.total) + "%";
+
+  const reqs = Array.isArray(S.pointRequests) ? S.pointRequests : [];
+  const reqsOnly = reqs.filter(r=>!isPipiReq(r));
+  const rqOk = reqsOnly.filter(r=>r.status === "ok" && !r.auto).length;   /* 🛡️ v3.6.42 — 생활 루틴 즉시 완료(auto)는 편지가 아니다 */
+  const momNew = momNewLogs();
+  const pipiNew = pipiNewItems().length;     /* 🌟 v3.6.45 — 피피 칭찬 포인트 새 것 */
+  const rqReplyNew = reqsOnly.filter(isReqNew).length;
+  const rqNew = momNew.length > 0 || rqReplyNew > 0 || pipiNew > 0;
+  const rqProg = $("#rqProg"), rqBarEl = $("#rqBar");
+  const giftUn = walletUnclaimed().length;   /* 👛 v3.6.17 — 아직 안 받은 상자 */
+  /* 홈 카드 문구 — 새로 받은 포인트(엄마·피피)가 있으면 그걸 먼저 알려 줍니다. */
+  if(rqProg) rqProg.textContent = momNew.length
+      ? ("🌟 엄마가 포인트 보냈어!" + (momNew.length > 1 ? " " + momNew.length + "개" : ""))
+    : pipiNew ? ("🌟 피피가 포인트 보냈어!" + (pipiNew > 1 ? " " + pipiNew + "개" : ""))
+    : rqReplyNew ? ("💌 엄마 답장 왔어!" + (rqReplyNew > 1 ? " " + rqReplyNew + "개" : ""))
+    : (giftUn ? ("🎁 선물 " + giftUn + "개 도착!") : (rqOk ? "" : "아직 신청 없음"));
+  if(rqBarEl) rqBarEl.style.width = (rqNew || rqOk || giftUn ? 100 : 0) + "%";
+  const rqBadge = $("#rqNew");
+  if(rqBadge){ rqBadge.hidden = !rqNew; }
+  const rqGiftBadge = $("#rqGift");
+  if(rqGiftBadge){ rqGiftBadge.hidden = !giftUn; if(giftUn) rqGiftBadge.textContent = "🎁 선물 " + giftUn + "개"; }
+  const rqCard = document.querySelector(".hcard.req");
+  if(rqCard){ rqCard.classList.toggle("hasnew", rqNew); rqCard.classList.toggle("hasgift", !!giftUn); }
+
+  /* ⌨️ v3.6.38~39 — 타자 연습 카드: 오늘 몇 세트 했는지 (시간·타수 표시 없음) */
+  const tyEl = $("#tyProg"), tyBarEl = $("#tyGoBar");
+  if(tyEl || tyBarEl){
+    const tys = (S.typing && typeof S.typing === "object") ? S.typing : null;
+    const tyToday = (tys && tys.day === bonusDay()) ? (Number(tys.sets) || 0) : 0;
+    if(tyEl) tyEl.textContent = tyToday ? ("오늘 " + tyToday + "세트 완료") : "오늘 아직 안 했어";
+    if(tyBarEl) tyBarEl.style.width = (tyToday ? Math.min(100, tyToday * 20) : 0) + "%";
+  }
+  $("#rpNotice").hidden = bookWords("reading_planet").length > 0;
+  renderAffirm();      /* 💬 v3.6.25 오늘의 한 마디 (지갑 아래) */
+  updateHeaderSub();   /* 서버 상태를 받은 뒤(applyServer) 머리글도 바로 맞춘다 */
+}
+/* ── 엄마 모드 ─────────────────────── */
+/* ── 시트 ───────────────────────────── */
+/* 🧭 v3.6.22 — 팝업(말하기·퀴즈·시트·쓰기)을 열면 기록 한 칸을 **쌓고**(팝업 위에),
+   닫으면 그 한 칸만 되돌립니다. 그래서 폰의 뒤로가기를 누르면 **팝업만 닫히고 앱은 꺼지지 않아요.**
+   (v3.6.19 는 기록을 아예 쌓지 않았는데, 그때는 팝업이 열린 채 뒤로가기를 누르면 앱이 종료됐습니다.
+    이번에는 닫는 길을 modalConsume() 한 곳으로 모아 열고 닫아도 기록 깊이가 늘 그대로입니다.) */
+var MODAL_PUSH = 0;      /* 우리가 쌓아 둔 팝업 칸 수 (0 또는 1) */var POP_SELF = false;    /* 우리가 history.back() 으로 정리한 칸 — popstate 에서 한 번 무시 */var MODAL_TIMER = null;  /* 닫은 팝업의 칸을 되돌리는 예약 (곧바로 다음 팝업을 열면 그 칸을 그대로 씀) */function overlayOpen(){
+  return !!($("#sheet")  && !$("#sheet").hidden)
+      || !!($("#quiz")   && !$("#quiz").hidden)
+      || !!($("#speak")  && !$("#speak").hidden)
+      || !!($("#typer")  && !$("#typer").hidden);
+}function modalFlush(){
+  /* 예약된 '칸 되돌리기'를 취소하고 그 칸을 지금 화면의 칸으로 넘겨받는다 */
+  if(MODAL_TIMER){ clearTimeout(MODAL_TIMER); MODAL_TIMER = null; }
+  MODAL_PUSH = 0;
+}function pushModal(){
+  if(MODAL_PUSH) return;                     /* 이미 팝업 칸이 있으면 더 쌓지 않는다 */
+  if(MODAL_TIMER){                           /* 방금 닫은 팝업의 칸을 그대로 이어 쓴다 (기록 그대로) */
+    clearTimeout(MODAL_TIMER); MODAL_TIMER = null;
+    MODAL_PUSH = 1;
+    return;
+  }
+  try{
+    history.pushState({view:VIEW, modal:1}, "", "#" + VIEW);
+    MODAL_PUSH = 1;
+  }catch(e){ MODAL_PUSH = 0; }
+}/* 팝업을 닫으면 그 한 칸을 되돌립니다 (뒤로가기와 같은 길).
+   다만 닫자마자 다음 팝업을 여는 길(📋 목록 → ⚡ 복습, 퀴즈 → 다시 풀기 …)이 있어,
+   되돌리기는 120ms 뒤로 미루고 그 사이에 새 팝업이 열리면 그 칸을 그대로 씁니다. */
+function modalConsume(){
+  if(overlayOpen()) return;                  /* 아직 다른 팝업이 떠 있으면 칸은 그대로 */
+  if(!MODAL_PUSH) return;
+  MODAL_PUSH = 0;
+  if(MODAL_TIMER) clearTimeout(MODAL_TIMER);
+  MODAL_TIMER = setTimeout(function(){
+    MODAL_TIMER = null;
+    if(overlayOpen() || MODAL_PUSH) return;  /* 그 사이에 새 팝업이 열렸다 */
+    POP_SELF = true;
+    try{ history.back(); }catch(e){ POP_SELF = false; }
+  }, 120);
+}function openSheet(title, html){
+  $("#sheetTitle").textContent = title;
+  $("#sheetBody").innerHTML = html;
+  $("#sheet").hidden = false;
+  pushModal();
+  document.body.style.overflow = "hidden";
+}function closeSheet(){
+  $("#sheet").hidden = true;
+  document.body.style.overflow = ($("#quiz").hidden && $("#speak").hidden && $("#typer").hidden) ? "" : "hidden";
+  modalConsume();                     /* v3.6.19 — 열 때 쌓은 기록 한 칸 정리 */
+}function historySheetHTML(){
+  const earned = S.history.filter(h=>h.delta>0).reduce((a,h)=>a+h.delta,0);
+  const spent = S.history.filter(h=>h.delta<0).reduce((a,h)=>a-Math.abs(h.delta),0);
+  /* v3.4.4 (류류님) — 전체 포인트 내역은 **읽기 전용 기록**: 스와이프·삭제 버튼 없음.
+     이 폰에서 숨기기(스와이프)는 💌 편지함의 편지 카드에만 적용됩니다. */
+  const vis = S.history.slice();
+  const rows = vis.length ? vis.slice(0,200).map(h=>{
+    const d = new Date(h.at);
+    const when = (d.getMonth()+1) + "/" + d.getDate() + " " + String(d.getHours()).padStart(2,"0") + ":" + String(d.getMinutes()).padStart(2,"0");
+    const nw = isMomGive(h) && !isApproveGive(h) && isMomNew(h);
+    return '<div class="histrow' + (nw ? " isnew" : "") + '"><b class="' + (h.delta>0?"plus":"minus") + '">' + (h.delta>0?"+":"−") + fmtP(Math.abs(h.delta)) + 'P</b>'
+      + '<span class="lb">' + esc(h.label) + '</span>' + (nw ? '<span class="rqnewb">NEW</span>' : '')
+      + '<span class="when">' + when + '</span></div>';
+  }).join("") : '<div class="empty">아직 내역이 없어요. 미션을 클리어해 보세요!</div>';
+  return `
+    <div class="momnote">지금 <b>${fmtP(shownPoints())}P</b> · 모은 <b class="plus">${fmtP(earned)}P</b> · 쓴 <b class="minus">${fmtP(Math.abs(spent))}P</b> · ${walletCompleted() ? fmtP(walletStep()) + 'P <b>' + walletCompleted() + '회</b> 달성 · ' : ''}목표 <b>${fmtP(walletStep())}P</b></div>
+    <div style="margin-top:10px">${rows}</div>
+  `;
+}function refreshHistorySheet(){ const b = $("#sheetBody"); if(b && !$("#sheet").hidden) b.innerHTML = historySheetHTML(); }function openHistory(){
+  openSheet("📜 포인트 내역", historySheetHTML());
+}function openHanjaList(){
+  const pool = hanjaPool();
+  const items = pool.map(h=>{
+    const p = hp(h.c);
+    const cls = p.need ? " need" : (p.ok>0 ? " ok" : "");
+    return '<div class="hj' + cls + '"><b>' + esc(h.c) + '</b><span>' + esc(h.h) + '</span></div>';
+  }).join("");
+  const st = hanjaStat();
+  const mastered = pool.filter(h=>hp(h.c).ok > 0).length;
+  openSheet("📚 한자 7급 " + st.total + "자 · " + st.done + " / " + st.total,
+    '<div class="hintline">노란 칸 = 복습 필요 · 초록 칸 = 한 번 이상 맞힘</div>'
+    + '<button class="review-banner" data-act="hanjaReview" style="margin:10px 0 12px"' + (mastered ? "" : " disabled") + '><span class="rb-i">⚡</span><span><b>틈틈이 복습 보너스</b><span>' + (mastered ? "외운 한자 " + mastered + "자로 5문제 → 문제마다 +3P" : "한자를 맞히면 복습 보너스가 열려요") + '</span></span></button>'
+    + '<div class="hanja-list">' + items + '</div>');
+}function needConfirm(msg, yesLabel, fn){
+  openSheet("확인", '<div class="fb no" style="margin-bottom:12px">' + esc(msg) + '</div>'
+    + '<div class="grid2"><button class="btn ghost" data-close="1">취소</button>'
+    + '<button class="btn primary" data-act="confirmYes">' + esc(yesLabel) + '</button></div>');
+  pendingConfirm = fn;
+}
+/* ── 동작 ───────────────────────────── */
+async function handleAct(act, el){
+  const id = el.dataset.id;
+  switch(act){
+    case "go": go(el.dataset.view || "home"); break;
+    /* 💌 포인트 신청 — +10P 같은 버튼은 누를 때마다 더해집니다(최대 999P) */
+    case "rqWant": {
+      const v = Number(el.dataset.v);
+      if(v > 0){
+        RQ.want = Math.min(999, (Number(RQ.want) || 0) + v);
+        RQ.parts = RQ.parts || {};
+        RQ.parts[v] = (Number(RQ.parts[v]) || 0) + 1;
+        renderRequestPane();
+        const c = $("#rqCustom"); if(c) c.value = String(RQ.want);
+      }
+      break;
+    }
+    case "rqSend": sendRequest(); break;
+    case "rqReset": rqReset(); break;
+    case "rqMic": rqMicToggle(); break;      /* v3.6.16 — 🎤 말로 쓰기(한국어 음성인식) */
+    case "rqTab": RQ.tab = String(el.dataset.k || "all"); rqSaveTab(); renderRequestPane(); break;
+    case "rqMomOk": rqMomConfirm(el.dataset.hid); break;
+    case "rqReqOk": rqReqConfirm(el.dataset.id); break;
+    case "rqAllOk": rqAllConfirm(); break;
+    case "rqHide": swHide(el.closest(".swrow")); break;
+    case "rqFold": rqComposeToggle(); break;                    /* ✏️ v3.6.45 작성 칸 접기/펼치기 */
+    case "chestOpen": chestTap(); break;                        /* 🎁 v3.6.45 상자 열기 / [확인!] 닫기 */
+    case "chestClose": chestClose(); break;
+    case "chestOpenCard": chestOpenFromCard("chest", el.dataset.id); break;
+    case "chestOpenPipi": chestOpenFromCard("pipi", el.dataset.key); break;
+    /* ⌨️ v3.6.38 — 타자 연습 */
+    case "tpStart": tpStart(TP.mode); break;
+    case "tpMode": tpModeChange(String(el.dataset.k || "ko")); break;
+    case "tpSubmit": tpSubmit(); break;
+    case "tpSkip": tpSkip(); break;
+    case "tpRestart": tpStart(TP.mode); break;
+    case "rpCheck": rpCheck(id); break;
+    case "rpHint": rpHint(id); break;
+    case "rpHintKr": {                     /* 💡 v3.6.44 — Reading Planet 한글 힌트 펼치기/접기 (무한 · 감점 0) */
+      const hw = S.words.find(x=>x.id===id); if(!hw) break;
+      if(!rpHintKrOn(hw)) break;
+      if(RPV.phase === "rec") rpVoiceAbort();
+      const prevVal = (document.getElementById("rpin-" + id) || {}).value || "";
+      const was = (RPKR.id === id && RPKR.open);
+      RPKR.id = id; RPKR.open = !was;
+      renderWordPane("reading_planet");
+      const inp = document.getElementById("rpin-" + id);
+      if(inp){ if(prevVal) inp.value = prevVal; setTimeout(function(){ try{ inp.focus(); }catch(e){} }, 30); }
+      break;
+    }
+    case "rpvStart": rpVoiceStart(id); break;
+    case "rpvStop": rpVoiceStop(); break;
+    case "hanjaAnswer": hanjaAnswer(el.dataset.o); break;
+    /* 🙋 이의제기 — 오답 화면에서 엄마 편지함으로 (v3.4.5) */
+    case "appeal": aplSend(String(el.dataset.kind || "")); break;
+    case "hanjaNextWrong": hanjaNextWrong(); break;
+    case "hjwNextWrong": hjwNextWrong(); break;
+    case "rpGiveupNext": rpGiveupNext(); break;
+    case "hanjaAgain": hanjaAgain(); break;
+    case "hjGo": hjGo(el.dataset.mode); break;
+    case "hjGate": hjGate(); break;
+    case "hjwCheck": hjwCheck(); break;
+    /* 🌱 새 한자 (준6급 75자) — v3.5 */
+    case "hjTab": {
+      HJ.tab = (el.dataset.tab === "new") ? "new" : "rev";
+      HJ.mode = "gate"; HJ.c = null; HJ.picked = null; HJ.inp = ""; HJ.peek = false;
+      ST.q++;
+      renderStudy();
+      break;
+    }
+    case "nhSet": nhEnterSet(parseInt(el.dataset.set, 10) || 1); break;
+    case "nhPeek": {
+      const i = nhIdx(String(el.dataset.ch || ""));
+      if(i < 0) break;
+      nhShowCard(Math.floor(i/5) + 1, i % 5, true);
+      break;
+    }
+    case "nhNext": nhShowCard(HJ.set, (HJ.ci || 0) + 1, false); break;
+    case "nhPrev": nhShowCard(HJ.set, (HJ.ci || 0) - 1, false); break;
+    case "nhHome": {
+      HJ.mode = "gate"; HJ.tab = "new"; HJ.peek = false;
+      HJ.c = null; HJ.picked = null; HJ.inp = "";
+      ST.q++;
+      renderStudy();
+      break;
+    }
+    case "nhSay": {
+      const x = nhEntry(String(el.dataset.ch || ""));
+      if(x) speak(nhHun(x), "ko-KR");
+      break;
+    }
+    case "nhListen": nhListenStart(); break;
+    case "nhwCheck": nhwCheck(); break;   /* v3.6.15 — ✍️ 훈음 직접 쓰기 */
+    case "nhAppeal": aplSend("nhcard"); break;
+    case "nhPass": nhPassCard(); break;
+    case "nhQuizStart": nhStartQuiz("set", HJ.set); break;
+    case "nhWrongQuiz": nhStartQuiz("wrong"); break;
+    case "nhAnswer": nhAnswer(el.dataset.o); break;
+    case "nhNextWrong": nhNextWrong(); break;
+    /* 칭찬포인트 */
+    /* 미션 */
+    case "lifeTap": lifeTap(el.dataset.k || "", el); break;   /* #175 🌿 생활 루틴 타일 */
+    case "lifeMealPick": lifeMealPick(el.dataset.v, el); break;   /* 🍚 v3.6.37 밥 50·100·150P 고르기 */
+    case "affirmRead": affirmTapRead(el); break;                /* 💬 v3.6.25 오늘의 한 마디 읽었어요 +10P */
+    case "openMission": {
+      const m = S.missions.find(x=>x.id===id); if(!m) return;
+      m.openAt = todayStr(); save(); renderMissions(); break;
+    }
+    case "closeMission": {
+      const m = S.missions.find(x=>x.id===id); if(!m) return;
+      m.openAt = null; save(); renderMissions(); break;
+    }
+    /* ✅ 완료 누름 → **바로 완료(CLEAR!) + 바로 포인트 지급**(v3.6.42).
+       clearedAt 을 지금 시각(ISO)으로 적고 addPoints(+NP) → quest_kid_push 로 함께 올립니다.
+       잘못 눌렀으면 완료 카드를 0.5초 길게 눌러 취소(포인트도 회수)하거나, 엄마가 다이어리에서 ↩ 취소해요.
+       옛 '엄마 확인 대기(pendingAt)' 흐름은 남아 있지만 새로 만들지 않습니다(옛 기록 호환용). */
+    case "clearMission": {
+      const m = S.missions.find(x=>x.id===id); if(!m) return;
+      const t = todayStr();
+      if(misCleared(m)) return;          /* v3.6.33 — 이미 클리어(엄마가 🔄 완료 리셋해야 풀림) */
+      if(misWaiting(m)){ break; }        /* 옛 확인 대기 기록은 그대로 ↩️ 취소로만 풀려요 */
+      const pts = Math.max(0, Math.round(Number(m.pts) || 0));
+      const nowIso = new Date().toISOString();
+      m.clearedAt = nowIso;
+      m.openAt = t;
+      m.pendingAt = null; m.pendingTs = null;
+      if(pts > 0){
+        addPoints(pts, "✅ 미션 완료 · " + (m.title || "미션"),
+          {id:"mokk" + String(m.id||"") + Date.now().toString(36) + Math.random().toString(36).slice(2,4),
+           fly:{x:innerWidth/2, y:innerHeight*0.42}});
+      }
+      save(); renderMissions(); renderHome();
+      chime(true); burst(16, ["🎉","⭐","✨","🪙"]);
+      praisePop(praiseNext(), "미션 클리어! +" + fmtP(pts) + "P 바로 받았어!");
+      if(SYNC.timer){ clearTimeout(SYNC.timer); SYNC.timer = null; }
+      syncPush();
+      break;
+    }
+    /* ↩️ 미션 완료 취소(옛 확인 대기용) — v3.6.42 부터 새 '완료!'는 바로 클리어되므로
+       클리어된 미션은 misUndoDone(완료 카드 0.5초 길게 누르기)으로 취소합니다. */
+    case "cancelMission": {
+      const m = S.missions.find(x=>x.id===id); if(!m) return;
+      if(misCleared(m)) return;
+      if(!m.pendingAt && !m.pendingTs){
+        /* v3.6.30 — 화면만 옛 초록(⏳ 확인 중)으로 남아 있을 때: 취소할 게 없다고 알리고,
+           화면도 지금 메모리 상태로 다시 그려 초록이 그대로 굳어 있지 않게 합니다. */
+        toast("취소할 확인 신청이 없어!");
+        renderMissions(); renderHome();
+        break;
+      }
+      m.pendingAt = null; m.pendingTs = null;
+      m.cancelTs = Date.now();
+      save(); renderMissions(); renderHome();
+      syncPush();
+      break;
+    }
+    case "wordFilter": rpVoiceAbort(); filters[el.dataset.book] = el.dataset.k; unitScopeSave(); renderWordPane(el.dataset.book); break;
+    case "pathUnit": {
+      filters.pathways = el.dataset.k || "all";
+      const base = ((filters.pathways === "all") ? bookWords("pathways") : bookWords("pathways").filter(w=>(w.unit||"") === filters.pathways));
+      if(base.length <= 10) filters.pathwaysSet = "all";
+      unitScopeSave();                          /* v3.6.13 — 고른 유닛을 기기에 기억 */
+      renderWordPane("pathways");
+      break;
+    }
+    case "pathSet": filters.pathwaysSet = el.dataset.k || "all"; unitScopeSave(); renderWordPane("pathways"); break;
+    case "shuffleWord": {
+      const book = el.dataset.book || "pathways";
+      const q = wq[book];
+      if(!q || q.ids.length < 2){ toast("남은 단어가 하나뿐이야"); break; }
+      const i = 1 + Math.floor(Math.random() * (q.ids.length - 1));   /* 지금 단어 말고 다른 것 */
+      const t = q.ids[0]; q.ids[0] = q.ids[i]; q.ids[i] = t;
+      renderWordPane(book);
+      break;
+    }
+    case "passWord": {
+      /* v3.6.5 — 맨 아래 ⏩ 패스는 바로 다음 단어가 아니라 '정답 확인 화면'을 열어 준다(0P) */
+      const book = el.dataset.book || "pathways";
+      if(RPV.phase === "rec") rpVoiceAbort();
+      const q = wq[book];
+      const curId = (q && q.ids.length) ? q.ids[0] : null;
+      if(!curId) break;
+      revealed.add(curId);
+      if(book === "reading_planet"){ ST.pin = null; rpVoiceReset(); }
+      renderWordPane(book);
+      break;
+    }
+    case "shuffleQueue": {
+      const book = el.dataset.book || "pathways";
+      if(RPV.phase === "rec") rpVoiceAbort();
+      const q = wq[book];
+      if(q) q.ids = shuffle(q.ids);
+      renderWordPane(book);
+      break;
+    }
+    case "listMode": case "studyList": openStudyList(); break;
+    case "wordReview": closeSheet(); startWordReview(); break;
+    case "hanjaReview": closeSheet(); startHanjaReview(); break;
+    case "rpNextRound": rpNextRound(); break;
+    case "setReset": askSetReset(el.dataset.book || ""); break;   /* v3.6.14 — 🔄 세트 리셋 */
+    case "pathShowDone": filters.pathwaysShowDone = !filters.pathwaysShowDone; renderWordPane("pathways"); break;
+    case "pathNextRound": {
+      const sc = pathScope();
+      const R = pathRound(sc.key);
+      R.round = (R.round || 1) + 1;
+      R.done = {};
+      filters.pathwaysShowDone = false;
+      swNewRound();                                            /* ⏱️ 새 바퀴는 0분 00초부터 */
+      save(); renderWordPane("pathways"); renderHome();
+      break;
+    }
+    case "reveal": {
+      const w = S.words.find(x=>x.id===id); if(!w) return;
+      if(w.book === "reading_planet"){
+        /* v3.6.6 — 듣던 말·오답 안내가 정답 확인 화면에 남지 않게 정리 */
+        rpVoiceAbort();
+        ST.pin = null;
+      }
+      revealed.add(id);                     /* 정답을 봤으니 이번 단어는 패스(0P) */
+      speak(w.w, "en-US");
+      renderWordPane(w.book);          /* v3.6.2 류류님: "👀 정답 확인 — 이번 단어는 패스(0P)" 토스트도 띄우지 않기 */
+      break;
+    }
+    case "revealPass": {                    /* ➡️ 정답 본 단어는 포인트 없이 큐 맨 뒤로 */
+      const book = el.dataset.book || "pathways";
+      const q = wq[book];
+      revealed.delete(id);
+      if(q && q.ids.length > 1){
+        const i = q.ids.indexOf(id);
+        if(i > 0) q.ids.push(q.ids.splice(i, 1)[0]);   /* 이번 단어를 맨 뒤로 */
+        else q.ids.push(q.ids.shift());
+      }
+      if(book === "reading_planet"){
+        ST.pin = null; RPTRY.id = null; RPTRY.n = 0;
+        rpVoiceAbort(); RPV.phase = "idle"; RPV.id = null;
+      }
+      renderWordPane(book);
+      if(q && q.ids.length <= 1) toast("이 단어가 마지막이야! 정답은 다시 가렸어 💪");
+      break;
+    }
+    case "sayWord": { const w = S.words.find(x=>x.id===id); if(w) speak(w.w, "en-US"); break; }
+    case "sayDef":  { const w = S.words.find(x=>x.id===id); if(w) speak(w.d, "en-US"); break; }
+    case "sayEx":   { const w = S.words.find(x=>x.id===id); if(w) speak(w.e, "en-US"); break; }
+    case "boss": {
+      const w = S.words.find(x=>x.id===id); if(!w) return;
+      w.boss = !w.boss; save(); renderWordPane(w.book);
+      break;
+    }
+    case "kill": {
+      const w = S.words.find(x=>x.id===id); if(!w) return;
+      if(w.doneAt){
+        w.doneAt = null; w.boss = false; save(); renderWordPane(w.book); renderHome();
+        break;
+      }
+      w.doneAt = new Date().toISOString(); w.boss = false; revealed.add(id);
+      if(w.book === "pathways"){
+        roundMark(w.id);
+        const stK = roundStat();
+        if(stK.all) setBonusAward("pathways|" + stK.key, pathSetName(stK.sc));   /* v3.6.14 */
+      }
+      save();
+      renderWordPane(w.book); renderHome();
+      addPoints(wordPts(), "💥 " + wordScopeLabel(w) + " · " + w.w + " 처치", {fly:{x:innerWidth/2, y:innerHeight*0.5}});
+      enSndGood(); burst(16, ["💥","⭐","✨","🎉"]); speak(w.w, "en-US");
+      maybeCheer(0.5);   /* v3.6.21 — 통과할 때 짧은 칭찬·응원 */
+      break;
+    }
+    case "saySpeak": {
+      if(revealed.has(id)){ break; }
+      openSpeak(id, true, el.dataset.mode);
+      break;
+    }
+    case "speakStart": openSpeak(); break;
+    case "tyOne": {
+      const w = S.words.find(x=>x.id===id); if(!w) return;
+      startTyping([w], {});
+      break;
+    }
+    case "rpStart": startTypeSession("reading_planet"); break;
+    case "rpSample": closeSheet(); startTyping(RP_SAMPLES.map(x=>Object.assign({id:"sample-"+normWord(x.w)}, x)), {sample:true}); break;
+    /* 말하기 */
+    case "spkStart": clearSpkOut(); await startSpeak(); break;
+    case "spkReveal": {                     /* v3.6.7 — 👀 정답 보기: 정답 공개 뒤로는 무한 재도전 · 맞히면 +5P */
+      clearSpkOut();
+      if(!SPK.word || SPK.shown) break;
+      SPK.shown = true;
+      SPK.phase = "seen";
+      renderSpeak();
+      break;
+    }
+    case "spkPassBtn": {                     /* v3.6.7 — ⏭️ 패스: 정답을 보여 주고 0P */
+      clearSpkOut();
+      if(!SPK.word) break;
+      SPK.shown = true;
+      SPK.phase = "passview";
+      renderSpeak();
+      break;
+    }
+    case "spkPassNext": {                    /* ➡️ 다음 단어로 — 0P · 이번 단어는 큐 맨 뒤로 */
+      clearSpkOut();
+      const pid = SPK.word && SPK.word.id;
+      const pq = wq.pathways;
+      if(pq && pid && pq.ids.length > 1){
+        const pi = pq.ids.indexOf(pid);
+        if(pi > 0) pq.ids.push(pq.ids.splice(pi, 1)[0]);
+        else pq.ids.push(pq.ids.shift());
+      }
+      closeSpeak();
+      break;
+    }
+    case "spkStop": stopSpeak(); break;
+    case "spkListen": if(SPK.word) speak(SPK.word.w, "en-US"); break;
+    case "spkHint": {
+      SPK.hinted = true;
+      openSheet("💡 힌트", '<div class="defbox" style="font-size:15px">' + esc(SPK.word.d) + '</div>'
+        + '<div class="hintline">이제 영어로 말해 봐! (힌트 사용 시 +' + hintPts() + 'P)</div>'
+        + '<button class="btn primary wide" data-close="1">알겠어!</button>');
+      break;
+    }
+    case "spkAppeal": clearSpkOut(); await saveAppeal(); break;
+    case "spkAgain": {
+      clearSpkOut();
+      SPK.hinted = SPK.hinted; SPK.phase = "ready"; SPK.heard = ""; SPK.grade = null; renderSpeak();
+      break;
+    }
+    case "spkNext": {
+      clearSpkOut();
+      closeSpeak();
+      if(VIEW === "path") renderWordPane("pathways");
+      break;
+    }
+    case "spkClose": clearSpkOut(); modalBackOr(closeSpeak); break;
+    /* ⏱️ 말하기 스탑워치 */
+    case "swOn": {
+      SW.on = true; swSave();
+      if($("#speak") && !$("#speak").hidden) swStart(SPK.roundKey || pathScope().key);
+      /* v3.6.12 — Pathways는 말하기 팝업이 아니라 #study 인라인 카드(v3.6.5) — 카드에서 켜도 바로 흐르게 */
+      else if(ST.book === "pathways" && $("#study") && !$("#study").hidden) swStart(pathScope().key);
+      else swKey(pathScope().key);
+      swPaint();
+      break;
+    }
+    case "swOff": { SW.on = false; swSave(); swStop(); swPaint(); break; }
+    case "swReset": swReset(); break;
+    /* 쓰기 */
+    case "tyCheck": checkType(); break;
+    case "tyNext": tyNext(); break;
+    case "tyRetry": TY.phase = "ask"; renderTyping(); break;
+    case "tySay": { const it = TY.items[TY.i]; if(it) speak(it.d, "en-US"); break; }
+    case "tyHint": {
+      const it = TY.items[TY.i];
+      if(!it) break;
+      TY.hinted = true;
+      TY.phase = "ask"; renderTyping();
+      break;
+    }
+    case "tyAgain": {
+      const items = TY.items.slice();
+      startTyping(shuffle(items), {sample: TY.sample});
+      break;
+    }
+    case "tyClose": modalBackOr(closeTyping); break;
+    /* 한자 */
+    case "hanjaFilter": hanjaFilter = el.dataset.k; renderHanja(); break;
+    case "hanjaPass": {
+      if(hq.ids.length < 2){ toast("이 한자가 마지막이야! 지금 풀어 보자 💪"); break; }
+      hq.ids.push(hq.ids.shift());
+      HJ.c = null; HJ.picked = null;                 /* 보던 오답 화면은 지우고 다음 글자로 */
+      renderHanja();
+      break;
+    }
+    case "hanjaShuffle": hq.ids = shuffle(hq.ids); renderHanja(); break;
+    case "hanjaNextRound": {
+      const r = hanjaRoundObj();
+      r.round = (r.round || 1) + 1; r.done = {};
+      hq.ids = shuffle(hanjaPool().map(h=>h.c));
+      HJ.c = null; HJ.picked = null;
+      save(); renderHanja(); renderHome();
+      break;
+    }
+    case "hjwPass": {
+      const ids = hanjaWriteQueue();
+      if(ids.length < 2){ toast("이 한자가 마지막이야! 지금 써 보자 💪"); break; }
+      ids.push(ids.shift());
+      HJ.c = null; HJ.picked = null; HJ.inp = "";
+      renderHanja();
+      break;
+    }
+    case "hjwNextRound": {
+      const w = hanjaWriteObj();
+      w.round = (w.round || 1) + 1; w.done = {};
+      hwq.ids = shuffle(hanjaPool().map(h=>h.c));
+      HJ.c = null; HJ.picked = null; HJ.inp = "";
+      save(); renderHanja(); renderHome();
+      break;
+    }
+    case "answer": if(Q){ answer(el.dataset.o); } break;
+    case "next": nextQuestion(); break;
+    case "again": if(Q){ const cfg = Q.cfg; closeQuiz(); startQuiz(cfg); } break;
+    case "closeQuiz": modalBackOr(closeQuiz); break;
+    /* 항의함 */
+    /* 설정 */
+    case "history": openHistory(); break;
+    /* 🔐 v3.6.31 로그아웃 — 실수로 눌리지 않게 한 번 더 물어봅니다 */
+    case "logout": needConfirm("이 기기에서 로그아웃할까요?\n다시 쓰려면 이메일과 비밀번호가 필요해요.", "로그아웃", doLogout); break;
+    case "hanjaList": openHanjaList(); break;
+    case "confirmYes": {
+      const fn = pendingConfirm; pendingConfirm = null;
+      if(typeof fn === "function") fn();
+      break;
+    }
+    case "walletClaim": {
+      /* 🎁 v3.6.17 — 편지함의 축하 선물을 아이가 원할 때 지갑에 넣습니다 (한 번만) */
+      const g = walletGifts().filter(x=>x && String(x.id) === String(id))[0];
+      if(!g || g.claimedAt) break;
+      g.claimedAt = new Date().toISOString();
+      walletMirror();
+      addPoints(Number(g.amount) || 0, "🎁 " + fmtP(g.m) + "P 달성 축하 선물 +" + fmtP(g.amount) + "P");
+      try{ syncPush(); }catch(e){}          /* v3.6.22 — 선물 수령은 미루지 않고 바로 서버로 */
+      chime(true);
+      burst(20, ["🎁","🎉","⭐","✨","💖"]);
+      flyPoints(Number(g.amount) || 0, {x: innerWidth/2, y: innerHeight*0.38});
+      praisePop(pick([
+        "선물까지 받았어! 지갑이 두둑해졌네 💰",
+        "모은 만큼 선물이 와! 래현이 최고!",
+        "와! 또 하나 모았네! 계속 가 보자 🎁"
+      ]));
+      renderRequestPane(); renderHome();
+      break;
+    }
+    case "walletDismiss": {
+      /* 🎁 v3.6.19 — 다 받은 선물 카드를 편지함에서 정리(숨기기). 객체는 남겨 두고 화면에서만 감춥니다.
+         (객체를 지우면 checkWalletMilestones 가 같은 마일스톤을 다시 만들어 냅니다) 포인트는 그대로입니다. */
+      giftDismiss(id);
+      break;
+    }
+    case "redeem": {
+      const t = walletStep();
+      if(S.points < t) return;
+      needConfirm("🎁 " + walletTitle() + "에서 " + fmtP(t) + "P를 꺼낼까요?", "꺼내기", ()=>{
+        S.points -= t; S.redeemed = (S.redeemed||0)+1;
+        S.history.unshift({at:new Date().toISOString(), delta:-t, label:"🎁 " + walletTitle() + " " + fmtP(t) + "P 꺼내기"});
+        save(); renderGauge(); closeSheet();
+        openSheet("🎉 " + fmtP(t) + "P 달성!", '<div class="quz-sum"><div class="em">👛</div><h3>' + esc(walletTitle()) + '에서 꺼냈어!</h3>'
+          + '<p>엄마에게 이 화면을 보여 줘!<br>다음 ' + fmtP(t) + 'P를 향해 다시 모아 보자.</p>'
+          + '<button class="btn blue wide" data-close="1">좋아!</button></div>');
+        burst(34, ["👛","🎁","⭐","🎉","✨"]); chime(true);
+      });
+      break;
+    }
+  }
+}
+function closeSpeak(){
+  clearSpkOut();
+  clearTimeout(SPK.stopTimer); clearTimeout(SPK.androidTimer);
+  try{ if(SPK.stream) SPK.stream.getTracks().forEach(t=>t.stop()); }catch(e){}
+  try{ if(SPK.sr) SPK.sr.abort(); }catch(e){}
+  try{ if(SPK.rec && SPK.rec.state !== "inactive") SPK.rec.stop(); }catch(e){}
+  SPK.sr = null;
+  $("#speak").hidden = true;
+  swStop();                                   /* ⏱️ 팝업을 닫으면 재던 시간은 멈춤(누적은 이어짐) */
+  if(VIEW === "path") renderWordPane("pathways");
+  document.body.style.overflow = ($("#quiz").hidden && $("#typer").hidden && $("#sheet").hidden) ? "" : "hidden";
+  modalConsume();                     /* v3.6.19 */
+}
+document.addEventListener("click", (e)=>{
+  const close = e.target.closest("[data-close]");
+  if(close && close.closest("#sheet")){ modalBackOr(closeSheet); return; }
+  const el = e.target.closest("[data-act]");
+  if(el){ handleAct(el.dataset.act, el); return; }
+});
+$("#btnHist").addEventListener("click", openHistory);document.querySelector(".gauge").addEventListener("click", (e)=>{ if(e.target.closest("button")) return; openHistory(); });/* 💌 신청 포인트 직접 입력 — 입력칸에 쓴 숫자가 RQ.want 와 늘 같은 값을 가리킵니다 */
+document.addEventListener("input", (e)=>{
+  const el = e.target;
+  if(!el) return;
+  /* v3.6.16 — 이유 칸 글자 수(0 / 60) */
+  if(el.id === "rqMemo"){ rqMemoCntPaint(); return; }
+  if(el.id !== "rqCustom") return;
+  RQ.want = rqClamp(el.value);
+  if(!RQ.want) RQ.parts = {};
+  rqWantSumUI();
+});/* v3.6.16 — 앱을 벗어나면 마이크를 놓아 줍니다(백그라운드에서 계속 듣지 않게) */
+document.addEventListener("visibilitychange", ()=>{
+  if(document.hidden && RQMIC.on) rqMicEnd("ok", true);
+});/* v3.6.19 — 뒤로가기(←)는 기록을 되돌립니다. go("home") 은 기록을 또 쌓아 뒤로가기가 막혔습니다. */
+$("#backBtn").addEventListener("click", backHome);/* 💎 포인트 배지 — 누르면 전체 포인트 내역(단어·독서·한자·미션·엄마 포인트 전부)이 📜 시트로 열립니다 (v3.4.4) */
+(function(){
+  const pg = $("#ptsBadge");
+  if(!pg) return;
+  pg.addEventListener("click", ()=>{ openHistory(); });
+  pg.addEventListener("keydown", (e)=>{ if(e.key === "Enter" || e.key === " "){ e.preventDefault(); openHistory(); } });
+})();$("#btnMissionHome").addEventListener("click", ()=>go("missions"));/* 🔐 v3.6.31 홈 맨 아래 로그인 정보 시트 */
+$("#acctBtn").addEventListener("click", openAccountSheet);$("#rpNotice").addEventListener("click", ()=>go("rp"));document.addEventListener("keydown", (e)=>{
+  const el = e.target;
+  if(e.key === "Enter" && el && el.id && el.id.indexOf("rpin-") === 0){
+    e.preventDefault(); rpCheck(el.id.slice(5));
+  }
+});/* ⌨️ v3.6.38 — 타자 연습 입력 (한글 IME 조합 중에는 채점하지 않음 · 캡처 단계에서 먼저 받습니다) */
+document.addEventListener("compositionstart", function(e){
+  if(e.target && e.target.id === "tyin") TP.composing = true;
+}, true);/* v3.6.40 — 모바일 한글 자판: 자모 하나 칠 때마다 "타닥" (compositionupdate · 30ms 디바운스) */
+document.addEventListener("compositionupdate", function(e){
+  if(!e.target || e.target.id !== "tyin") return;
+  if(!TP.started || TP.done || TP.locked) return;
+  var v = String(e.target.value || "");
+  var it = tpItem();
+  if(it && it.w && tpSame(v, it.w)){ tpPaintTyping(e.target); return; }   /* 마지막 글자 → 정답 효과음만 깔끔하게 */
+  tpKeySnd();
+  tpInpTap(e.target);
+  TP.inLen = v.length;
+  tpPaintTyping(e.target);
+}, true);document.addEventListener("compositionend", function(e){
+  if(!e.target || e.target.id !== "tyin") return;
+  TP.composing = false;
+  if(TP.pendingSubmit){                          /* 조합 중 Enter·스페이스로 확인을 기다린 경우 → 확정 값을 바로 채점 */
+    TP.pendingSubmit = false;
+    var val = e.target.value;
+    setTimeout(function(){ if($("#tyin")){ $("#tyin").value = String(val == null ? "" : val).trim(); tpCheck(); } }, 0);
+    return;
+  }
+  TP.inLen = String(e.target.value || "").length;
+  tpOnInput(e.target.value);
+}, true);document.addEventListener("input", function(e){
+  if(!e.target || e.target.id !== "tyin") return;
+  var val = String(e.target.value || "");
+  if(TP.composing) return;
+  if(/\s$/.test(val)){                           /* 스페이스바 = 확인! 끝 공백은 지우고 .trim() 으로 바로 채점 (타자음 없음) */
+    e.target.value = val.replace(/\s+$/, "");
+    if(e.target.value) tpCheck();
+    return;
+  }
+  if(TP.started && !TP.done && !TP.locked){
+    var it = tpItem();
+    var grew = val.length > (Number(TP.inLen) || 0);     /* 지우기(백스페이스)·자동 비우기는 소리 없음 */
+    TP.inLen = val.length;
+    if(val && grew && Date.now() >= (Number(TP.muteUntil) || 0) && !(it && it.w && tpSame(val, it.w))){
+      tpKeySnd();
+      tpInpTap(e.target);
+    }
+    tpPaintTyping(e.target);
+  }
+  tpOnInput(val);
+}, true);document.addEventListener("keydown", function(e){
+  if(!e.target || e.target.id !== "tyin") return;
+  if(e.key === "Backspace" || e.key === "Delete"){
+    TP.muteUntil = Date.now() + 80;              /* 지우는 키에는 타자음 없음 */
+    return;
+  }
+  if(e.key === " " || e.code === "Space"){
+    if(e.isComposing || TP.composing){ TP.pendingSubmit = true; return; }   /* 조합 중 스페이스 → 조합 확정 뒤 확인 */
+    e.preventDefault();                          /* 커서에 공백을 넣지 않고 바로 확인 */
+    e.target.value = String(e.target.value || "").replace(/\s+$/, "");
+    tpCheck();
+    return;
+  }
+  if(e.key !== "Enter") return;
+  if(e.isComposing || TP.composing){             /* 모바일 IME 조합 중 Enter(완료) → 조합 확정 뒤 바로 확인 */
+    TP.pendingSubmit = true;
+    return;
+  }
+  e.preventDefault();
+  tpCheck();
+}, true);$("#stClose").addEventListener("click", studyBack);$("#quzClose").addEventListener("click", function(){ modalBackOr(closeQuiz); });$("#spkClose").addEventListener("click", function(){ modalBackOr(closeSpeak); });$("#tyClose").addEventListener("click", function(){ modalBackOr(closeTyping); });$("#typer").addEventListener("keydown", (e)=>{
+  if(e.key === "Enter"){ e.preventDefault(); checkType(); }
+});$("#btnRedeem").addEventListener("click", ()=>handleAct("redeem", $("#btnRedeem")));/* 🌟 v3.6.17 — 칭찬 팝업을 톡 누르면 바로 닫힘 */
+(function(){ const pr = $("#praise"); if(pr) pr.addEventListener("click", praiseClose); })();$("#sheet").addEventListener("click", (e)=>{ if(e.target.dataset.close) closeSheet(); });document.addEventListener("keydown", (e)=>{
+  if(e.key !== "Escape") return;
+  if(!$("#quiz").hidden) modalBackOr(closeQuiz);
+  else if(!$("#speak").hidden) modalBackOr(closeSpeak);
+  else if(!$("#typer").hidden) modalBackOr(closeTyping);
+  else if(!$("#sheet").hidden) modalBackOr(closeSheet);
+});$("#importFile").addEventListener("change", (e)=>{
+  const f = e.target.files && e.target.files[0]; if(!f) return;
+  const r = new FileReader();
+  r.onload = ()=>{
+    try{
+      const data = JSON.parse(String(r.result));
+      if(!data || typeof data !== "object" || !Array.isArray(data.words) || !Array.isArray(data.missions)) throw new Error("형식이 달라요");
+      S = migrate(Object.assign(defaultState(), data));
+      save(); renderAll(); syncPush(); closeSheet();
+    }catch(err){ toast("불러오지 못했어요: " + err.message); }
+  };
+  r.readAsText(f);
+  e.target.value = "";
+});
+/* ── 시작 ───────────────────────────── */
+function renderAll(){ renderGauge(); renderHome(); renderMissions(); renderHanja(); }
+/* 로그인한 뒤에 한 번만 — 예전 '시작' 블록 그대로 */
+var BOOTED = false;function bootQuest(){
+if(BOOTED) return;
+BOOTED = true;
+swLoad();
+load();
+rqSeenMigrate();                     /* v3.3 ‘본 답장’ 기록을 신청별 기록으로 이어받기 */
+kidSeenMergeLocal();                 /* v3.4.5 — 이 폰에만 있던 확인·숨김 기록을 S(서버)로 한 번 올리기 */
+unitScopeLoad();                     /* v3.6.13 — 지난번에 고른 유닛/범위를 그대로 (숨긴 유닛이면 '전체') */
+queueLoad("pathways"); queueLoad("reading_planet");   /* v3.6.13 — 그 범위에서 풀던 차례도 그대로 */
+renderAll();
+checkWalletMilestones();             /* 👛 v3.6.17 — 1,000P·10,000P 마일스톤 선물을 편지함에 */
+loadAppeals();
+var bootView = "home";
+try{
+  bootView = rqSavedView();
+  /* 첫 칸은 **홈 바닥**으로 적어 두고, 보던 화면이 홈이 아니면 그 위에 한 칸 쌓습니다.
+     v3.6.26 — 칸마다 rq:1(우리 칸)·base:1(앱 바닥)을 붙여, 뒤로가기가 무엇을 건너뛰었는지 알아보게. */
+  history.replaceState({view:"home", base:1, rq:1}, "", "#home");
+  /* v3.6.26 — 그 위에 **지금 화면 한 칸**만 깔아 둔다(보던 화면이 홈이어도 같다).
+     기록은 늘 [홈 바닥][지금 화면] 두 칸 — 뒤로가기 한 번이면 바닥에 닿고, 한 번 더 누르면 나간다. */
+  history.pushState({view:bootView, rq:1}, "", "#" + bootView);
+}catch(e){ bootView = "home"; }
+showView(bootView, false);
+navSeedHome(bootView);
+swPaint();
+syncBoot();
+window.__questVersion = "3.6.46";
+/* 🧪 테스트 모드 — 상단 바를 띄우고, 첫 진입이면 서버 사본으로 한 번 채웁니다(읽기 1회·쓰기 0회) */
+if(TEST_MODE){
+  document.body.classList.add("tm");
+  var _tb = $("#tbar"); if(_tb) _tb.hidden = false;
+  var _tbR = $("#tbReset"); if(_tbR) _tbR.addEventListener("click", function(){ testResetAll(); });
+  testInitFromServer().then(function(got){
+    if(!got) return;
+    load(); renderAll();
+    checkWalletMilestones();
+    if(bootView !== "home") showView(bootView, false);
+    swPaint(); updateSyncLine();
+    try{ console.log("[테스트 모드] 서버 사본으로 초기화했어요"); }catch(e){}
+  });
+  updateSyncLine();
+}
+}   /* bootQuest 끝 */
+/* 🔒 로그인 상태면 바로 앱, 아니면 게이트 — v3.6.31 */
+if(window.Promise && Promise.resolve) rqAuthInit();

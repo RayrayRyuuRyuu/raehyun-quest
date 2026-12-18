@@ -80,12 +80,11 @@ function mkWord(src, book){
     points:0, earned:0, redeemed:0,
     history:[],
     missions: [],                       /* 미션은 엄마 다이어리에서 넣습니다(기본 지령 세트 없음, v3.4) */
-    /* Pathways는 UNIT 7부터 시작합니다 (UNIT 6은 2026-12-08 제외, 필요하면 엄마 모드에서 삭제/추가) */
+    /* 🔧 v3.6.48 — 2026-12-19 류류님 "그냥 그 자료는 삭제해줭"(#70742):
+       RP_UNIT04_2 · RP_UNIT03_1 · RP_UNIT03_2 (Unit 03-1 · 03-2 · 04-2)는 기본 단어 목록에서 제거.
+       Pathways UNIT 7 · Reading Planet Unit 04-1 · Alaska · Race 만 남깁니다. */
     words: UNIT7.map(w=>mkWord(w,"pathways"))
              .concat(RP_UNIT04.map(w=>mkWord(w,"reading_planet")))
-             .concat(RP_UNIT04_2.map(w=>mkWord(w,"reading_planet")))
-             .concat(RP_UNIT03_1.map(w=>mkWord(w,"reading_planet")))
-             .concat(RP_UNIT03_2.map(w=>mkWord(w,"reading_planet")))
              .concat(RP_UNIT05_1.map(w=>mkWord(w,"reading_planet")))
              .concat(RP_UNIT05_2.map(w=>mkWord(w,"reading_planet"))),
     hp: {},
@@ -140,6 +139,11 @@ function mkWord(src, book){
   if(typeof st.questAllClearDate !== "string") st.questAllClearDate = "";
   if(typeof st.life10Date !== "string") st.life10Date = "";
   if(!st.afRead || typeof st.afRead !== "object") st.afRead = {day:"", at:"", txt:""};   /* 💬 v3.6.25 */
+  if(!st.goal || typeof st.goal !== "object") st.goal = {title:"🏝️ 오키나와 포인트", target:300};
+  /* 🔧 v3.6.48 — 엄마가 다이어리 단어장에서 지운 묶음·단어 톰스톤(goal.delUnits · goal.delWords)을 정리해 두고,
+     삭제한 옛 자료(Unit 03-1 · 03-2 · 04-2)와 톰스톤 단어는 이 기기 저장소에서도 바로 지웁니다. */
+  st.goal.delUnits = Array.isArray(st.goal.delUnits) ? st.goal.delUnits.map(function(x){ return String(x == null ? "" : x).trim(); }).filter(Boolean) : [];
+  st.goal.delWords = Array.isArray(st.goal.delWords) ? st.goal.delWords.map(function(x){ return String(x == null ? "" : x).trim(); }).filter(Boolean) : [];
   if(!Array.isArray(st.words)) st.words = [];
   st.words.forEach(w=>{
     if(!w.id) w.id = uid();
@@ -158,17 +162,32 @@ function mkWord(src, book){
     });
     delete st.hiddenUnits;
   }
-  mergeDeck(st, UNIT7, "pathways");
-  st.words.forEach(w=>{ if(w.book === "reading_planet" && w.unit === "Unit 04 (Wonder Ears)") w.unit = "Unit 04-1 (Wonder Ears)"; });
-  mergeDeck(st, RP_UNIT04, "reading_planet");
-  mergeDeck(st, RP_UNIT04_2, "reading_planet");
-  /* v3.6.10 — 새로 받은 Unit 03-1 · 03-2 (24단어). 서버 단어 목록에 아직 없어도 이 기기에서 사라지지 않게 표를 남깁니다 */
-  mergeDeck(st, RP_UNIT03_1, "reading_planet", "3.6.10");
-  mergeDeck(st, RP_UNIT03_2, "reading_planet", "3.6.10");
-  /* v3.6.44 — Reading Planet Lesson 5 Unit 1(Alaska) · Unit 2(Race, 처음엔 숨김) 24단어.
-     이미 서버 사본에 있는 단어는 mergeDeck 이 건너뛰므로 그 hidden 상태를 덮어쓰지 않습니다. */
-  mergeDeck(st, RP_UNIT05_1, "reading_planet", "3.6.44");
-  mergeDeck(st, RP_UNIT05_2, "reading_planet", "3.6.44");
+  /* 🔧 v3.6.48 — 기존 기기 캐시에도 Unit 03-1 · 03-2 · 04-2(삭제한 자료) · 엄마가 지운 단어가 남아 있으면 지웁니다 */
+  {
+    const _tomb = deckTomb(st);
+    st.words = st.words.filter(function(w){ return !deckUnitRetired(w) && !deckDeleted(w, _tomb); });
+    st.words.forEach(w=>{ if(w.book === "reading_planet" && w.unit === "Unit 04 (Wonder Ears)") w.unit = "Unit 04-1 (Wonder Ears)"; });
+    /* 이번에 받은 이 기기 단어 목록에 이미 있던 유닛만 기본 단어를 채웁니다(UNIT 7 · Unit 04-1).
+       서버에 없는 유닛은 엄마가 지운 것 — 로컬 기본값으로 되살리지 않습니다.
+       (새 기기·빈 저장소에서만 기본값 그대로 — 아래 preHadWords=false) */
+    const _preHadWords = st.words.length > 0;
+    const _preUnits = {};
+    st.words.forEach(function(w){ _preUnits[deckKeyUnit(w)] = true; });
+    function _canBuiltin(list, book){
+      if(!list || !list.length) return false;
+      const _u = list[0].unit || "";
+      if(deckUnitDeleted(book, _u, _tomb)) return false;
+      if(!_preHadWords) return true;
+      return !!_preUnits[(book || "pathways") + "|" + String(_u).trim()];
+    }
+    if(_canBuiltin(UNIT7, "pathways")) mergeDeck(st, UNIT7, "pathways");
+    if(_canBuiltin(RP_UNIT04, "reading_planet")) mergeDeck(st, RP_UNIT04, "reading_planet");
+    /* v3.6.44 — Reading Planet Lesson 5 Unit 1(Alaska) · Unit 2(Race, 처음엔 숨김) 24단어.
+       이미 서버 사본에 있는 단어는 mergeDeck 이 건너뛰므로 그 hidden 상태를 덮어쓰지 않습니다.
+       v3.6.48 — 엄마가 지운 유닛·단어(톰스톤)면 mergeDeck 이 넣지 않습니다. */
+    mergeDeck(st, RP_UNIT05_1, "reading_planet", "3.6.44");
+    mergeDeck(st, RP_UNIT05_2, "reading_planet", "3.6.44");
+  }
   tagDeck(st);
   return st;
 }
@@ -1542,7 +1561,7 @@ showView(bootView, false);
 navSeedHome(bootView);
 swPaint();
 syncBoot();
-window.__questVersion = "3.6.47";
+window.__questVersion = "3.6.48";
 /* 🧪 테스트 모드 — 상단 바를 띄우고, 첫 진입이면 서버 사본으로 한 번 채웁니다(읽기 1회·쓰기 0회) */
 if(TEST_MODE){
   document.body.classList.add("tm");

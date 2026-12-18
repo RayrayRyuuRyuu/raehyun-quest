@@ -43,14 +43,61 @@ function testInitFromServer(){
     catch(e){ return false; }
   }).catch(function(){ TEST.netGet = false; return false; });
 }
+/* ══════════ 🔧 v3.6.48 — 삭제 톰스톤(goal.delUnits · goal.delWords) ══════════
+   엄마가 다이어리 단어장에서 지운 묶음/단어는 goal.delUnits("책|묶음") · goal.delWords("책|단어")에 남습니다.
+   코드에만 있는 기본 유닛(Unit 03-1·03-2 · Alaska · Race)을 서버 사본이 없을 때 되살리지 않도록
+   mergeDeck · tagDeck · migrate · applyServer 가 모두 이 목록을 존중합니다. */
+function deckKeyUnit(w){
+  return ((w && w.book) || "pathways") + "|" + String((w && w.unit) || "").trim();
+}
+function deckKeyWord(book, word){
+  return (book || "pathways") + "|" + normWord(word);
+}
+function deckTomb(st){
+  var g = (st && st.goal && typeof st.goal === "object") ? st.goal : {};
+  var du = Array.isArray(g.delUnits) ? g.delUnits.map(function(x){ return String(x == null ? "" : x).trim(); }).filter(Boolean) : [];
+  var dw = Array.isArray(g.delWords) ? g.delWords.map(function(x){ return String(x == null ? "" : x).trim(); }).filter(Boolean) : [];
+  return {units:du, words:dw};
+}
+function deckDeleted(w, tomb){
+  if(!w) return false;
+  tomb = tomb || deckTomb(S);
+  var k1 = deckKeyUnit(w), k2 = deckKeyWord(w.book, w.w);
+  return tomb.units.indexOf(k1) >= 0 || tomb.words.indexOf(k2) >= 0;
+}
+function deckUnitDeleted(book, unit, tomb){
+  tomb = tomb || deckTomb(S);
+  return tomb.units.indexOf((book || "pathways") + "|" + String(unit || "").trim()) >= 0;
+}
+function deckUnitPresent(list, book, unit){
+  return (list || []).some(function(w){
+    return w && ((w.book || "pathways") === (book || "pathways")) && String(w.unit || "").trim() === String(unit || "").trim();
+  });
+}
+/* 🔧 v3.6.48 — 2026-12-19 류류님 "그냥 그 자료는 삭제해줭"(#70742):
+   Unit 03-1 · Unit 03-2 · Unit 04-2(RP_UNIT04_2 · RP_UNIT03_1 · RP_UNIT03_2)는 기본 단어 목록에서
+   완전히 뺐습니다. 예전 버전 저장소/서버 사본에 남아 있어도 이 기기에서도 지워지도록 여기서 걸러 냅니다. */
+var DECK_RETIRED_RP = ["Unit 03-1", "Unit 03-2", "Unit 04-2"];
+function deckUnitRetired(w){
+  if(!w || (w.book || "pathways") !== "reading_planet") return false;
+  var u = String(w.unit || "").trim();
+  for(var i = 0; i < DECK_RETIRED_RP.length; i++){
+    if(u.indexOf(DECK_RETIRED_RP[i]) === 0) return true;
+  }
+  return false;
+}
 /* 예전 단어장(book 없음)을 Pathways로 올리고, 새 단어장(UNIT 7 · Reading Planet Unit 04·03)을 한 번만 합칩니다
    tag — v3.6.10: 코드에만 있는 새 유닛(Unit 03-1·03-2)은 서버 단어 목록에 아직 없어서
-         서버 상태를 받을 때(applyServer) 사라집니다. 그 단어에 표를 남겨(deck) 다시 붙입니다. */
+         서버 상태를 받을 때(applyServer) 사라집니다. 그 단어에 표를 남겨(deck) 다시 붙입니다.
+   v3.6.48 — 엄마가 지운 묶음·단어(goal.delUnits · goal.delWords)는 다시 넣지 않습니다. */
 function mergeDeck(st, list, book, tag){
+  const tomb = deckTomb(st);
   const have = new Set(st.words.filter(w=>w.book===book).map(w=>normWord(w.w)));
   list.forEach(u=>{
     const k = normWord(u.w);
     if(have.has(k)) return;
+    if(tomb.units.indexOf((book || "pathways") + "|" + String(u.unit || "").trim()) >= 0) return;
+    if(tomb.words.indexOf((book || "pathways") + "|" + k) >= 0) return;
     have.add(k);
     const nw = mkWord(u, book);
     if(tag) nw.deck = tag;
@@ -58,19 +105,21 @@ function mergeDeck(st, list, book, tag){
   });
 }/* v3.6.10 — 새 유닛(Unit 03-1 · 03-2)은 코드에만 있고 서버 단어 목록에는 아직 없습니다.
    어느 경로로 들어온 단어든(기본값·예전 저장·불러오기) 이 표(deck)를 달아 두어
-   서버 사본을 받을 때(applyServer) 사라지지 않게 합니다. */
+   서버 사본을 받을 때(applyServer) 사라지지 않게 합니다.
+   v3.6.48 — 엄마가 지운 단어(톰스톤)는 여기서도 S.words 에서 지웁니다. */
 function tagDeck(st){
+  const tomb = deckTomb(st);
+  if(Array.isArray(st.words)) st.words = st.words.filter(function(w){ return !deckDeleted(w, tomb) && !deckUnitRetired(w); });
   const set = {};
-  RP_UNIT03_1.forEach(function(u){ set["reading_planet|" + normWord(u.w)] = "3.6.10"; });
-  RP_UNIT03_2.forEach(function(u){ set["reading_planet|" + normWord(u.w)] = "3.6.10"; });
-  /* v3.6.44 — 새 유닛 Alaska · Race 도 서버 사본(applyServer)에서 사라지지 않게 표를 남깁니다.
+  /* v3.6.48 — Unit 03-1 · 03-2(RP_UNIT03_1·03_2)는 기본 목록에서 삭제 — 더 이상 deck 표를 달지 않습니다.
+     v3.6.44 — 새 유닛 Alaska · Race 도 서버 사본(applyServer)에서 사라지지 않게 표를 남깁니다.
      숨김(hidden)은 여기서 건드리지 않습니다 — 처음 추가될 때만 mergeDeck 이 hidden:true 로 넣고,
      서버에 이미 있는 단어는 서버 사본의 hidden 상태(엄마가 켜고 끈 값)를 그대로 따릅니다. */
   RP_UNIT05_1.forEach(function(u){ set["reading_planet|" + normWord(u.w)] = "3.6.44"; });
   RP_UNIT05_2.forEach(function(u){ set["reading_planet|" + normWord(u.w)] = "3.6.44"; });
   (st.words || []).forEach(function(w){
     const k = (w.book || "pathways") + "|" + normWord(w.w);
-    if(set[k] && !w.deck) w.deck = set[k];
+    if(set[k] && !w.deck && !deckDeleted(w, tomb)) w.deck = set[k];
   });
   attachRpHints(st.words);                 /* v3.6.44 — 서버에서 온 Alaska·Race 단어에도 한글 힌트를 붙여 둡니다 */
 }/* 💡 v3.6.44 — 코드의 Alaska · Race 단어에 딸린 한글 힌트를 단어(w.hint)에 붙여 둡니다.
@@ -342,10 +391,21 @@ function misAckBox(){
   bonusDateAdoptServer(st);      /* 👑🌟 v3.6.47 — 보너스 선물상자 받은 날을 서버 사본과 합침 */
   if(Array.isArray(st.words) && st.words.length){
     /* v3.6.10 — 단어 목록은 서버(엄마 다이어리)가 기준입니다. 엄마가 묶음을 지우면 이 기기에서도 사라져요.
-       다만 코드로만 넣은 새 유닛(deck 표 · Unit 03-1·03-2)은 서버 단어 목록에 아직 없어서
-       서버 사본으로 갈아끼울 때 통째로 사라집니다. 그 단어만 이 기기 사본에서 이어 붙이고,
-       기존 단어(UNIT 7 · Unit 04-1/04-2)의 학습 진도(wroteAt·spokeAt·doneAt)는 서버 값 그대로 둡니다. */
-    const keep = (S.words || []).filter(function(w){ return w && w.deck; });
+       다만 코드로만 넣은 새 유닛(deck 표)은 서버 단어 목록에 아직 없어서 서버 사본으로 갈아끼울 때
+       통째로 사라집니다. 그 단어만 이 기기 사본에서 이어 붙이고,
+       기존 단어(UNIT 7 · Unit 04-1 · Alaska · Race)의 학습 진도(wroteAt·spokeAt·doneAt)는 서버 값 그대로 둡니다.
+       🔧 v3.6.48 — 엄마가 지운 묶음·단어(goal.delUnits · goal.delWords)는 되살리지 않고 S.words 에서도 즉시 뺍니다.
+       서버 words 가 비어 있지 않으면 서버에 없는 내장 유닛은 엄마가 삭제한 것 — keep 에서 절대 되살리지 않습니다
+       (v3.6.44 Alaska · Race 만 서버에 아직 없을 때 이어 붙임 · 최초 오프라인·신규 기기 기본값만).
+       Unit 03-1 · 03-2 · 04-2(RP_UNIT03_1·03_2·04_2)는 기본 목록에서 삭제한 자료라 서버에 남아 있어도 걸러 냅니다. */
+    const tomb = deckTomb(S);
+    const keep = (S.words || []).filter(function(w){
+      if(!w || !w.deck) return false;
+      if(deckDeleted(w, tomb)) return false;
+      if(deckUnitRetired(w)) return false;
+      if(w.deck === "3.6.10") return false;      /* 옛 Unit 03-1 · 03-2 표 — 되살리지 않음 */
+      return true;                               /* 3.6.44 Alaska · Race — 서버에 아직 없을 때만 이어 붙임(톰스톤이면 위에서 제외) */
+    });
     /* v3.6.13 — 아직 서버로 못 보낸 이 폰의 학습 진도가 서버 사본에 덮이지 않게,
        같은 id 단어의 진도는 '더 최근/더 큰' 값을 남깁니다(엄마가 정한 글자·묶음·숨김은 서버 값 그대로). */
     const prev = {};
@@ -380,7 +440,17 @@ function misAckBox(){
         if(!have[normWord(w.w) + "|" + w.book]) S.words.push(w);
       });
     }
+    /* 🔧 v3.6.48 — 서버 사본에 아직 남아 있어도 톰스톤(엄마가 지운 것)과 삭제한 옛 자료(Unit 03-1·03-2·04-2)는 즉시 S.words 에서 제거 */
+    if(S.words.length){
+      S.words = S.words.filter(function(w){ return !deckDeleted(w, tomb) && !deckUnitRetired(w); });
+    }
     attachRpHints(S.words);              /* v3.6.44 — 서버 단어에도 Alaska·Race 한글 힌트를 붙여 둡니다 */
+  } else if(Array.isArray(st.words)){
+    /* 서버 단어장이 비어 있으면 이 기기 기본값을 유지 — 다만 지운 것(톰스톤)·삭제한 옛 자료는 빼 둔다 */
+    const tomb0 = deckTomb(S);
+    if(Array.isArray(S.words)){
+      S.words = S.words.filter(function(w){ return !deckDeleted(w, tomb0) && !deckUnitRetired(w); });
+    }
   }
   if(Array.isArray(st.missions)){
     S.missions = mergeMissionPending(st.missions);   /* 빈 목록도 서버(엄마) 값 그대로 — 다이어리와 1:1 */

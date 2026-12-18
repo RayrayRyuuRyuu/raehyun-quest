@@ -275,52 +275,9 @@ const RP_UNIT04 = [
   {w:"gossip",    p:"", d:"informal talk about other people's private lives",                            e:""},
   {w:"antenna",   p:"", d:"a device that sends and receives signals; a body part on the head of an insect that is used to feel and touch things", e:""}
 ].map(w => Object.assign(w, {unit:"Unit 04-1 (Wonder Ears)", src:"Reading Planet · Unit 04-1 (Wonder Ears)"}));
-/* 2026-12-08 화목 Reading Planet UNIT 04 Lesson 2 — Music to Your Ears (12단어) */
-const RP_UNIT04_2 = [
-  {w:"prolonged",    p:"", d:"lasting for a long period of time",  e:""},
-  {w:"deafening",    p:"", d:"very loud",  e:""},
-  {w:"annoying",     p:"", d:"making you feel angry and irritated",  e:""},
-  {w:"muffled",      p:"", d:"unclear; dull; quiet",  e:""},
-  {w:"rowdy",        p:"", d:"making a lot of noise; cause trouble",  e:""},
-  {w:"relaxing",     p:"", d:"making you feel more calm and less tense",  e:""},
-  {w:"temporary",    p:"", d:"not permanent",  e:""},
-  {w:"earplug",      p:"", d:"a piece of soft material that goes in your ears to protect them from noise or water",  e:""},
-  {w:"moderately",   p:"", d:"not extremely",  e:""},
-  {w:"continual",    p:"", d:"the condition of keeping going without stopping",  e:""},
-  {w:"construction", p:"", d:"the process of making or building something",  e:""},
-  {w:"loss",         p:"", d:"when you no longer have something",  e:""}
-].map(w => Object.assign(w, {unit:"Unit 04-2 (Music to Your Ears)", src:"Reading Planet · Unit 04-2 (Music to Your Ears)"}));
-/* 2026-12-10 류류님 사진 — 화목 Reading Planet UNIT 03 Lesson 1 (Key Vocabulary 12개)
-   ※ Unit 04-1(사진 3장 중 하나)은 이미 위 RP_UNIT04(Unit 04-1 (Wonder Ears))와 같은 12단어라 새로 넣지 않았습니다. */
-const RP_UNIT03_1 = [
-  {w:"cruel",        p:"", d:"very unkind",                                    e:""},
-  {w:"absence",      p:"", d:"a situation where something or someone is not present", e:""},
-  {w:"donation",     p:"", d:"the act of giving money in support of something",  e:""},
-  {w:"venue",        p:"", d:"a place to hold an event",                         e:""},
-  {w:"originate",    p:"", d:"to start; to begin",                              e:""},
-  {w:"identical",    p:"", d:"exactly the same as",                              e:""},
-  {w:"sympathy",     p:"", d:"understanding how someone or something else feels", e:""},
-  {w:"criticize",    p:"", d:"to point out the flaws or problems with something", e:""},
-  {w:"contemporary", p:"", d:"modern; of the current time",                      e:""},
-  {w:"lament",       p:"", d:"to express sadness, regret, or disappointment",     e:""},
-  {w:"limb",         p:"", d:"an arm or leg",                                    e:""},
-  {w:"abnormality",  p:"", d:"an unusual part or feature",                       e:""}
-].map(w => Object.assign(w, {unit:"Unit 03-1", src:"Reading Planet · Unit 03-1"}));
-/* 2026-12-10 류류님 사진 — 화목 Reading Planet UNIT 03 Lesson 2 (Key Vocabulary 12개) */
-const RP_UNIT03_2 = [
-  {w:"international", p:"", d:"involving two or more countries",  e:""},
-  {w:"arrival",       p:"", d:"the act of coming to a place",     e:""},
-  {w:"removal",       p:"", d:"the act of taking away something", e:""},
-  {w:"permanent",     p:"", d:"lasting forever",                  e:""},
-  {w:"falter",        p:"", d:"to suddenly grow weaker",          e:""},
-  {w:"passion",       p:"", d:"something that you are very interested in", e:""},
-  {w:"state",         p:"", d:"a country, the government of a country",     e:""},
-  {w:"uncertain",     p:"", d:"not certain; not known",           e:""},
-  {w:"gradually",     p:"", d:"slowly; continually; constantly",  e:""},
-  {w:"appeal",        p:"", d:"to be attractive or interesting",  e:""},
-  {w:"revolution",    p:"", d:"a great change in conditions; when a government is forcibly removed", e:""},
-  {w:"acrobatic",     p:"", d:"physically flexible, powerful, and impressive (e.g. circus performers or gymnasts)", e:""}
-].map(w => Object.assign(w, {unit:"Unit 03-2", src:"Reading Planet · Unit 03-2"}));
+/* 🔧 v3.6.48 — 2026-12-19 류류님 "그냥 그 자료는 삭제해줭"(#70742):
+   RP_UNIT04_2 (Unit 04-2 Music to Your Ears) · RP_UNIT03_1 (Unit 03-1) · RP_UNIT03_2 (Unit 03-2) 기본 단어 목록은
+   통째로 삭제했습니다 — defaultState · migrate · tagDeck 어디에서도 다시 넣지 않습니다. */
 /* 2026-12-18 류류님 — Reading Planet Lesson 5 Unit 1 (Alaska) 12단어 + 한글 힌트 */
 const RP_UNIT05_1 = [
   {w:"significantly", p:"", d:"in a way that is important enough to have an effect on something or to be noticed", e:"", hint:"상당히, 크게 · 눈에 띄게 차이가 날 만큼 아주 많이"},

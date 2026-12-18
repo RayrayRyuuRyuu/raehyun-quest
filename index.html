@@ -2468,7 +2468,7 @@ body.gated #app,body.gated #ptsBadge{display:none !important}
         </div>
       </section>
       <div class="cards" id="missionList"></div>
-      <p class="qhud-tip" id="questTip">⚔️ <b>완료!</b> 버튼을 누르면 엄마 확인 후 보상이 내 지갑으로 🪙</p>
+      <p class="qhud-tip" id="questTip">⚔️ <b>완료!</b> 버튼을 누르면 바로 보상이 내 지갑으로 🪙 · 완료 카드를 0.5초 길게 누르면 취소</p>
     </section>
 
     <!-- ══ 💌 편지함 (포인트 신청) ══ -->
@@ -2966,6 +2966,17 @@ const $$ = (s, r) => Array.from((r||document).querySelectorAll(s));
    류류님(2026-12-13): “기록 리셋 새벽 2시로 바꿔주라 ㅜㅜ 오늘꺼 아직못보냈어 ㅜㅜ”
    → +7시간(= KST +9h 에서 2시간 뺀 값) 해서 구합니다. 엄마 다이어리(qIsoDay)와 같은 하루 경계! */
 function todayStr(){ const d=new Date(Date.now() + 7*3600000); return d.getUTCFullYear()+"-"+String(d.getUTCMonth()+1).padStart(2,"0")+"-"+String(d.getUTCDate()).padStart(2,"0"); }
+/* v3.6.42 — 미션 clearedAt 은 이제 아이가 누른 시각(ISO)으로 들어옵니다(즉시 완료).
+   날짜만 있는 옛 값('2026-12-18')은 그대로, ISO 시각은 하루 경계(+7h · 새벽 2시 KST)로 날짜를 맞춥니다. */
+function dayOfTs(s){
+  const v = String(s == null ? "" : s);
+  if(!v) return "";
+  if(/^\d{4}-\d{2}-\d{2}$/.test(v)) return v;
+  const ms = Date.parse(v);
+  if(!isFinite(ms)) return v.slice(0, 10);
+  const d = new Date(ms + 7 * 3600 * 1000);
+  return d.getUTCFullYear() + "-" + String(d.getUTCMonth() + 1).padStart(2, "0") + "-" + String(d.getUTCDate()).padStart(2, "0");
+}
 function uid(){ return Math.random().toString(36).slice(2,9); }
 function esc(s){ return String(s==null?"":s).replace(/[&<>"']/g, c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])); }
 function shuffle(a){ a=a.slice(); for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]];} return a; }
@@ -3073,7 +3084,10 @@ function defaultState(){
     kidHide: {req:[], hist:[]},        /* req: 숨긴 편지(신청) id · hist: 숨긴 엄마 포인트 id */
     walletGifts: [],                   /* 👛 v3.6.17 — 1,000P마다(+100P)·10,000P마다(+500P) 축하 선물 (아이가 수령) */
     afRead: {day:"", at:"", txt:""},   /* 💬 v3.6.25 — 오늘의 한 마디를 읽은 날(하루 1회 +10P) */
-    reqCancel: []                      /* 🌿 v3.6.25 — 아이가 취소한 생활 루틴 신청 id (서버 합집합은 삭제를 몰라서 따로 기억) */
+    reqCancel: [],                     /* 🌿 v3.6.25 — 아이가 취소한 생활 루틴 신청 id (서버 합집합은 삭제를 몰라서 따로 기억) */
+    /* 🛡️ v3.6.42 — 미션 즉시 완료: 서버가 마지막으로 확인해 준 미션 clearedAt (id → 값).
+       이 값과 달라진 미션만 quest_kid_push 의 missions[].clearedAt 으로 올려, 엄마의 취소·리셋을 되돌리지 않습니다 */
+    misAck: {}
   };
 }
 
@@ -3113,6 +3127,11 @@ function migrate(st){
   if(!Array.isArray(st.walletGifts)) st.walletGifts = [];   /* 👛 v3.6.17 축하 선물 */
   if(!Array.isArray(st.reqCancel)) st.reqCancel = [];      /* 🌿 v3.6.25 아이가 취소한 생활 신청 id */
   st.reqCancel = kidUniq(st.reqCancel).slice(-400);
+  /* 🛡️ v3.6.42 — 미션 즉시 완료 확인값(서버가 마지막으로 준 clearedAt). 옛 저장값은 지금 값으로 채워 둡니다 */
+  if(!st.misAck || typeof st.misAck !== "object" || Array.isArray(st.misAck)){
+    st.misAck = {};
+    (Array.isArray(st.missions) ? st.missions : []).forEach(function(m){ if(m && m.id) st.misAck[String(m.id)] = String(m.clearedAt || ""); });
+  }
   if(!st.afRead || typeof st.afRead !== "object") st.afRead = {day:"", at:"", txt:""};   /* 💬 v3.6.25 */
   if(!Array.isArray(st.words)) st.words = [];
   st.words.forEach(w=>{
@@ -3421,6 +3440,11 @@ function mergeReqList(srv, loc){
 }
 /* 🌿 v3.6.25 — 아이가 취소한 생활 신청 id (늘어나기만 하는 합집합 목록 — 서버도 합집합으로 합칩니다) */
 function reqCancelSet(){ return kidUniq(S.reqCancel || []); }
+/* 🛡️ v3.6.42 — 서버가 마지막으로 확인해 준 미션 clearedAt (id → 문자열) */
+function misAckBox(){
+  if(!S.misAck || typeof S.misAck !== "object" || Array.isArray(S.misAck)) S.misAck = {};
+  return S.misAck;
+}
 function reqCanceled(id, set){ id = String(id || ""); if(!id) return false; return (set || reqCancelSet()).indexOf(id) >= 0; }
 function reqAddCancel(id){
   id = String(id || ""); if(!id) return;
@@ -3524,7 +3548,12 @@ function applyServer(st){
       });
     }
   }
-  if(Array.isArray(st.missions)) S.missions = mergeMissionPending(st.missions);   /* 빈 목록도 서버(엄마) 값 그대로 — 다이어리와 1:1 */
+  if(Array.isArray(st.missions)){
+    S.missions = mergeMissionPending(st.missions);   /* 빈 목록도 서버(엄마) 값 그대로 — 다이어리와 1:1 */
+    /* 🛡️ v3.6.42 — 서버가 준 clearedAt 을 '확인값'으로 적어 둡니다. 다음 push 는 이 값과 달라진 미션만 clearedAt 을 올려요 */
+    var _ack = misAckBox();
+    S.missions.forEach(function(m){ if(m && m.id) _ack[String(m.id)] = String(m.clearedAt || ""); });
+  }
   /* ☁️ 확인·숨김 기록 — 서버 값을 받고, 이 폰에만 있던 것은 합쳐서 다시 올립니다 (v3.4.5) */
   if(st.kidSeen && typeof st.kidSeen === "object"){
     var ks = kidSeenBox();
@@ -3556,7 +3585,7 @@ function mergeMissionPending(list){
       m.pendingAt = null; m.pendingTs = null;
       return m;
     }
-    var cl = m.clearedAt ? String(m.clearedAt).slice(0,10) : "";
+    var cl = m.clearedAt ? dayOfTs(m.clearedAt) : "";
     if(cl && cl >= pa){ m.pendingAt = null; m.pendingTs = null; }
     /* pendingTs · rejectedAt 은 서버(다이어리) 값 그대로 둡니다 */
     return m;
@@ -3578,6 +3607,10 @@ function syncSoon(){
    #165 — '✅ 클리어(clearedAt)' 는 엄마(다이어리)만 정합니다. 아이 폰에 남은 옛 clearedAt 이
    올라가면 엄마의 ‘↩️ 확인 취소’·‘🔄 완료 리셋’이 되돌려지므로, 보내는 사본에서만 뻬고 보냅니다.
    (quest_kid_push 는 clearedAt 값이 없으면 서버에 저장된 값을 그대로 둡니다) */
+/* 🛡️ v3.6.42 — 미션도 아이가 '완료!'를 누르면 바로 클리어(clearedAt)되고, 길게 눌러 취소하면 clearedAt 을 '빈 문자열'로 비웁니다.
+   서버(quest_kid_push)는 미션이 "clearedAt" 키를 보내면 그 값을 그대로 덮습니다(빈 문자열이면 클리어 해제).
+   다만 늘 보내면 엄마가 다이어리에서 누른 '↩ 취소·🔄 완료 리셋'을 이 폰의 옛 값이 다시 덮으므로,
+   **서버가 마지막으로 확인해 준 값(S.misAck[id])과 달라진 미션만** 실어 보냅니다. */
 function pushPayload(){
   var out = S;
   try{
@@ -3585,10 +3618,15 @@ function pushPayload(){
     if(ms){
       out = {};
       for(var k in S) if(Object.prototype.hasOwnProperty.call(S, k) && k !== 'missions') out[k] = S[k];
+      var ack = (S.misAck && typeof S.misAck === 'object' && !Array.isArray(S.misAck)) ? S.misAck : {};
       out.missions = ms.map(function(m){
         if(!m) return m;
         var c = {};
         for(var kk in m) if(Object.prototype.hasOwnProperty.call(m, kk) && kk !== 'clearedAt') c[kk] = m[kk];
+        var id = String(m.id || '');
+        var cur = String(m.clearedAt || '');
+        var seen = String(ack[id] || '');
+        if(cur !== seen) c.clearedAt = cur;   /* 바뀐 것만 ('' = 완료 취소) — 서버가 받아 준 뒤 ack 가 따라갑니다 */
         return c;
       });
     }
@@ -3785,6 +3823,7 @@ function rqReplySig(){
   return parts.join("|");
 }
 function rqReplyKey(r){
+  if(!r || r.auto) return "";          /* 🛡️ v3.6.42 — 생활 루틴 즉시 완료(auto)는 엄마 답장이 아니다 */
   if(!r || (r.status === "pending" && !r.say)) return "";
   return String(r.status || "") + ":" + String(r.award || 0) + ":" + String(r.say || "");
 }
@@ -3966,7 +4005,7 @@ function rqListHTML(reqs, moms){
 }
 /* v3.4.4 (류류님) — 아직 답장이 없는 신청(⏳ 엄마 확인 중)은 아이 편지함에 보이지 않습니다.
    보낸 신청은 서버로 올라가 엄마 다이어리에만 뜨고, 엄마가 답장(승인·거절)·한마디를 하면 그때 목록에 나타납니다. */
-function rqKidVisible(r){ return !!r && (r.status !== "pending" || !!r.say); }
+function rqKidVisible(r){ return !!r && !r.auto && (r.status !== "pending" || !!r.say); }
 function renderRequestPane(){
   checkWalletMilestones();     /* 👛 v3.6.17 — 편지함을 열 때 새 축하 선물이 있으면 먼저 만들어 둡니다 */
   renderGiftBox();
@@ -4442,7 +4481,7 @@ function addPoints(delta, label, opts){
   if(!delta) return;
   S.points = Math.max(0, Math.round(S.points + delta));
   if(delta > 0) S.earned = (S.earned||0) + delta;
-  S.history.unshift({id:hid(), at:new Date().toISOString(), delta:Math.round(delta), label:label});
+  S.history.unshift({id:(opts && opts.id) ? String(opts.id) : hid(), at:new Date().toISOString(), delta:Math.round(delta), label:label});
   if(S.history.length > 400) S.history.length = 400;
   save();
   renderGauge();
@@ -5138,7 +5177,7 @@ function renderHome(){
   if(hnB) hnB.style.width = pct(hs.done, hs.total) + "%";
 
   const reqs = Array.isArray(S.pointRequests) ? S.pointRequests : [];
-  const rqOk = reqs.filter(r=>r.status === "ok").length;
+  const rqOk = reqs.filter(r=>r.status === "ok" && !r.auto).length;   /* 🛡️ v3.6.42 — 생활 루틴 즉시 완료(auto)는 편지가 아니다 */
   const momNew = momNewLogs();
   const rqReplyNew = reqs.filter(isReqNew).length;
   const rqNew = momNew.length > 0 || rqReplyNew > 0;
@@ -5309,7 +5348,7 @@ function missionList(){ return (Array.isArray(S.missions) ? S.missions : []); }
    ※ 오늘 획득 포인트 · 오늘 한자(dayOk) · 단어장 같은 **일일 통계는 02:00 KST 경계 그대로**입니다. */
 function misCleared(m){ return !!(m && m.clearedAt); }
 function misWaiting(m){ return !!(m && m.pendingAt) && !misCleared(m); }
-function misClearedToday(m, t){ return misCleared(m) && String(m.clearedAt).slice(0,10) === String(t || todayStr()); }
+function misClearedToday(m, t){ return misCleared(m) && dayOfTs(m.clearedAt) === String(t || todayStr()); }
 /* v3.6.27 — 🎨 미션별 6색(엄마 다이어리에서 고른 색). 색 이름 없이 색만.
    읽는 순서: 미션 객체의 color → 엄마 설정 goal.misColors[미션id] → 보라(기본).
    quest_mom_apply('missions') 가 mission 객체의 모르는 필드를 떨어뜨릴 수 있어
@@ -5446,9 +5485,11 @@ function missionCardHTML(m, i, today){
   const kindBadge = '<span class="qkind">' + esc(kind.badge) + '</span>';
   const title = '<h3 class="qtitle' + longCls + '">' + bt.html + '</h3>';
   if(misCleared(m)){
-    /* 완료 — 회색 톤으로 내려앉고 ✨ 보상 획득! 칩 + 기울어진 CLEAR! 스탬프 (누를 버튼 없음) */
+    /* 완료 — 회색 톤으로 내려앉고 ✨ 보상 획득! 칩 + 기울어진 CLEAR! 스탬프
+       🛡️ v3.6.42 — 완료 카드를 0.5초 길게 누르면 완료를 풀고 포인트를 회수합니다(data-mislong) */
     const isToday = misClearedToday(m, today);
-    return '<article class="mcard qcard clear ' + kcls + '" data-id="' + esc(m.id) + '" data-cleared="' + (isToday ? 'today' : 'past') + '"'
+    return '<article class="mcard qcard clear ' + kcls + '" data-id="' + esc(m.id) + '" data-mislong="1" data-cleared="' + (isToday ? 'today' : 'past') + '"'
+      + ' title="0.5초 길게 누르면 완료를 취소할 수 있어"'
       + ' aria-label="' + esc(m.title) + ' · ' + (isToday ? '오늘 클리어! +' : '클리어! +') + fmtP(pts) + 'P">'
       + crest + '<div class="qbody">' + kindBadge + title
       + '<span class="qgot"><span class="ci">✨</span>보상 획득! <b>' + coin + ' +' + fmtP(pts) + 'P</b></span>'
@@ -5621,12 +5662,14 @@ function affirmTapRead(el){
 }
 
 /* ══ v3.6.21 🌿 매일 생활 루틴 타일 — 📋 오늘의 미션 맨 위(공부 미션보다 위)에 5×2 타일 10칸.
-   누르면 바로 포인트가 아니라 엄마 확인(⏳) 대기로 pointRequests 에 올라간다(기존 승인·동기화 경로 그대로).
+   🛡️ v3.6.42 — 누르면 **바로 완료 + 바로 포인트 지급**(엄마 확인 대기 없음). 칭찬포인트 타일도 포함입니다.
    · 일반 타일(가방·손씻기·밥·정리·칭찬·양치·씻기·로션·잠옷)은 하루에 여러 번 누를 수 있다.
-   · 🍚 밥(v3.6.37)은 누르면 바로 150P 가 아니라 **50·100·150P 중 고르는 시트**가 뜨고, 고른 만큼이 대기로 올라간다.
+   · 🍚 밥(v3.6.37)은 누르면 바로 150P 가 아니라 **50·100·150P 중 고르는 시트**가 뜨고, 고른 만큼이 즉시 지급된다.
    · 🌙 자러가요는 하루 1번, 누른 시각으로 포인트를 계산한다(21:00 전 200 · 21:30 전 100 · 22:00 전 50 · 그 뒤 0)
      — 그래서 자러가요 타일에는 포인트 알약을 붙이지 않는다.
-   · v3.6.21 — 타일을 0.5초 길게 누르면 그 항목의 오늘 대기(⏳) 1건(가장 최근)을 취소한다. */
+   · 타일을 0.5초 길게 누르면 그 항목의 오늘 완료 1건(가장 최근)을 취소하고, 받은 포인트도 회수한다.
+     (완료 기록은 pointRequests 에 status:'ok' · auto:true 로 남고, 취소는 reqCancel 무덤돌로 표시)
+   · 옛 '엄마 확인 대기'(status:'pending') 기록은 그대로 ⏳ 로 보이고 길게 누르면 취소된다. */
 const LIFE_TILES = [
   {k:"bag",    emoji:"🎒", name:"가방",   pts:50,  cheers:[
     "🎒 가방 챙겼네! 멋지다 래현이! ✨", "🎒 오늘도 준비 끝! 스스로 챙기는 래현이 👍",
@@ -5685,8 +5728,9 @@ function lifeStat(k){
   const cancelSet = reqCancelSet();                /* 🌿 v3.6.25 — 아이가 취소한 건은 세지 않는다 */
   const rs = (Array.isArray(S.pointRequests) ? S.pointRequests : [])
     .filter(r => r && r.life === k && lifeDayOf(r) === t)
-    /* 취소한 건은 숨기되, 엄마가 그 뒤에 승인했다면(ok) 보여 준다 — 포인트가 이미 들어왔으니까 */
-    .filter(r => !(r.status !== "ok" && reqCanceled(r.id, cancelSet)));
+    /* 🌿 v3.6.25 — 취소한 건은 숨기되, 엄마가 그 뒤에 승인했다면(ok) 보여 준다 — 포인트가 이미 들어왔으니까
+       🛡️ v3.6.42 — 아이가 바로 완료한 건(auto)은 취소하면 포인트도 회수했으므로 ok 라도 숨긴다 */
+    .filter(r => !(reqCanceled(r.id, cancelSet) && !(r.status === "ok" && !r.auto)));
   const ok = rs.filter(r => r.status === "ok");
   const pend = rs.filter(r => r.status === "pending");
   const sum = (a, f) => a.reduce((s, r) => s + Math.max(0, Math.round(Number(f(r)) || 0)), 0);
@@ -5748,9 +5792,9 @@ function lifeTileHTML(t){
     if(st.pendN){ cls += " pend"; badge = "⏳" + st.pendN; badgeCls = "lt-wait lt-badge"; }
     else if(st.okN){ cls += " done"; badge = "오늘 " + st.okN + "번"; deco = doneDeco; }
   }
-  const ariaTxt = isSleep ? " — 누르면 엄마가 확인해요"
-    : (t.ask && t.ptsMin ? " — 누르면 “밥 얼마나 먹었어?” 가 떠요 · " + t.ptsMin + "·" + (t.ptsMin + 50) + "·" + t.pts + "P 중 고르는 만큼 엄마 확인 후 지급"
-                          : " — 누르면 엄마 확인 후 " + t.pts + "P");
+  const ariaTxt = isSleep ? " — 누르면 바로 오늘 자러가요 완료 · 누른 시각만큼 포인트"
+    : (t.ask && t.ptsMin ? " — 누르면 “밥 얼마나 먹었어?” 가 떠요 · " + t.ptsMin + "·" + (t.ptsMin + 50) + "·" + t.pts + "P 중 고르는 만큼 바로 지급"
+                          : " — 누르면 바로 " + t.pts + "P");
   return '<button class="' + cls + '"' + vars + ' data-act="lifeTap" data-k="' + t.k + '"'
     + ' aria-label="' + esc(t.name + ariaTxt) + '"'
     + ' title="">'
@@ -5786,14 +5830,16 @@ function lifeTap(k, el){
   LIFE_TAP.lastK = k; LIFE_TAP.lastAt = now;
   const st = lifeStat(k);
   if(t.once && (st.okN || st.pendN)){
-    toast(st.pendN ? "🌙 이미 눌렀어 — 엄마가 확인하면 포인트가 들어와!" : "🌙 오늘은 이미 자러가요를 눌렀어", lifeTileEl(k) || el);
+    toast(st.pendN ? "🌙 옛 확인 대기 중이야 — 엄마가 확인하면 포인트가 들어와!" : "🌙 오늘은 이미 자러가요를 눌렀어! (길게 누르면 취소)", lifeTileEl(k) || el);
     return;
   }
   /* 🍚 v3.6.37 — 밥은 바로 150P 가 아니라 50·100·150P 중 고르는 시트를 먼저 띄운다 */
   if(t.ask && !t.once){ openMealPick(); return; }
   lifeAdd(k, el, t.once ? sleepPtsNow() : t.pts);
 }
-/* 포인트 신청 1건 올리기 — 밥은 고른 포인트(pts)를 그대로 받는다 */
+/* 🛡️ v3.6.42 — 생활 루틴 누르면 **바로 완료 + 바로 포인트 지급**.
+   기록은 pointRequests 에 status:'ok' · auto:true (아이 즉시 완료) · award:pts 로 남고,
+   포인트는 addPoints(+pts) 로 바로 들어가 quest_kid_push 로 함께 올라갑니다(다이어리 '오늘 완료'에서 ↩ 취소 가능). */
 function lifeAdd(k, el, pts){
   const t = LIFE_TILES.filter(x => x.k === k)[0];
   if(!t) return;
@@ -5801,19 +5847,25 @@ function lifeAdd(k, el, pts){
   const hm = lifeNowHM();
   pts = Math.max(0, Math.round(Number(pts) || 0));
   const day = todayStr();
-  const rec = {id:"L" + now.toString(36) + uid(), at:new Date().toISOString(), ts:now,
+  const rid = "L" + now.toString(36) + uid();
+  const iso = new Date(now).toISOString();
+  const rec = {id:rid, at:iso, ts:now,
                memo:(t.emoji + " " + t.name + (t.once ? " · " + hm : "")).slice(0, 60),
-               want:pts, status:"pending", life:k, lifeDate:day, lifeHM:hm,
+               want:pts, award:pts, status:"ok", auto:true, decidedAt:iso, life:k, lifeDate:day, lifeHM:hm,
                lifeAt:(Number(day.slice(5, 7)) + "/" + Number(day.slice(8, 10)) + " " + hm)};
   S.pointRequests = [rec].concat(S.pointRequests || []);
   if(S.pointRequests.length > 200) S.pointRequests.length = 200;
+  let fly = null;
+  try{ const fr = (lifeTileEl(k) || el || {}).getBoundingClientRect ? (lifeTileEl(k) || el).getBoundingClientRect() : null; if(fr) fly = {x:fr.left + fr.width / 2, y:fr.top + fr.height / 2}; }catch(e){}
+  if(pts > 0) addPoints(pts, "🌿 생활 루틴 · " + t.emoji + " " + t.name + (t.once ? " " + hm : "") + " +" + pts + "P", {id:"lifeh" + rid, fly:fly});
   save();
   renderMissions();
   if(VIEW === "request") renderRequestPane();
-  chime(true); burst(10, [t.emoji, "⏳", "✨"]);
+  chime(true); burst(12, [t.emoji, "✨", "🪙"]);
   /* v3.6.21 — 착딱한 안내 대신 그 항목에 맞는 따뜻한 칭찬 말(타일마다 3~4가지 중 랜덤)
      v3.6.25 — 그 칸 **바로 아래**에 띄워 저학년 아이가 놓치지 않게 */
   toast(lifeCheer(t), lifeTileEl(k) || el);
+  if(SYNC.timer){ clearTimeout(SYNC.timer); SYNC.timer = null; }
   syncPush();
 }
 
@@ -5826,7 +5878,7 @@ var MEAL_PICKS = [
 ];
 function mealPickHTML(){
   return '<div class="mealsheet">'
-    + '<div class="ms-lead"><span class="ms-sub">고른 만큼 엄마가 확인해 줄 거야!</span></div>'
+    + '<div class="ms-lead"><span class="ms-sub">고른 만큼 바로 받아!</span></div>'
     + '<div class="ms-list">'
     + MEAL_PICKS.map(function(p){
         return '<button class="ms-opt" type="button" data-act="lifeMealPick" data-v="' + p.pts + '"'
@@ -5849,8 +5901,10 @@ function lifeMealPick(v, el){
   closeSheet();
   lifeAdd("meal", el, pts);
 }
-/* ══ v3.6.21 — 생활 타일 0.5초 길게 누르기 = 그 항목의 오늘 대기(⏳) 1건 취소
-   짧은 탭(포인트 신청)과 부딪치지 않게: 누르고 0.5초가 지나면 취소를 실행하고, 손을 뗀 뒤 따라오는 클릭은
+/* ══ 🌿 v3.6.21 — 생활 타일 0.5초 길게 누르기 = 그 항목의 오늘 완료 1건(가장 최근) 취소
+   🛡️ v3.6.42 — 바로 완료한 건(status:'ok' · auto)은 받은 포인트도 그 자리에서 회수(addPoints(-award)).
+   옛 확인 대기(status:'pending')는 예전처럼 지우고 무덤돌만 남깁니다.
+   짧은 탭과 부딪치지 않게: 누르고 0.5초가 지나면 취소를 실행하고, 손을 뗀 뒤 따라오는 클릭은
    LIFE_LP.suppressUntil 로 막는다. 손가락이 10px 넘게 움직이면(스크롤) 타이머를 끈다. */
 var LIFE_LP = {timer:null, k:"", x0:0, y0:0, suppressUntil:0};
 var LIFE_TAP = {lastK:"", lastAt:0};          /* v3.6.25 — 중복 클릭(한 번 누른 것이 두 번) 방지 */
@@ -5866,17 +5920,28 @@ function lifeCancelLast(k){
   const day = todayStr();
   const cancelSet = reqCancelSet();
   const pend = (Array.isArray(S.pointRequests) ? S.pointRequests : [])
-    .filter(r => r && r.life === k && r.status === "pending" && lifeDayOf(r) === day && !reqCanceled(r.id, cancelSet));
-  if(!pend.length){ toast("↩️ " + t.name + " — 오늘 취소할 확인 대기가 없어!", lifeTileEl(k)); return; }
+    .filter(r => r && r.life === k && lifeDayOf(r) === day && !reqCanceled(r.id, cancelSet))
+    .filter(r => r.status === "pending" || (r.status === "ok" && r.auto));
+  if(!pend.length){ toast("↩️ " + t.name + " — 오늘 취소할 완료가 없어!", lifeTileEl(k)); return; }
   pend.sort((a, b) => (Number(b.ts) || Date.parse(b.at) || 0) - (Number(a.ts) || Date.parse(a.at) || 0));
   const victim = pend[0];
   reqAddCancel(victim.id);                                  /* 무덤돌 — 서버가 되살려도 다시는 숫자에 안 들어감 */
-  S.pointRequests = (S.pointRequests || []).filter(r => r !== victim);
+  let msg;
+  if(victim.status === "ok"){
+    /* 🛡️ v3.6.42 — 바로 받은 포인트를 그대로 회수 */
+    const got = Math.max(0, Math.round(Number(victim.award != null ? victim.award : victim.want) || 0));
+    if(got > 0) addPoints(-got, "↩️ 생활 루틴 취소 · " + t.emoji + " " + t.name, {id:"lifex" + String(victim.id || hid())});
+    msg = "↩️ " + t.name + " 완료 취소" + (got > 0 ? " · −" + fmtP(got) + "P" : "");
+  }else{
+    S.pointRequests = (S.pointRequests || []).filter(r => r !== victim);
+    msg = "↩️ " + t.name + " 1건 취소됐어!";
+  }
   save();
   renderMissions();
   if(VIEW === "request") renderRequestPane();
   try{ if(navigator.vibrate) navigator.vibrate(18); }catch(e){}
-  toast("↩️ " + t.name + " 1건 취소됐어!", lifeTileEl(k));
+  toast(msg, lifeTileEl(k));
+  if(SYNC.timer){ clearTimeout(SYNC.timer); SYNC.timer = null; }
   syncPush();
 }
 if(window.PointerEvent){
@@ -5919,6 +5984,74 @@ if(window.PointerEvent){
   }, {passive:true, capture:true});
   document.addEventListener("touchend", lifeLPClear, true);
   document.addEventListener("touchcancel", lifeLPClear, true);
+}
+/* ══ 🛡️ v3.6.42 — 미션 즉시 완료 취소 (완료 카드 0.5초 길게 누르기 · 생활 타일과 같은 손맛)
+   지급했던 포인트를 그대로 회수(addPoints(-NP))하고, clearedAt 을 빈 문자열로 비워
+   다음 push 에서 서버·다이어리에도 완료 해제가 전달됩니다. */
+function misUndoDone(id){
+  const m = S.missions.find(x=>x.id===id); if(!m) return;
+  if(!misCleared(m)) return;
+  const pts = Math.max(0, Math.round(Number(m.pts) || 0));
+  const title = m.title || "미션";
+  m.clearedAt = "";
+  m.openAt = null;
+  if(pts > 0) addPoints(-pts, "↩️ 미션 완료 취소 · " + title, {id: hid()});
+  save(); renderMissions(); renderHome();
+  try{ if(navigator.vibrate) navigator.vibrate(18); }catch(e){}
+  let anchorEl = null;
+  try{ anchorEl = document.querySelector('#missionList [data-id="' + String(id).replace(/["\\]/g, '') + '"]'); }catch(e){}
+  toast("↩️ " + title + " 완료 취소" + (pts > 0 ? " · −" + fmtP(pts) + "P" : ""), anchorEl);
+  if(SYNC.timer){ clearTimeout(SYNC.timer); SYNC.timer = null; }
+  syncPush();
+}
+var MIS_LP = {timer:null, id:"", x0:0, y0:0};
+function misLPClear(){ if(MIS_LP.timer){ clearTimeout(MIS_LP.timer); MIS_LP.timer = null; } MIS_LP.id = ""; }
+function misLPTarget(e){
+  if(!e || !e.target || !e.target.closest) return null;
+  var card = e.target.closest('[data-mislong]');
+  if(!card || !card.classList || !card.classList.contains('clear')) return null;
+  return card;
+}
+if(window.PointerEvent){
+  document.addEventListener("pointerdown", function(e){
+    const card = misLPTarget(e);
+    if(!card || (e.button != null && e.button !== 0)) return;
+    if(Date.now() < (LIFE_LP.suppressUntil || 0)) return;
+    misLPClear();
+    MIS_LP.id = String(card.dataset.id || "");
+    MIS_LP.x0 = e.clientX; MIS_LP.y0 = e.clientY;
+    MIS_LP.timer = setTimeout(function(){
+      MIS_LP.timer = null;
+      const id = MIS_LP.id; MIS_LP.id = "";
+      LIFE_LP.suppressUntil = Date.now() + 900;
+      if(id) misUndoDone(id);
+    }, 500);
+  }, true);
+  document.addEventListener("pointermove", function(e){
+    if(!MIS_LP.timer) return;
+    if(Math.abs(e.clientX - MIS_LP.x0) > 10 || Math.abs(e.clientY - MIS_LP.y0) > 10) misLPClear();
+  }, {passive:true, capture:true});
+  document.addEventListener("pointerup", misLPClear, true);
+  document.addEventListener("pointercancel", misLPClear, true);
+}else{
+  document.addEventListener("touchstart", function(e){
+    const card = misLPTarget(e);
+    if(!card || e.touches.length !== 1) return;
+    misLPClear();
+    MIS_LP.id = String(card.dataset.id || "");
+    MIS_LP.x0 = e.touches[0].clientX; MIS_LP.y0 = e.touches[0].clientY;
+    MIS_LP.timer = setTimeout(function(){
+      MIS_LP.timer = null;
+      const id = MIS_LP.id; MIS_LP.id = "";
+      if(id) misUndoDone(id);
+    }, 500);
+  }, {passive:true, capture:true});
+  document.addEventListener("touchmove", function(e){
+    if(!MIS_LP.timer || e.touches.length !== 1) return;
+    if(Math.abs(e.touches[0].clientX - MIS_LP.x0) > 10 || Math.abs(e.touches[0].clientY - MIS_LP.y0) > 10) misLPClear();
+  }, {passive:true, capture:true});
+  document.addEventListener("touchend", misLPClear, true);
+  document.addEventListener("touchcancel", misLPClear, true);
 }
 function renderMissions(){
   const today = todayStr();
@@ -10496,27 +10629,37 @@ async function handleAct(act, el){
       const m = S.missions.find(x=>x.id===id); if(!m) return;
       m.openAt = null; save(); renderMissions(); break;
     }
-    /* ✅ 완료 누름 → 바로 포인트가 아니라 ⏳ 엄마 확인 대기. pendingAt 을 서버로 보내고(quest_kid_push),
-       엄마가 다이어리에서 확인해 clearedAt 이 내려오면 그때 ✅ 오늘 클리어 + 포인트가 반영됩니다. */
+    /* ✅ 완료 누름 → **바로 완료(CLEAR!) + 바로 포인트 지급**(v3.6.42).
+       clearedAt 을 지금 시각(ISO)으로 적고 addPoints(+NP) → quest_kid_push 로 함께 올립니다.
+       잘못 눌렀으면 완료 카드를 0.5초 길게 눌러 취소(포인트도 회수)하거나, 엄마가 다이어리에서 ↩ 취소해요.
+       옛 '엄마 확인 대기(pendingAt)' 흐름은 남아 있지만 새로 만들지 않습니다(옛 기록 호환용). */
     case "clearMission": {
       const m = S.missions.find(x=>x.id===id); if(!m) return;
       const t = todayStr();
       if(misCleared(m)) return;          /* v3.6.33 — 이미 클리어(엄마가 🔄 완료 리셋해야 풀림) */
-      if(misWaiting(m)){ break; }        /* v3.6.33 — 확인 대기도 날짜로 풀리지 않음 */
-      m.pendingAt = t; m.openAt = t;
-      m.pendingTs = Date.now();          /* 이번에 보낸 확인 요청 시각 — 엄마가 되돌려 보낸 뒤 옛 요청이 되살아나지 않게 (v3.4.2) */
+      if(misWaiting(m)){ break; }        /* 옛 확인 대기 기록은 그대로 ↩️ 취소로만 풀려요 */
+      const pts = Math.max(0, Math.round(Number(m.pts) || 0));
+      const nowIso = new Date().toISOString();
+      m.clearedAt = nowIso;
+      m.openAt = t;
+      m.pendingAt = null; m.pendingTs = null;
+      if(pts > 0){
+        addPoints(pts, "✅ 미션 완료 · " + (m.title || "미션"),
+          {id:"mokk" + String(m.id||"") + Date.now().toString(36) + Math.random().toString(36).slice(2,4),
+           fly:{x:innerWidth/2, y:innerHeight*0.42}});
+      }
       save(); renderMissions(); renderHome();
-      chime(false); burst(10, ["✉️","⏳","💫"]);
-      praisePop(praiseNext(), "미션 클리어! 엄마가 확인하면 포인트가 와요");     /* 🌟 v3.6.17 — 미션을 끝낸 래현이에게 칭찬 팝업 */
+      chime(true); burst(16, ["🎉","⭐","✨","🪙"]);
+      praisePop(praiseNext(), "미션 클리어! +" + fmtP(pts) + "P 바로 받았어!");
+      if(SYNC.timer){ clearTimeout(SYNC.timer); SYNC.timer = null; }
       syncPush();
       break;
     }
-    /* ↩️ 미션 완료 취소 — 아이가 잘못 눌렀거나 엄마 확인 전에 되돌리고 싶을 때.
-       대기(pendingAt·pendingTs)를 비우고 cancelTs 를 남겨 서버(quest_kid_push)도 옛 대기를 되살리지 않게 합니다.
-       다시 '✅ 미션 클리어!'를 누르면 새 pendingTs > cancelTs 라서 대기가 다시 살아납니다. (v3.4.3) */
+    /* ↩️ 미션 완료 취소(옛 확인 대기용) — v3.6.42 부터 새 '완료!'는 바로 클리어되므로
+       클리어된 미션은 misUndoDone(완료 카드 0.5초 길게 누르기)으로 취소합니다. */
     case "cancelMission": {
       const m = S.missions.find(x=>x.id===id); if(!m) return;
-      if(misCleared(m)) return;          /* v3.6.33 — 클리어된 미션은 아이가 취소할 수 없음 */
+      if(misCleared(m)) return;
       if(!m.pendingAt && !m.pendingTs){
         /* v3.6.30 — 화면만 옛 초록(⏳ 확인 중)으로 남아 있을 때: 취소할 게 없다고 알리고,
            화면도 지금 메모리 상태로 다시 그려 초록이 그대로 굳어 있지 않게 합니다. */
@@ -11360,7 +11503,7 @@ showView(bootView, false);
 navSeedHome(bootView);
 swPaint();
 syncBoot();
-window.__questVersion = "3.6.41";
+window.__questVersion = "3.6.42";
 /* 🧪 테스트 모드 — 상단 바를 띄우고, 첫 진입이면 서버 사본으로 한 번 채웁니다(읽기 1회·쓰기 0회) */
 if(TEST_MODE){
   document.body.classList.add("tm");

@@ -108,7 +108,10 @@ function mkWord(src, book){
     misAck: {},
     /* 👑🌟 v3.6.47 — 하루 한 번 보너스 선물상자를 받은 날(YYYY-MM-DD, 새벽 2시 경계 todayStr 기준) */
     questAllClearDate: "",             /* 👑 오늘의 퀘스트 올클리어 선물상자 (+50P)를 받은 날 */
-    life10Date: ""                     /* 🌟 생활 루틴 10칸 달성 선물상자 (+30P)를 받은 날 */
+    life10Date: "",                    /* 🌟 생활 루틴 10칸 달성 선물상자 (+30P)를 받은 날 */
+    /* ⚔️ v3.6.49 — 장착 무기(0~9 단계 인덱스 · null 이면 현재 레벨 무기) · 한자 수정 오라 */
+    equippedWeapon: null,
+    crystalAura: "basic"
   };
 }function hid(){ return "h" + Date.now().toString(36) + Math.random().toString(36).slice(2,7); }function migrate(st){
   st.v = 3;
@@ -138,6 +141,9 @@ function mkWord(src, book){
   /* 👑🌟 v3.6.47 — 보너스 선물상자를 받은 날(문자열 YYYY-MM-DD) — 옛 저장값에는 빈 문자열로 채움 */
   if(typeof st.questAllClearDate !== "string") st.questAllClearDate = "";
   if(typeof st.life10Date !== "string") st.life10Date = "";
+  /* ⚔️ v3.6.49 — 장착 무기(0~9 또는 null) · 수정 오라(기본 오라) */
+  if(!(typeof st.equippedWeapon === "number" && isFinite(st.equippedWeapon) && st.equippedWeapon >= 0 && st.equippedWeapon <= 9 && Math.floor(st.equippedWeapon) === st.equippedWeapon)) st.equippedWeapon = null;
+  if(!st.crystalAura || !WEAPON_AURAS.some(function(a){ return a.id === st.crystalAura; })) st.crystalAura = "basic";
   if(!st.afRead || typeof st.afRead !== "object") st.afRead = {day:"", at:"", txt:""};   /* 💬 v3.6.25 */
   if(!st.goal || typeof st.goal !== "object") st.goal = {title:"🏝️ 오키나와 포인트", target:300};
   /* 🔧 v3.6.48 — 엄마가 다이어리 단어장에서 지운 묶음·단어 톰스톤(goal.delUnits · goal.delWords)을 정리해 두고,
@@ -242,6 +248,7 @@ function load(){
   S = migrate(st);
   /* 👛 v3.6.17 — 이 폰에 남아 있던 축하 선물 상태(서버에 미러링해 둔 hanjaRound.wg 포함)를 합칩니다 */
   if(S.hanjaRound && Array.isArray(S.hanjaRound.wg)) walletMergeServer(S.hanjaRound.wg);
+  equipAdoptLocal();                   /* ⚔️ v3.6.49 — 서버 미러(hanjaRound.eq)에서 장착 무기·오라 이어받기 */
 }/* 👛 v3.6.17 — 축하 선물 상태(S.walletGifts)를 서버가 그대로 저장하는 hanjaRound 에 미러링합니다.
    (quest_kid_push 는 hanjaRound 를 아이 값 그대로 저장하므로, DB 함수를 고치지 않아도
     다른 폰·새 폰에서 수령 기록이 살아납니다. newHanja → hanjaRound.nh 와 같은 방식) */
@@ -272,6 +279,8 @@ function mirrorExtras(){
     /* 👑🌟 v3.6.47 — 보너스 선물상자 받은 날도 hanjaRound 에 실어 다른 폰에서 이어받습니다 */
     S.hanjaRound.qa = String(S.questAllClearDate || "");
     S.hanjaRound.l10 = String(S.life10Date || "");
+    /* ⚔️ v3.6.49 — 장착 무기·수정 오라도 hanjaRound 에 실어 다른 폰에서 이어받습니다 */
+    S.hanjaRound.eq = {w:(typeof S.equippedWeapon === "number" ? S.equippedWeapon : null), a:String(S.crystalAura || "basic")};
   }catch(e){}
 }function save(){
   /* v3.5 — 🌱 새 한자 진도는 S.newHanja 에 저장하고, 서버가 그대로 받아 주는 hanjaRound 에도 같은 값을 실어 둡니다.
@@ -295,6 +304,7 @@ function showView(view, push){
   }
   const themed = (view === "path" || view === "rp" || view === "hanja" || view === "typing");
   VIEW = view;
+  document.body.classList.toggle("lobby-mode", view === "home");   /* 🎮 v3.6.49 — 홈은 트로피 로드 로비(다크)로 */
   /* 보던 화면을 이 폰에 적어 두고 주소에도 남긴다 — 새로고침해도 그 화면 그대로 (v3.4.4) */
   rqSaveView(view);
   try{
@@ -347,6 +357,7 @@ function backHome(){
 }/* 열려 있는 팝업이 있으면 뒤로가기로 닫는다 */
 function closeTopOverlay(){
   if($("#sheet") && !$("#sheet").hidden){ closeSheet(); return true; }
+  if($("#armoryPop") && !$("#armoryPop").hidden){ closeArmory(); return true; }   /* ⚔️ v3.6.49 무기고 */
   if($("#quiz") && !$("#quiz").hidden){ closeQuiz(); return true; }
   if($("#speak") && !$("#speak").hidden){ closeSpeak(); return true; }
   if($("#typer") && !$("#typer").hidden){ closeTyping(); return true; }   /* v3.6.22 — ✍️ 쓰기 팝업도 */
@@ -604,46 +615,96 @@ var cheerAt = 0;function maybeCheer(prob){
   clearTimeout(praiseTimer);
   var el = $("#praise"); if(el) el.classList.remove("on");
 }
+/* ══════════ ⚔️ v3.6.49 레벨·무기 100단계 · 수정 오라 · ⚡ EXP 로드 ══════════
+   · 1,000P = 1레벨 (lv = max(1, floor(points/1000))) · 10,000P마다 다음 무기로 진화
+   · 강화(enh) = lv >= 100 ? 9 : lv % 10 — 1,000P 선물상자마다 +1강
+   · 한자 수정(🔮) = 기존 새 한자 데이터에서 통과(master)한 글자 수 (최대 75자) */
+function weaponLvFor(pts){ return Math.max(1, Math.floor((Number(pts) || 0) / WEAPON_LV_UNIT)); }
+function weaponTierForLv(lv){ return Math.max(0, Math.min(WEAPON_TIERS - 1, Math.floor((Number(lv) || 1) / 10))); }
+function weaponEnhForLv(lv){ lv = Number(lv) || 1; return lv >= 100 ? 9 : (lv % 10); }
+function equippedWeaponTier(lv){
+  var t = (S && typeof S.equippedWeapon === "number" && isFinite(S.equippedWeapon)) ? Math.round(S.equippedWeapon) : null;
+  var cur = weaponTierForLv(lv);
+  if(t == null || t < 0 || t >= WEAPON_TIERS) return cur;
+  if(lv < t * 10) return cur;         /* 잠긴 무기는 장착 해제(현재 레벨 무기로) */
+  return t;
+}
+function crystalCount(){
+  try{
+    var n = newHanjaObj();
+    return NEW_HANJA.filter(function(x){ return !!n.master[x.ch]; }).length;
+  }catch(e){ return 0; }
+}
+function auraOf(id){ return WEAPON_AURAS.filter(function(a){ return a.id === id; })[0] || WEAPON_AURAS[0]; }
+function activeAura(){ var a = auraOf(S && S.crystalAura); return crystalCount() >= a.need ? a : WEAPON_AURAS[0]; }
+function equipAdoptLocal(){
+  try{
+    var eq = S && S.hanjaRound && S.hanjaRound.eq;
+    if(eq && typeof eq === "object") equipAdopt(eq);
+  }catch(e){}
+}
+function equipAdopt(eq){
+  if(!eq || typeof eq !== "object" || !S) return;
+  if(S.equippedWeapon == null && eq.w != null && eq.w !== ""){
+    var w = Number(eq.w);
+    if(isFinite(w) && w >= 0 && w < WEAPON_TIERS) S.equippedWeapon = Math.floor(w);
+  }
+  if((!S.crystalAura || S.crystalAura === "basic") && typeof eq.a === "string" && WEAPON_AURAS.some(function(x){ return x.id === eq.a; })) S.crystalAura = eq.a;
+}
+function renderLobbyHud(sp){
+  var pts = Math.max(0, Math.round(Number(sp) || 0));
+  var lv = weaponLvFor(pts);
+  var curTier = weaponTierForLv(lv);
+  var eqTier = equippedWeaponTier(lv);
+  var enh = weaponEnhForLv(lv);
+  var w = WEAPONS[eqTier] || WEAPONS[0];
+  var aura = activeAura();
+  var cycle = 10000;
+  var cur = pts % cycle;
+  var p = Math.min(100, Math.round(cur / cycle * 1000) / 10);
+  var lvEl = $("#lvBadge"); if(lvEl) lvEl.textContent = "Lv." + lv;
+  countTo($("#hudPts"), pts);
+  var cr = crystalCount();
+  var crEl = $("#hudCrys"); if(crEl) crEl.textContent = fmtP(cr);
+  var crPill = $("#hudCrysPill"); if(crPill) crPill.setAttribute("aria-label", "한자 수정 " + cr + "개");
+  var inK = cur % 1000;
+  var nextGift = inK === 0 ? 1000 : (1000 - inK);
+  var ngEl = $("#hudNext"); if(ngEl) ngEl.textContent = fmtP(nextGift) + "P";
+  var ec = $("#expCur"); if(ec) ec.textContent = fmtP(cur);
+  var em = $("#expMax"); if(em) em.textContent = "10,000P";
+  var fill = $("#expFill"); if(fill) fill.style.width = p + "%";
+  var knob = $("#expKnob"); if(knob) knob.style.left = p + "%";
+  var giftPct = Math.min(100, ((Math.floor(cur / 1000) + 1) * 1000) / cycle * 100);
+  var giftEl = $("#expGift"); if(giftEl) giftEl.style.left = giftPct + "%";
+  var track = $("#expTrack"); if(track) track.setAttribute("aria-label", "⚡ EXP " + fmtP(cur) + " / 10,000P");
+  var img = $("#lobbyWeapon");
+  if(img){
+    var src = "assets/weapons/" + w.file;
+    if(img.getAttribute("data-w") !== String(eqTier)){ img.setAttribute("src", src); img.setAttribute("data-w", String(eqTier)); }
+    img.alt = w.name;
+  }
+  var hero = $("#lobbyHero");
+  if(hero){
+    hero.dataset.enh = String(enh);
+    hero.dataset.egrp = String(enh <= 2 ? 0 : (enh <= 5 ? 1 : 2));
+    hero.dataset.aura = aura.id;
+    hero.dataset.tier = String(eqTier);
+    hero.style.setProperty("--wcol", w.color);
+    hero.style.setProperty("--acol", aura.color);
+  }
+  var tag = $("#lobbyWtag");
+  if(tag) tag.textContent = "Lv." + lv + " " + w.name + " +" + enh + "강";
+  return {pts:pts, lv:lv, tier:eqTier, curTier:curTier, enh:enh, weapon:w, aura:aura, crystals:cr, cur:cur, nextGift:nextGift, percent:p, giftPct:giftPct};
+}
 function renderGauge(){
   const wp = wordPts();
   const pbs = $("#pathBigSub"), rbs = $("#rpBigSub");
   if(pbs) pbs.textContent = "음성인식 · 통과하면 +" + wp + "P";
   if(rbs) rbs.textContent = "쓰면 +" + rpPts() + "P · 말하면 +" + RP_SAY_PTS + "P";
-  /* 👛 v3.6.17 — 래현이 지갑: 10,000P마다 한 번 달성하고, 게이지는 '다음 10,000P'를 향해 다시 0부터 */
   const sp = walletPoints();                    /* 💖 확인 전 포인트는 보류 — 보이는 포인트 */
-  const step = walletStep();                    /* v3.6.29 — 엄마 다이어리 🎯 목표가 이 값입니다 */
-  const cur = sp % step;
-  const done10k = Math.floor(sp / step);
-  const p2 = Math.min(100, Math.round(cur / step * 1000) / 10);
-  $("#gTitle").textContent = walletTitle();
-  $("#gEmoji").textContent = "👛";
-  $("#gPrice").textContent = "목표 " + fmtP(step) + "P";
-  const gb = $("#gBadge");
-  if(gb){
-    gb.hidden = done10k < 1;
-    if(done10k >= 1) gb.textContent = "🏆 " + fmtP(step) + "P 달성 ×" + done10k + "회";
-  }
-  $("#gFill").style.width = p2 + "%";
-  const gs = $("#gStep");
-  if(gs){
-    const leftK = Math.max(0, Math.ceil((cur + 1) / 1000) * 1000 - cur);
-    gs.innerHTML = "<b>" + fmtP(cur) + "</b><span class=\"of\">&nbsp;/ " + fmtP(step) + "P</span>"
-      + "<span class=\"rest\">다음 선물까지 " + fmtP(leftK) + "P</span>";
-  }
-  $("#gPct").textContent = p2 + "%";
-  const left = Math.max(0, step - cur);
-  $("#gLeft").textContent = left > 0 ? "남은 " + fmtP(left) + "P" : fmtP(step) + "P 달성! 🎉";
-  countTo($("#gPts"), sp);
-  const gn = $("#gNote");
-  if(gn){
-    const note = String(S.momNote || "").trim();
-    gn.textContent = note;
-    gn.classList.toggle("on", !!note);
-  }
+  renderLobbyHud(sp);                           /* ⚡ EXP · Lv · 무기 명패 · 수정 */
   updatePtsBadge();      /* 💎 화면 우측 상단에 늘 보이는 포인트 (v3.3) */
-  /* 👛 v3.6.17 — 지갑은 '모으는 곳'입니다. 10,000P를 자동으로 빼 쓰는 교환 버튼은 숨깁니다
-     (류류님: "10,000포인트 모은 거는 한 번 모으면 따로 표시가 되고, 또 두 번째 10,000포인트 … 다시 모으는 걸로").
-     돈을 쓰는 일은 엄마가 다이어리에서 정합니다. */
+  /* 👛 지갑은 '모으는 곳'입니다. 10,000P를 자동으로 빼 쓰는 교환 버튼은 숨깁니다 (v3.6.17) */
   const rb = $("#btnRedeem");
   if(rb) rb.hidden = true;
 }let countRaf = null;function updatePtsBadge(){
@@ -785,22 +846,53 @@ function hasNewUnit(book){
   const path = bookWords("pathways");
   const rp = bookWords("reading_planet");
   const ps = pathRoundPeek(), rs = rpRoundPeek();
-  /* 📊 v3.6.45 — `N바퀴 · X / Y 단어` 대신 오늘 한 개수만: `오늘 N개` (0이면 `오늘 0개`) */
-  $("#pathProg").textContent = "오늘 " + todayWordCount("pathways") + "개";
-  $("#pathBar").style.width = pct(ps.done, ps.total) + "%";
-  $("#rpProg").textContent = "오늘 " + todayWordCount("reading_planet") + "개";
-  $("#rpBar").style.width = pct(rs.done, rs.total) + "%";
+  renderLobbyHud(walletPoints());       /* ⚔️ v3.6.49 — 포인트 변동 뒤 홈 히어로·HUD 는 언제나 최신 */
+  /* 📊 v3.6.45 — 홈 카드 하단 '오늘 N개' (0이면 '오늘 0개') */
+  const pathProg = $("#pathProg"); if(pathProg) pathProg.textContent = "오늘 " + todayWordCount("pathways") + "개";
+  const pathBar = $("#pathBar"); if(pathBar) pathBar.style.width = pct(ps.done, ps.total) + "%";
+  const rpProg = $("#rpProg"); if(rpProg) rpProg.textContent = "오늘 " + todayWordCount("reading_planet") + "개";
+  const rpBar = $("#rpBar"); if(rpBar) rpBar.style.width = pct(rs.done, rs.total) + "%";
 
   const today = todayStr();
   const mAll = missionList();
-  /* v3.6.33 — 완료·대기는 날짜와 무관하게 유지(엄마가 🔄 완료 리셋할 때까지) */
   const mDone = mAll.filter(misCleared).length;
   const mWait = mAll.filter(misWaiting).length;
-  /* ⏳ 엄마 확인 중인 미션도 '끝낸 것'으로 쳐서 남은 개수를 바로 줄인다 (2026-12-09 류류님:
-     "자기가 완료 누르면 남은것 개수에 반영 … 내가 확인하기 전에 아이가 몇개남았는지") */
   const mProg = Math.min(mAll.length, mDone + mWait);
+  const mLeft = Math.max(0, mAll.length - mProg);
   const msMini = $("#msMini");
-  if(msMini) msMini.textContent = mProg + " / " + mAll.length;
+  if(msMini) msMini.textContent = mProg + "/" + mAll.length;
+  /* 🎮 v3.6.49 — 챌린지 카드·PLAY! 버튼의 퀘스트 칸(pips) */
+  let pipsHtml = "";
+  for(let i = 0; i < Math.min(12, mAll.length); i++){
+    pipsHtml += '<i class="' + (i < mDone ? "on" : (i < mDone + mWait ? "wt" : "off")) + '"></i>';
+  }
+  const playPips = $("#playPips");
+  if(playPips) playPips.innerHTML = pipsHtml;
+
+  /* 🎮 v3.6.49 (#71012) — 챌린지 카드와 PLAY! 버튼을 하나로: 버튼 안 한 줄에 진행 문구 */
+  const chalSub = $("#chalSub");
+  let capText = "";
+  if(!mAll.length) capText = "오늘의 퀘스트가 아직 없어요";
+  else if(mProg >= mAll.length) capText = "오늘 퀘스트 모두 완료! 정말 멋져!";
+  else if(mWait > 0 && mLeft === 0) capText = mDone + "개 클리어 · " + mWait + "개 확인 중";
+  else capText = mDone + "개 클리어 · " + Math.max(0, mAll.length - mDone) + "개 남았어!";
+  if(chalSub) chalSub.textContent = capText;
+  const playCap = $("#playCap");
+  if(playCap){
+    if(!mAll.length) playCap.innerHTML = "<span>⚔️</span>" + capText;
+    else if(mProg >= mAll.length) playCap.innerHTML = "<span>🎉</span>" + capText;
+    else playCap.innerHTML = "<span>🔥</span>" + capText;
+  }
+  const playBtn = $("#btnMissionHome");
+  if(playBtn){
+    playBtn.setAttribute("aria-label", "오늘의 퀘스트 PLAY! " + mProg + "/" + mAll.length + (mAll.length ? " · " + capText : ""));
+    playBtn.classList.toggle("allclear", mAll.length > 0 && mProg >= mAll.length);
+  }
+
+  /* 💬 말풍선 = 엄마의 한마디 (S.momNote) */
+  const noteEl = $("#lobbyNote");
+  if(noteEl) noteEl.textContent = String(S.momNote || "").trim() || "오늘도 끝까지 해내는 멋진 래현이!";
+
   /* 📘 v3.6.44 — Pathways·Reading Planet 홈 카드: 보이는 유닛 중 아직 0개만 푼 새 유닛이 있으면 반짝이는 NEW */
   const pathNewEl = $("#pathNew"), rpNewEl = $("#rpNew");
   if(pathNewEl) pathNewEl.hidden = !hasNewUnit("pathways");
@@ -809,13 +901,9 @@ function hasNewUnit(book){
   if(msChip){
     const allDone = mAll.length > 0 && mDone >= mAll.length;
     const allWait = mAll.length > 0 && mProg >= mAll.length && mWait > 0;
-    msChip.className = "mbig-chip" + (allDone ? " done" : (mWait ? " wait" : ""));
     msChip.textContent = !mAll.length ? "아직 없어" : (allDone ? "🎉 다 했어!"
       : (allWait ? "⏳ 모두 확인 중!" : (mWait ? "⏳ 확인 중 " + mWait : "지금 하자!")));
   }
-
-  const msBig = $("#btnMissionHome");
-  if(msBig) msBig.classList.toggle("todo", mAll.length > 0 && mProg < mAll.length);
 
   const hs = hanjaStat();
   const hnP = $("#hnProg"), hnB = $("#hnBar");
@@ -831,21 +919,25 @@ function hasNewUnit(book){
   const rqNew = momNew.length > 0 || rqReplyNew > 0 || pipiNew > 0;
   const rqProg = $("#rqProg"), rqBarEl = $("#rqBar");
   const giftUn = walletUnclaimed().length;   /* 👛 v3.6.17 — 아직 안 받은 상자 */
-  /* 홈 카드 문구 — 새로 받은 포인트(엄마·피피)가 있으면 그걸 먼저 알려 줍니다. */
-  if(rqProg) rqProg.textContent = momNew.length
+  const rqText = momNew.length
       ? ("🌟 엄마가 포인트 보냈어!" + (momNew.length > 1 ? " " + momNew.length + "개" : ""))
     : pipiNew ? ("🌟 피피가 포인트 보냈어!" + (pipiNew > 1 ? " " + pipiNew + "개" : ""))
     : rqReplyNew ? ("💌 엄마 답장 왔어!" + (rqReplyNew > 1 ? " " + rqReplyNew + "개" : ""))
     : (giftUn ? ("🎁 선물 " + giftUn + "개 도착!") : (rqOk ? "" : "아직 신청 없음"));
+  if(rqProg) rqProg.textContent = rqText;
   if(rqBarEl) rqBarEl.style.width = (rqNew || rqOk || giftUn ? 100 : 0) + "%";
   const rqBadge = $("#rqNew");
   if(rqBadge){ rqBadge.hidden = !rqNew; }
   const rqGiftBadge = $("#rqGift");
-  if(rqGiftBadge){ rqGiftBadge.hidden = !giftUn; if(giftUn) rqGiftBadge.textContent = "🎁 선물 " + giftUn + "개"; }
-  const rqCard = document.querySelector(".hcard.req");
-  if(rqCard){ rqCard.classList.toggle("hasnew", rqNew); rqCard.classList.toggle("hasgift", !!giftUn); }
+  if(rqGiftBadge){ rqGiftBadge.hidden = !giftUn; if(giftUn) rqGiftBadge.textContent = "🎁" + giftUn; }
+  const rqCard = document.querySelector(".lb-qb.mail");
+  if(rqCard){
+    rqCard.classList.toggle("hasnew", rqNew);
+    rqCard.classList.toggle("hasgift", !!giftUn);
+    rqCard.setAttribute("aria-label", "편지함" + (rqNew ? " · 새 소식" : "") + (giftUn ? " · 선물 " + giftUn + "개" : ""));
+  }
 
-  /* ⌨️ v3.6.38~39 — 타자 연습 카드: 오늘 몇 세트 했는지 (시간·타수 표시 없음) */
+  /* ⌨️ v3.6.38~39 — 타자 연습: 오늘 몇 세트 했는지 (홈 독에는 '10문제 한 세트' 고정 문구, 값은 숨김 칸에) */
   const tyEl = $("#tyProg"), tyBarEl = $("#tyGoBar");
   if(tyEl || tyBarEl){
     const tys = (S.typing && typeof S.typing === "object") ? S.typing : null;
@@ -853,9 +945,80 @@ function hasNewUnit(book){
     if(tyEl) tyEl.textContent = tyToday ? ("오늘 " + tyToday + "세트 완료") : "오늘 아직 안 했어";
     if(tyBarEl) tyBarEl.style.width = (tyToday ? Math.min(100, tyToday * 20) : 0) + "%";
   }
-  $("#rpNotice").hidden = bookWords("reading_planet").length > 0;
-  renderAffirm();      /* 💬 v3.6.25 오늘의 한 마디 (지갑 아래) */
+  const rpn = $("#rpNotice"); if(rpn) rpn.hidden = bookWords("reading_planet").length > 0;
+  renderAffirm();      /* 💬 v3.6.25 오늘의 한 마디 (미션 화면 맨 위) */
   updateHeaderSub();   /* 서버 상태를 받은 뒤(applyServer) 머리글도 바로 맞춘다 */
+}
+/* ══════════ ⚔️ v3.6.49 무기고 — 모은 무기 보관·장착 · 💎 한자 수정 오라 ══════════ */
+function armoryCardHTML(w, i, lv, eqTier, cry){
+  var unlocked = lv >= i * 10;
+  var on = unlocked && i === eqTier;
+  var lockTxt = "🔒 Lv." + (i * 10) + " (" + fmtP(i * 10 * 1000) + "P) 해금";
+  var lvTxt = i === 0 ? "Lv.1~9" : (i === 9 ? "Lv.90~100" : "Lv." + (i * 10) + "~" + (i * 10 + 9));
+  var foot = unlocked
+    ? (on ? '<span class="arm-btn on" aria-current="true">장착 중</span>'
+          : '<button class="arm-btn" type="button" data-act="armoryEquip" data-tier="' + i + '" aria-label="' + esc(w.name) + ' 장착하기">장착하기</button>')
+    : '<span class="arm-lock">' + lockTxt + '</span>';
+  return '<div class="arm-w' + (unlocked ? " on" : " lock") + (on ? " equipped" : "") + '" data-tier="' + i + '" data-unlocked="' + (unlocked ? "1" : "0") + '">'
+    + '<div class="arm-imgwrap"><img src="assets/weapons/' + w.file + '" alt="' + esc(w.name) + '"></div>'
+    + '<div class="arm-name">' + esc(w.name) + '</div>'
+    + '<div class="arm-lv">' + lvTxt + '</div>'
+    + foot
+    + '</div>';
+}
+function armoryAuraHTML(a, cry, cur){
+  var ok = cry >= a.need;
+  var on = ok && cur === a.id;
+  var need = a.need > 0 ? (ok ? "수정 " + a.need + "개" : "🔒 수정 " + a.need + "개 필요") : "기본";
+  return '<button class="arm-aura' + (ok ? " ok" : " lock") + (on ? " on" : "") + '" type="button" data-act="armoryAura" data-aura="' + a.id + '"'
+    + (ok ? '' : ' disabled') + ' aria-pressed="' + (on ? "true" : "false") + '">'
+    + '<span class="aa-ic">' + a.icon + '</span><span class="aa-tx"><b>' + esc(a.name) + '</b><i>' + need + '</i></span>'
+    + (on ? '<span class="aa-on">장착 중</span>' : '') + '</button>';
+}
+function renderArmory(){
+  var grid = $("#armGrid"); if(!grid) return;
+  var pts = walletPoints(), lv = weaponLvFor(pts), eq = equippedWeaponTier(lv), cry = crystalCount();
+  var w = WEAPONS[eq] || WEAPONS[0], enh = weaponEnhForLv(lv);
+  var sub = $("#armSub");
+  if(sub) sub.textContent = "Lv." + lv + " · " + w.name + " +" + enh + "강 · 🔮 수정 " + cry + "개";
+  grid.innerHTML = WEAPONS.map(function(x, i){ return armoryCardHTML(x, i, lv, eq, cry); }).join("");
+  var auras = $("#armAuras");
+  if(auras){
+    var curA = activeAura().id;
+    auras.innerHTML = WEAPON_AURAS.map(function(a){ return armoryAuraHTML(a, cry, curA); }).join("");
+  }
+}
+function openArmory(){
+  renderArmory();
+  var pop = $("#armoryPop"); if(!pop) return;
+  pop.hidden = false; pop.setAttribute("aria-hidden", "false");
+  document.body.style.overflow = "hidden";
+  pushModal();
+}
+function closeArmory(){
+  var pop = $("#armoryPop"); if(!pop || pop.hidden) return;
+  pop.hidden = true; pop.setAttribute("aria-hidden", "true");
+  document.body.style.overflow = ($("#quiz").hidden && $("#speak").hidden && $("#typer").hidden && $("#sheet").hidden) ? "" : "hidden";
+  modalConsume();
+  renderHome();
+}
+function equipWeapon(tier){
+  tier = Math.round(Number(tier));
+  if(!isFinite(tier) || tier < 0 || tier >= WEAPON_TIERS) return;
+  var lv = weaponLvFor(walletPoints());
+  if(lv < tier * 10) return;             /* 아직 잠긴 무기 */
+  S.equippedWeapon = tier;
+  save();
+  renderArmory(); renderGauge(); renderHome();
+  toast("⚔️ " + WEAPONS[tier].name + " 장착!");
+}
+function setWeaponAura(id){
+  var a = auraOf(id); if(!a || a.id !== id) return;
+  if(crystalCount() < a.need) return;
+  S.crystalAura = a.id;
+  save();
+  renderArmory(); renderGauge(); renderHome();
+  toast(a.icon + " " + a.name + " 장착!");
 }
 /* ── 엄마 모드 ─────────────────────── */
 /* ── 시트 ───────────────────────────── */
@@ -867,7 +1030,8 @@ var MODAL_PUSH = 0;      /* 우리가 쌓아 둔 팝업 칸 수 (0 또는 1) */v
   return !!($("#sheet")  && !$("#sheet").hidden)
       || !!($("#quiz")   && !$("#quiz").hidden)
       || !!($("#speak")  && !$("#speak").hidden)
-      || !!($("#typer")  && !$("#typer").hidden);
+      || !!($("#typer")  && !$("#typer").hidden)
+      || !!($("#armoryPop") && !$("#armoryPop").hidden);
 }function modalFlush(){
   /* 예약된 '칸 되돌리기'를 취소하고 그 칸을 지금 화면의 칸으로 넘겨받는다 */
   if(MODAL_TIMER){ clearTimeout(MODAL_TIMER); MODAL_TIMER = null; }
@@ -976,6 +1140,12 @@ async function handleAct(act, el){
     case "chestClose": chestClose(); break;
     case "chestOpenCard": chestOpenFromCard("chest", el.dataset.id); break;
     case "chestOpenPipi": chestOpenFromCard("pipi", el.dataset.key); break;
+    /* ⚔️ v3.6.49 — 무기고 · 뱃지 안내 */
+    case "armoryOpen": openArmory(); break;
+    case "armoryClose": closeArmory(); break;
+    case "armoryEquip": equipWeapon(el.dataset.tier); break;
+    case "armoryAura": setWeaponAura(el.dataset.aura); break;
+    case "badgeSoon": toast("🏅 100종 뱃지 도감이 곧 열려요!"); break;
     /* ⌨️ v3.6.38 — 타자 연습 */
     case "tpStart": tpStart(TP.mode); break;
     case "tpMode": tpModeChange(String(el.dataset.k || "ko")); break;
@@ -1418,7 +1588,7 @@ document.addEventListener("click", (e)=>{
   const el = e.target.closest("[data-act]");
   if(el){ handleAct(el.dataset.act, el); return; }
 });
-$("#btnHist").addEventListener("click", openHistory);document.querySelector(".gauge").addEventListener("click", (e)=>{ if(e.target.closest("button")) return; openHistory(); });/* 💌 신청 포인트 직접 입력 — 입력칸에 쓴 숫자가 RQ.want 와 늘 같은 값을 가리킵니다 */
+$("#btnHist").addEventListener("click", openHistory);/* 💌 신청 포인트 직접 입력 — 입력칸에 쓴 숫자가 RQ.want 와 늘 같은 값을 가리킵니다 */
 document.addEventListener("input", (e)=>{
   const el = e.target;
   if(!el) return;
@@ -1511,12 +1681,13 @@ document.addEventListener("compositionupdate", function(e){
   tpCheck();
 }, true);$("#stClose").addEventListener("click", studyBack);$("#quzClose").addEventListener("click", function(){ modalBackOr(closeQuiz); });$("#spkClose").addEventListener("click", function(){ modalBackOr(closeSpeak); });$("#tyClose").addEventListener("click", function(){ modalBackOr(closeTyping); });$("#typer").addEventListener("keydown", (e)=>{
   if(e.key === "Enter"){ e.preventDefault(); checkType(); }
-});$("#btnRedeem").addEventListener("click", ()=>handleAct("redeem", $("#btnRedeem")));/* 🌟 v3.6.17 — 칭찬 팝업을 톡 누르면 바로 닫힘 */
+});(function(){ var _br = $("#btnRedeem"); if(_br) _br.addEventListener("click", ()=>handleAct("redeem", _br)); })();/* 🌟 v3.6.17 — 칭찬 팝업을 톡 누르면 바로 닫힘 */
 (function(){ const pr = $("#praise"); if(pr) pr.addEventListener("click", praiseClose); })();$("#sheet").addEventListener("click", (e)=>{ if(e.target.dataset.close) closeSheet(); });document.addEventListener("keydown", (e)=>{
   if(e.key !== "Escape") return;
   if(!$("#quiz").hidden) modalBackOr(closeQuiz);
   else if(!$("#speak").hidden) modalBackOr(closeSpeak);
   else if(!$("#typer").hidden) modalBackOr(closeTyping);
+  else if($("#armoryPop") && !$("#armoryPop").hidden) modalBackOr(closeArmory);
   else if(!$("#sheet").hidden) modalBackOr(closeSheet);
 });$("#importFile").addEventListener("change", (e)=>{
   const f = e.target.files && e.target.files[0]; if(!f) return;
@@ -1561,7 +1732,7 @@ showView(bootView, false);
 navSeedHome(bootView);
 swPaint();
 syncBoot();
-window.__questVersion = "3.6.48";
+window.__questVersion = "3.6.49";
 /* 🧪 테스트 모드 — 상단 바를 띄우고, 첫 진입이면 서버 사본으로 한 번 채웁니다(읽기 1회·쓰기 0회) */
 if(TEST_MODE){
   document.body.classList.add("tm");

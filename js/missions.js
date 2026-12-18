@@ -631,6 +631,7 @@ function lifeTenTotal(){
   if(title) title.textContent = binfo ? binfo.title : (isTreasure ? "🪙 10,000P 보물상자가 도착했어!" : (isPipi ? "🌟 피피가 칭찬 선물을 보냈어!" : "🎁 선물상자가 도착했어!"));
   if(sub) sub.textContent = binfo ? binfo.sub : "상자를 톡 눌러서 열어 볼까?";
   if(pts){ pts.hidden = true; pts.textContent = ""; }
+  var up0 = $("#chestUp"); if(up0){ up0.hidden = true; up0.textContent = ""; up0.className = "chest-up"; }
   if(msg){ msg.hidden = true; msg.textContent = ""; }
   if(btn) btn.textContent = "열기!";
   var ic = $("#chestImgClosed"), io = $("#chestImgOpen");
@@ -718,6 +719,17 @@ function lifeTenTotal(){
     if(sub) sub.textContent = fmtP(it.m) + "P 모았어! 축하해 🎉";
   }
   if(pts){ pts.hidden = false; pts.textContent = "+" + fmtP(showAmt) + "P"; }
+  /* ⚔️ v3.6.49 — 선물상자(1,000P) 열면 '레벨업 & 무기 +1강 강화!' · 보물상자(10,000P) 열면 '무기 진화!' 연출 */
+  var up = $("#chestUp");
+  if(up){
+    if(it.t === "chest" && it.kind === "gift"){
+      up.hidden = false; up.className = "chest-up gift"; up.textContent = "⚔️ 레벨업 & 무기 +1강 강화!";
+    }else if(isTreasure){
+      up.hidden = false; up.className = "chest-up treasure"; up.textContent = "✨ 무기 진화!";
+    }else{
+      up.hidden = true; up.textContent = ""; up.className = "chest-up";
+    }
+  }
   if(btn) btn.textContent = "확인";
   try{ tpSndWin(); }catch(e){}
   setTimeout(function(){ try{ chime(true); }catch(e){} }, 160);
@@ -732,6 +744,7 @@ function lifeTenTotal(){
   CHESTOPEN = null; CHESTPHASE = "closed";
   var pop = $("#chestPop"); if(pop){ pop.hidden = true; pop.setAttribute("aria-hidden", "true"); }
   var card = $("#chestCard"); if(card) card.classList.remove("opened", "shake");
+  var up = $("#chestUp"); if(up){ up.hidden = true; up.textContent = ""; up.className = "chest-up"; }
   renderHome(); if(VIEW === "request") renderRequestPane();
   try{ if(!$("#study").hidden && TP.started && !TP.done) tpFocus(); }catch(e){}
   setTimeout(chestPump, 80);
@@ -1275,20 +1288,31 @@ function affirmAdoptServer(){
   if(cur && String(cur.day || "") > String(af.day || "")) return false;
   S.afRead = {day: String(af.day).slice(0, 10), at: af.at || "", txt: af.txt || ""};
   return true;
-}function renderAffirm(){
-  var box = $("#affirmCard");
+}/* 🎮 v3.6.49 — 오늘의 한 마디가 홈 로비 히어로의 말풍선(#lobbyBubble)으로 들어갑니다 (류류님 #71017).
+   · 아직 안 읽었으면 말풍선 안 쪼매난 [확인 +10P] 버튼 — 누르면 하루 한 번 +10P · 읽음 처리
+   · 읽은 뒤에는 버튼만 사라지고 문장은 말풍선에 그대로 보입니다. */
+function renderAffirm(){
+  var box = $("#lobbyBubble");
   if(!box) return;
   var txt = affirmText(), read = !affirmUnread();
-  if(read){
-    box.className = "afcard read one";
-    box.innerHTML = esc(txt);
-    /* 긴 문장은 1줄에 다 안 들어가니, 넘치면 줄바꿈을 허용(얇은 칸은 그대로) */
-    if(box.scrollWidth > box.clientWidth + 1) box.classList.remove("one");
-  }else{
-    box.className = "afcard";
-    box.innerHTML = '<span class="af-badge">💬 오늘의 한 마디</span>'
-      + '<div class="af-quote">' + esc(txt) + '</div>'
-      + '<button class="af-btn" type="button" data-act="affirmRead">읽었어요 · +' + AFFIRM_PTS + 'P</button>';
+  var q = $("#affirmText"), btn = $("#affirmBtn");
+  if(q) q.textContent = txt;
+  if(btn){
+    btn.hidden = read;
+    btn.setAttribute("aria-label", "오늘의 한 마디 읽음 확인" + (read ? "" : " (+" + AFFIRM_PTS + "P)"));
+  }
+  box.classList.toggle("read", read);
+  var line = "오늘의 한 마디: " + txt + (read ? " (읽음)" : "");
+  box.setAttribute("aria-label", line);
+  var old = $("#affirmCard");            /* 옛 카드가 남아 있으면(테스트·구 저장) 함께 맞춰 둡니다 */
+  if(old){
+    if(read){ old.className = "afcard read one"; old.textContent = txt; }
+    else{
+      old.className = "afcard";
+      old.innerHTML = '<span class="af-badge">💬 오늘의 한 마디</span>'
+        + '<div class="af-quote">' + esc(txt) + '</div>'
+        + '<button class="af-btn" type="button" data-act="affirmRead">읽었어요 · +' + AFFIRM_PTS + 'P</button>';
+    }
   }
 }function affirmTapRead(el){
   if(!affirmUnread()){ renderAffirm(); return; }
@@ -1299,7 +1323,7 @@ function affirmAdoptServer(){
   renderAffirm();
   chime(true);
   burst(12, ["💜", "✨", "💬"]);
-  toast("💬 마음에 담았어! +" + AFFIRM_PTS + "P", $("#affirmCard") || el);
+  toast("💬 마음에 담았어! +" + AFFIRM_PTS + "P", $("#lobbyBubble") || $("#affirmCard") || el);
 }
 /* ══ v3.6.21 🌿 매일 생활 루틴 타일 — 📋 오늘의 미션 맨 위(공부 미션보다 위)에 5×2 타일 10칸.
    🛡️ v3.6.42 — 누르면 **바로 완료 + 바로 포인트 지급**(엄마 확인 대기 없음). 칭찬포인트 타일도 포함입니다.

@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- 래현 퀘스트 v3.6.36 (2026-12-18) — 🛡️ RPG 퀘스트 카드형 (⚔️ 오늘의 퀘스트 EXP 게이지 · 자동 퀘스트 배지 · CLEAR! 스탬프 · 미션 버튼 '완료!') · 🌟 생활 루틴 RPG 타일 10칸 · 📚 교재 3종 메달 아이콘 -->
+<!-- 래현 퀘스트 v3.6.37 (2026-12-18) — 🍚 밥 50·100·150P 고르기(생활 루틴 선택 시트) · 🗡️ 학교 퀘스트 단검 · 📚 교재 아이콘 괄호 없는 약어(rp·pw·lw)도 매칭(RW 제외) -->
 <html lang="ko">
 <head>
 <meta charset="utf-8">
@@ -1973,7 +1973,7 @@ body.gated #app,body.gated #ptsBadge{display:none !important}
    · 크림/화이트 카드 + 3px 컬러 테두리 + 5px 입체 하단 보더 + 큰 진한 글씨
    · 오른쪽 보상 배지(🪙 +100P / 💎 +300P) + 완료! 3D 버튼 (v3.6.35 — '도전!' → '완료!')
    · 완료 카드 = 회색 톤 + ✨ 보상 획득! 칩 + 기울어진 CLEAR! 스탬프
-   · 종류(자동): k-en ⚔️ 영어 / k-school 🛡️ 학교 / k-attend 🐦‍🔥 원정대 출동 / k-boss 👑 보스 / k-normal 💎 일반
+   · 종류(자동): k-en ⚔️ 영어 / k-school 🗡️ 학교 / k-attend 🐦‍🔥 원정대 출동 / k-boss 👑 보스 / k-normal 💎 일반
    ══════════════════════════════════════════════════════════════════════════ */
 .qhud{position:relative;margin:2px 0 10px;border-radius:20px;padding:11px 13px 10px;color:#fff;overflow:hidden;
   background:
@@ -2148,6 +2148,41 @@ body.gated #app,body.gated #ptsBadge{display:none !important}
   .qwait,.qgot{font-size:13.5px;padding:3px 11px}
   .qstamp-wrap{width:120px;height:82px}.qstamp{font-size:22px;padding:8px 11px 9px 13px}
   .qhud-tip{font-size:14px}
+}
+/* ═══ 🍚 v3.6.37 — 생활 루틴 '밥' 50·100·150P 고르기 시트 (아이용 큰 3D 버튼) ═══ */
+.lt-coin.lt-wide{font-size:8.5px;letter-spacing:-.45px;padding:0 4px 0 3px}
+.lt-coin.lt-wide .ci{font-size:8.5px;margin-right:0}
+.mealsheet{display:flex;flex-direction:column;gap:9px}
+.ms-lead{display:flex;flex-direction:column;gap:2px;margin:0 2px 3px}
+.ms-sub{font-size:12.5px;font-weight:800;color:#8b7f9e;letter-spacing:-.2px}
+.ms-list{display:flex;flex-direction:column;gap:8px}
+.ms-opt{display:flex;align-items:center;gap:10px;width:100%;padding:11px 13px;border-radius:18px;cursor:pointer;
+  background:linear-gradient(178deg,#fffdf2 0%,#fff3cd 100%);border:2px solid #f3d678;
+  box-shadow:0 4px 0 #ddb74a,0 6px 12px rgba(150,110,10,.14),inset 0 2px 0 rgba(255,255,255,.95);
+  color:#3b2c6b;transition:transform .07s ease,box-shadow .07s ease;touch-action:manipulation}
+.ms-opt:nth-child(2){background:linear-gradient(178deg,#fff8e8 0%,#ffeec2 100%)}
+.ms-opt:nth-child(3){background:linear-gradient(178deg,#fff4de 0%,#ffe6b0 100%);border-color:#efc45a}
+.ms-opt:active{transform:translateY(3px);box-shadow:0 1px 0 #ddb74a,inset 0 2px 0 rgba(255,255,255,.9)}
+.ms-emo{width:34px;height:34px;border-radius:12px;display:grid;place-items:center;flex:0 0 auto;font-size:19px;
+  background:radial-gradient(circle at 34% 24%,#fff 0%,rgba(255,255,255,.85) 46%,#fff0c9 100%);
+  box-shadow:inset 0 2px 3px rgba(255,255,255,.98),0 1px 2px rgba(160,110,0,.16)}
+.ms-txt{display:flex;flex-direction:column;align-items:flex-start;gap:1px;min-width:0;flex:1 1 auto;text-align:left}
+.ms-txt b{font-size:16px;font-weight:900;letter-spacing:-.4px;line-height:1.15}
+.ms-txt i{font-style:normal;font-size:11.5px;font-weight:700;color:#8a7c53;letter-spacing:-.2px;line-height:1.15}
+.ms-pill{flex:0 0 auto;display:inline-flex;align-items:center;gap:1px;height:24px;padding:0 9px 0 7px;border-radius:99px;
+  font-size:12.5px;font-weight:900;letter-spacing:-.3px;color:#6b4400;white-space:nowrap;
+  background:linear-gradient(180deg,#fff7c0 0%,#ffd23f 46%,#ffae08 100%);border:1px solid #e39b00;
+  box-shadow:0 0 0 1.5px rgba(255,255,255,.88),0 1.5px 0 #c98400,inset 0 1px 0 rgba(255,255,255,.92)}
+.ms-pill .ci{font-size:11.5px;line-height:1}
+.ms-cancel{width:100%;margin-top:1px;padding:11px;border-radius:14px;cursor:pointer;
+  background:#f6f4ff;border:1px solid #e2ddf5;color:#7c7898;font-size:13px;font-weight:900;letter-spacing:-.3px}
+.ms-cancel:active{transform:translateY(1px)}
+@media (min-width:600px){
+  .lt-coin.lt-wide{font-size:11px;letter-spacing:-.5px;padding:0 7px 0 5px}
+  .lt-coin.lt-wide .ci{font-size:11px}
+  .ms-opt{padding:13px 16px;border-radius:20px}.ms-txt b{font-size:18px}.ms-txt i{font-size:13px}
+  .ms-sub{font-size:13.5px}
+  .ms-pill{height:27px;font-size:14px}.ms-emo{width:40px;height:40px;font-size:22px}
 }
 </style>
 </head>
@@ -4973,14 +5008,14 @@ function missionColor(m){
 
 /* ══════════ 🛡️ v3.6.34 자동 퀘스트 배지 (류류님 2026-12-18 최종 확정 — 색·포인트 기준 자동 표시) ══════════
    · 청록(teal)            → ⚔️ 영어 퀘스트
-   · 파랑(blue)            → 🛡️ 학교 퀘스트
+   · 파랑(blue)            → 🗡️ 학교 퀘스트  (v3.6.37 — 류류님 확정: 쌍검 대신 단검)
    · 분홍(pink)            → 🐦‍🔥 원정대 출동
    · 500P 이상 / 보라·노랑 → 👑 보스 퀘스트
    · 그 외(주황 등 기본 색) → 💎 일반 퀘스트
    이름·아이콘은 이 표 하나만 바꾸면 카드 배지·메달이 함께 바뀝니다. */
 var QKIND = {
   en:     {key:"en",     badge:"⚔️ 영어 퀘스트", icon:"⚔️"},
-  school: {key:"school", badge:"🛡️ 학교 퀘스트", icon:"🛡️"},
+  school: {key:"school", badge:"🗡️ 학교 퀘스트", icon:"🗡️"},
   attend: {key:"attend", badge:"🐦‍🔥 원정대 출동", icon:"🐦‍🔥"},
   boss:   {key:"boss",   badge:"👑 보스 퀘스트", icon:"👑"},
   normal: {key:"normal", badge:"💎 일반 퀘스트", icon:"💎"}
@@ -4999,15 +5034,16 @@ function questKind(m){
 function qRewardCoin(pts){ return (Number(pts) || 0) >= 300 ? "💎" : "🪙"; }
 
 /* ══════════ 📚 v3.6.36 교재 3종 메달 아이콘 — 3D 책(루비 제외) ══════════
-   미션 제목에 아래가 들어 있으면 왼쪽 46px 메달 슬롯(.qmedal)에 그 교재 아이콘을 보여 줍니다.
-   · Reading Planet — (RP) · Reading Planet
-   · Pathways       — (pathways) · (PW) · Pathways
-   · Lemonade War   — (RW) · (LW) · 레모네이드 · Lemonade
+   v3.6.37 — 약어는 **괄호 없이** 써도 되게 단어 경계로 찾습니다(류류님: `rp 문제풀기`·`pw 온라인`).
+   앞뒤가 영문자만 아니면 매칭(`rp문제풀기` 처럼 한글이 붙어도 OK) — `(rp)`·`(pw)`·`(lw)` 도 그대로.
+   · Reading Planet — rp · (RP) · Reading Planet
+   · Pathways       — pw · (PW) · (pathways) · Pathways
+   · Lemonade War   — lw · (LW) · 레모네이드 · Lemonade      (RW 는 v3.6.37 에서 뺐습니다)
    아이콘 파일은 raehyun-quest/assets/ 의 128×128 둥근 모서리 WebP 입니다. */
 var QBOOK = [
-  {key:"rp",       label:"Reading Planet", icon:"assets/icon_rp.webp",       re:/\(RP\)|Reading\s*Planet/i},
-  {key:"pathways", label:"Pathways",       icon:"assets/icon_pathways.webp", re:/\(PW\)|\(pathways\)|Pathways/i},
-  {key:"lemonade", label:"Lemonade War",   icon:"assets/icon_lemonade.webp", re:/\(RW\)|\(LW\)|레모네이드|Lemonade/i}
+  {key:"rp",       label:"Reading Planet", icon:"assets/icon_rp.webp",       re:/(^|[^a-z])rp([^a-z]|$)|reading\s*planet/i},
+  {key:"pathways", label:"Pathways",       icon:"assets/icon_pathways.webp", re:/(^|[^a-z])pw([^a-z]|$)|pathways/i},
+  {key:"lemonade", label:"Lemonade War",   icon:"assets/icon_lemonade.webp", re:/(^|[^a-z])lw([^a-z]|$)|레모네이드|lemonade/i}
 ];
 function questBook(m){
   var t = String((m && m.title) || "");
@@ -5239,6 +5275,7 @@ function affirmTapRead(el){
 /* ══ v3.6.21 🌿 매일 생활 루틴 타일 — 📋 오늘의 미션 맨 위(공부 미션보다 위)에 5×2 타일 10칸.
    누르면 바로 포인트가 아니라 엄마 확인(⏳) 대기로 pointRequests 에 올라간다(기존 승인·동기화 경로 그대로).
    · 일반 타일(가방·손씻기·밥·정리·칭찬·양치·씻기·로션·잠옷)은 하루에 여러 번 누를 수 있다.
+   · 🍚 밥(v3.6.37)은 누르면 바로 150P 가 아니라 **50·100·150P 중 고르는 시트**가 뜨고, 고른 만큼이 대기로 올라간다.
    · 🌙 자러가요는 하루 1번, 누른 시각으로 포인트를 계산한다(21:00 전 200 · 21:30 전 100 · 22:00 전 50 · 그 뒤 0)
      — 그래서 자러가요 타일에는 포인트 알약을 붙이지 않는다.
    · v3.6.21 — 타일을 0.5초 길게 누르면 그 항목의 오늘 대기(⏳) 1건(가장 최근)을 취소한다. */
@@ -5249,7 +5286,7 @@ const LIFE_TILES = [
   {k:"hands",  emoji:"🧼", name:"손씻기", pts:50,  cheers:[
     "🧼 손 깨끗이 씻었구나! 최고! ✨", "🧼 촉촉 손으로 변신! 건강 지킴이 래현이 💪",
     "🧼 손 씻기 습관이 몸을 튼튼하게 해! 👍", "🧼 깨끗한 손, 정말 잘했어!"]},
-  {k:"meal",   emoji:"🍚", name:"밥",     pts:150, cheers:[
+  {k:"meal",   emoji:"🍚", name:"밥",     pts:150, ptsMin:50, ask:true, cheers:[
     "🍚 밥 잘 먹었네, 튼튼해지겠다! 👍", "🍚 한 그릇 뚝딱! 쑥쑥 크는 래현이 🌱",
     "🍚 골고루 먹는 모습 보기 좋아! 최고!", "🍚 맛있게 먹었구나! 힘이 불끈! 💪"]},
   {k:"tidy",   emoji:"🧸", name:"정리",   pts:50,  cheers:[
@@ -5356,12 +5393,18 @@ function lifeTileHTML(t){
     else if(!sleepPtsNow()){ cls += " late"; rib = "포인트 없음"; }
     coin = '<span class="lt-coin lt-pts"><span class="ci" aria-hidden="true">🌙</span>' + esc(rib) + '</span>';
   }else{
-    coin = '<span class="lt-coin lt-pts"><span class="ci" aria-hidden="true">🪙</span>' + t.pts + '</span>';
+    /* 🍚 v3.6.37 — 밥은 50·100·150P 중 고르니 코인 배지를 ‘50~150’ 으로 (".lt-coin.lt-wide" 로 폭에 맞춤) */
+    const isAsk = !!t.ask && !isSleep;
+    coin = '<span class="lt-coin lt-pts' + (isAsk ? ' lt-wide' : '') + '"><span class="ci" aria-hidden="true">🪙</span>'
+      + esc(isAsk && t.ptsMin ? (t.ptsMin + "~" + t.pts) : t.pts) + '</span>';
     if(st.pendN){ cls += " pend"; badge = "⏳" + st.pendN; badgeCls = "lt-wait lt-badge"; }
     else if(st.okN){ cls += " done"; badge = "오늘 " + st.okN + "번"; deco = doneDeco; }
   }
+  const ariaTxt = isSleep ? " — 누르면 엄마가 확인해요"
+    : (t.ask && t.ptsMin ? " — 누르면 “밥 얼마나 먹었어?” 가 떠요 · " + t.ptsMin + "·" + (t.ptsMin + 50) + "·" + t.pts + "P 중 고르는 만큼 엄마 확인 후 지급"
+                          : " — 누르면 엄마 확인 후 " + t.pts + "P");
   return '<button class="' + cls + '"' + vars + ' data-act="lifeTap" data-k="' + t.k + '"'
-    + ' aria-label="' + esc(t.name + (isSleep ? " — 누르면 엄마가 확인해요" : " — 누르면 엄마 확인 후 " + t.pts + "P")) + '"'
+    + ' aria-label="' + esc(t.name + ariaTxt) + '"'
     + ' title="">'
     + deco
     + '<span class="lt-slot"><span class="lt-em lt-emoji" aria-hidden="true">' + t.emoji + '</span></span>'
@@ -5398,8 +5441,17 @@ function lifeTap(k, el){
     toast(st.pendN ? "🌙 이미 눌렀어 — 엄마가 확인하면 포인트가 들어와!" : "🌙 오늘은 이미 자러가요를 눌렀어", lifeTileEl(k) || el);
     return;
   }
+  /* 🍚 v3.6.37 — 밥은 바로 150P 가 아니라 50·100·150P 중 고르는 시트를 먼저 띄운다 */
+  if(t.ask && !t.once){ openMealPick(); return; }
+  lifeAdd(k, el, t.once ? sleepPtsNow() : t.pts);
+}
+/* 포인트 신청 1건 올리기 — 밥은 고른 포인트(pts)를 그대로 받는다 */
+function lifeAdd(k, el, pts){
+  const t = LIFE_TILES.filter(x => x.k === k)[0];
+  if(!t) return;
+  const now = Date.now();
   const hm = lifeNowHM();
-  const pts = t.once ? sleepPtsNow() : t.pts;
+  pts = Math.max(0, Math.round(Number(pts) || 0));
   const day = todayStr();
   const rec = {id:"L" + now.toString(36) + uid(), at:new Date().toISOString(), ts:now,
                memo:(t.emoji + " " + t.name + (t.once ? " · " + hm : "")).slice(0, 60),
@@ -5415,6 +5467,39 @@ function lifeTap(k, el){
      v3.6.25 — 그 칸 **바로 아래**에 띄워 저학년 아이가 놓치지 않게 */
   toast(lifeCheer(t), lifeTileEl(k) || el);
   syncPush();
+}
+
+/* ══ 🍚 v3.6.37 — 밥 얼마나 먹었어? 50 · 100 · 150P 고르기 시트
+   타일을 누르면 바로 150P 가 아니라 이 시트가 먼저 뜨고, 고른 포인트로 pointRequests 에 대기 1건이 올라간다. */
+var MEAL_PICKS = [
+  {pts:50,  emo:"🥣", name:"조금",    sub:"한 숟갈 정도"},
+  {pts:100, emo:"🍚", name:"보통",    sub:"반 그릇 정도"},
+  {pts:150, emo:"🍽️", name:"완밥!",   sub:"한 그릇 뚝딱"}
+];
+function mealPickHTML(){
+  return '<div class="mealsheet">'
+    + '<div class="ms-lead"><span class="ms-sub">고른 만큼 엄마가 확인해 줄 거야!</span></div>'
+    + '<div class="ms-list">'
+    + MEAL_PICKS.map(function(p){
+        return '<button class="ms-opt" type="button" data-act="lifeMealPick" data-v="' + p.pts + '"'
+          + ' aria-label="' + esc(p.name + ' · ' + p.pts + 'P') + '">'
+          + '<span class="ms-emo" aria-hidden="true">' + p.emo + '</span>'
+          + '<span class="ms-txt"><b>' + esc(p.name) + '</b><i>' + esc(p.sub) + '</i></span>'
+          + '<span class="ms-pill"><span class="ci" aria-hidden="true">🪙</span>' + p.pts + 'P</span>'
+          + '</button>';
+      }).join("")
+    + '</div>'
+    + '<button class="ms-cancel" type="button" data-close="1">그만두기</button>'
+   + '</div>';
+}
+function openMealPick(){
+  openSheet("🍚 밥 얼마나 먹었어?", mealPickHTML());
+}
+function lifeMealPick(v, el){
+  const pts = Math.max(0, Math.round(Number(v) || 0));
+  if(!pts) return;
+  closeSheet();
+  lifeAdd("meal", el, pts);
 }
 /* ══ v3.6.21 — 생활 타일 0.5초 길게 누르기 = 그 항목의 오늘 대기(⏳) 1건 취소
    짧은 탭(포인트 신청)과 부딪치지 않게: 누르고 0.5초가 지나면 취소를 실행하고, 손을 뗀 뒤 따라오는 클릭은
@@ -9212,6 +9297,7 @@ async function handleAct(act, el){
     /* 칭찬포인트 */
     /* 미션 */
     case "lifeTap": lifeTap(el.dataset.k || "", el); break;   /* #175 🌿 생활 루틴 타일 */
+    case "lifeMealPick": lifeMealPick(el.dataset.v, el); break;   /* 🍚 v3.6.37 밥 50·100·150P 고르기 */
     case "affirmRead": affirmTapRead(el); break;                /* 💬 v3.6.25 오늘의 한 마디 읽었어요 +10P */
     case "openMission": {
       const m = S.missions.find(x=>x.id===id); if(!m) return;
@@ -10015,7 +10101,7 @@ showView(bootView, false);
 navSeedHome(bootView);
 swPaint();
 syncBoot();
-window.__questVersion = "3.6.36";
+window.__questVersion = "3.6.37";
 /* 🧪 테스트 모드 — 상단 바를 띄우고, 첫 진입이면 서버 사본으로 한 번 채웁니다(읽기 1회·쓰기 0회) */
 if(TEST_MODE){
   document.body.classList.add("tm");

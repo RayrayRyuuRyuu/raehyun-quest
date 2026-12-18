@@ -109,7 +109,7 @@ body.mom .hdr{background:rgba(247,246,251,.97)}
 .afcard.read.one{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 
 /* ── 홈 4카드 ─────────────────────── */
-.homegrid{display:grid;grid-template-columns:1fr 1fr;gap:11px;margin-top:12px}
+.homegrid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
 /* 📋 오늘의 미션 — 홈 맨 위 배너 (v3.4.2 류류님: "오늘의 미션 칸 크게해줘 ㅎㅎ 잘보이게")
    v3.6.2 류류님: v3.6.1에서 줄였던 크기를 v3.6.0처럼 크게 되돌리고,
    바깥 흰색·주황 고리(그림자 링)를 없애 테두리는 한 줄만
@@ -135,7 +135,7 @@ body.mom .hdr{background:rgba(247,246,251,.97)}
 .mbig-chip{font-size:11px;font-weight:900;white-space:nowrap;background:#fff;color:#c2410c;border-radius:99px;padding:4px 9px;box-shadow:0 2px 6px rgba(120,40,0,.18)}
 .mbig-chip.done{background:#ffe36a;color:#7a4a00}
 .mbig-chip.wait{background:#fff0d6;color:#a35b00}
-.hcard{position:relative;text-align:left;border-radius:22px;padding:16px 14px 14px;color:#fff;overflow:hidden;display:flex;flex-direction:column;min-height:190px;transition:transform .12s;box-shadow:0 10px 22px rgba(60,40,140,.20)}
+.hcard{position:relative;text-align:left;border-radius:22px;padding:13px 13px 11px;color:#fff;overflow:hidden;display:flex;flex-direction:column;min-height:170px;transition:transform .12s;box-shadow:0 10px 22px rgba(60,40,140,.20)}
 /* 💌 NEW 배지 — 엄마 답장이 왔을 때 (v3.1.3) */
 .hc-new{position:absolute;top:8px;right:8px;z-index:2;background:linear-gradient(135deg,#ff2d66,#ff6b3d);color:#fff;font-size:11.5px;font-weight:900;letter-spacing:.6px;padding:5px 10px;border-radius:99px;box-shadow:0 0 0 3px #fff, 0 4px 12px rgba(255,45,102,.45);animation:newpulse 1.1s ease-in-out infinite}
 .hc-new[hidden]{display:none}
@@ -160,10 +160,10 @@ body.mom .hdr{background:rgba(247,246,251,.97)}
 .hc-emoji.hc-book{display:inline-flex;align-items:center;justify-content:center;width:62px;height:62px;font-size:0;filter:drop-shadow(0 4px 8px rgba(0,0,0,.32))}
 .hc-emoji.hc-book img{display:block;width:100%;height:100%;object-fit:contain;border-radius:13px}
 .hc-tag{font-size:10px;font-weight:900;background:rgba(255,255,255,.24);padding:3px 7px;border-radius:99px;margin-left:auto;letter-spacing:-.2px}
-.hc-title{font-size:18px;font-weight:900;letter-spacing:-.5px;line-height:1.15;margin-top:9px}
+.hc-title{font-size:18px;font-weight:900;letter-spacing:-.5px;line-height:1.15;margin-top:7px}
 .hc-sub{font-size:11.5px;font-weight:700;opacity:.92;line-height:1.35;margin-top:4px;word-break:keep-all}
 /* 📘 v3.6.44 — Pathways · Reading Planet 카드: 부제목 없이 책 표지·제목을 크게 (360·390·1280 균형) */
-.hcard.path .hc-title,.hcard.rp .hc-title{font-size:24px;line-height:1.06;letter-spacing:-.8px;margin-top:12px;min-height:2.12em}
+.hcard.path .hc-title,.hcard.rp .hc-title{font-size:24px;line-height:1.06;letter-spacing:-.8px;margin-top:8px;min-height:2.12em}
 /* ✨ v3.6.44 — 새 유닛(아직 0개 푼 보이는 유닛)이 있을 때만 반짝이는 NEW 배지 */
 .hc-new.hc-shine{overflow:hidden;background:linear-gradient(135deg,#ff2d66,#ff6b3d 55%,#ffb703);
   box-shadow:0 0 0 3px #fff,0 4px 12px rgba(255,45,102,.45),0 0 14px rgba(255,190,60,.75);
@@ -173,9 +173,9 @@ body.mom .hdr{background:rgba(247,246,251,.97)}
   transform:translateX(-130%);animation:hcNewShine 1.7s ease-in-out infinite}
 @keyframes hcNewShine{0%{transform:translateX(-130%)}55%,100%{transform:translateX(130%)}}
 @keyframes hcNewGlow{0%,100%{filter:brightness(1)}50%{filter:brightness(1.18)}}
-.hc-bar{height:5px;border-radius:99px;background:rgba(255,255,255,.28);overflow:hidden;margin-top:8px}
+.hc-bar{height:5px;border-radius:99px;background:rgba(255,255,255,.28);overflow:hidden;margin-top:7px}
 .hc-bar i{display:block;height:100%;width:0;background:#ffd76a;border-radius:99px;transition:width .5s ease}
-.hc-foot{margin-top:auto;display:flex;align-items:center;gap:6px;font-size:11.5px;font-weight:900;opacity:.96;padding-top:8px}
+.hc-foot{margin-top:auto;display:flex;align-items:center;gap:6px;font-size:11.5px;font-weight:900;opacity:.96;padding-top:7px}
 .hc-foot .arr{margin-left:auto;font-size:15px;opacity:.9}
 
 .hsub{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:11px}.sbtn{display:flex;align-items:center;justify-content:center;gap:5px;background:#fff;border:1.5px solid var(--line);border-radius:16px;padding:13px 6px;font-size:12.5px;font-weight:900;color:#5b5580;box-shadow:var(--shadow-s)}
@@ -1227,7 +1227,7 @@ main{padding:10px 12px 0}
 .wlrow .s{flex:0 0 auto;font-size:12px}
 .wlrow.done{background:#f0fff9}
 .wlrow.done .w{color:#0b7d5c}
-@media (max-width:360px){.hchar{font-size:74px}.qopt{font-size:16px;padding:13px 10px}.g-num{font-size:24px}.speakword{font-size:31px}.hc-title{font-size:15.5px}.hc-sub{font-size:10.5px}.hc-emoji.hc-book{width:54px;height:54px}.hcard.path .hc-title,.hcard.rp .hc-title{font-size:21px;margin-top:10px}.mbig{padding:16px 14px;gap:9px}.mbig-ico{font-size:29px}.mbig-ttl{font-size:17px}.mbig-sub{font-size:11px}.mbig-cnt{font-size:14px;padding:5px 9px}.mbig-chip{font-size:10.5px;padding:3px 8px}}
+@media (max-width:360px){.hchar{font-size:74px}.qopt{font-size:16px;padding:13px 10px}.g-num{font-size:24px}.speakword{font-size:31px}.hc-title{font-size:15.5px}.hc-sub{font-size:10.5px}.hc-emoji.hc-book{width:54px;height:54px}.hcard.path .hc-title,.hcard.rp .hc-title{font-size:21px;margin-top:8px;min-height:2.12em}.mbig{padding:16px 14px;gap:9px}.mbig-ico{font-size:29px}.mbig-ttl{font-size:17px}.mbig-sub{font-size:11px}.mbig-cnt{font-size:14px;padding:5px 9px}.mbig-chip{font-size:10.5px;padding:3px 8px}}
 /* 🧪 v3.6.3 테스트 모드(?test=1) 전용 — 실제 앱 화면에는 나오지 않습니다 */
 body.tm{--tmh:31px}
 body.tm .tbar{position:fixed;top:0;left:0;right:0;z-index:145;display:flex;align-items:center;gap:8px;
@@ -1293,16 +1293,16 @@ body.tm .ptsbadge{top:calc(env(safe-area-inset-top, 0px) + 6px + var(--tmh))}
   .mbig-chip{font-size:13px;padding:5px 12px}
 
   /* ── 홈 학습 카드 2×2 ── */
-  .homegrid{gap:14px;margin-top:14px}
-  .hcard{min-height:214px;padding:20px 19px 18px;border-radius:26px}
+  .homegrid{gap:13px;margin-top:13px}
+  .hcard{min-height:190px;padding:17px 17px 15px;border-radius:26px}
   .hc-emoji{font-size:36px}
   .hc-emoji.hc-book{width:84px;height:84px}
   .hc-tag{font-size:11.5px;padding:4px 9px}
-  .hc-title{font-size:23px;margin-top:13px}
-  .hcard.path .hc-title,.hcard.rp .hc-title{font-size:30px;margin-top:14px;min-height:0}
+  .hc-title{font-size:23px;margin-top:10px}
+  .hcard.path .hc-title,.hcard.rp .hc-title{font-size:30px;margin-top:10px;min-height:0}
   .hc-sub{font-size:13px;margin-top:6px}
-  .hc-bar{height:7px;margin-top:11px}
-  .hc-foot{font-size:12.5px;padding-top:11px;gap:8px}
+  .hc-bar{height:7px;margin-top:9px}
+  .hc-foot{font-size:12.5px;padding-top:9px;gap:8px}
   .hc-foot .arr{font-size:17px}
   .hc-new{font-size:12.5px;padding:6px 12px}
   .hc-gift{font-size:12px;padding:5px 11px}
@@ -1654,14 +1654,14 @@ body.tm .ptsbadge{top:calc(env(safe-area-inset-top, 0px) + 6px + var(--tmh))}
   .afcard.read{font-size:18px;padding:15px 20px;border-radius:20px}
 
   /* ── 홈 학습 카드 2×2 ── */
-  .homegrid{gap:16px;margin-top:16px}
-  .hcard{min-height:252px;padding:24px 22px 20px;border-radius:30px}
+  .homegrid{gap:15px;margin-top:15px}
+  .hcard{min-height:226px;padding:20px 20px 16px;border-radius:30px}
   .hc-emoji{font-size:44px}
   .hc-tag{font-size:14px;padding:5px 11px}
-  .hc-title{font-size:26px;margin-top:14px}
-  .hc-sub{font-size:15px;margin-top:8px}
-  .hc-bar{height:9px;margin-top:13px}
-  .hc-foot{font-size:15px;padding-top:14px;gap:10px}
+  .hc-title{font-size:26px;margin-top:11px}
+  .hc-sub{font-size:15px;margin-top:7px}
+  .hc-bar{height:9px;margin-top:10px}
+  .hc-foot{font-size:15px;padding-top:10px;gap:10px}
   .hc-foot .arr{font-size:20px}
   .hc-new{font-size:14px;padding:7px 13px}
   .hc-gift{font-size:13.5px;padding:5px 11px}
@@ -1960,7 +1960,7 @@ body.tm .ptsbadge{top:calc(env(safe-area-inset-top, 0px) + 6px + var(--tmh))}
   .brandname{font-size:21px}
   .hc-title{font-size:28px}
   .hc-emoji.hc-book{width:104px;height:104px}
-  .hcard.path .hc-title,.hcard.rp .hc-title{font-size:36px;margin-top:16px}
+  .hcard.path .hc-title,.hcard.rp .hc-title{font-size:36px;margin-top:12px}
   .mbig-ttl{font-size:30px}
   .hj-char{font-size:132px}
   .wordbox .word{font-size:36px}
@@ -2351,6 +2351,152 @@ body.gated #app,body.gated #ptsBadge{display:none !important}
   .tp-coin{font-size:18px;padding:6px 12px 7px}
   .tp-pop{font-size:38px}.tp-pop.combo{font-size:31px}
 }
+
+/* ══ v3.6.45 🎁 상자 도착 → 톡 클릭 → 열기 (쿠키런식 세로 큰 보상 상자 팝업) ══ */
+.chestpop{position:fixed;inset:0;z-index:140;display:flex;align-items:center;justify-content:center;padding:calc(12px + env(safe-area-inset-top)) 12px calc(12px + env(safe-area-inset-bottom))}
+.chestpop[hidden]{display:none}
+.chest-dim{position:absolute;inset:0;background:rgba(16,8,38,.66);-webkit-backdrop-filter:blur(2px);backdrop-filter:blur(2px)}
+.chest-card{position:relative;width:min(94vw,420px);height:min(88vh,780px);min-height:470px;border-radius:32px;padding:0 16px 20px;
+  display:flex;flex-direction:column;align-items:center;overflow:hidden;
+  background:linear-gradient(180deg,#fffdf4 0%,#fff6cf 46%,#ffe27e 100%);border:4px solid #f7a81b;
+  box-shadow:0 24px 60px rgba(0,0,0,.5),inset 0 0 0 4px rgba(255,255,255,.65),inset 0 -16px 0 rgba(245,166,35,.22);
+  animation:chestCardIn .32s cubic-bezier(.2,1.4,.4,1)}
+.chest-card.treasure{background:linear-gradient(180deg,#fffdf2 0%,#ffefb0 46%,#ffd45c 100%);border-color:#e8920c}
+.chest-card.pipi{background:linear-gradient(180deg,#fdf8ff 0%,#efe0ff 48%,#dcc2ff 100%);border-color:#9b6bff;
+  box-shadow:0 24px 60px rgba(0,0,0,.5),inset 0 0 0 4px rgba(255,255,255,.6),inset 0 -16px 0 rgba(110,55,210,.18)}
+@keyframes chestCardIn{0%{transform:scale(.72) translateY(16px);opacity:0}100%{transform:scale(1) translateY(0);opacity:1}}
+.chest-ribbon{position:relative;z-index:2;margin-top:18px;padding:11px 30px 10px;min-width:66%;max-width:96%;text-align:center;border-radius:10px;
+  background:linear-gradient(180deg,#ffe96a 0%,#ffc928 58%,#f6a20e 100%);color:#5a2b00;
+  font-size:19px;font-weight:900;letter-spacing:-.6px;white-space:nowrap;
+  box-shadow:0 5px 0 #c2740a,0 10px 20px rgba(120,60,0,.28),inset 0 2px 0 rgba(255,255,255,.65)}
+.chest-ribbon .rb{position:absolute;top:9px;width:26px;height:36px;background:linear-gradient(180deg,#f1a00c,#c2740a);z-index:-1}
+.chest-ribbon .rb.l{left:-24px;clip-path:polygon(0 0,100% 0,100% 100%,0 100%,42% 50%);border-radius:5px 0 0 5px}
+.chest-ribbon .rb.r{right:-24px;clip-path:polygon(0 0,100% 0,58% 50%,100% 100%,0 100%);border-radius:0 5px 5px 0}
+.chest-card.pipi .chest-ribbon{background:linear-gradient(180deg,#ead7ff 0%,#c49bff 55%,#9b6bff 100%);color:#3b1d7a;
+  box-shadow:0 5px 0 #6a3bd1,0 10px 20px rgba(70,30,160,.28),inset 0 2px 0 rgba(255,255,255,.55)}
+.chest-card.pipi .chest-ribbon .rb{background:linear-gradient(180deg,#9b6bff,#6a3bd1)}
+.chest-x{position:absolute;top:10px;right:10px;z-index:4;width:36px;height:36px;border-radius:99px;background:rgba(255,255,255,.72);
+  border:2px solid rgba(150,90,0,.22);color:#7a4a00;font-size:15px;font-weight:900;display:grid;place-items:center;line-height:1}
+.chest-x:active{transform:scale(.94)}
+.chest-body{position:relative;flex:1 1 auto;width:100%;min-height:0;display:flex;flex-direction:column;align-items:center}
+.chest-rays{position:absolute;left:50%;top:42%;width:150%;aspect-ratio:1/1;transform:translate(-50%,-50%);border-radius:50%;pointer-events:none;opacity:0;z-index:0;
+  background:repeating-conic-gradient(from 0deg,rgba(255,244,150,.9) 0deg 8deg,rgba(255,244,150,0) 8deg 19deg);
+  -webkit-mask-image:radial-gradient(circle,#000 0%,rgba(0,0,0,.75) 30%,transparent 64%);mask-image:radial-gradient(circle,#000 0%,rgba(0,0,0,.75) 30%,transparent 64%)}
+.chest-card.pipi .chest-rays{background:repeating-conic-gradient(from 0deg,rgba(233,208,255,.95) 0deg 8deg,rgba(233,208,255,0) 8deg 19deg)}
+.chest-card.opened .chest-rays{opacity:1;animation:chestRays 12s linear infinite}
+@keyframes chestRays{to{transform:translate(-50%,-50%) rotate(360deg)}}
+.chest-stage{position:relative;z-index:1;flex:1 1 auto;width:100%;min-height:150px;max-height:54vh;margin-top:2px;padding:0;border:0;background:none;
+  display:flex;align-items:center;justify-content:center;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.chest-img{position:absolute;inset:0;margin:auto;width:auto;height:auto;max-width:100%;max-height:100%;object-fit:contain;pointer-events:none;
+  filter:drop-shadow(0 16px 16px rgba(110,55,0,.35));transition:opacity .18s ease,transform .22s ease}
+.chest-img-open{opacity:0;transform:scale(.82)}
+.chest-card:not(.opened) .chest-img-closed{animation:chestGlow 1.3s ease-in-out infinite}
+.chest-card.opened .chest-img-closed{opacity:0;transform:scale(1.14)}
+.chest-card.opened .chest-img-open{opacity:1;transform:scale(1);animation:chestOpenPop .6s cubic-bezier(.2,1.5,.4,1)}
+.chest-card.shake{animation:chestShake .26s linear}
+@keyframes chestFloat{0%,100%{transform:translateY(0) scale(1)}50%{transform:translateY(-8px) scale(1.03)}}
+@keyframes chestGlow{0%,100%{filter:drop-shadow(0 16px 16px rgba(110,55,0,.35)) drop-shadow(0 0 0 rgba(255,210,60,0))}50%{filter:drop-shadow(0 16px 16px rgba(110,55,0,.35)) drop-shadow(0 0 26px rgba(255,214,80,.95))}}
+@keyframes chestShake{0%,100%{margin-left:0}20%{margin-left:-8px}40%{margin-left:8px}60%{margin-left:-6px}80%{margin-left:6px}}
+@keyframes chestOpenPop{0%{transform:scale(.72);opacity:.4}70%{transform:scale(1.08);opacity:1}100%{transform:scale(1);opacity:1}}
+.chest-sp{position:absolute;font-size:22px;line-height:1;pointer-events:none;animation:chestTwinkle 1.3s ease-in-out infinite;filter:drop-shadow(0 2px 4px rgba(120,60,0,.25))}
+.chest-sp.s1{left:4%;top:8%}
+.chest-sp.s2{right:4%;top:2%;animation-delay:.35s}
+.chest-sp.s3{left:10%;bottom:10%;animation-delay:.6s}
+.chest-sp.s4{right:8%;bottom:6%;animation-delay:.85s}
+@keyframes chestTwinkle{0%,100%{transform:scale(.82) rotate(-8deg);opacity:.75}50%{transform:scale(1.18) rotate(8deg);opacity:1}}
+.chest-title{position:relative;z-index:1;margin-top:4px;font-size:20px;font-weight:900;letter-spacing:-.6px;color:#6a3200;text-align:center;text-shadow:0 2px 0 #fff;word-break:keep-all}
+.chest-card.pipi .chest-title{color:#3a1b78}
+.chest-sub{position:relative;z-index:1;margin-top:5px;font-size:13.5px;font-weight:800;color:#8a5200;text-align:center;word-break:keep-all;line-height:1.35}
+.chest-card.pipi .chest-sub{color:#5b3a9e}
+.chest-pts{position:relative;z-index:1;margin-top:9px;display:inline-flex;align-items:center;justify-content:center;padding:8px 22px;border-radius:99px;
+  background:linear-gradient(180deg,#fffbe0 0%,#ffe066 55%,#f59e0b 100%);color:#4a2200;font-size:30px;font-weight:900;letter-spacing:-.8px;line-height:1.05;
+  box-shadow:0 5px 0 #b45309,0 10px 16px rgba(120,60,0,.25),inset 0 2px 0 rgba(255,255,255,.7);animation:chestPtsPop .5s cubic-bezier(.2,1.6,.4,1)}
+.chest-pts[hidden]{display:none}
+@keyframes chestPtsPop{0%{transform:scale(.4);opacity:0}70%{transform:scale(1.14);opacity:1}100%{transform:scale(1);opacity:1}}
+.chest-msg{position:relative;z-index:1;margin-top:9px;max-width:96%;padding:9px 12px;border-radius:14px;background:rgba(255,255,255,.74);
+  border:1.5px solid rgba(200,130,20,.32);font-size:13.5px;font-weight:800;color:#5a3200;line-height:1.42;text-align:center;word-break:keep-all}
+.chest-msg[hidden]{display:none}
+.chest-card.pipi .chest-msg{background:rgba(255,255,255,.78);border-color:rgba(120,70,220,.3);color:#3c1d7a}
+.chest-btn{position:relative;z-index:1;flex:0 0 auto;margin-top:auto;width:min(78%,280px);min-height:58px;padding:13px 24px;border-radius:20px;
+  background:linear-gradient(180deg,#ffe96a 0%,#ffcb35 55%,#f7a20a 100%);color:#4a2200;font-size:24px;font-weight:900;letter-spacing:-.4px;
+  border:3px solid #fff7d0;box-shadow:0 6px 0 #b45309,0 12px 20px rgba(90,40,0,.32),inset 0 2px 0 rgba(255,255,255,.75);
+  text-shadow:0 1px 0 rgba(255,255,255,.5);animation:chestBtnPulse 1.3s ease-in-out infinite;-webkit-tap-highlight-color:transparent}
+.chest-btn:active{transform:translateY(3px);box-shadow:0 3px 0 #b45309,0 6px 12px rgba(90,40,0,.3)}
+@keyframes chestBtnPulse{0%,100%{box-shadow:0 6px 0 #b45309,0 12px 20px rgba(90,40,0,.32),inset 0 2px 0 rgba(255,255,255,.75)}50%{box-shadow:0 6px 0 #b45309,0 16px 34px rgba(255,190,30,.78),inset 0 2px 0 rgba(255,255,255,.75)}}
+@media (prefers-reduced-motion: reduce){.chest-card,.chest-card:not(.opened) .chest-img-closed,.chest-card.opened .chest-img-open,.chest-card.opened .chest-rays,.chest-btn,.chest-pts,.chest-sp{animation:none}}
+/* ══ v3.6.45 🏆 타자 10문제 완주 트로피 축하 ══ */
+.tptro{position:fixed;inset:0;z-index:76;display:flex;align-items:center;justify-content:center;pointer-events:none;padding:16px}
+.tptro-box{position:relative;width:min(84vw,330px);padding:26px 18px 22px;border-radius:30px;text-align:center;color:#4a2200;overflow:hidden;
+  background:linear-gradient(180deg,#fffdf0 0%,#ffe98a 55%,#ffb703 100%);border:4px solid #fff7d0;
+  box-shadow:0 20px 46px rgba(0,0,0,.5),0 0 0 6px rgba(255,200,60,.45),inset 0 0 0 3px #f7a20a;
+  animation:tptroPop .55s cubic-bezier(.2,1.5,.4,1)}
+.tptro-rays{position:absolute;left:50%;top:42%;width:150%;aspect-ratio:1/1;transform:translate(-50%,-50%);border-radius:50%;pointer-events:none;
+  background:repeating-conic-gradient(from 0deg,rgba(255,220,80,.6) 0deg 8deg,transparent 8deg 18deg);
+  -webkit-mask-image:radial-gradient(circle,#000 0%,rgba(0,0,0,.6) 32%,transparent 66%);mask-image:radial-gradient(circle,#000 0%,rgba(0,0,0,.6) 32%,transparent 66%);
+  animation:tptroRays 10s linear infinite}
+.tptro-em{position:relative;font-size:88px;line-height:1;filter:drop-shadow(0 8px 12px rgba(140,70,0,.45));animation:tptroHop 1.1s ease-in-out infinite}
+.tptro-ttl{position:relative;margin-top:8px;font-size:22px;font-weight:900;letter-spacing:-.6px;text-shadow:0 2px 0 #fff}
+.tptro-sub{position:relative;margin-top:5px;font-size:13px;font-weight:900;color:#8a4a00}
+.tptro-pts{position:relative;display:inline-flex;margin-top:10px;padding:7px 20px;border-radius:99px;font-size:26px;font-weight:900;letter-spacing:-.6px;
+  background:linear-gradient(180deg,#fffbe0,#ffe066 55%,#f59e0b);color:#4a2200;box-shadow:0 4px 0 #b45309,inset 0 2px 0 rgba(255,255,255,.7)}
+.tptro-pts.off{display:none}
+@keyframes tptroPop{0%{transform:scale(.4) rotate(-7deg);opacity:0}60%{transform:scale(1.06) rotate(2deg);opacity:1}100%{transform:scale(1) rotate(0);opacity:1}}
+@keyframes tptroHop{0%,100%{transform:translateY(0) rotate(-4deg) scale(1)}50%{transform:translateY(-9px) rotate(4deg) scale(1.06)}}
+@keyframes tptroRays{to{transform:translate(-50%,-50%) rotate(360deg)}}
+@media (prefers-reduced-motion: reduce){.tptro-box,.tptro-em,.tptro-rays{animation:none}}
+/* ══ v3.6.45 💌 편지함: 작성 칸 접기 + 피피 칭찬 카드(보라·골드) + 상자 카드 ══ */
+.rqcomposebox{padding-top:12px;padding-bottom:12px}
+.rqfold{width:100%;display:flex;align-items:center;justify-content:space-between;gap:8px;background:none;border:0;padding:0;text-align:left;font-family:inherit;cursor:pointer;color:#c0336a}
+.rqfold-t{font-size:13px;font-weight:900;letter-spacing:-.3px;line-height:1.3;word-break:keep-all}
+.rqfold-a{flex:0 0 auto;font-size:11.5px;font-weight:900;color:#b3336a;background:#fff0f5;border:1.5px solid #f7c9d9;border-radius:99px;padding:5px 10px;white-space:nowrap}
+.rqfold.on .rqfold-a{background:linear-gradient(135deg,#ff7ea8,#f2547d);border-color:#f2547d;color:#fff}
+.rqcompose{padding-top:11px}
+.rqcompose[hidden]{display:none}
+.rqcard.pipi{border-color:#cdb8ff;background:linear-gradient(160deg,#fbf7ff 0%,#f0e4ff 52%,#fff1cf 100%)}
+.rqcard.pipi .rqkind{color:#5223b3;background:linear-gradient(135deg,#ece0ff,#ffe6a8)}
+.rqcard.pipi .rqpts{color:#6d28d9}
+.rqcard.pipi .rqwhy{color:#3a2866}
+.rqcard.pipi .rqmeta{color:#8a7ab0}
+.rqcard.pipi.isnew{border-color:#a97bff;box-shadow:0 8px 20px rgba(120,60,220,.24),0 0 0 2px #f3e9ff inset}
+.rqcard.pipi .giftbtn{background:linear-gradient(135deg,#ffe066,#ffb703);color:#4a2200;box-shadow:0 5px 14px rgba(255,170,20,.36);font-size:12.5px;padding:8px 13px;min-height:36px;animation:giftpulse 1.4s ease-in-out infinite}
+.rqcard.chest{border-color:#ffd58a;background:linear-gradient(160deg,#fffdf3,#ffeec4);box-shadow:0 8px 20px rgba(255,170,30,.2)}
+.rqcard.chest.treasure{border-color:#e8920c;background:linear-gradient(160deg,#fff6d6,#ffd978 70%,#ffc64a);box-shadow:0 8px 20px rgba(232,146,12,.32)}
+.rqcard.chest .rqkind{color:#8a4a00;background:linear-gradient(135deg,#ffe9a8,#ffd06b)}
+.rqcard.chest.treasure .rqkind{color:#6a3200;background:linear-gradient(135deg,#ffe27a,#ffb020)}
+.rqcard.chest .rqpts{color:#c2710a}
+.rqcard.chest .rqwhy{color:#6a3c00}
+.chestrow{display:flex;align-items:center;gap:10px;margin:6px 0 2px}
+.chestmini{flex:0 0 auto;width:54px;height:54px;object-fit:contain;filter:drop-shadow(0 4px 6px rgba(120,60,0,.28))}
+.chestrow .rqmomp{margin:0;flex:1 1 auto;min-width:0}
+@media (min-width:600px){
+  .chest-ribbon{font-size:23px;padding:13px 36px}
+  .chest-title{font-size:24px}
+  .chest-sub{font-size:15px}
+  .chest-pts{font-size:36px;padding:9px 26px}
+  .chest-msg{font-size:15px}
+  .chest-btn{font-size:28px;min-height:64px}
+  .chest-x{width:40px;height:40px;font-size:17px}
+  .tptro-box{width:min(80vw,380px);padding:30px 22px 26px}
+  .tptro-em{font-size:104px}
+  .tptro-ttl{font-size:26px}
+  .tptro-sub{font-size:15px}
+  .tptro-pts{font-size:30px}
+  .rqfold-t{font-size:15px}
+  .rqfold-a{font-size:13px;padding:6px 12px}
+  .rqcard.pipi .giftbtn{font-size:14px;padding:10px 16px;min-height:40px}
+  .chestmini{width:64px;height:64px}
+}
+@media (min-width:1000px){
+  .chest-ribbon{font-size:26px}
+  .chest-title{font-size:28px}
+  .chest-sub{font-size:17px}
+  .chest-btn{font-size:32px;min-height:72px}
+  .tptro-box{width:min(78vw,440px)}
+  .tptro-em{font-size:120px}
+  .tptro-ttl{font-size:30px}
+  .rqfold-t{font-size:17px}
+  .rqfold-a{font-size:14px}
+}
 </style>
 </head>
 <body>
@@ -2429,21 +2575,21 @@ body.gated #app,body.gated #ptsBadge{display:none !important}
           <div class="hc-top"><span class="hc-emoji hc-book"><img src="assets/icon_pathways.webp" alt="" width="40" height="40"></span></div>
           <div class="hc-title">Pathways</div>
           <div class="hc-bar"><i id="pathBar"></i></div>
-          <div class="hc-foot"><span id="pathProg">이번 바퀴 0 / 40 단어</span><span class="arr">→</span></div>
+          <div class="hc-foot"><span id="pathProg">오늘 0개</span><span class="arr">→</span></div>
         </button>
         <button class="hcard rp" data-act="go" data-view="rp">
           <span class="hc-new hc-shine" id="rpNew" hidden>NEW</span>
           <div class="hc-top"><span class="hc-emoji hc-book"><img src="assets/icon_rp.webp" alt="" width="40" height="40"></span></div>
           <div class="hc-title">Reading Planet</div>
           <div class="hc-bar"><i id="rpBar"></i></div>
-          <div class="hc-foot"><span id="rpProg">이번 바퀴 0 / 24 단어</span><span class="arr">→</span></div>
+          <div class="hc-foot"><span id="rpProg">오늘 0개</span><span class="arr">→</span></div>
         </button>
         <button class="hcard hanja" data-act="go" data-view="hanja">
           <div class="hc-top"><span class="hc-emoji">🀄</span></div>
           <div class="hc-title">한자 도전</div>
           <div class="hc-sub">🎯 복습 · 🌱 새 한자</div>
           <div class="hc-bar"><i id="hnBar"></i></div>
-          <div class="hc-foot"><span id="hnProg">이번 바퀴 0 / 150</span><span class="arr">→</span></div>
+          <div class="hc-foot"><span id="hnProg">오늘 0개</span><span class="arr">→</span></div>
         </button>
         <button class="hcard req" data-act="go" data-view="request">
           <span class="hc-new" id="rqNew" hidden>NEW</span>
@@ -2504,25 +2650,29 @@ body.gated #app,body.gated #ptsBadge{display:none !important}
       <p class="qhud-tip" id="questTip">⚔️ <b>완료!</b> 버튼을 누르면 바로 보상이 내 지갑으로 🪙 · 완료 카드를 0.5초 길게 누르면 취소</p>
     </section>
 
-    <!-- ══ 💌 편지함 (포인트 신청) ══ -->
+    <!-- ══ 💌 편지함 (포인트 신청) — v3.6.45 작성 칸 접기/펼치기 ══ -->
     <section id="pane-request" class="pane" hidden>
       <div class="pane-head"><h2>💌 편지함</h2><span class="pane-sub" id="rqSub"></span></div>
-      <div class="rqgifts" id="rqGifts" hidden></div>
       <div class="rqnewbar" id="rqNewBar" hidden></div>
-      <div class="rqbox">
-        <div class="rqlbl">오늘 잘한 일을 엄마한테 보내 볼까?</div>
-        <textarea class="rqmemo" id="rqMemo" maxlength="60" rows="3" placeholder="예) 오늘 숙제 혼자 먼저 끝냈어요!"></textarea>
-        <div class="rqmemorow">
-          <button type="button" class="rqmic" id="rqMic" data-act="rqMic" aria-pressed="false" aria-label="말로 쓰기 (한국어 음성인식)">
-            <span class="ic">🎤</span><span id="rqMicTx">말로 쓰기</span>
-          </button>
-          <span class="rqmcnt" id="rqMemoCnt">0 / 60</span>
-        </div>
-        <div class="rqmstat" id="rqMicStat" role="status" aria-live="polite" hidden></div>
-        <div class="rqchips" id="rqChips"></div>
-        <div class="rqsendrow">
-          <button class="btn primary" data-act="rqSend">💌 신청 보내기</button>
-          <button class="rqreset" data-act="rqReset" aria-label="작성 칸과 포인트 선택을 처음으로">↩️ 초기화</button>
+      <div class="rqbox rqcomposebox" id="rqCompose">
+        <button type="button" class="rqfold" id="rqFold" data-act="rqFold" aria-expanded="false" aria-controls="rqComposeBody">
+          <span class="rqfold-t">✏️ 오늘 잘한 일을 엄마한테 보내 볼까?</span>
+          <span class="rqfold-a" id="rqFoldTx">펼치기 ▾</span>
+        </button>
+        <div class="rqcompose" id="rqComposeBody" hidden>
+          <textarea class="rqmemo" id="rqMemo" maxlength="60" rows="3" placeholder="예) 오늘 숙제 혼자 먼저 끝냈어요!"></textarea>
+          <div class="rqmemorow">
+            <button type="button" class="rqmic" id="rqMic" data-act="rqMic" aria-pressed="false" aria-label="말로 쓰기 (한국어 음성인식)">
+              <span class="ic">🎤</span><span id="rqMicTx">말로 쓰기</span>
+            </button>
+            <span class="rqmcnt" id="rqMemoCnt">0 / 60</span>
+          </div>
+          <div class="rqmstat" id="rqMicStat" role="status" aria-live="polite" hidden></div>
+          <div class="rqchips" id="rqChips"></div>
+          <div class="rqsendrow">
+            <button class="btn primary" data-act="rqSend">💌 신청 보내기</button>
+            <button class="rqreset" data-act="rqReset" aria-label="작성 칸과 포인트 선택을 처음으로">↩️ 초기화</button>
+          </div>
         </div>
       </div>
       <div class="rqtabs" id="rqTabs"></div>
@@ -2595,6 +2745,30 @@ body.gated #app,body.gated #ptsBadge{display:none !important}
 <div id="ptsBadge" class="ptsbadge" hidden role="button" tabindex="0" aria-label="포인트 내역 보기" title="포인트 내역 보기">💎 <b id="ptsBadgeN">0</b>P</div>
 <div id="toast" class="toast"></div>
 <div id="praise" role="status" aria-live="polite"></div>
+<!-- 🎁 v3.6.45 상자 도착 → 톡 클릭 → 열기 (쿠키런식 세로 큰 보상 상자 팝업) -->
+<div id="chestPop" class="chestpop" hidden role="dialog" aria-modal="true" aria-labelledby="chestBanner">
+  <div class="chest-dim" data-act="chestClose"></div>
+  <div class="chest-card" id="chestCard">
+    <div class="chest-ribbon"><i class="rb l" aria-hidden="true"></i><span id="chestBanner">보상이 도착했어요!</span><i class="rb r" aria-hidden="true"></i></div>
+    <button class="chest-x" type="button" data-act="chestClose" aria-label="닫기">✕</button>
+    <div class="chest-body">
+      <div class="chest-rays" aria-hidden="true"></div>
+      <button class="chest-stage" id="chestStage" type="button" data-act="chestOpen" aria-label="상자 열기">
+        <i class="chest-sp s1" aria-hidden="true">✨</i>
+        <i class="chest-sp s2" aria-hidden="true">⭐</i>
+        <i class="chest-sp s3" aria-hidden="true">✨</i>
+        <i class="chest-sp s4" aria-hidden="true">🌟</i>
+        <img class="chest-img chest-img-closed" id="chestImgClosed" src="box_gift.webp" alt="">
+        <img class="chest-img chest-img-open" id="chestImgOpen" src="box_gift_open.webp" alt="">
+      </button>
+      <div class="chest-title" id="chestTitle">🎁 선물상자가 도착했어!</div>
+      <div class="chest-sub" id="chestSub">상자를 톡 눌러서 열어 볼까?</div>
+      <div class="chest-pts" id="chestPts" hidden>+100P</div>
+      <div class="chest-msg" id="chestMsg" hidden></div>
+      <button class="chest-btn" id="chestBtn" type="button" data-act="chestOpen">열기!</button>
+    </div>
+  </div>
+</div>
 <div id="fx" class="fx"></div>
 <input type="file" id="importFile" accept="application/json,.json" hidden>
 
@@ -3222,6 +3396,17 @@ function migrate(st){
   if(!Array.isArray(st.walletGifts)) st.walletGifts = [];   /* 👛 v3.6.17 축하 선물 */
   if(!Array.isArray(st.reqCancel)) st.reqCancel = [];      /* 🌿 v3.6.25 아이가 취소한 생활 신청 id */
   st.reqCancel = kidUniq(st.reqCancel).slice(-400);
+  /* 🎁 v3.6.45 — 상자 기준점(chestLastK): 최초 1회 현재 천 단위로 잡아 지나간 과거 천 단위는 소급하지 않습니다.
+     (포인트가 아직 0인 새 기기는 서버 사본·첫 포인트를 받을 때 checkWalletMilestones 가 기준점을 잡습니다) */
+  if(!st.chestShown || typeof st.chestShown !== "object" || Array.isArray(st.chestShown)) st.chestShown = {};
+  if(typeof st.chestLastK !== "number" || !isFinite(st.chestLastK) || st.chestLastK < 0){
+    if((Number(st.points) || 0) >= CHEST_UNIT || (Array.isArray(st.history) && st.history.length > 0) || Number(st.earned) > 0){
+      var _baseK = Math.floor(Math.max(0, Number(st.points) || 0) / CHEST_UNIT) * CHEST_UNIT;
+      st.chestLastK = _baseK;
+      /* v3.6.44 까지 소급 생성된 옛 미수령 선물은 정리(이미 받은 기록·기준점 위 기록만 남김) */
+      if(Array.isArray(st.walletGifts)) st.walletGifts = st.walletGifts.filter(function(g){ return !!(g && (g.claimedAt || (Number(g.m) || 0) > _baseK)); });
+    }
+  }
   /* 🛡️ v3.6.42 — 미션 즉시 완료 확인값(서버가 마지막으로 준 clearedAt). 옛 저장값은 지금 값으로 채워 둡니다 */
   if(!st.misAck || typeof st.misAck !== "object" || Array.isArray(st.misAck)){
     st.misAck = {};
@@ -3906,6 +4091,25 @@ function rqSavedView(){
 }
 try{ var _rqTab0 = localStorage.getItem(tkey(RQ_LAST_TAB)); if(_rqTab0 === "mom" || _rqTab0 === "req") RQ.tab = _rqTab0; else RQ.tab = "all"; }catch(e){}   /* 옛 'hist' 저장값은 '전체'로 */
 function rqSaveTab(){ try{ localStorage.setItem(tkey(RQ_LAST_TAB), rqTab()); }catch(e){} }
+/* ✏️ v3.6.45 — 편지함 작성 칸 접기/펼치기 (기본 접힘 · 직전 상태 기억 · 탭 한 번에 펼쳐 바로 입력) */
+try{ RQ.composeOpen = localStorage.getItem(tkey("rq_compose_open")) === "1"; }catch(e){ RQ.composeOpen = false; }
+function rqSaveComposeOpen(){ try{ localStorage.setItem(tkey("rq_compose_open"), RQ.composeOpen ? "1" : "0"); }catch(e){} }
+function rqComposePaint(){
+  var body = $("#rqComposeBody"), btn = $("#rqFold"), tx = $("#rqFoldTx");
+  if(body) body.hidden = !RQ.composeOpen;
+  if(btn){ btn.setAttribute("aria-expanded", RQ.composeOpen ? "true" : "false"); btn.classList.toggle("on", !!RQ.composeOpen); }
+  if(tx) tx.textContent = RQ.composeOpen ? "접기 ▴" : "펼치기 ▾";
+}
+function rqComposeToggle(){
+  RQ.composeOpen = !RQ.composeOpen;
+  rqSaveComposeOpen();
+  if(!RQ.composeOpen && RQMIC.on){ try{ rqMicAbort(); }catch(e){} }
+  rqComposePaint();
+  if(RQ.composeOpen){
+    var m = $("#rqMemo");
+    if(m) setTimeout(function(){ try{ m.focus({preventScroll:true}); }catch(e){ try{ m.focus(); }catch(e2){} } }, 40);
+  }
+}
 function rqClamp(v){ v = Math.round(Number(v) || 0); return Math.max(0, Math.min(999, v)); }
 /* 엄마 답장(승인·다시에 또·한마디)이 새로 왔는지 — 신청별로 본 상태를 기기에 적어 둔다 */
 var RQ_SEEN_KEY = "rq_seen_req_sig";          /* v3.3까지 쓰던 옛 열쇠(처음 한 번 이어받기용) */
@@ -3947,7 +4151,7 @@ function rqMarkReqSeen(r){
   var box = kidSeenBox();
   if(box.req.indexOf(tok) < 0){ box.req.push(tok); save(); }       /* ☁️ 서버로도 (다른 폰과 합집합) */
 }
-function rqHasNew(){ return (Array.isArray(S.pointRequests) ? S.pointRequests : []).some(isReqNew) || momNewLogs().length > 0; }
+function rqHasNew(){ return (Array.isArray(S.pointRequests) ? S.pointRequests : []).some(isReqNew) || momNewLogs().length > 0 || pipiNewItems().length > 0; }
 /* v3.3의 ‘마지막으로 본 답장 서명’이 지금과 같으면 이미 다 본 것으로 보고 신청별 상태를 채워 둡니다 */
 function rqSeenMigrate(){
   try{
@@ -4087,36 +4291,86 @@ function swWrap(kind, id, nw, inner){
 function rqMomWrap(h){ return swWrap("hist", momId(h), isMomNew(h), rqMomCard(h)); }
 function rqReqWrap(r){ return swWrap("req", rqSeenId(r), isReqNew(r), rqReqCard(r)); }
 function rqHistWrap(h){ var nw = isMomGive(h) && !isApproveGive(h) && isMomNew(h); return swWrap("hist", histHid(h), nw, rqHistRow(h)); }   /* v3.4.4: 편지함에서 전체 내역 탭 제거로 쓰이지 않음(기록용, 📜 시트는 historySheetHTML) */
-function rqListHTML(reqs, moms){
+function rqPipiCard(it){
+  var d = it.amount, ms = Date.parse(it.at);
+  return '<div class="rqcard pipi' + (it.nw ? " isnew" : "") + '">'
+    + '<div class="rqrow"><span class="rqkind">🌟 피피 칭찬</span>'
+    + '<span class="rqrowR">' + (it.nw ? '<span class="rqnewb">NEW</span>' : '') + '</span></div>'
+    + '<div class="rqmomp"><span class="rqpts">+' + fmtP(d) + 'P</span>'
+    + '<span class="rqwhy">' + esc(it.why || "피피가 칭찬했어요!") + '</span></div>'
+    + '<div class="rqfoot"><span class="rqmeta">' + (isNaN(ms) ? "" : whenStr(ms)) + '</span>'
+    + (it.nw ? '<button class="rqok giftbtn" data-act="chestOpenPipi" data-key="' + esc(it.key) + '">🎁 열기!</button>'
+            : '<span class="rqok gray">확인함 ✓</span>')
+    + '</div></div>';
+}
+function rqPipiWrap(it){
+  return swWrap(it.src === "hist" ? "hist" : "req", it.src === "hist" ? it.hid : it.rid, it.nw, rqPipiCard(it));
+}
+function rqChestCard(g){
+  var m = Number(g.m) || 0, kind = chestKindOf(m), amt = Number(g.amount) || walletGiftAmount(m);
+  var ms = Date.parse(g.at || "");
+  var ttl = kind === "treasure" ? "🪙 " + fmtP(m) + "P 보물상자" : "🎁 " + fmtP(m) + "P 선물상자";
+  return '<div class="rqcard chest' + (kind === "treasure" ? " treasure" : "") + ' isnew" data-chest="' + esc(g.id) + '">'
+    + '<div class="rqrow"><span class="rqkind">' + ttl + '</span>'
+    + '<span class="rqrowR"><span class="rqnewb">NEW</span></span></div>'
+    + '<div class="chestrow"><img class="chestmini" src="' + (kind === "treasure" ? "box_treasure.webp" : "box_gift.webp") + '" alt="">'
+    + '<div class="rqmomp"><span class="rqpts">+' + fmtP(amt) + 'P</span>'
+    + '<span class="rqwhy">' + (kind === "treasure" ? "10,000P 달성! 보물상자를 열어 봐!" : "1,000P 달성! 선물상자를 열어 봐!") + '</span></div></div>'
+    + '<div class="rqfoot"><span class="rqmeta">' + (isNaN(ms) ? "" : whenStr(ms)) + '</span>'
+    + '<button class="rqok giftbtn" data-act="chestOpenCard" data-id="' + esc(g.id) + '">🎁 열기!</button></div></div>';
+}
+function rqChestList(){
+  return walletUnclaimed().slice().sort(function(a, b){ return (Number(b.m)||0) - (Number(a.m)||0); });
+}
+function rqListHTML(reqs, moms, pipis){
   var tab = rqTab();
+  pipis = pipis || [];
   if(tab === "mom"){
-    if(!moms.length) return '<div class="empty" style="padding:16px">엄마가 준 포인트가 아직 없어요.<br>엄마가 칭찬하면 여기에 하나씩 쌓여요! 🌟</div>';
-    return moms.map(rqMomWrap).join("");
+    if(!moms.length && !pipis.length) return '<div class="empty" style="padding:16px">엄마·피피가 준 포인트가 아직 없어요.<br>칭찬하면 여기에 하나씩 쌓여요! 🌟</div>';
+    var gm = moms.map(function(h){ return {at:h.at||"", k:"mom", h:h}; })
+      .concat(pipis.map(function(it){ return {at:it.at||"", k:"pipi", it:it}; }));
+    gm.sort(function(a,b){ return String(b.at||"").localeCompare(String(a.at||"")); });
+    return gm.map(function(x){ return x.k === "mom" ? rqMomWrap(x.h) : rqPipiWrap(x.it); }).join("");
   }
   if(tab === "req"){
     if(!reqs.length) return '<div class="empty" style="padding:16px">아직 엄마 답장이 없어요.<br>보낸 신청은 엄마가 답장하면 여기에 떠요! 💌</div>';
     return reqs.map(rqReqWrap).join("");
   }
-  var all = moms.map(function(h){ return {at:h.at, kind:"mom", h:h}; })
-    .concat(reqs.map(function(r){ return {at:r.at, kind:"req", r:r}; }));
+  var chests = rqChestList();
+  var all = chests.map(function(g){ return {at:g.at||"", k:"chest", g:g}; })
+    .concat(moms.map(function(h){ return {at:h.at||"", k:"mom", h:h}; }))
+    .concat(pipis.map(function(it){ return {at:it.at||"", k:"pipi", it:it}; }))
+    .concat(reqs.map(function(r){ return {at:r.at||"", k:"req", r:r}; }));
   all.sort(function(a,b){ return String(b.at||"").localeCompare(String(a.at||"")); });
-  if(!all.length) return '<div class="empty" style="padding:16px">엄마가 보낸 포인트도, 엄마 답장도 아직 없어요.<br>보낸 신청은 엄마가 답장하면 여기에 떠요! 💌</div>';
-  return all.map(function(x){ return x.kind === "mom" ? rqMomWrap(x.h) : rqReqWrap(x.r); }).join("");
+  if(!all.length) return '<div class="empty" style="padding:16px">엄마가 보낸 포인트도, 피피 칭찬도, 엄마 답장도 아직 없어요.<br>보낸 신청은 엄마가 답장하면 여기에 떠요! 💌</div>';
+  return all.map(function(x){
+    return x.k === "mom" ? rqMomWrap(x.h)
+         : x.k === "pipi" ? rqPipiWrap(x.it)
+         : x.k === "chest" ? rqChestCard(x.g)
+         : rqReqWrap(x.r);
+  }).join("");
 }
 /* v3.4.4 (류류님) — 아직 답장이 없는 신청(⏳ 엄마 확인 중)은 아이 편지함에 보이지 않습니다.
    보낸 신청은 서버로 올라가 엄마 다이어리에만 뜨고, 엄마가 답장(승인·거절)·한마디를 하면 그때 목록에 나타납니다. */
-function rqKidVisible(r){ return !!r && !r.auto && (r.status !== "pending" || !!r.say); }
+function rqKidVisible(r){ return !!r && !r.auto && !isPipiReq(r) && (r.status !== "pending" || !!r.say); }
 function renderRequestPane(){
-  checkWalletMilestones();     /* 👛 v3.6.17 — 편지함을 열 때 새 축하 선물이 있으면 먼저 만들어 둡니다 */
-  renderGiftBox();
+  checkWalletMilestones();     /* 🎁 v3.6.45 — 편지함을 열 때 새 상자 도착도 확인 */
+  rqComposePaint();            /* ✏️ v3.6.45 — 작성 칸 접기/펼치기 상태 반영 */
   var reqs = (S.pointRequests || []).slice()
     .filter(rqKidVisible)
     .filter(function(r){ return !kidHidden(KID_HIDE_REQ, rqSeenId(r)); })
     .sort(function(a,b){ return String(b.at||"").localeCompare(String(a.at||"")); });
   var moms = momGiveLogs().filter(function(h){ return !kidHidden(KID_HIDE_HIST, momId(h)); });
+  /* 🌟 v3.6.45 — 피피 칭찬 포인트는 위쪽 배너 대신 아래 목록에 엄마 카드와 같은 모양(색만 보라·골드)으로 */
+  var pipis = pipiItems().filter(function(it){
+    return !kidHidden(it.src === "hist" ? KID_HIDE_HIST : KID_HIDE_REQ, it.src === "hist" ? it.hid : it.rid);
+  });
+  var chests = rqChestList();
   var momNew = moms.filter(isMomNew).length, reqNew = reqs.filter(isReqNew).length;
+  var pipiNew = pipis.filter(function(it){ return it.nw; }).length;
+  var newAll = momNew + reqNew + pipiNew;
   var sub = $("#rqSub");
-  if(sub) sub.textContent = (momNew + reqNew) ? ("새 소식 " + (momNew + reqNew) + "개") : "";
+  if(sub) sub.textContent = newAll ? ("새 소식 " + newAll + "개") : "";
   var chips = $("#rqChips");
   /* 직접 입력칸에 글을 쓰는 중에는 칩을 다시 그리지 않습니다 — 서버 동기화로 화면이 다시 그려지면
      쓰던 숫자와 커서가 사라지기 때문. */
@@ -4134,8 +4388,8 @@ function renderRequestPane(){
   rqWantSumUI();
   var tabs = $("#rqTabs");
   if(tabs){
-    var cnt = {all: moms.length + reqs.length, mom: moms.length, req: reqs.length};
-    var dot = {all: (momNew + reqNew) > 0, mom: momNew > 0, req: reqNew > 0};
+    var cnt = {all: moms.length + pipis.length + reqs.length + chests.length, mom: moms.length + pipis.length, req: reqs.length};
+    var dot = {all: newAll > 0, mom: (momNew + pipiNew) > 0, req: reqNew > 0};
     tabs.innerHTML = RQ_TABS.map(function(o){
       return '<button class="rqtab' + (rqTab() === o.k ? " on" : "") + '" data-act="rqTab" data-k="' + o.k + '">'
         + (dot[o.k] ? '<i class="dot"></i>' : '') + o.t + '<span class="n">' + cnt[o.k] + '</span></button>';
@@ -4143,15 +4397,15 @@ function renderRequestPane(){
   }
   var bar = $("#rqNewBar");
   if(bar){
-    if(momNew + reqNew){
+    if(newAll){
       bar.hidden = false;
-      bar.innerHTML = '<span>🌟 새 소식 <b>' + (momNew + reqNew) + '개</b>'
-        + (momNew ? ' · 엄마 포인트 ' + momNew : '') + (reqNew ? ' · 엄마 답장 ' + reqNew : '') + '</span>'
+      bar.innerHTML = '<span>🌟 새 소식 <b>' + newAll + '개</b>'
+        + (momNew ? ' · 엄마 포인트 ' + momNew : '') + (pipiNew ? ' · 피피 칭찬 ' + pipiNew : '') + (reqNew ? ' · 엄마 답장 ' + reqNew : '') + '</span>'
         + '<button class="rqok" data-act="rqAllOk">모두 확인</button>';
     } else { bar.hidden = true; bar.innerHTML = ""; }
   }
   var list = $("#rqList");
-  if(list) list.innerHTML = rqListHTML(reqs, moms);
+  if(list) list.innerHTML = rqListHTML(reqs, moms, pipis);
   updateSyncLine();
 }
 /* 💖 확인 — 누를 때만 읽음 처리(NEW는 화면에 들어왔다고 저절로 사라지지 않아요) */
@@ -4172,7 +4426,7 @@ function rqReqConfirm(id){
 }
 function rqAllConfirm(){
   var gain = pendingPts();                       /* 읽음 처리 전에 보류 중이던 포인트를 먼저 구합니다 */
-  momMarkSeen(momGiveLogs());
+  momMarkSeen(momGiveLogs().concat(pipiGiveLogs()));
   var m = rqSeenMap(), box = kidSeenBox(), added = false;
   (S.pointRequests || []).forEach(function(r){
     var k = rqReplyKey(r); if(!k) return;
@@ -4654,7 +4908,13 @@ function walletGifts(){
   if(!Array.isArray(S.walletGifts)) S.walletGifts = [];
   return S.walletGifts;
 }
-function walletGiftAmount(m){ return (Number(m) % walletStep() === 0) ? 500 : 100; }
+/* 🎁 v3.6.45 — 상자 보상 상수 (steering 으로 바꿀 수 있게 분리) */
+var CHEST_UNIT = 1000;             /* 1,000P 단위마다 상자 도착 */
+var CHEST_TREASURE_UNIT = 10000;   /* 10,000P 배수 도착은 🪙 보물상자 */
+var CHEST_GIFT_PTS = 100;          /* 🎁 선물상자 보상 (+100P) */
+var CHEST_TREASURE_PTS = 500;      /* 🪙 보물상자 보상 (+500P) */
+function chestKindOf(m){ return (Math.round(Number(m) || 0) % CHEST_TREASURE_UNIT === 0) ? "treasure" : "gift"; }
+function walletGiftAmount(m){ return chestKindOf(m) === "treasure" ? CHEST_TREASURE_PTS : CHEST_GIFT_PTS; }
 function walletGiftOf(m){
   var k = String(m), hit = null;
   walletGifts().forEach(function(g){ if(g && String(g.m) === k) hit = g; });
@@ -4662,6 +4922,187 @@ function walletGiftOf(m){
 }
 function walletUnclaimed(){ return walletGifts().filter(function(g){ return g && !g.claimedAt; }); }
 function walletCompleted(){ return Math.floor(walletPoints() / walletStep()); }
+/* ══════════ 🎁 v3.6.45 상자 도착 → 톡 클릭 → 열기 (쿠키런식 보상 팝업) ══════════
+   · 1,000P 단위(10,000P 배수 제외): 🎁 선물상자 +100P · 10,000P 배수: 🪙 보물상자 +500P
+   · 피피 칭찬 포인트(🌟 피피 칭찬 · 이유 / pointRequests sender='피피'|'pp'): 같은 상자 팝업으로 열기
+   · 도착 팝업에서 상자나 [열기!]를 누르면 열리며 포인트가 지갑에 들어가고 [확인]으로 닫힙니다.
+     열지 않고 닫으면 미수령 상태로 남아 편지함 목록 카드의 [🎁 열기!] 로 다시 열 수 있어요. */
+var CHESTQ = [], CHESTOPEN = null, CHESTPHASE = "closed", CHEST_TIMER = null;
+function chestShownMap(){
+  if(!S.chestShown || typeof S.chestShown !== "object" || Array.isArray(S.chestShown)) S.chestShown = {};
+  return S.chestShown;
+}
+function chestInitBaseline(pts){
+  var baseK = Math.floor(Math.max(0, Number(pts) || 0) / CHEST_UNIT) * CHEST_UNIT;
+  S.chestLastK = baseK;
+  if(Array.isArray(S.walletGifts)){
+    S.walletGifts = S.walletGifts.filter(function(g){
+      return !!(g && (g.claimedAt || (Number(g.m) || 0) > baseK));     /* 과거 천 단위 소급 선물 정리 */
+    });
+  }
+  chestShownMap();
+  return baseK;
+}
+function chestEnqueue(it){
+  if(!it || !it.key) return false;
+  if(CHESTOPEN && CHESTOPEN.key === it.key) return false;
+  for(var i = 0; i < CHESTQ.length; i++){ if(CHESTQ[i].key === it.key) return false; }
+  CHESTQ.push(it);
+  return true;
+}
+function chestQueueRefresh(){
+  try{
+    var shown = chestShownMap();
+    walletUnclaimed().forEach(function(g){
+      if(!g || !g.id) return;
+      if(shown["g:" + g.id]) return;
+      var m = Number(g.m) || 0;
+      chestEnqueue({key:"g:" + g.id, t:"chest", gid:String(g.id), m:m, kind:chestKindOf(m),
+                    amount:Number(g.amount) || walletGiftAmount(m)});
+    });
+    pipiNewItems().forEach(function(it){
+      if(shown[it.key]) return;
+      chestEnqueue(Object.assign({t:"pipi"}, it));
+    });
+  }catch(e){}
+  if(!CHESTOPEN && CHESTQ.length) chestPump();
+}
+function chestPump(){
+  if(CHESTOPEN) return;
+  var it = CHESTQ.shift();
+  if(!it) return;
+  chestShow(it);
+}
+function chestShow(it){
+  if(!it) return;
+  CHESTOPEN = it; CHESTPHASE = "closed";
+  chestShownMap()[it.key] = new Date().toISOString();
+  try{ localStorage.setItem(LS_KEY, JSON.stringify(S)); }catch(e){}
+  var pop = $("#chestPop"), card = $("#chestCard");
+  if(!pop || !card) return;
+  var isTreasure = it.t === "chest" && it.kind === "treasure";
+  var isPipi = it.t === "pipi";
+  card.className = "chest-card" + (isTreasure ? " treasure" : (isPipi ? " pipi" : ""));
+  pop.hidden = false;
+  pop.setAttribute("aria-hidden", "false");
+  var banner = $("#chestBanner"), title = $("#chestTitle"), sub = $("#chestSub"), pts = $("#chestPts"), msg = $("#chestMsg"), btn = $("#chestBtn");
+  if(banner) banner.textContent = isTreasure ? "보물상자가 도착했어요!" : (isPipi ? "피피 칭찬이 도착했어요!" : "보상이 도착했어요!");
+  if(title) title.textContent = isTreasure ? "🪙 10,000P 보물상자가 도착했어!" : (isPipi ? "🌟 피피가 칭찬 선물을 보냈어!" : "🎁 선물상자가 도착했어!");
+  if(sub) sub.textContent = "상자를 톡 눌러서 열어 볼까?";
+  if(pts){ pts.hidden = true; pts.textContent = ""; }
+  if(msg){ msg.hidden = true; msg.textContent = ""; }
+  if(btn) btn.textContent = "열기!";
+  var ic = $("#chestImgClosed"), io = $("#chestImgOpen");
+  if(ic) ic.src = isTreasure ? "box_treasure.webp" : "box_gift.webp";
+  if(io) io.src = isTreasure ? "box_treasure_open.webp" : "box_gift_open.webp";
+  var stage = $("#chestStage");
+  if(stage) stage.setAttribute("aria-label", (isTreasure ? "보물상자" : (isPipi ? "피피 칭찬 선물상자" : "선물상자")) + " 열기");
+}
+function chestSndTick(){
+  try{
+    if(typeof tpAudio !== "function" || typeof tpTone !== "function") return;
+    var ac = tpAudio(); if(!ac) return;
+    var t = ac.currentTime;
+    tpTone(ac, 880, t, 0.07, "square", 0.05); tpTone(ac, 1174.66, t + 0.07, 0.09, "square", 0.05);
+  }catch(e){}
+}
+function chestTap(){
+  /* 상자·[열기!] 버튼: 닫힌 상자는 열고, 다 연 뒤([확인!])에는 닫습니다 */
+  if(!CHESTOPEN) return;
+  if(CHESTPHASE === "closed") chestOpen();
+  else if(CHESTPHASE === "opened") chestClose();
+}
+function chestOpen(){
+  if(!CHESTOPEN || CHESTPHASE !== "closed") return;
+  CHESTPHASE = "opening";
+  var it = CHESTOPEN, card = $("#chestCard");
+  if(card){ card.classList.remove("opened"); card.classList.add("shake"); }
+  if(SOUND) chestSndTick();
+  if(CHEST_TIMER) clearTimeout(CHEST_TIMER);
+  CHEST_TIMER = setTimeout(function(){ CHEST_TIMER = null; chestReveal(it); }, 260);
+}
+function chestReveal(it){
+  if(!CHESTOPEN || CHESTOPEN.key !== it.key) return;
+  CHESTPHASE = "opened";
+  var card = $("#chestCard");
+  if(card){ card.classList.remove("shake"); card.classList.add("opened"); }
+  var gain = 0, showAmt = 0, why = "";
+  var isPipi = it.t === "pipi", isTreasure = it.t === "chest" && it.kind === "treasure";
+  if(it.t === "chest"){
+    var g = walletGifts().filter(function(x){ return x && String(x.id) === String(it.gid); })[0];
+    var amt = g ? (Number(g.amount) || walletGiftAmount(g.m)) : (Number(it.amount) || 0);
+    showAmt = amt;
+    if(g && !g.claimedAt){
+      g.claimedAt = new Date().toISOString();
+      g.kind = chestKindOf(g.m);
+      walletMirror();
+      gain = amt;
+      var nm = isTreasure ? "보물상자" : "선물상자";
+      addPoints(amt, (isTreasure ? "🪙 " : "🎁 ") + fmtP(g.m) + "P " + nm + " 열기 +" + fmtP(amt) + "P");
+      try{ syncPush(); }catch(e){}
+    }
+  }else if(it.t === "pipi"){
+    var cur = pipiFind(it.key);
+    if(cur){
+      var wasNew = cur.nw;
+      showAmt = Math.max(0, cur.amount);
+      why = cur.why || "";
+      pipiMarkSeen(cur);
+      gain = wasNew ? showAmt : 0;
+      checkWalletMilestones();
+    }
+  }
+  var banner = $("#chestBanner"), title = $("#chestTitle"), sub = $("#chestSub"), pts = $("#chestPts"), msg = $("#chestMsg"), btn = $("#chestBtn");
+  if(isPipi){
+    if(banner) banner.textContent = "칭찬 선물을 열었어!";
+    if(title) title.textContent = "짜잔! 피피 칭찬 선물!";
+    if(sub) sub.textContent = "피피가 래현이를 칭찬했어!";
+    if(msg){ msg.hidden = false; msg.textContent = "🌟 " + (why || "피피가 칭찬했어요!"); }
+  }else if(isTreasure){
+    if(banner) banner.textContent = "보물상자를 열었어!";
+    if(title) title.textContent = "🪙 보물상자를 열었어!";
+    if(sub) sub.textContent = fmtP(it.m) + "P 달성! 정말 대단해 🎉";
+  }else{
+    if(banner) banner.textContent = "선물상자를 열었어!";
+    if(title) title.textContent = "🎁 선물상자를 열었어!";
+    if(sub) sub.textContent = fmtP(it.m) + "P 모았어! 축하해 🎉";
+  }
+  if(pts){ pts.hidden = false; pts.textContent = "+" + fmtP(showAmt) + "P"; }
+  if(btn) btn.textContent = "확인";
+  try{ tpSndWin(); }catch(e){}
+  setTimeout(function(){ try{ chime(true); }catch(e){} }, 160);
+  burst(30, isPipi ? ["💜","🌟","✨","🎉","💖"] : ["🪙","✨","⭐","🎉","💎"]);
+  setTimeout(function(){ burst(24, isPipi ? ["💜","⭐","🎉","✨"] : ["🪙","💛","✨","💫"]); }, 300);
+  try{ if(navigator.vibrate) navigator.vibrate([40,60,40,60,140]); }catch(e){}
+  if(gain > 0) flyPoints(gain, {x: innerWidth/2, y: innerHeight*0.42});
+  renderGauge(); renderHome(); updatePtsBadge();
+  if(VIEW === "request") renderRequestPane();
+}
+function chestClose(){
+  if(CHEST_TIMER){ clearTimeout(CHEST_TIMER); CHEST_TIMER = null; }
+  CHESTOPEN = null; CHESTPHASE = "closed";
+  var pop = $("#chestPop"); if(pop){ pop.hidden = true; pop.setAttribute("aria-hidden", "true"); }
+  var card = $("#chestCard"); if(card) card.classList.remove("opened", "shake");
+  renderHome(); if(VIEW === "request") renderRequestPane();
+  try{ if(!$("#study").hidden && TP.started && !TP.done) tpFocus(); }catch(e){}
+  setTimeout(chestPump, 80);
+}
+function chestOpenFromCard(kind, id){
+  if(CHESTOPEN) return;
+  var it = null;
+  if(kind === "chest"){
+    var g = walletGifts().filter(function(x){ return x && String(x.id) === String(id); })[0];
+    if(!g || g.claimedAt) return;
+    var m = Number(g.m) || 0;
+    it = {key:"g:" + g.id, t:"chest", gid:String(g.id), m:m, kind:chestKindOf(m), amount:Number(g.amount) || walletGiftAmount(m)};
+  }else if(kind === "pipi"){
+    var p = pipiFind(id);
+    if(!p) return;
+    it = Object.assign({t:"pipi"}, p);
+  }
+  if(!it) return;
+  chestShow(it);
+}
 /* 서버가 hanjaRound 를 아이 값 그대로 저장하는 것을 이용해 선물 수령 기록을 미러링합니다 */
 function walletMergeServer(src){
   if(!Array.isArray(src)) return 0;
@@ -4671,9 +5112,11 @@ function walletMergeServer(src){
     if(!s || !s.id) return;
     var m = Number(s.m) || 0;
     if(m < 1000) return;
+    /* v3.6.45 — 소급 폭격 방지: 기준점(chestLastK) 이하의 옛 미수령 선물은 되살리지 않습니다 */
+    if(!s.claimedAt && typeof S.chestLastK === "number" && isFinite(S.chestLastK) && m <= S.chestLastK) return;
     var cur = byId[String(s.id)];
     if(!cur){
-      var g = {id:String(s.id), m:m, amount:Number(s.amount) || walletGiftAmount(m),
+      var g = {id:String(s.id), m:m, kind:chestKindOf(m), amount:Number(s.amount) || walletGiftAmount(m),
                at:s.at || new Date().toISOString(), claimedAt:s.claimedAt || null,
                dismissedAt:s.dismissedAt || null};
       list.push(g); byId[g.id] = g; added++;
@@ -4685,25 +5128,41 @@ function walletMergeServer(src){
   if(added) list.sort(function(a, b){ return (Number(a.m)||0) - (Number(b.m)||0); });
   return added;
 }
-/* 1,000 · 2,000 … 을 하나씩 넘을 때마다 선물을 만들어 둡니다 (이미 만든 마일스톤은 다시 만들지 않음)
-   v3.6.29 — quiet=true 는 서버 사본을 받아들이는 중(applyServer)에 부르는 길입니다.
-   이때 save() 를 부르면 dirty·syncSoon 이 걸려 곧바로 push 가 한 번 더 나갑니다(부팅 연쇄 저장).
-   로컬 저장만 조용히 하고 저장 예약은 걸지 않습니다 — 선물은 포인트에서 다시 계산되므로 잃지 않습니다. */
+/* 🎁 v3.6.45 — 1,000P / 10,000P 단위를 '앞으로 새로 넘을 때' 상자가 도착합니다.
+   · 최초 1회는 현재 천 단위를 기준점(S.chestLastK)으로 잡아 지나간 과거 천 단위는 소급 폭격하지 않습니다.
+   · 1,000P 배수(10,000P 배수 제외) → 🎁 선물상자(+100P) · 10,000P 배수 → 🪙 보물상자(+500P)
+   v3.6.29 — quiet=true 는 서버 사본을 받아들이는 중(applyServer)에 부르는 길입니다(연쇄 저장 없이 로컬에만). */
 function checkWalletMilestones(quiet){
-  var pts = walletPoints(), top = Math.floor(pts / 1000) * 1000;
-  var list = walletGifts(), added = 0;
-  for(var m = 1000; m <= top; m += 1000){
-    if(walletGiftOf(m)) continue;
-    list.push({id:"g" + m, m:m, amount:walletGiftAmount(m), at:new Date().toISOString(), claimedAt:null});
-    added++;
+  var pts = walletPoints();
+  if(typeof S.chestLastK !== "number" || !isFinite(S.chestLastK) || S.chestLastK < 0){
+    if(pts >= CHEST_UNIT || Number(S.earned) > 0 || (Array.isArray(S.history) && S.history.length > 0)){
+      chestInitBaseline(pts);
+      if(quiet){ try{ localStorage.setItem(LS_KEY, JSON.stringify(S)); }catch(e){} }
+      else save();
+    }
+    chestQueueRefresh();
+    return 0;
   }
-  if(added){
-    list.sort(function(a, b){ return (Number(a.m)||0) - (Number(b.m)||0); });
-    walletMirror();
-    if(quiet){ try{ localStorage.setItem(LS_KEY, JSON.stringify(S)); }catch(e){} }
-    else save();
-    if(!SYNC.boot){ renderGiftBox(); renderHome(); }
+  var top = Math.floor(pts / CHEST_UNIT) * CHEST_UNIT;
+  var last = Math.floor(S.chestLastK / CHEST_UNIT) * CHEST_UNIT;
+  var added = 0;
+  if(top > last){
+    var list = walletGifts();
+    for(var m = last + CHEST_UNIT; m <= top; m += CHEST_UNIT){
+      if(walletGiftOf(m)) continue;
+      list.push({id:"g" + m, m:m, kind:chestKindOf(m), amount:walletGiftAmount(m), at:new Date().toISOString(), claimedAt:null});
+      added++;
+    }
+    S.chestLastK = top;
+    if(added){
+      list.sort(function(a, b){ return (Number(a.m)||0) - (Number(b.m)||0); });
+      walletMirror();
+      if(quiet){ try{ localStorage.setItem(LS_KEY, JSON.stringify(S)); }catch(e){} }
+      else save();
+      if(!SYNC.boot){ renderGiftBox(); renderHome(); }
+    }
   }
+  chestQueueRefresh();
   return added;
 }
 function walletGiftCard(g){
@@ -5208,6 +5667,42 @@ function speak(text, lang){
 }
 
 /* ── 홈 ─────────────────────────────── */
+/* 📊 v3.6.45 — 홈 카드 하단 '오늘 N개' (퀘스트 하루 = 새벽 2시 KST 경계 · dayOfTs)
+   · Pathways / Reading Planet: 오늘 완료된 단어 수 (단어의 완료 시각 + 오늘 포인트 내역의 🎤/✍️ 줄, 같은 단어는 한 번)
+   · 한자 도전: 오늘 맞힌 한자 수 (오늘 포인트 내역의 한자 성공 줄 · dayOk 중 큰 값) */
+function todayWordCount(book){
+  var t = todayStr(), seen = {}, name = book === "pathways" ? "Pathways" : "Reading Planet";
+  function dayIs(s){ return !!s && dayOfTs(s) === t; }
+  (S.words || []).forEach(function(w){
+    if(!w || (w.book || "pathways") !== book) return;
+    var on = (book === "pathways")
+      ? (dayIs(w.doneAt) || dayIs(w.spokeAt) || dayIs(w.wroteAt))
+      : (dayIs(w.doneAt) || dayIs(w.wroteAt) || dayIs(w.rpSpokeAt) || dayIs(w.spokeAt));
+    if(on) seen[normWord(w.w)] = 1;
+  });
+  (S.history || []).forEach(function(h){
+    if(!h || dayOfTs(h.at) !== t) return;
+    var lb = String(h.label || "");
+    if(lb.indexOf("🎤 " + name + " ") !== 0 && lb.indexOf("✍️ " + name + " ") !== 0) return;
+    var seg = lb.split(" · ");
+    var w = seg.length > 1 ? seg[seg.length - 1] : "";
+    w = w.replace(/\s*\((?:반복|말하기|정답 본 뒤|정답 본 뒤 반복)\)\s*$/, "").trim();
+    if(w) seen[normWord(w)] = 1;
+  });
+  return Object.keys(seen).length;
+}
+function todayHanjaCount(){
+  var t = todayStr(), n = 0;
+  (S.history || []).forEach(function(h){
+    if(!h || dayOfTs(h.at) !== t) return;
+    var lb = String(h.label || "");
+    if(lb.indexOf("🌱 새 한자 읽기") === 0 || lb.indexOf("🌱 새 한자 쓰기") === 0 || lb.indexOf("🎯 새 한자 퀴즈") === 0
+       || lb.indexOf("✍️ 한자 쓰기") === 0 || lb.indexOf("⚡ 한자 복습") === 0 || lb.indexOf("🀄 한자") === 0) n++;
+  });
+  var okApp = (String(S.day || "") === t) ? Math.round(Number(S.dayOk) || 0) : 0;
+  return Math.max(n, okApp);
+}
+
 /* v3.4.5 (류류님) — 홈 카드 진행률도 **이번 바퀴** 기준입니다.
    예전엔 누적(spokeAt·wroteAt)이라 2바퀴째에 들어가도 홈은 20 / 20(100%)로 보였습니다.
    학습 화면과 같은 바퀴 표시를 쓰되, 상태를 새로 만들지 않는 읽기 전용(peek)으로 봅니다. */
@@ -5251,9 +5746,10 @@ function renderHome(){
   const path = bookWords("pathways");
   const rp = bookWords("reading_planet");
   const ps = pathRoundPeek(), rs = rpRoundPeek();
-  $("#pathProg").textContent = roundProgText(ps.done, ps.total, ps.round);
+  /* 📊 v3.6.45 — `N바퀴 · X / Y 단어` 대신 오늘 한 개수만: `오늘 N개` (0이면 `오늘 0개`) */
+  $("#pathProg").textContent = "오늘 " + todayWordCount("pathways") + "개";
   $("#pathBar").style.width = pct(ps.done, ps.total) + "%";
-  $("#rpProg").textContent = roundProgText(rs.done, rs.total, rs.round);
+  $("#rpProg").textContent = "오늘 " + todayWordCount("reading_planet") + "개";
   $("#rpBar").style.width = pct(rs.done, rs.total) + "%";
 
   const today = todayStr();
@@ -5284,20 +5780,22 @@ function renderHome(){
 
   const hs = hanjaStat();
   const hnP = $("#hnProg"), hnB = $("#hnBar");
-  if(hnP) hnP.textContent = "이번 바퀴 " + hs.done + " / " + hs.total;
+  if(hnP) hnP.textContent = "오늘 " + todayHanjaCount() + "개";
   if(hnB) hnB.style.width = pct(hs.done, hs.total) + "%";
 
   const reqs = Array.isArray(S.pointRequests) ? S.pointRequests : [];
-  const rqOk = reqs.filter(r=>r.status === "ok" && !r.auto).length;   /* 🛡️ v3.6.42 — 생활 루틴 즉시 완료(auto)는 편지가 아니다 */
+  const reqsOnly = reqs.filter(r=>!isPipiReq(r));
+  const rqOk = reqsOnly.filter(r=>r.status === "ok" && !r.auto).length;   /* 🛡️ v3.6.42 — 생활 루틴 즉시 완료(auto)는 편지가 아니다 */
   const momNew = momNewLogs();
-  const rqReplyNew = reqs.filter(isReqNew).length;
-  const rqNew = momNew.length > 0 || rqReplyNew > 0;
+  const pipiNew = pipiNewItems().length;     /* 🌟 v3.6.45 — 피피 칭찬 포인트 새 것 */
+  const rqReplyNew = reqsOnly.filter(isReqNew).length;
+  const rqNew = momNew.length > 0 || rqReplyNew > 0 || pipiNew > 0;
   const rqProg = $("#rqProg"), rqBarEl = $("#rqBar");
-  const giftUn = walletUnclaimed().length;   /* 👛 v3.6.17 — 아직 안 받은 축하 선물 */
-  /* 홈 카드 문구 — 엄마가 새로 준 포인트가 있으면 그걸 먼저 알려 줍니다.
-     v3.6.21 — ‘받은 신청 N개’는 빼서 비워 둡니다(🎁 선물 안내는 그대로). */
+  const giftUn = walletUnclaimed().length;   /* 👛 v3.6.17 — 아직 안 받은 상자 */
+  /* 홈 카드 문구 — 새로 받은 포인트(엄마·피피)가 있으면 그걸 먼저 알려 줍니다. */
   if(rqProg) rqProg.textContent = momNew.length
       ? ("🌟 엄마가 포인트 보냈어!" + (momNew.length > 1 ? " " + momNew.length + "개" : ""))
+    : pipiNew ? ("🌟 피피가 포인트 보냈어!" + (pipiNew > 1 ? " " + pipiNew + "개" : ""))
     : rqReplyNew ? ("💌 엄마 답장 왔어!" + (rqReplyNew > 1 ? " " + rqReplyNew + "개" : ""))
     : (giftUn ? ("🎁 선물 " + giftUn + "개 도착!") : (rqOk ? "" : "아직 신청 없음"));
   if(rqBarEl) rqBarEl.style.width = (rqNew || rqOk || giftUn ? 100 : 0) + "%";
@@ -5398,6 +5896,54 @@ function momSaveSeenIds(ids){
 }
 function isMomNew(h){ return momSeenIds().indexOf(momId(h)) < 0; }
 function momNewLogs(){ return momGiveLogs().filter(isMomNew); }
+/* 🌟 v3.6.45 — 피피 칭찬 포인트: 내역 라벨 '🌟 피피 칭찬 · 이유' 또는 pointRequests 의 sender='피피'/'pp'/'pipi' */
+var PIPI_LB = /^(?:🌟|💖|✨)\s*피피\s*칭찬/;
+function isPipiGive(h){ return !!h && PIPI_LB.test(String(h.label || "")); }
+function pipiGiveLogs(){
+  return (Array.isArray(S.history) ? S.history : [])
+    .filter(isPipiGive)
+    .sort(function(a,b){ return String(b.at||"").localeCompare(String(a.at||"")); });
+}
+function pipiWhy(h){
+  var t = String((h && h.label) || "").replace(PIPI_LB, "").replace(/^[\s·:\-]+/, "").trim();
+  return t.replace(/\s*\(\s*[+\-−]?\s*\d+\s*P\s*\)\s*$/, "").trim();
+}
+function isPipiReq(r){
+  if(!r) return false;
+  var s = String(r.sender || r.from || r.by || r.who || "").trim().toLowerCase();
+  return s === "피피" || s === "pp" || s === "pipi";
+}
+function pipiItems(){
+  var out = [];
+  pipiGiveLogs().forEach(function(h){
+    var d = Math.round(Number(h.delta) || 0);
+    out.push({key:"piph:" + momId(h), src:"hist", hid:momId(h), at:h.at || "", amount:d,
+              why:pipiWhy(h), nw:isMomNew(h), h:h});
+  });
+  (Array.isArray(S.pointRequests) ? S.pointRequests : []).forEach(function(r){
+    if(!isPipiReq(r)) return;
+    if(r.status !== "ok" && r.status !== "no") return;
+    var d = Math.round(Number(r.award || r.want) || 0);
+    out.push({key:"pipr:" + rqSeenId(r), src:"req", rid:rqSeenId(r), at:r.at || "", amount:d,
+              why:(String(r.memo || "").trim() || String(r.say || "").trim() || "피피가 칭찬했어요!"), nw:isReqNew(r), r:r});
+  });
+  out.sort(function(a,b){ return String(b.at||"").localeCompare(String(a.at||"")); });
+  return out;
+}
+function pipiNewItems(){ return pipiItems().filter(function(it){ return it.nw; }); }
+function pipiFind(key){
+  return pipiItems().filter(function(it){ return it.key === String(key); })[0] || null;
+}
+function pipiMarkSeen(it){
+  if(!it) return;
+  if(it.src === "hist"){
+    var h = it.h || (Array.isArray(S.history) ? S.history.filter(function(x){ return isPipiGive(x) && momId(x) === it.hid; })[0] : null);
+    if(h) momMarkSeen([h]);
+  }else{
+    var r = it.r || (Array.isArray(S.pointRequests) ? S.pointRequests.filter(function(x){ return isPipiReq(x) && rqSeenId(x) === it.rid; })[0] : null);
+    if(r) rqMarkReqSeen(r);
+  }
+}
 /* 💖 확인 전까지는 표시 포인트를 올리지 않는다 (v3.4.2 류류님: "래현이가 포인트 답장을 확인해야 포인트 추가가 되는걸로")
    · 신청 승인 답장은 pointRequests에서 한 번만(award), 승인 내역(history의 💌 포인트 신청 승인)은
      momGiveLogs()가 이미 빼므로 두 번 세지 않는다.
@@ -5411,6 +5957,9 @@ function pendingPts(){
   momGiveLogs().forEach(function(h){
     if(isMomNew(h) && Number(h.delta) > 0) sum += Math.round(Number(h.delta));
   });
+  pipiGiveLogs().forEach(function(h){
+    if(isMomNew(h) && Number(h.delta) > 0) sum += Math.round(Number(h.delta));
+  });
   return Math.max(0, sum);
 }
 /* 아이 화면에 보이는 현재 포인트 — 확인 전 엄마 지급분을 빼고 */
@@ -5418,6 +5967,7 @@ function shownPoints(){ return Math.max(0, Math.round(Number(S.points) || 0) - p
 /* 💖 확인 순간: 화면 포인트가 확 올라가며 축하 */
 function rqConfirmFx(gain){
   renderRequestPane(); renderHome(); renderGauge();
+  checkWalletMilestones();     /* 🎁 v3.6.45 — 확인으로 천 단위를 넘으면 새 상자 */
   if(gain > 0){
     burst(18, ["💖","🌟","🎉","✨"]); chime(true);
     flyPoints(gain, {x: innerWidth/2, y: innerHeight*0.35});
@@ -6781,6 +7331,7 @@ function rpRevealBtn(w){
 var TYPE_KO_JAMO_PTS = 1;      /* 한글 — 1자모(타수) = +1P */
 var TYPE_EN_CHAR_PTS = 1;      /* 영단어 — 1글자 = +1P */
 var TYPE_SET_N = 10;
+var TYPE_SET_BONUS = 30;       /* ⌨️ v3.6.45 — 10문제 한 세트 완주 축하 포인트 (+30P) */
 var TYPE_MODE = {
   ko:{key:"ko", emoji:"🇰🇷", name:"한국어", tag:"", cls:""},
   en:{key:"en", emoji:"🇺🇸", name:"영어", tag:"", cls:"tp-en"}
@@ -7205,7 +7756,7 @@ var TYPE_EN = [
 var TP = {mode:"ko", set:[], i:0, ok:0, miss:0, skips:0, combo:0, maxCombo:0, chars:0,
           t0:0, locked:false, composing:false, started:false, done:false, tick:null,
           fb:"", fbOk:false, gain:0, cpm:0, secs:0, pendingSubmit:false,
-          lastKeySnd:0, keyPitch:1, muteUntil:0, inLen:0};   /* v3.6.40 타자음 디바운스·피치 기록 */
+          lastKeySnd:0, keyPitch:1, muteUntil:0, inLen:0, bonus:0};   /* v3.6.40 타자음 디바운스·피치 기록 · v3.6.45 완주 보너스 */
 
 function tpModeObj(k){ return TYPE_MODE[k] || TYPE_MODE.ko; }
 function tpItem(){ return TP.set[TP.i] || {w:"", hint:""}; }
@@ -7335,8 +7886,9 @@ function tpStart(mode){
   TP.i = 0; TP.ok = 0; TP.miss = 0; TP.skips = 0; TP.combo = 0; TP.maxCombo = 0;
   TP.locked = false; TP.composing = false;
   TP.started = true; TP.done = false;
-  TP.fb = ""; TP.fbOk = false; TP.gain = 0; TP.pendingSubmit = false;
+  TP.fb = ""; TP.fbOk = false; TP.gain = 0; TP.bonus = 0; TP.pendingSubmit = false;
   TP.inLen = 0; TP.lastKeySnd = 0; TP.muteUntil = 0;
+  try{ tptroHide(); }catch(e){}
   save();
   renderStudyTyping();
   tpFocus();
@@ -7472,17 +8024,60 @@ function tpSkip(){
   renderStudyTyping();
   tpFocus();
 }
+/* 🏆 v3.6.45 — 타자 연습 10문제 완주 트로피 축하 (bigCelebrate 스타일 · reward 느낌) */
+var TPTRO_TIMER = null;
+function tptroHide(){
+  if(TPTRO_TIMER){ clearTimeout(TPTRO_TIMER); TPTRO_TIMER = null; }
+  var old = document.getElementById("tpTrophy");
+  if(old && old.parentNode) old.parentNode.removeChild(old);
+}
+function tptroShow(perfect){
+  try{ tptroHide(); }catch(e){}
+  var el = document.createElement("div");
+  el.id = "tpTrophy";
+  el.className = "tptro";
+  el.setAttribute("role", "status");
+  el.innerHTML = '<div class="tptro-box">'
+    + '<div class="tptro-rays" aria-hidden="true"></div>'
+    + '<div class="tptro-em" aria-hidden="true">' + (perfect ? "🏆" : "🎉") + '</div>'
+    + '<div class="tptro-ttl">' + (perfect ? "10문제 완주 트로피!" : "세트 완주!") + '</div>'
+    + '<div class="tptro-sub">' + (perfect
+        ? "한 문제도 안 빠지고 다 맞혔어! 정말 대단해!"
+        : "건너뛴 문제가 있어. 다 맞히면 🏆 +" + TYPE_SET_BONUS + "P!") + '</div>'
+    + '<div class="tptro-pts' + (perfect ? "" : " off") + '">+' + TYPE_SET_BONUS + 'P</div>'
+    + '</div>';
+  document.body.appendChild(el);
+  if(perfect){
+    setTimeout(function(){ try{ chime(true); }catch(e){} }, 140);
+    burst(30, ["🏆","🎉","🎊","✨","⭐"]);
+    setTimeout(function(){ burst(26, ["🏆","✨","🎉","🌟"]); }, 320);
+    setTimeout(function(){ burst(20, ["🎉","🎊","⭐","✨"]); }, 640);
+  }else{
+    chime(true);
+    burst(18, ["🎉","✨","⭐"]);
+  }
+  try{ if(navigator.vibrate) navigator.vibrate([40,60,40,60,140]); }catch(e){}
+  TPTRO_TIMER = setTimeout(function(){ tptroHide(); }, perfect ? 3400 : 2400);
+}
 function tpFinish(){
   TP.done = true; TP.started = false; TP.locked = false;
   var st = tpStatObj(), day = bonusDay();
   if(st.day !== day){ st.day = day; st.sets = 0; }
   st.sets = st.sets + 1;
   st.mode = TP.mode;
+  /* ⌨️ v3.6.45 — 정책: 10문제를 다 맞히고 한 세트를 완주하면 매 세트 축하 포인트 +30P
+     (하루 제한 없음 · 건너뛰기로 끝내면 보너스 없음 · 아래 트로피 축하는 완주하면 언제나) */
+  var perfect = TP.ok >= TYPE_SET_N;
+  TP.bonus = perfect ? TYPE_SET_BONUS : 0;
+  if(perfect){
+    TP.gain = (Number(TP.gain) || 0) + TYPE_SET_BONUS;
+    addPoints(TYPE_SET_BONUS, "⌨️ 타자 연습 " + (TP.mode === "en" ? "영어" : "한국어") + " 10문제 완주 축하 +" + TYPE_SET_BONUS + "P");
+  }
   save();
-  /* v3.6.39 — 세트 완주 보너스(+30P) 없음: 맞힌 단어마다 tpPass 에서 이미 바로 지급했습니다 */
   tpSndWin();
   renderStudyTyping();
   renderHome();
+  tptroShow(perfect);
 }
 function tpModeChange(mode){
   if(mode !== "ko" && mode !== "en") return;
@@ -7516,6 +8111,7 @@ function tpGateHTML(){
     +   '<li><b>🇰🇷 한국어</b> · 한자어 단어를 자모 수만큼 <b>1자모 +1P</b> (도서 4P · 학교 5P · 관찰 7P)</li>'
     +   '<li><b>🇺🇸 영어</b> · 글자 수만큼 <b>1글자 +1P</b> (apple 5P · imagination 11P)</li>'
     +   '<li>맞힌 <b>단어마다 바로</b> 들어가 · <b>하루 제한 없음</b></li>'
+    +   '<li>10문제를 <b>다 맞히고 완주</b>하면 <b>🏆 +' + TYPE_SET_BONUS + 'P</b> 축하 보너스!</li>'
     +   '<li>틀려도 <b>기회는 무제한</b>! 천천히 해도 돼</li>'
     + '</ul>'
     + (todaySets ? '<div class="tp-stat">오늘 ' + todaySets + '세트 완료</div>' : '')
@@ -7561,10 +8157,11 @@ function tpDoneHTML(){
     + '<div class="tp-ttl">세트 완주!</div>'
     + '<div class="tp-sub">' + M.emoji + " " + esc(M.name) + ' · 정답 ' + TP.ok + ' / ' + TYPE_SET_N
     +   (TP.skips ? " (건너뜀 " + TP.skips + ")" : "") + '</div>'
+    + (TP.bonus ? '<div class="tp-bonus tp-setbonus">🏆 10문제 완주 축하 보너스 +' + TP.bonus + 'P!</div>' : '')
     + (gain
         ? '<div class="tp-bonus">이번 세트 +' + gain + 'P 받았어! 포인트 내역에 남았어 🪙</div>'
         : '<div class="tp-bonus tp-bonus-off">이번 세트에는 받은 포인트가 없어. 다음엔 맞혀 보자! 💪</div>')
-    + '<div class="tp-ruleline">1자모 · 1글자 = +1P · 맞힌 단어마다 바로 지급 · 하루 제한 없음</div>'
+    + '<div class="tp-ruleline">1자모 · 1글자 = +1P · 10문제 완주 보너스 +' + TYPE_SET_BONUS + 'P</div>'
     + '<button class="btn primary tp-start" data-act="tpRestart">🔁 새 세트 10문제</button>'
     + '</div>';
 }
@@ -10698,6 +11295,11 @@ async function handleAct(act, el){
     case "rqReqOk": rqReqConfirm(el.dataset.id); break;
     case "rqAllOk": rqAllConfirm(); break;
     case "rqHide": swHide(el.closest(".swrow")); break;
+    case "rqFold": rqComposeToggle(); break;                    /* ✏️ v3.6.45 작성 칸 접기/펼치기 */
+    case "chestOpen": chestTap(); break;                        /* 🎁 v3.6.45 상자 열기 / [확인!] 닫기 */
+    case "chestClose": chestClose(); break;
+    case "chestOpenCard": chestOpenFromCard("chest", el.dataset.id); break;
+    case "chestOpenPipi": chestOpenFromCard("pipi", el.dataset.key); break;
     /* ⌨️ v3.6.38 — 타자 연습 */
     case "tpStart": tpStart(TP.mode); break;
     case "tpMode": tpModeChange(String(el.dataset.k || "ko")); break;
@@ -11654,7 +12256,7 @@ showView(bootView, false);
 navSeedHome(bootView);
 swPaint();
 syncBoot();
-window.__questVersion = "3.6.44";
+window.__questVersion = "3.6.45";
 /* 🧪 테스트 모드 — 상단 바를 띄우고, 첫 진입이면 서버 사본으로 한 번 채웁니다(읽기 1회·쓰기 0회) */
 if(TEST_MODE){
   document.body.classList.add("tm");

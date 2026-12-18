@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- 래현 퀘스트 v3.6.35 (2026-12-18) — 🛡️ RPG 퀘스트 카드형 (⚔️ 오늘의 퀘스트 EXP 게이지 · 자동 퀘스트 배지 · CLEAR! 스탬프 · 미션 버튼 '완료!') -->
+<!-- 래현 퀘스트 v3.6.36 (2026-12-18) — 🛡️ RPG 퀘스트 카드형 (⚔️ 오늘의 퀘스트 EXP 게이지 · 자동 퀘스트 배지 · CLEAR! 스탬프 · 미션 버튼 '완료!') · 🌟 생활 루틴 RPG 타일 10칸 · 📚 교재 3종 메달 아이콘 -->
 <html lang="ko">
 <head>
 <meta charset="utf-8">
@@ -285,35 +285,129 @@ main{padding:10px 12px 0}
 .mheadL{display:flex;align-items:baseline;gap:7px;flex-wrap:wrap;min-width:0}
 .mdatebadge{flex:0 0 auto;font-size:15.5px;font-weight:900;color:#fff;background:linear-gradient(135deg,#6d28d9,#4f46e5);
   padding:5px 12px;border-radius:12px;white-space:nowrap;letter-spacing:-.3px;box-shadow:0 3px 8px rgba(79,70,229,.25)}
-.lifegrid{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin:0 0 15px}
-.lifetile{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;
-  min-height:78px;border-radius:14px;border:1.5px solid #e2e8f0;background:#ffffff;color:#1e1b4b;
-  padding:8px 2px;box-shadow:0 3px 8px rgba(30,27,75,.07);transition:transform .12s,background-color .15s;overflow:hidden;text-align:center;
+/* ══ v3.6.36 🌟 데일리 버프 · 생활 루틴 — 시안 work/quest_mockup/life_tiles_rpg.html
+   · 미니 RPG 타이틀 바(남색~보라 + 금 테두리 + 금색 (N/10) 카운트) + 10칸 진행 핍
+   · 파스텔 3D RPG 아이템 슬롯 5×2 타일 (높이 78px 로 콤팩트 — 아래 RPG 미션 카드를 밀지 않게) */
+.lifebar{position:relative;display:flex;align-items:center;gap:6px;padding:4px 7px 4px 6px;margin:0 0 7px;
+  border-radius:12px;overflow:hidden;color:#fff;
+  background:
+    repeating-linear-gradient(115deg,transparent 0 18px,rgba(255,255,255,.05) 18px 19.5px),
+    radial-gradient(90px 60px at 100% 0%,rgba(255,214,106,.26) 0%,rgba(255,214,106,0) 72%),
+    linear-gradient(120deg,#2a1c66 0%,#43309f 62%,#5b3fd0 100%);
+  border:1.5px solid #ffcf5a;
+  box-shadow:0 2px 0 #1d1450,0 5px 10px rgba(55,35,160,.24),inset 0 1px 0 rgba(255,255,255,.20)}
+.lifebar:before{content:"";position:absolute;left:0;top:0;bottom:0;width:26px;
+  background:radial-gradient(circle at 14px 50%,rgba(255,214,106,.35) 0%,rgba(255,214,106,0) 78%);pointer-events:none}
+.lb-star{position:relative;width:19px;height:19px;flex:0 0 auto;border-radius:7px;display:grid;place-items:center;
+  font-size:11px;line-height:1;background:linear-gradient(180deg,#fff3b8 0%,#ffc63d 60%,#f5a800 100%);
+  border:1px solid #ffe89a;box-shadow:0 1px 0 #c98a00,inset 0 1px 0 rgba(255,255,255,.9)}
+.lb-ttl{position:relative;font-size:12px;font-weight:900;letter-spacing:-.3px;white-space:nowrap;
+  text-shadow:0 1px 2px rgba(0,0,0,.35)}
+.lb-ttl em{font-style:normal;color:#ffe07a}
+.lb-dots{position:relative;display:flex;gap:2px;margin-left:2px;flex:0 0 auto}
+.lb-dots i{width:4px;height:5px;border-radius:2px;background:rgba(255,255,255,.22);box-shadow:inset 0 1px 1px rgba(0,0,0,.35)}
+.lb-dots i.on{background:linear-gradient(180deg,#fff2a8,#ffb52e);box-shadow:0 0 5px rgba(255,190,70,.95),inset 0 1px 0 rgba(255,255,255,.8)}
+.lb-count{margin-left:auto;position:relative;display:inline-flex;align-items:baseline;gap:1px;white-space:nowrap;
+  background:linear-gradient(180deg,#ffe889 0%,#ffb92e 100%);color:#3d2400;font-size:10px;font-weight:900;
+  letter-spacing:-.2px;padding:2px 8px 2.5px;border-radius:99px;
+  box-shadow:0 1.5px 0 #c48400,0 3px 7px rgba(0,0,0,.22),inset 0 1px 0 rgba(255,255,255,.7)}
+.lb-count b{font-size:12px;letter-spacing:-.3px}
+
+.lifegrid{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin:0 0 10px}
+.lifetile{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;
+  gap:2px;min-height:78px;padding:6px 2px 5px;border-radius:15px;text-align:center;
+  background:linear-gradient(178deg,var(--bg1,#f6f4ff) 0%,var(--bg2,#ece8ff) 100%);
+  border:2px solid var(--bd,#d5cdf5);
+  box-shadow:0 4px 0 var(--sd,#b9b0e0),0 6px 10px rgba(45,30,110,.10),inset 0 2px 0 rgba(255,255,255,.92);
+  color:#2a2350;transition:transform .07s ease,box-shadow .07s ease;min-width:0;
   -webkit-user-select:none;user-select:none;-webkit-touch-callout:none;touch-action:manipulation}
-.lifetile:active{transform:scale(.95)}
-.lifetile .lt-emoji{font-size:21px;line-height:1}
-.lifetile .lt-name{font-size:11.5px;font-weight:900;letter-spacing:-.3px;line-height:1.15;white-space:nowrap}
-.lifetile .lt-pts{font-size:9.5px;font-weight:800;color:#047857;background:#d1fae5;border-radius:99px;padding:1px 5px;white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis}
-.lifetile .lt-stat{font-size:9px;font-weight:800;color:#64748b;white-space:nowrap}
-.lifetile .lt-badge{position:absolute;top:3px;right:3px;font-size:8.5px;font-weight:900;color:#fff;background:#f59e0b;border-radius:99px;padding:1px 4px;line-height:1.5}
-.lifetile.pend{background:#fffbeb;border-color:#f59e0b;border-width:2px;box-shadow:0 3px 8px rgba(245,158,11,.16)}
-.lifetile.pend .lt-pts{background:#fef3c7;color:#b45309}
+.lifetile:before{content:"";position:absolute;left:3px;right:3px;top:3px;height:21px;border-radius:12px 12px 24px 24px;
+  background:linear-gradient(180deg,rgba(255,255,255,.72),rgba(255,255,255,0));pointer-events:none}
+.lifetile:active{transform:translateY(3px);
+  box-shadow:0 1px 0 var(--sd),inset 0 2px 0 rgba(255,255,255,.92)}
+.lt-slot{position:relative;width:31px;height:31px;border-radius:11px;display:grid;place-items:center;flex:0 0 auto;
+  background:radial-gradient(circle at 34% 24%,#fff 0%,rgba(255,255,255,.82) 46%,var(--bg1,#f6f4ff) 100%);
+  box-shadow:inset 0 2px 3px rgba(255,255,255,.98),inset 0 -2px 4px rgba(90,70,150,.13),0 1px 2px rgba(60,40,120,.10)}
+.lt-em{font-size:19px;line-height:1;filter:drop-shadow(0 2px 2px rgba(70,50,130,.26))}
+.lt-name{position:relative;font-size:11.5px;font-weight:900;letter-spacing:-.55px;line-height:1.1;white-space:nowrap}
+.lt-coin{position:relative;display:inline-flex;align-items:center;justify-content:center;gap:1px;
+  height:16px;max-width:100%;padding:0 5px 0 3.5px;border-radius:99px;white-space:nowrap;
+  font-size:9.5px;font-weight:900;letter-spacing:-.3px;line-height:1;color:#6b4400;
+  background:linear-gradient(180deg,#fff7c0 0%,#ffd23f 46%,#ffae08 100%);
+  border:1px solid #e39b00;
+  box-shadow:0 0 0 1.5px rgba(255,255,255,.88),0 1.5px 0 #c98400,inset 0 1px 0 rgba(255,255,255,.92),0 0 8px rgba(255,190,60,.55)}
+.lt-coin .ci{font-size:9px;line-height:1;margin-right:.5px;filter:drop-shadow(0 1px 0 rgba(255,255,255,.6))}
+.lt-coin:after{content:"✦";position:absolute;right:-3.5px;top:-6px;font-size:7px;line-height:1;color:#fff;
+  text-shadow:0 0 4px #ffcf5a,0 0 7px rgba(255,190,60,.9)}
+.lt-stat{position:relative;font-size:8.5px;font-weight:800;color:#64748b;line-height:1.1;white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis}
+/* ✓ 완료 — 골드 테두리 + 살짝 눌린 손맛 + ✓ 도장 + 반짝임 */
+.lifetile.done{--bd:#ffc63d!important;--sd:#c98a00!important;background:linear-gradient(178deg,#fffdf0 0%,#fff3cd 100%);
+  transform:translateY(2px);
+  box-shadow:0 2px 0 #c98a00,0 5px 10px rgba(201,138,0,.22),inset 0 2px 0 rgba(255,255,255,.98),inset 0 0 16px rgba(255,214,106,.40)}
+.lifetile.done .lt-slot{background:radial-gradient(circle at 34% 24%,#fffdf2 0%,rgba(255,247,208,.95) 48%,#ffeeb8 100%);
+  box-shadow:inset 0 2px 3px rgba(255,255,255,.98),inset 0 -2px 4px rgba(201,138,0,.16),0 1px 2px rgba(160,110,0,.14)}
+.lifetile.done .lt-coin{background:linear-gradient(180deg,#fffbe2 0%,#ffe07a 46%,#f5b213 100%);
+  box-shadow:0 0 0 1.5px #fff,0 1.5px 0 #c98400,inset 0 1px 0 rgba(255,255,255,.95),0 0 11px rgba(255,196,60,.9)}
+.lt-tick{position:absolute;top:-4px;right:-4px;width:17px;height:17px;border-radius:50%;display:grid;place-items:center;
+  font-size:9.5px;font-weight:900;line-height:1;color:#7a4a00;transform:rotate(-9deg);z-index:2;
+  background:linear-gradient(180deg,#fff3b0 0%,#ffc63d 55%,#f09a00 100%);
+  border:1.5px solid #fff;box-shadow:0 2px 4px rgba(160,100,0,.42),inset 0 1px 0 rgba(255,255,255,.9)}
+.lt-spark{position:absolute;line-height:1;pointer-events:none;font-weight:900;z-index:3}
+.lt-spark.s1{left:-2px;top:14px;font-size:9px;color:#ffd24a;text-shadow:0 0 5px rgba(255,200,60,1)}
+.lt-spark.s2{right:2px;bottom:18px;font-size:7px;color:#fff;text-shadow:0 0 5px rgba(255,190,60,.95)}
+/* ⏳ 확인 대기 — 민트 바탕 + 앰버 테두리 + ⏳N 원형 배지 */
+.lifetile.pend{--bd:#f6c344!important;--sd:#c98a00!important;background:linear-gradient(178deg,#f4fdf9 0%,#ddf6ec 100%);
+  box-shadow:0 4px 0 #c98a00,0 6px 10px rgba(201,138,0,.20),inset 0 2px 0 rgba(255,255,255,.96)}
+.lifetile.pend .lt-slot{background:radial-gradient(circle at 34% 24%,#fff 0%,rgba(255,255,255,.9) 46%,#e8fbf3 100%)}
+.lifetile.pend .lt-coin{opacity:.75;box-shadow:0 1.5px 0 #c98400,inset 0 1px 0 rgba(255,255,255,.85)}
 .lifetile.pend .lt-stat{color:#b45309}
-.lifetile.done{border-color:#dbe3ec;background:#f8fafc;color:#6b7280}
-.lifetile.done .lt-pts{background:#eef2f6;color:#64748b}
-.lifetile.done .lt-badge{background:#94a3b8}
-.lifetile.late{border-color:#e8ded2;background:#fbf7f1;color:#9a8873}
-.lifetile.late .lt-pts{background:#f1ece5;color:#a08a70}
+.lt-wait{position:absolute;top:-4px;right:-4px;z-index:2;min-width:18px;height:18px;padding:0 4px;border-radius:99px;
+  display:inline-flex;align-items:center;justify-content:center;font-size:9.5px;font-weight:900;line-height:1;color:#8a4b00;
+  background:linear-gradient(180deg,#fff8de 0%,#ffe2a2 100%);border:1.5px solid #fff;
+  box-shadow:0 2px 4px rgba(160,100,0,.42),inset 0 1px 0 rgba(255,255,255,.95)}
+.lifetile .lt-sr{position:absolute!important;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+/* 🌙 자러가요 — 밤하늘 그라데이션 + 금색 리본 */
+.lifetile.sleep{--bd:#8f7bf0!important;--sd:#1b1244!important;
+  background:
+    radial-gradient(1.5px 1.5px at 22% 22%,#fff 0%,rgba(255,255,255,0) 100%),
+    radial-gradient(1px 1px at 72% 32%,#ffe9a8 0%,rgba(255,233,168,0) 100%),
+    radial-gradient(1px 1px at 38% 68%,#d8ccff 0%,rgba(216,204,255,0) 100%),
+    radial-gradient(28px 24px at 78% 12%,rgba(255,224,122,.30) 0%,rgba(255,224,122,0) 72%),
+    linear-gradient(168deg,#4e3d9e 0%,#342770 52%,#221a52 100%);
+  box-shadow:0 4px 0 #1b1244,0 8px 14px rgba(50,25,120,.34),inset 0 2px 0 rgba(255,255,255,.24)}
+.lifetile.sleep:before{background:linear-gradient(180deg,rgba(255,255,255,.26),rgba(255,255,255,0))}
+.lifetile.sleep .lt-slot{background:radial-gradient(circle at 50% 34%,#8f7be8 0%,#5a46b4 42%,#2c1f6a 100%);
+  box-shadow:inset 0 2px 4px rgba(255,255,255,.34),inset 0 -2px 5px rgba(10,4,40,.55),0 1px 4px rgba(20,10,60,.45)}
+.lifetile.sleep .lt-name{color:#f4efff;text-shadow:0 1px 2px rgba(0,0,0,.45)}
+.lifetile.sleep .lt-coin{height:16px;width:100%;max-width:62px;padding:0 2px;font-size:9px;letter-spacing:-.35px;
+  background:linear-gradient(180deg,#fff8cd 0%,#ffd76a 46%,#f7ac06 100%);
+  box-shadow:0 0 0 1.5px rgba(255,248,214,.75),0 1.5px 0 #a86b00,inset 0 1px 0 rgba(255,255,255,.92),0 0 10px rgba(255,214,106,.85)}
+.lifetile.sleep .lt-coin:after{color:#fff8d0;right:-4px;top:-6px;font-size:7px}
+.lifetile.sleep .lt-coin .ci{font-size:9px;margin-right:1.5px}
+.lifetile.sleep .lt-stat{color:#e6ddff}
+.lifetile.sleep.done{--bd:#ffc63d!important;--sd:#1b1244!important;box-shadow:0 2px 0 #1b1244,0 0 0 2px rgba(255,198,61,.35),0 5px 10px rgba(50,25,120,.34),inset 0 2px 0 rgba(255,255,255,.28)}
+.lifetile.sleep.pend{--bd:#f6c344!important;--sd:#c98a00!important;box-shadow:0 4px 0 #c98a00,0 6px 10px rgba(201,138,0,.20),inset 0 2px 0 rgba(255,255,255,.24)}
+.lifetile.sleep.late{filter:saturate(.55);opacity:.9}
 @media (min-width:600px){
   .pane-head.mishead{margin:4px 2px 14px;gap:10px}
   .mdatebadge{font-size:18px;padding:7px 15px;border-radius:14px}
-  .lifegrid{gap:10px;margin-bottom:18px}
-  .lifetile{min-height:106px;border-radius:20px;gap:5px;padding:10px 4px}
-  .lifetile .lt-emoji{font-size:32px}
-  .lifetile .lt-name{font-size:14.5px}
-  .lifetile .lt-pts{font-size:11.5px;padding:2px 9px}
-  .lifetile .lt-stat{font-size:11px}
-  .lifetile .lt-badge{font-size:11px;top:6px;right:6px}
+  .lifebar{padding:7px 11px 7px 10px;margin-bottom:10px;border-radius:15px}
+  .lb-star{width:25px;height:25px;border-radius:9px;font-size:14px}
+  .lb-ttl{font-size:15.5px}
+  .lb-dots i{width:5px;height:7px}
+  .lb-count{font-size:12px;padding:3px 11px}
+  .lb-count b{font-size:14.5px}
+  .lifegrid{gap:10px;margin-bottom:14px}
+  .lifetile{min-height:104px;border-radius:20px;gap:4px;padding:10px 4px 8px}
+  .lt-slot{width:42px;height:42px;border-radius:14px}
+  .lt-em{font-size:26px}
+  .lt-name{font-size:14.5px}
+  .lt-coin{height:20px;font-size:12px;padding:0 8px 0 6px}
+  .lt-coin .ci{font-size:12px}
+  .lt-stat{font-size:11px}
+  .lt-tick{width:22px;height:22px;font-size:12px;top:-5px;right:-5px}
+  .lt-wait{min-width:22px;height:22px;font-size:12px;top:-5px;right:-5px}
+  .lifetile.sleep .lt-coin{height:20px;max-width:82px;font-size:11.5px}
 }
 
 /* ── 배너 ─────────────────────────── */
@@ -1938,6 +2032,10 @@ body.gated #app,body.gated #ptsBadge{display:none !important}
 .qcrest{width:46px;height:46px;border-radius:14px;display:grid;place-items:center;font-size:23px;line-height:1;
   background:linear-gradient(180deg,var(--crest1) 0%,var(--crest2) 100%);border:2px solid var(--crest-b);
   box-shadow:0 3px 0 var(--crest-d),inset 0 2px 0 rgba(255,255,255,.45)}
+/* 📚 v3.6.36 교재 3종(Reading Planet · Pathways · Lemonade War) 메달 아이콘 — 3D 책 WEBP */
+.qmedal{position:relative;overflow:hidden}
+.qmedal.book{padding:0;background:#fff;border-color:var(--crest-b)}
+.qmedal-img{width:100%;height:100%;display:block;object-fit:cover;border-radius:11px;pointer-events:none}
 .qbody{min-width:0;display:flex;flex-direction:column;align-items:flex-start;gap:4px}
 .qkind{display:inline-flex;align-items:center;gap:3px;font-size:11px;font-weight:900;letter-spacing:-.1px;
   line-height:1.15;color:#fff;padding:2.5px 8px 3px;border-radius:99px;white-space:nowrap;
@@ -2172,6 +2270,13 @@ body.gated #app,body.gated #ptsBadge{display:none !important}
       <div class="pane-head mishead">
         <div class="mheadL"><h2>📋 오늘의 미션</h2><span class="pane-sub" id="missionCount"></span></div>
         <div class="mdatebadge" id="missionDateBadge"></div>
+      </div>
+      <!-- 🌟 v3.6.36 데일리 버프 · 생활 루틴 (N/10) — 시안 life_tiles_rpg.html 그대로 -->
+      <div class="lifebar" id="lifeBar" aria-label="데일리 버프 생활 루틴">
+        <span class="lb-star" aria-hidden="true">🌟</span>
+        <span class="lb-ttl">데일리 버프 <em>·</em> 생활 루틴</span>
+        <span class="lb-dots" id="lifeDots" aria-hidden="true"></span>
+        <span class="lb-count">(<b id="lifeDone">0</b>/10)</span>
       </div>
       <div class="lifegrid" id="lifeGrid"></div>
       <!-- 🛡️ v3.6.34 ⚔️ 오늘의 퀘스트 EXP 게이지 HUD (류류님 2026-12-18 선택 시안 2번) -->
@@ -4893,6 +4998,23 @@ function questKind(m){
 }
 function qRewardCoin(pts){ return (Number(pts) || 0) >= 300 ? "💎" : "🪙"; }
 
+/* ══════════ 📚 v3.6.36 교재 3종 메달 아이콘 — 3D 책(루비 제외) ══════════
+   미션 제목에 아래가 들어 있으면 왼쪽 46px 메달 슬롯(.qmedal)에 그 교재 아이콘을 보여 줍니다.
+   · Reading Planet — (RP) · Reading Planet
+   · Pathways       — (pathways) · (PW) · Pathways
+   · Lemonade War   — (RW) · (LW) · 레모네이드 · Lemonade
+   아이콘 파일은 raehyun-quest/assets/ 의 128×128 둥근 모서리 WebP 입니다. */
+var QBOOK = [
+  {key:"rp",       label:"Reading Planet", icon:"assets/icon_rp.webp",       re:/\(RP\)|Reading\s*Planet/i},
+  {key:"pathways", label:"Pathways",       icon:"assets/icon_pathways.webp", re:/\(PW\)|\(pathways\)|Pathways/i},
+  {key:"lemonade", label:"Lemonade War",   icon:"assets/icon_lemonade.webp", re:/\(RW\)|\(LW\)|레모네이드|Lemonade/i}
+];
+function questBook(m){
+  var t = String((m && m.title) || "");
+  for(var i = 0; i < QBOOK.length; i++){ if(QBOOK[i].re.test(t)) return QBOOK[i]; }
+  return null;
+}
+
 /* ⚔️ 오늘의 퀘스트 EXP 게이지 HUD — N/M 클리어 · 분할 EXP 바(퀘스트 1개 = 1칸) · 남은 퀘스트 수 */
 function renderQuestHud(mis){
   const hud = $("#questHud"), tip = $("#questTip");
@@ -4932,7 +5054,11 @@ function missionCardHTML(m, i, today){
   const coin = qRewardCoin(pts);
   const tlen = Array.from(String(m.title || "")).length;
   const longCls = tlen >= 13 ? " long" : "";
-  const crest = '<div class="qcrest" aria-hidden="true">' + kind.icon + '</div>';
+  const book = questBook(m);
+  const crest = book
+    ? '<div class="qcrest qmedal book" data-book="' + book.key + '" aria-hidden="true">'
+      + '<img class="qmedal-img" src="' + book.icon + '" alt="" width="46" height="46"></div>'
+    : '<div class="qcrest qmedal" aria-hidden="true">' + kind.icon + '</div>';
   const kindBadge = '<span class="qkind">' + esc(kind.badge) + '</span>';
   const title = '<h3 class="qtitle' + longCls + '">' + esc(m.title) + '</h3>';
   if(misCleared(m)){
@@ -5196,33 +5322,66 @@ function todayBadgeKR(){
   const w = ["일","월","화","수","목","금","토"][d.getUTCDay()];
   return (d.getUTCMonth() + 1) + "/" + d.getUTCDate() + "(" + w + ")";
 }
+/* ══ v3.6.36 — 파스텔 3D RPG 아이템 슬롯 타일 (시안 work/quest_mockup/life_tiles_rpg.html)
+   타일마다 다른 파스텔 바탕(bg1→bg2 · 같은 계열 테두리 bd · 4px 하단 보더 sd)을 인라인 변수로 준다. */
+var LIFE_TILE_COLORS = {
+  bag:    ["#fff3e9","#ffe6d2","#fbc79c","#efa774"],
+  hands:  ["#eff8ff","#ddefff","#a9d3f7","#7cb8e8"],
+  meal:   ["#fffae8","#fff1c4","#f3d678","#ddb74a"],
+  tidy:   ["#fff1f5","#ffe1ea","#f9bace","#eb98b4"],
+  praise: ["#fffce8","#fff4bf","#f5de6e","#e0c24a"],
+  brush:  ["#f0fbf5","#d6f3e6","#9adcc2","#6fc09f"],
+  wash:   ["#eafbfd","#d4f3f8","#9bdde7","#6cc2d1"],
+  lotion: ["#f6f0ff","#eadfff","#c7aef6","#a98ce6"],
+  pajama: ["#f0f3ff","#dfe5ff","#b3c0f5","#93a3e0"],
+  sleep:  ["#4e3d9e","#221a52","#8f7bf0","#1b1244"]
+};
 function lifeTileHTML(t){
   const st = lifeStat(t.k);
   const isSleep = !!t.once;
-  let cls = "lifetile", badge = "", pill = "", stat = "";
+  const c = LIFE_TILE_COLORS[t.k] || ["#f6f4ff","#ece8ff","#d5cdf5","#b9b0e0"];
+  const vars = ' style="--bg1:' + c[0] + ';--bg2:' + c[1] + ';--bd:' + c[2] + ';--sd:' + c[3] + '"';
+  let cls = "lifetile" + (isSleep ? " sleep" : "");
+  let badge = "", badgeCls = "lt-badge lt-sr", coin = "", stat = "", deco = "";
+  const doneDeco = '<span class="lt-spark s1" aria-hidden="true">✦</span>'
+    + '<span class="lt-tick" aria-hidden="true">✓</span>'
+    + '<span class="lt-spark s2" aria-hidden="true">✦</span>';
   if(isSleep){
-    /* 🌙 — 포인트가 누른 시각마다 달라서 포인트 알약은 붙이지 않는다 */
-    if(st.pendN){ cls += " pend"; badge = "⏳" + st.pendN; stat = "확인 중"; }
-    else if(st.okN){ cls += " done"; badge = "✓"; stat = (st.lastOk.lifeHM || "") + (st.okPts ? " +" + st.okPts + "P" : ""); }
-    else if(!sleepPtsNow()){ cls += " late"; stat = "포인트 없음"; }
+    /* 🌙 — 누른 시각마다 포인트가 달라서 금색 리본에 상태를 바로 쓴다(타일 높이를 다른 칸과 같게 78px 로 유지).
+       기본 ‘9시 200P!’ → 누른 뒤 ‘확인 중’ → 승인 뒤 ‘21:10 +100P’ → 포인트 없으면 ‘포인트 없음’ */
+    let rib = "9시 200P!";
+    if(st.pendN){ cls += " pend"; badge = "⏳" + st.pendN; badgeCls = "lt-wait lt-badge"; rib = "확인 중"; }
+    else if(st.okN){ cls += " done"; badge = "오늘 " + st.okN + "번"; deco = doneDeco;
+      rib = ((st.lastOk.lifeHM || "") + (st.okPts ? " +" + st.okPts + "P" : "")).trim() || "완료!"; }
+    else if(!sleepPtsNow()){ cls += " late"; rib = "포인트 없음"; }
+    coin = '<span class="lt-coin lt-pts"><span class="ci" aria-hidden="true">🌙</span>' + esc(rib) + '</span>';
   }else{
-    pill = "+" + t.pts + "P";
-    if(st.pendN){ cls += " pend"; badge = "⏳" + st.pendN; }
-    else if(st.okN){ badge = "오늘 " + st.okN + "번"; }
+    coin = '<span class="lt-coin lt-pts"><span class="ci" aria-hidden="true">🪙</span>' + t.pts + '</span>';
+    if(st.pendN){ cls += " pend"; badge = "⏳" + st.pendN; badgeCls = "lt-wait lt-badge"; }
+    else if(st.okN){ cls += " done"; badge = "오늘 " + st.okN + "번"; deco = doneDeco; }
   }
-  return '<button class="' + cls + '" data-act="lifeTap" data-k="' + t.k + '"'
+  return '<button class="' + cls + '"' + vars + ' data-act="lifeTap" data-k="' + t.k + '"'
     + ' aria-label="' + esc(t.name + (isSleep ? " — 누르면 엄마가 확인해요" : " — 누르면 엄마 확인 후 " + t.pts + "P")) + '"'
-    + ' title=""'
-    + '><span class="lt-emoji" aria-hidden="true">' + t.emoji + '</span>'
+    + ' title="">'
+    + deco
+    + '<span class="lt-slot"><span class="lt-em lt-emoji" aria-hidden="true">' + t.emoji + '</span></span>'
     + '<span class="lt-name">' + esc(t.name) + '</span>'
-    + (pill ? '<span class="lt-pts">' + pill + '</span>' : '')
+    + coin
     + (stat ? '<span class="lt-stat">' + esc(stat) + '</span>' : '')
-    + (badge ? '<span class="lt-badge">' + badge + '</span>' : '')
+    + (badge ? '<span class="' + badgeCls + '">' + esc(badge) + '</span>' : '')
     + '</button>';
 }
 function renderLifeTiles(){
   const box = $("#lifeGrid");
   if(box) box.innerHTML = LIFE_TILES.map(lifeTileHTML).join("");
+  /* 🌟 v3.6.36 — 데일리 버프 바: 오늘 엄마 승인(ok)이 있는 타일 수 + 10칸 진행 핍 */
+  const doneMap = LIFE_TILES.map(function(t){ return lifeStat(t.k).okN > 0; });
+  const doneN = doneMap.filter(Boolean).length;
+  const dots = $("#lifeDots");
+  if(dots) dots.innerHTML = LIFE_TILES.map(function(t, i){ return '<i' + (doneMap[i] ? ' class="on"' : '') + '></i>'; }).join("");
+  const dn = $("#lifeDone"); if(dn) dn.textContent = String(doneN);
+  const bar = $("#lifeBar");
+  if(bar) bar.setAttribute("aria-label", "데일리 버프 생활 루틴 10칸 중 " + doneN + "칸 완료");
 }
 function lifeTap(k, el){
   const t = LIFE_TILES.filter(x => x.k === k)[0];
@@ -9856,7 +10015,7 @@ showView(bootView, false);
 navSeedHome(bootView);
 swPaint();
 syncBoot();
-window.__questVersion = "3.6.35";
+window.__questVersion = "3.6.36";
 /* 🧪 테스트 모드 — 상단 바를 띄우고, 첫 진입이면 서버 사본으로 한 번 채웁니다(읽기 1회·쓰기 0회) */
 if(TEST_MODE){
   document.body.classList.add("tm");

@@ -363,6 +363,8 @@ const BOOKS = {
   reading_planet: {key:"reading_planet", label:"화목 · Reading Planet",   short:"Reading Planet", emoji:"📗", cls:"rp",   mode:"write"}
 };const BOOK_ORDER = ["pathways", "reading_planet"];/* 🎁 v3.6.45 — 상자 보상 상수 (steering 으로 바꿀 수 있게 분리) */
 var CHEST_UNIT = 1000;             /* 1,000P 단위마다 상자 도착 */var CHEST_TREASURE_UNIT = 10000;   /* 10,000P 배수 도착은 🪙 보물상자 */var CHEST_GIFT_PTS = 100;          /* 🎁 선물상자 보상 (+100P) */var CHEST_TREASURE_PTS = 500;      /* 🪙 보물상자 보상 (+500P) */
+/* 👑🌟 v3.6.47 — 퀘스트·생활 루틴 보너스 선물상자 (하루 한 번) */
+var QUEST_ALL_CLEAR_PTS = 50;      /* 👑 오늘의 퀘스트 올클리어 선물상자 보상 (+50P) */var LIFE10_GOAL = 10;              /* 🌟 생활 루틴 10칸 달성 기준 (오늘 완료 횟수 합계) */var LIFE10_PTS = 30;               /* 🌟 생활 루틴 10칸 달성 선물상자 보상 (+30P) */
 
 /* ══════════ ⌨️ 타자 연습 (v3.6.38 · v3.6.39 · 류류님 2026-12-18) ══════════
    · 도전 영역(한자 · RP · Pathways 와 나란히)에 ⌨️ 타자 연습을 더합니다 — 홈 그리드 맨 아래 카드.

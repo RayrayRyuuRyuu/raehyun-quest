@@ -164,7 +164,24 @@ function isRoundScope(v){ return !!v && typeof v === "object" && !!v.done && typ
   }else if(!o.af && loc.af){
     o.af = loc.af;
   }
+  /* 👑🌟 v3.6.47 — 보너스 선물상자 받은 날(qa·l10)은 더 나중 날짜가 이김 */
+  ["qa", "l10"].forEach(function(k){
+    if(String(loc[k] || "") > String(o[k] || "")) o[k] = loc[k];
+  });
   return o;
+}/* 👑🌟 v3.6.47 — 하루 한 번 보너스 선물상자(올클리어 +50P · 생활 루틴 10칸 +30P)를 받은 날을
+   서버 사본과 맞춥니다. 라이브 quest_kid_push 화이트리스트에는 없는 키라서 hanjaRound.qa·l10 미러를 쓰고,
+   나중에 정식 키(st.questAllClearDate·st.life10Date)가 생기면 그쪽도 받습니다. 더 나중 날짜가 이겨요. */
+function bonusDateAdoptServer(st){
+  if(!S || typeof S !== "object") return;
+  [["questAllClearDate", "qa"], ["life10Date", "l10"]].forEach(function(p){
+    var k = p[0], mk = p[1], v = String(S[k] || "");
+    if(st && typeof st[k] === "string" && st[k] > v) v = st[k];
+    if(st && st.hanjaRound && typeof st.hanjaRound[mk] === "string" && st.hanjaRound[mk] > v) v = st.hanjaRound[mk];
+    if(S.hanjaRound && typeof S.hanjaRound[mk] === "string" && S.hanjaRound[mk] > v) v = S.hanjaRound[mk];
+    if(v > String(S[k] || "")) S[k] = v;
+    if(S.hanjaRound){ if(typeof S.hanjaRound[mk] !== "string" || S.hanjaRound[mk] < v) S.hanjaRound[mk] = v; }
+  });
 }/* v3.6.29 — id 문자열 배열 합집합(취소 목록 rc 등) */
 function unionIdsArr(a, b, cap){
   var out = [], seen = {};
@@ -322,6 +339,7 @@ function misAckBox(){
   /* 🌿 v3.6.25 — 아이가 취소한 생활 신청 id · 💬 오늘의 한 마디 읽음 기록을 서버 사본과 합쳐 이어받습니다 */
   mergeReqCancelServer(st);
   affirmAdoptServer();
+  bonusDateAdoptServer(st);      /* 👑🌟 v3.6.47 — 보너스 선물상자 받은 날을 서버 사본과 합침 */
   if(Array.isArray(st.words) && st.words.length){
     /* v3.6.10 — 단어 목록은 서버(엄마 다이어리)가 기준입니다. 엄마가 묶음을 지우면 이 기기에서도 사라져요.
        다만 코드로만 넣은 새 유닛(deck 표 · Unit 03-1·03-2)은 서버 단어 목록에 아직 없어서
@@ -520,6 +538,7 @@ function nhBootPull(){
     /* 🌿💬 v3.6.25 — 새 폰이 먼저 push 해 서버의 취소 목록(hanjaRound.rc)·읽음(af)을 지우지 않게,
        무덤돌과 오늘의 한 마디 읽음 기록도 먼저 이어받습니다 */
     try{ mergeReqCancelServer(st); affirmAdoptServer(); }catch(e){}
+    try{ bonusDateAdoptServer(st); }catch(e){}      /* 👑🌟 v3.6.47 — 보너스 선물상자 받은 날 */
     /* 💬 v3.6.29 — 오늘의 한 마디 읽음(hanjaRound.af)도 부팅 때 이어받습니다(새 폰·저장소를 지운 폰) */
     try{
       if(st.hanjaRound && st.hanjaRound.af && typeof st.hanjaRound.af === "object" && st.hanjaRound.af.day){
@@ -559,6 +578,8 @@ function nhBootPull(){
     if(typeof shr.wg !== "undefined") S.hanjaRound.wg = shr.wg;
     if(typeof shr.af !== "undefined") S.hanjaRound.af = shr.af;
     if(typeof shr.rc !== "undefined") S.hanjaRound.rc = shr.rc;
+    if(typeof shr.qa !== "undefined") S.hanjaRound.qa = shr.qa;      /* 👑 v3.6.47 올클리어 상자 받은 날 */
+    if(typeof shr.l10 !== "undefined") S.hanjaRound.l10 = shr.l10;   /* 🌟 v3.6.47 생활 루틴 10칸 상자 받은 날 */
   }
   /* ③ 복습 hp 기록 */
   if((!S.hp || !Object.keys(S.hp).length) && st.hp && Object.keys(st.hp).length) S.hp = st.hp;

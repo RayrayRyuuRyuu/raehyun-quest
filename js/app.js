@@ -106,7 +106,10 @@ function mkWord(src, book){
     reqCancel: [],                     /* 🌿 v3.6.25 — 아이가 취소한 생활 루틴 신청 id (서버 합집합은 삭제를 몰라서 따로 기억) */
     /* 🛡️ v3.6.42 — 미션 즉시 완료: 서버가 마지막으로 확인해 준 미션 clearedAt (id → 값).
        이 값과 달라진 미션만 quest_kid_push 의 missions[].clearedAt 으로 올려, 엄마의 취소·리셋을 되돌리지 않습니다 */
-    misAck: {}
+    misAck: {},
+    /* 👑🌟 v3.6.47 — 하루 한 번 보너스 선물상자를 받은 날(YYYY-MM-DD, 새벽 2시 경계 todayStr 기준) */
+    questAllClearDate: "",             /* 👑 오늘의 퀘스트 올클리어 선물상자 (+50P)를 받은 날 */
+    life10Date: ""                     /* 🌟 생활 루틴 10칸 달성 선물상자 (+30P)를 받은 날 */
   };
 }function hid(){ return "h" + Date.now().toString(36) + Math.random().toString(36).slice(2,7); }function migrate(st){
   st.v = 3;
@@ -133,6 +136,9 @@ function mkWord(src, book){
     st.misAck = {};
     (Array.isArray(st.missions) ? st.missions : []).forEach(function(m){ if(m && m.id) st.misAck[String(m.id)] = String(m.clearedAt || ""); });
   }
+  /* 👑🌟 v3.6.47 — 보너스 선물상자를 받은 날(문자열 YYYY-MM-DD) — 옛 저장값에는 빈 문자열로 채움 */
+  if(typeof st.questAllClearDate !== "string") st.questAllClearDate = "";
+  if(typeof st.life10Date !== "string") st.life10Date = "";
   if(!st.afRead || typeof st.afRead !== "object") st.afRead = {day:"", at:"", txt:""};   /* 💬 v3.6.25 */
   if(!Array.isArray(st.words)) st.words = [];
   st.words.forEach(w=>{
@@ -244,6 +250,9 @@ function mirrorExtras(){
     if(S.typing && typeof S.typing === "object")
       S.hanjaRound.ty = {day:S.typing.day || "", sets:Number(S.typing.sets) || 0, best:Number(S.typing.best) || 0,
                          mode:(S.typing.mode === "en" ? "en" : "ko")};
+    /* 👑🌟 v3.6.47 — 보너스 선물상자 받은 날도 hanjaRound 에 실어 다른 폰에서 이어받습니다 */
+    S.hanjaRound.qa = String(S.questAllClearDate || "");
+    S.hanjaRound.l10 = String(S.life10Date || "");
   }catch(e){}
 }function save(){
   /* v3.5 — 🌱 새 한자 진도는 S.newHanja 에 저장하고, 서버가 그대로 받아 주는 hanjaRound 에도 같은 값을 실어 둡니다.
@@ -1054,6 +1063,7 @@ async function handleAct(act, el){
       praisePop(praiseNext(), "미션 클리어! +" + fmtP(pts) + "P 바로 받았어!");
       if(SYNC.timer){ clearTimeout(SYNC.timer); SYNC.timer = null; }
       syncPush();
+      questAllClearCheck();     /* 👑 v3.6.47 — 오늘의 퀘스트를 모두 끝낸 직후 한 번만 올클리어 상자 도착 */
       break;
     }
     /* ↩️ 미션 완료 취소(옛 확인 대기용) — v3.6.42 부터 새 '완료!'는 바로 클리어되므로
@@ -1532,7 +1542,7 @@ showView(bootView, false);
 navSeedHome(bootView);
 swPaint();
 syncBoot();
-window.__questVersion = "3.6.46";
+window.__questVersion = "3.6.47";
 /* 🧪 테스트 모드 — 상단 바를 띄우고, 첫 진입이면 서버 사본으로 한 번 채웁니다(읽기 1회·쓰기 0회) */
 if(TEST_MODE){
   document.body.classList.add("tm");

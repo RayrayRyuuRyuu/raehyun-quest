@@ -537,7 +537,43 @@ const WALLET_STEP_DEFAULT = 50000;const WALLET_TITLE_DEFAULT = "래현이 지갑
    · 피피 칭찬 포인트(🌟 피피 칭찬 · 이유 / pointRequests sender='피피'|'pp'): 같은 상자 팝업으로 열기
    · 도착 팝업에서 상자나 [열기!]를 누르면 열리며 포인트가 지갑에 들어가고 [확인]으로 닫힙니다.
      열지 않고 닫으면 미수령 상태로 남아 편지함 목록 카드의 [🎁 열기!] 로 다시 열 수 있어요. */
-var CHESTQ = [], CHESTOPEN = null, CHESTPHASE = "closed", CHEST_TIMER = null;function chestShownMap(){
+var CHESTQ = [], CHESTOPEN = null, CHESTPHASE = "closed", CHEST_TIMER = null;/* ══════════ 👑🌟 v3.6.47 보너스 선물상자 — 오늘의 퀘스트 올클리어(+50P) · 생활 루틴 10칸(+30P) ══════════
+   · 기존 CHESTQ 큐(chestEnqueue → chestPump → chestShow → chestReveal)를 그대로 타서
+     1,000P 지갑 선물상자·보물상자·피피 칭찬과 겹치지 않고 도착한 순서대로 팝업됩니다.
+   · 하루 한 번: 받은 날(S.questAllClearDate · S.life10Date)이 오늘(todayStr())이면 다시 뜨지 않습니다.
+   · 상자 그림은 기존 선물상자(box_gift.webp / box_gift_open.webp) 그대로. */
+var CHEST_BONUS = {
+  allclear: {key:"questAllClearDate", pts:QUEST_ALL_CLEAR_PTS,
+             banner:"보상이 도착했어요!", title:"👑 오늘의 퀘스트 올클리어!", sub:"하루치 미션을 모두 끝냈어! 열어 볼까?",
+             obanner:"선물상자를 열었어!", otitle:"🎁 퀘스트 올클리어 보너스!", osub:"오늘 미션 전부 완료! 정말 멋져 🎉",
+             label:"👑 오늘의 퀘스트 올클리어 선물상자 +" + QUEST_ALL_CLEAR_PTS + "P"},
+  life10:   {key:"life10Date", pts:LIFE10_PTS,
+             banner:"보상이 도착했어요!", title:"🌟 생활 루틴 10칸 달성!", sub:"오늘 생활 루틴 10번 채웠어! 열어 볼까?",
+             obanner:"선물상자를 열었어!", otitle:"🎁 생활 루틴 10칸 보너스!", osub:"꾸준히 잘 지켰어! 최고야 🎉",
+             label:"🌟 생활 루틴 10칸 달성 선물상자 +" + LIFE10_PTS + "P"}
+};function chestBonusEnqueue(kind, day){
+  var info = CHEST_BONUS[kind]; if(!info) return false;
+  day = String(day || todayStr());
+  var added = chestEnqueue({key:"bonus:" + kind + ":" + day, t:"bonus", kind:kind, day:day, pts:info.pts});
+  if(!CHESTOPEN && CHESTQ.length) chestPump();
+  return added;
+}/* 👑 오늘의 퀘스트(미션)가 1개 이상 있고 전부 완료된 직후 — 오늘 아직 안 받았으면 올클리어 상자 */
+function questAllClearCheck(){
+  var mis = missionList();
+  if(!mis.length) return false;                    /* 미션 0개일 때 [].every() 가 true 여도 안 띄움 */
+  var today = todayStr();
+  if(S.questAllClearDate === today) return false;  /* 오늘 이미 받았으면 취소 후 재완료해도 중복 없음 */
+  if(!mis.every(misCleared)) return false;
+  return chestBonusEnqueue("allclear", today);
+}/* 🌟 생활 루틴 오늘 완료 횟수 합계 — 10칸 게이지(filledN)와 같은 기준(중복 포함) */
+function lifeTenTotal(){
+  return LIFE_TILES.reduce(function(s, t){ return s + Math.max(0, Number(lifeStat(t.k).okN) || 0); }, 0);
+}function life10Check(){
+  var today = todayStr();
+  if(S.life10Date === today) return false;         /* 오늘 이미 받았으면 중복 없음 */
+  if(lifeTenTotal() < LIFE10_GOAL) return false;
+  return chestBonusEnqueue("life10", today);
+}function chestShownMap(){
   if(!S.chestShown || typeof S.chestShown !== "object" || Array.isArray(S.chestShown)) S.chestShown = {};
   return S.chestShown;
 }function chestInitBaseline(pts){
@@ -586,13 +622,14 @@ var CHESTQ = [], CHESTOPEN = null, CHESTPHASE = "closed", CHEST_TIMER = null;fun
   if(!pop || !card) return;
   var isTreasure = it.t === "chest" && it.kind === "treasure";
   var isPipi = it.t === "pipi";
+  var binfo = it.t === "bonus" ? CHEST_BONUS[it.kind] : null;
   card.className = "chest-card" + (isTreasure ? " treasure" : (isPipi ? " pipi" : ""));
   pop.hidden = false;
   pop.setAttribute("aria-hidden", "false");
   var banner = $("#chestBanner"), title = $("#chestTitle"), sub = $("#chestSub"), pts = $("#chestPts"), msg = $("#chestMsg"), btn = $("#chestBtn");
-  if(banner) banner.textContent = isTreasure ? "보물상자가 도착했어요!" : (isPipi ? "피피 칭찬이 도착했어요!" : "보상이 도착했어요!");
-  if(title) title.textContent = isTreasure ? "🪙 10,000P 보물상자가 도착했어!" : (isPipi ? "🌟 피피가 칭찬 선물을 보냈어!" : "🎁 선물상자가 도착했어!");
-  if(sub) sub.textContent = "상자를 톡 눌러서 열어 볼까?";
+  if(banner) banner.textContent = binfo ? binfo.banner : (isTreasure ? "보물상자가 도착했어요!" : (isPipi ? "피피 칭찬이 도착했어요!" : "보상이 도착했어요!"));
+  if(title) title.textContent = binfo ? binfo.title : (isTreasure ? "🪙 10,000P 보물상자가 도착했어!" : (isPipi ? "🌟 피피가 칭찬 선물을 보냈어!" : "🎁 선물상자가 도착했어!"));
+  if(sub) sub.textContent = binfo ? binfo.sub : "상자를 톡 눌러서 열어 볼까?";
   if(pts){ pts.hidden = true; pts.textContent = ""; }
   if(msg){ msg.hidden = true; msg.textContent = ""; }
   if(btn) btn.textContent = "열기!";
@@ -628,6 +665,7 @@ var CHESTQ = [], CHESTOPEN = null, CHESTPHASE = "closed", CHEST_TIMER = null;fun
   if(card){ card.classList.remove("shake"); card.classList.add("opened"); }
   var gain = 0, showAmt = 0, why = "";
   var isPipi = it.t === "pipi", isTreasure = it.t === "chest" && it.kind === "treasure";
+  var binfo = it.t === "bonus" ? CHEST_BONUS[it.kind] : null;
   if(it.t === "chest"){
     var g = walletGifts().filter(function(x){ return x && String(x.id) === String(it.gid); })[0];
     var amt = g ? (Number(g.amount) || walletGiftAmount(g.m)) : (Number(it.amount) || 0);
@@ -651,6 +689,14 @@ var CHESTQ = [], CHESTOPEN = null, CHESTPHASE = "closed", CHEST_TIMER = null;fun
       gain = wasNew ? showAmt : 0;
       checkWalletMilestones();
     }
+  }else if(binfo){
+    /* 👑🌟 v3.6.47 — 보너스 상자: 열면 바로 지급하고 오늘 받은 날짜를 적습니다 */
+    showAmt = Math.max(0, Math.round(Number(binfo.pts) || 0));
+    gain = showAmt;
+    if(showAmt > 0) addPoints(showAmt, binfo.label);
+    S[binfo.key] = todayStr();
+    save();
+    try{ syncPush(); }catch(e){}
   }
   var banner = $("#chestBanner"), title = $("#chestTitle"), sub = $("#chestSub"), pts = $("#chestPts"), msg = $("#chestMsg"), btn = $("#chestBtn");
   if(isPipi){
@@ -658,6 +704,10 @@ var CHESTQ = [], CHESTOPEN = null, CHESTPHASE = "closed", CHEST_TIMER = null;fun
     if(title) title.textContent = "짜잔! 피피 칭찬 선물!";
     if(sub) sub.textContent = "피피가 래현이를 칭찬했어!";
     if(msg){ msg.hidden = false; msg.textContent = "🌟 " + (why || "피피가 칭찬했어요!"); }
+  }else if(binfo){
+    if(banner) banner.textContent = binfo.obanner;
+    if(title) title.textContent = binfo.otitle;
+    if(sub) sub.textContent = binfo.osub;
   }else if(isTreasure){
     if(banner) banner.textContent = "보물상자를 열었어!";
     if(title) title.textContent = "🪙 보물상자를 열었어!";
@@ -1451,6 +1501,7 @@ function lifeAdd(k, el, pts){
   toast(mid ? (t.emoji + " " + mid.name + " +" + pts + "P 바로 받았어! 🎉") : lifeCheer(t), lifeTileEl(k) || el);
   if(SYNC.timer){ clearTimeout(SYNC.timer); SYNC.timer = null; }
   syncPush();
+  life10Check();     /* 🌟 v3.6.47 — 오늘 생활 루틴 10칸을 채운 직후 한 번만 상자 도착 */
 }
 /* ══ 🍚 v3.6.37 — 밥 얼마나 먹었어? 50 · 100 · 150P 고르기 시트
    타일을 누르면 바로 150P 가 아니라 이 시트가 먼저 뜨고, 고른 포인트로 pointRequests 에 대기 1건이 올라간다. */

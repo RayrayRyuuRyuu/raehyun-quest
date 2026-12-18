@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- 래현 퀘스트 v3.6.38 (2026-12-18) — ⌨️ 타자 연습 도전 추가 (한글 2글자 한자어 · 영단어 4~10자 · 10문제 한 세트 +30P · 한글 IME 조합 처리) -->
+<!-- 래현 퀘스트 v3.6.39 (2026-12-18) — ⌨️ 타자 연습 단어당 포인트 (1자모 · 1글자 = +1P · 한글 한자어·사자성어 · 영단어 · 스페이스/Enter 즉시 확인 · 게임 효과음) -->
 <html lang="ko">
 <head>
 <meta charset="utf-8">
@@ -2185,7 +2185,7 @@ body.gated #app,body.gated #ptsBadge{display:none !important}
   .ms-pill{height:27px;font-size:14px}.ms-emo{width:40px;height:40px;font-size:22px}
 }
 
-/* ═══ ⌨️ v3.6.38 — 타자 연습 (한글 2글자 한자어 · 영단어 4~10자) ═══
+/* ═══ ⌨️ v3.6.38~39 — 타자 연습 (한글 한자어 · 영단어 · 1자모 · 1글자 = +1P) ═══
    폰·태블릿 화면 자판으로 단어를 그대로 치는 도전. 큰 입력칸(24px)·큰 확인 버튼(44px 이상).
    키보드가 올라와도 단어·입력칸이 같이 보이도록 카드를 위쪽에 붙이고(tpKb) 스크롤을 허용합니다. */
 .overlay.study.typing{background:linear-gradient(170deg,#04202f,#0b4b7e 52%,#041d2b)}
@@ -2202,9 +2202,14 @@ body.gated #app,body.gated #ptsBadge{display:none !important}
 .tp-gate .tp-rules b{color:#0b5c8a}
 .tp-gate .tp-stat{margin-top:12px;text-align:center;font-size:12.5px;font-weight:900;color:#12809f;font-variant-numeric:tabular-nums}
 .tp-start{display:block;width:100%;margin-top:14px;padding:16px;font-size:18px;border-radius:16px}
+.tp-pay{margin:12px 0 2px;text-align:center;font-size:14px;font-weight:900;color:#0b5c8a;background:#e6f6ff;border:1.5px solid #bfe6f8;border-radius:12px;padding:9px 8px;letter-spacing:-.2px}
+.tp-pts{margin-top:7px;text-align:center;font-size:12.5px;font-weight:900;color:#12809f;letter-spacing:-.2px}
+.tp-pts b{color:#0b5c8a}
+.tp-ruleline{margin-top:8px;text-align:center;font-size:12px;font-weight:800;color:#6b7f95;letter-spacing:-.2px}
 .tp-top{display:flex;align-items:center;justify-content:space-between;gap:8px}
 .tp-badge{font-size:11.5px;font-weight:900;color:#0b5c8a;background:#e6f6ff;border:1.5px solid #bfe6f8;border-radius:99px;padding:5px 10px;white-space:nowrap}
 .tp-live{font-size:11.5px;font-weight:900;color:#5f7791;font-variant-numeric:tabular-nums;white-space:nowrap}
+.tp-coin{font-size:12px;font-weight:900;color:#8a6a00;background:#fff8dc;border:1.5px solid #ffe08a;border-radius:99px;padding:5px 10px;white-space:nowrap;font-variant-numeric:tabular-nums}
 .tp-combo{margin-top:9px;text-align:center;font-size:13.5px;font-weight:900;color:#ff8a00;letter-spacing:-.2px;opacity:0;transition:opacity .15s;min-height:19px}
 .tp-combo.on{opacity:1}
 .tp-word{margin-top:5px;text-align:center;font-size:46px;font-weight:900;color:#0f2f4d;letter-spacing:-1px;line-height:1.16;overflow-wrap:anywhere}
@@ -2355,11 +2360,11 @@ body.gated #app,body.gated #ptsBadge{display:none !important}
           <div class="hc-bar"><i id="rqBar"></i></div>
           <div class="hc-foot"><span id="rqProg">아직 신청 없음</span><span class="arr">→</span></div>
         </button>
-        <!-- ⌨️ v3.6.38 — 타자 연습 (한글 2글자 한자어 · 영단어) — 홈 그리드 마지막 한 줄 전체 -->
+        <!-- ⌨️ v3.6.38~39 — 타자 연습 (한글 한자어 · 영단어 · 1자모 · 1글자 = +1P) — 홈 그리드 마지막 한 줄 전체 -->
         <button class="hcard typing" data-act="go" data-view="typing">
           <div class="hc-top"><span class="hc-emoji">⌨️</span><span class="hc-tag">도전</span></div>
           <div class="hc-title">타자 연습</div>
-          <div class="hc-sub">🇰🇷 한글 한자어 · 🇺🇸 영단어<br>10문제 한 세트 +30P</div>
+          <div class="hc-sub">1자모 · 1글자 = +1P<br>한글 한자어 · 영단어 · 10문제 한 세트</div>
           <div class="hc-bar"><i id="tyGoBar"></i></div>
           <div class="hc-foot"><span id="tyProg">오늘 아직 안 했어</span><span class="arr">→</span></div>
         </button>
@@ -4404,7 +4409,7 @@ function setBonusAward(key, name){
   if(!S.setBonus || typeof S.setBonus !== "object") S.setBonus = {};
   S.setBonus[key] = {day:bonusDay(), at:new Date().toISOString()};
   addPoints(SET_BONUS_PTS, "🎉 " + name + " 완료 보너스 +" + SET_BONUS_PTS + "P");
-  bigCelebrate("🎉 " + name + " 완료!", "축하 보너스 +" + SET_BONUS_PTS + "P · 포인트 내역에 남았어");
+  bigCelebrate("🎉 " + name + " 완료!", "축하 보너스 +" + SET_BONUS_PTS + "P · 포인트 내역에 남았어", null, false, "en");
   burst(22, ["🎉","🎊","⭐","✨"]);
   praisePop(praiseNext("big"), name + " 완주!");   /* 🌟 v3.6.17 — 세트 완주 칭찬 팝업 */
   return SET_BONUS_PTS;
@@ -4768,6 +4773,116 @@ function chime(good){
     });
   }catch(e){}
 }
+/* ⌨️ v3.6.39 — 타자 연습 전용 효과음 (외부 파일 없이 Web Audio · SOUND 음소거 설정을 따름 · try-catch 안전) */
+function tpAudio(){
+  if(!SOUND) return null;
+  try{
+    AC = AC || new (window.AudioContext || window.webkitAudioContext)();
+    if(AC.state === "suspended" && AC.resume){ try{ AC.resume(); }catch(e){} }
+    return AC;
+  }catch(e){ return null; }
+}
+function tpTone(ac, f, t0, dur, type, vol, slideTo){
+  try{
+    var o = ac.createOscillator(), g = ac.createGain();
+    o.type = type || "square";
+    o.frequency.setValueAtTime(f, t0);
+    if(slideTo) o.frequency.exponentialRampToValueAtTime(slideTo, t0 + dur);
+    g.gain.setValueAtTime(0.0001, t0);
+    g.gain.exponentialRampToValueAtTime(vol || 0.08, t0 + 0.012);
+    g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+    o.connect(g); g.connect(ac.destination);
+    o.start(t0); o.stop(t0 + dur + 0.02);
+  }catch(e){}
+}
+/* 정답 — 아케이드 코인/레벨업 띠링♪ (콤보가 올라갈수록 음이 살짝 높아짐) */
+function tpSndGood(combo){
+  var ac = tpAudio(); if(!ac) return;
+  try{
+    var t = ac.currentTime;
+    var up = 1 + Math.min(8, Math.max(0, (Number(combo) || 1) - 1)) * 0.06;   /* 1연속 1.00 → 9연속 이상 1.48배 */
+    tpTone(ac, 987.77 * up, t, 0.07, "square", 0.055);                       /* B5 띠 */
+    tpTone(ac, 1318.51 * up, t + 0.065, 0.30, "square", 0.06);               /* E6 링♪ */
+    tpTone(ac, 1975.53 * up, t + 0.065, 0.22, "sine", 0.05);                 /* 반짝이는 윗배음 */
+  }catch(e){}
+}
+/* 오답 — 가볍고 둥근 "띡~" */
+function tpSndBad(){
+  var ac = tpAudio(); if(!ac) return;
+  try{
+    var t = ac.currentTime;
+    tpTone(ac, 310, t, 0.12, "triangle", 0.09, 210);
+  }catch(e){}
+}
+/* 10문제 완주 — 신나는 게임 팡파레 */
+function tpSndWin(){
+  var ac = tpAudio(); if(!ac) return;
+  try{
+    var t = ac.currentTime;
+    var seq = [[523.25, 0.00], [659.25, 0.11], [783.99, 0.22], [1046.50, 0.33], [1318.51, 0.50]];
+    seq.forEach(function(n){ tpTone(ac, n[0], t + n[1], 0.17, "square", 0.055); });
+    [523.25, 659.25, 783.99, 1046.50].forEach(function(f){ tpTone(ac, f, t + 0.68, 0.55, "triangle", 0.06); });
+    tpTone(ac, 1567.98, t + 0.68, 0.45, "sine", 0.04);
+  }catch(e){}
+}
+/* 🀄 한자 도전 — 맑고 깔끔한 풍경·종소리 (5음계 딩-동♪) */
+function hanjaSndGood(){
+  var ac = tpAudio(); if(!ac) return;
+  try{
+    var t = ac.currentTime;
+    tpTone(ac, 659.25, t, 0.45, "sine", 0.085);           /* E5 딩 */
+    tpTone(ac, 1318.51, t, 0.30, "sine", 0.025);          /* 반짝이는 배음 */
+    tpTone(ac, 880.00, t + 0.16, 0.55, "sine", 0.08);     /* A5 동♪ */
+    tpTone(ac, 1760.00, t + 0.16, 0.35, "sine", 0.02);
+  }catch(e){}
+}
+function hanjaSndBad(){
+  var ac = tpAudio(); if(!ac) return;
+  try{
+    var t = ac.currentTime;
+    tpTone(ac, 392.00, t, 0.20, "sine", 0.08, 329.63);    /* 낮은 종 한 번 (G4→E4) */
+  }catch(e){}
+}
+function hanjaSndWin(){
+  var ac = tpAudio(); if(!ac) return;
+  try{
+    var t = ac.currentTime;
+    var pent = [523.25, 587.33, 659.25, 783.99, 880.00, 1046.50];   /* 도레미솔라도 풍경 */
+    pent.forEach(function(f, i){
+      tpTone(ac, f, t + i * 0.13, 0.55, "sine", 0.075);
+      tpTone(ac, f * 2, t + i * 0.13, 0.32, "sine", 0.02);
+    });
+  }catch(e){}
+}
+/* 📘 영어 (RP·Pathways) — 밝고 통통 튀는 팝 징글 (도-미-솔♪) */
+function enSndGood(){
+  var ac = tpAudio(); if(!ac) return;
+  try{
+    var t = ac.currentTime;
+    [523.25, 659.25, 783.99].forEach(function(f, i){       /* 도-미-솔 팝 */
+      tpTone(ac, f, t + i * 0.055, 0.14, "triangle", 0.10);
+      tpTone(ac, f * 2, t + i * 0.055, 0.08, "square", 0.02);
+    });
+    tpTone(ac, 1046.50, t + 0.17, 0.20, "triangle", 0.09);  /* 도' 톡 */
+  }catch(e){}
+}
+function enSndBad(){
+  var ac = tpAudio(); if(!ac) return;
+  try{
+    var t = ac.currentTime;
+    tpTone(ac, 392.00, t, 0.11, "triangle", 0.09);          /* 솔 */
+    tpTone(ac, 329.63, t + 0.09, 0.16, "triangle", 0.085);  /* 미 (통통 내려옴) */
+  }catch(e){}
+}
+function enSndWin(){
+  var ac = tpAudio(); if(!ac) return;
+  try{
+    var t = ac.currentTime;
+    var seq = [[523.25, 0.00], [659.25, 0.10], [783.99, 0.20], [1046.50, 0.30], [783.99, 0.44], [1046.50, 0.54]];
+    seq.forEach(function(n){ tpTone(ac, n[0], t + n[1], 0.15, "triangle", 0.095); });
+    [523.25, 659.25, 783.99, 1046.50].forEach(function(f){ tpTone(ac, f, t + 0.68, 0.5, "triangle", 0.06); });
+  }catch(e){}
+}
 function burst(n, emojis){
   if(window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches) return;
   const layer = $("#fx");
@@ -4932,16 +5047,13 @@ function renderHome(){
   const rqCard = document.querySelector(".hcard.req");
   if(rqCard){ rqCard.classList.toggle("hasnew", rqNew); rqCard.classList.toggle("hasgift", !!giftUn); }
 
-  /* ⌨️ v3.6.38 — 타자 연습 카드: 오늘 몇 세트 했는지 · 최고 타수 */
+  /* ⌨️ v3.6.38~39 — 타자 연습 카드: 오늘 몇 세트 했는지 (시간·타수 표시 없음) */
   const tyEl = $("#tyProg"), tyBarEl = $("#tyGoBar");
   if(tyEl || tyBarEl){
     const tys = (S.typing && typeof S.typing === "object") ? S.typing : null;
     const tyToday = (tys && tys.day === bonusDay()) ? (Number(tys.sets) || 0) : 0;
-    const tyBest = tys ? (Number(tys.best) || 0) : 0;
-    if(tyEl) tyEl.textContent = tyToday
-      ? ("오늘 " + tyToday + "세트" + (tyBest ? " · 최고 " + tyBest + "타/분" : ""))
-      : (tyBest ? ("최고 " + tyBest + "타/분 · 오늘도 도전!") : "오늘 아직 안 했어");
-    if(tyBarEl) tyBarEl.style.width = (tyBest ? Math.min(100, Math.round(tyBest / 200 * 100)) : 0) + "%";
+    if(tyEl) tyEl.textContent = tyToday ? ("오늘 " + tyToday + "세트 완료") : "오늘 아직 안 했어";
+    if(tyBarEl) tyBarEl.style.width = (tyToday ? Math.min(100, tyToday * 20) : 0) + "%";
   }
   $("#rpNotice").hidden = bookWords("reading_planet").length > 0;
   renderAffirm();      /* 💬 v3.6.25 오늘의 한 마디 (지갑 아래) */
@@ -5791,8 +5903,6 @@ function openStudy(view){
   ST.book = book; ST.view = view; ST.pin = null; ST.q++;
   stClearCurWord();                   /* 다른 과목으로 옮기면 보던 정답은 다시 가림 */
   if(view === "hanja"){ HJ.mode = "gate"; HJ.c = null; HJ.picked = null; HJ.inp = ""; }
-  /* ⌨️ v3.6.38 — 타자 연습: 하던 세트가 있으면 이어서, 시간은 다시 재기(화면을 비운 동안은 빼고) */
-  if(view === "typing" && TP.started && !TP.done){ TP.t0 = Date.now(); tpTickOn(); }
   const el = $("#study");
   el.className = "overlay study" + (view === "rp" ? " rp" : view === "hanja" ? " hanja" : view === "typing" ? " typing" : "");
   el.hidden = false;
@@ -6241,21 +6351,24 @@ function rpRevealBtn(w){
 }
 
 
-/* ══════════ ⌨️ 타자 연습 (v3.6.38 · 류류님 2026-12-18) ══════════
+/* ══════════ ⌨️ 타자 연습 (v3.6.38 · v3.6.39 · 류류님 2026-12-18) ══════════
    · 도전 영역(한자 · RP · Pathways 와 나란히)에 ⌨️ 타자 연습을 더합니다 — 홈 그리드 맨 아래 카드.
-   · 두 가지 모드: 🇰🇷 한글 한자어(2글자 · 초등 교과에서 중·고등 수준까지) / 🇺🇸 영단어(4~10자).
+   · 두 가지 모드: 🇰🇷 한글 한자어(2글자 한자어 + 3~5글자 교과 어휘·사자성어) / 🇺🇸 영단어(4~14글자).
    · 1세트 10문제(중복 없이 랜덤) · 진행 바 · 연속 정답 콤보 · 걸린 시간·타수.
+   · **점수 (v3.6.39)**: 단어 하나를 맞힐 때마다 **바로** 지급 — 하루 제한 없음.
+     한글은 길이와 상관없이 2벌식 자모(타수) 수만큼(초성 1 · 중성 1/2 · 종성 0/1/2) · 영단어는 글자 수만큼,
+     즉 **1자모 · 1글자 = +1P** (도서 +4P · 학교 +5P · 관찰 +7P · apple +5P · imagination +11P).
+     포인트 내역에 `⌨️ 타자 연습 · 한글 도서 +4P` 처럼 남습니다(addPoints 경로 그대로 · 서버 동기화 그대로).
    · **한글 IME**: 조합 중(compositionstart~compositionend)에는 채점하지 않고, 조합이 끝나
      글자가 목표와 똑같아지면 정답 처리 → 다음 문제. 확인 버튼·Enter 로도 채점(조합 중 Enter 는 조합 확정).
-   · 10문제를 다 넘기면 기존 RP·Pathways 세트 완주와 **같은 방식**(setBonusAward)으로 +30P —
-     같은 모드는 하루 한 번. 포인트 내역에 `🎉 ⌨️ 타자 연습 … 완료 보너스 +30P` 로 남습니다(지워지지 않음).
    · 틀려도 기회 무제한(감점 없음). ⏭️ 건너뛰기 · 🔄 다시 시작.
 */
-var TYPE_BONUS_PTS = 30;
+var TYPE_KO_JAMO_PTS = 1;      /* 한글 — 1자모(타수) = +1P */
+var TYPE_EN_CHAR_PTS = 1;      /* 영단어 — 1글자 = +1P */
 var TYPE_SET_N = 10;
 var TYPE_MODE = {
-  ko:{key:"ko", emoji:"🇰🇷", name:"한글 한자어", tag:"한글 2글자", cls:""},
-  en:{key:"en", emoji:"🇺🇸", name:"영단어", tag:"영단어 4~10자", cls:"tp-en"}
+  ko:{key:"ko", emoji:"🇰🇷", name:"한글 한자어", tag:"한글 한자어", cls:""},
+  en:{key:"en", emoji:"🇺🇸", name:"영단어", tag:"영단어", cls:"tp-en"}
 };
 /* 2글자 한글 한자어 — 교과·생활 + 중·고등 수준 어휘 (한자 표기 · 짧은 뜻) */
 var TYPE_KO = [
@@ -6409,8 +6522,51 @@ var TYPE_KO = [
 {w:"중력", h:"重力", m:"지구가 끌어당기는 힘"},
 {w:"관용", h:"寬容", m:"너그럽게 받아 줌"},
 {w:"판결", h:"判決", m:"법에 따라 내리는 결정"}
+,
+{w:"생태계", h:"生態系", m:"생물과 환경이 어울려 사는 계"},
+{w:"광합성", h:"光合成", m:"식물이 햇빛으로 양분을 만드는 일"},
+{w:"태양계", h:"太陽系", m:"태양과 그 둘레를 도는 천체들"},
+{w:"유전자", h:"遺傳子", m:"부모의 형질을 이어받는 단위"},
+{w:"창의력", h:"創意力", m:"새롭게 생각해 내는 힘"},
+{w:"표현력", h:"表現力", m:"생각과 느낌을 드러내는 힘"},
+{w:"사고력", h:"思考力", m:"헤아려 생각하는 힘"},
+{w:"집중력", h:"集中力", m:"한곳에 마음을 모으는 힘"},
+{w:"책임감", h:"責任感", m:"맡은 일을 다하려는 마음"},
+{w:"자신감", h:"自信感", m:"스스로를 믿는 마음"},
+{w:"배려심", h:"配慮心", m:"남을 먼저 생각하는 마음"},
+{w:"호기심", h:"好奇心", m:"새것을 알고 싶어 하는 마음"},
+{w:"협동심", h:"協同心", m:"마음을 모아 함께하려는 마음"},
+{w:"민주주의", h:"民主主義", m:"국민이 주인이 되는 정치"},
+{w:"환경보호", h:"環境保護", m:"자연을 아끼고 지킴"},
+{w:"과학기술", h:"科學技術", m:"과학과 그 기술"},
+{w:"인공지능", h:"人工智能", m:"사람처럼 생각하게 만든 기계"},
+{w:"의사소통", h:"意思疏通", m:"뜻을 주고받아 서로 통함"},
+{w:"문제해결", h:"問題解決", m:"어려운 일을 풀어 냄"},
+{w:"자기주도", h:"自己主導", m:"스스로 이끌어 감"},
+{w:"지속가능", h:"持續可能", m:"오래 이어 갈 수 있음"},
+{w:"상호작용", h:"相互作用", m:"서로 영향 주고받음"},
+{w:"인과관계", h:"因果關係", m:"원인과 결과의 이어짐"},
+{w:"시행착오", h:"試行錯誤", m:"해 보며 시도와 실수를 거침"},
+{w:"역지사지", h:"易地思之", m:"입장을 바꿔 생각함"},
+{w:"일석이조", h:"一石二鳥", m:"한 번에 두 가지 이득"},
+{w:"유비무환", h:"有備無患", m:"미리 준비하면 근심 없음"},
+{w:"다다익선", h:"多多益善", m:"많을수록 좋음"},
+{w:"권선징악", h:"勸善懲惡", m:"착한 일을 권하고 나쁜 일을 벌함"},
+{w:"상부상조", h:"相扶相助", m:"서로 도와 줌"},
+{w:"자연환경", h:"自然環境", m:"사람을 둘러싼 자연"},
+{w:"생활습관", h:"生活習慣", m:"날마다 되풀이하는 삶의 버릇"},
+{w:"안전제일", h:"安全第一", m:"안전이 가장 먼저"},
+{w:"도전정신", h:"挑戰精神", m:"어려움에 맞서는 마음"},
+{w:"대한민국", h:"大韓民國", m:"우리나라의 정식 이름"},
+{w:"세계평화", h:"世界平和", m:"온 누리가 다투지 않고 조용함"},
+{w:"지구온난화", h:"地球溫暖化", m:"지구가 뜨거워지는 일"},
+{w:"협동학습", h:"協同學習", m:"함께 힘을 모아 하는 배움"},
+{w:"정보사회", h:"情報社會", m:"정보가 바탕이 된 사회"},
+{w:"다문화가정", h:"多文化家庭", m:"여러 문화가 어울린 가정"},
+{w:"우주개발", h:"宇宙開發", m:"우주를 살피고 개척함"},
+{w:"지구환경", h:"地球環境", m:"지구를 둘러싼 자연 조건"}
 ];
-/* 영단어 4~10자 — 대소문자 구분 없이 맞히면 정답 */
+/* 영단어 4~14글자 (218개) — 대소문자 구분 없이 맞히면 정답 · 글자 수만큼 +1P */
 var TYPE_EN = [
 "apple",
 "music",
@@ -6486,7 +6642,6 @@ var TYPE_EN = [
 "secret",
 "treasure",
 "journey",
-"adventure",
 "discover",
 "explore",
 "imagine",
@@ -6514,14 +6669,6 @@ var TYPE_EN = [
 "festival",
 "mountain",
 "distance",
-"lightning",
-"butterfly",
-"wonderful",
-"beautiful",
-"delicious",
-"dangerous",
-"important",
-"different",
 "together",
 "favorite",
 "computer",
@@ -6547,11 +6694,102 @@ var TYPE_EN = [
 "turtle",
 "rabbit",
 "monkey",
-"flower"
+"flower",
+"book",
+"tree",
+"star",
+"moon",
+"rain",
+"wind",
+"fire",
+"bear",
+"bird",
+"fish",
+"lion",
+"wolf",
+"deer",
+"door",
+"room",
+"hand",
+"park",
+"city",
+"lake",
+"leaf",
+"milk",
+"cake",
+"king",
+"time",
+"game",
+"ball",
+"play",
+"blue",
+"gift",
+"ship",
+"bread",
+"chair",
+"table",
+"train",
+"house",
+"mouse",
+"horse",
+"sheep",
+"snack",
+"water",
+"honey",
+"party",
+"story",
+"happy",
+"sugar",
+"sunshine",
+"starfish",
+"sandwich",
+"umbrella",
+"backpack",
+"adventure",
+"lightning",
+"butterfly",
+"wonderful",
+"beautiful",
+"delicious",
+"dangerous",
+"important",
+"different",
+"strawberry",
+"watermelon",
+"vocabulary",
+"dictionary",
+"playground",
+"lighthouse",
+"rainforest",
+"basketball",
+"helicopter",
+"experiment",
+"microscope",
+"celebration",
+"electricity",
+"imagination",
+"environment",
+"grandmother",
+"grandfather",
+"championship",
+"encyclopedia",
+"thanksgiving",
+"neighborhood",
+"kindergarten",
+"architecture",
+"communication",
+"concentration",
+"determination",
+"encouragement",
+"understanding",
+"constellation",
+"pronunciation",
+"extraordinary",
+"responsibility"
 ];
 var TP = {mode:"ko", set:[], i:0, ok:0, miss:0, skips:0, combo:0, maxCombo:0, chars:0,
           t0:0, locked:false, composing:false, started:false, done:false, tick:null,
-          fb:"", fbOk:false, bonus:null, cpm:0, secs:0};
+          fb:"", fbOk:false, gain:0, cpm:0, secs:0, pendingSubmit:false};
 
 function tpModeObj(k){ return TYPE_MODE[k] || TYPE_MODE.ko; }
 function tpItem(){ return TP.set[TP.i] || {w:"", hint:""}; }
@@ -6565,6 +6803,40 @@ function tpSame(a, b){
   var x = tpNorm(a), y = tpNorm(b);
   if(TP.mode === "en") return x.toLowerCase() === y.toLowerCase();
   return x === y;
+}
+/* 한글 음절 → 2벌식 자모(타수): 초성 1 (쌍자음도 1) · 중성 1 (ㅘㅙㅚㅝㅞㅟㅢ 는 2)
+   · 종성 없음 0 / 홑받침(ㄲ·ㅆ 포함) 1 / 겹받침(ㄳㄵㄶㄺㄻㄼㄽㄾㄿㅀㅄ) 2
+   예) 도서 = ㄷ+ㅗ + ㅅ+ㅓ = 4 · 학교 = ㅎ+ㅏ+ㄱ + ㄱ+ㅛ = 5 · 관찰 = ㄱ+ㅗ+ㅏ+ㄴ + ㅊ+ㅏ+ㄹ = 7 */
+var HANGUL_JUNG2 = {9:1, 10:1, 11:1, 14:1, 15:1, 16:1, 19:1};
+var HANGUL_JONG2 = {3:1, 5:1, 6:1, 9:1, 10:1, 11:1, 12:1, 13:1, 14:1, 15:1, 18:1};
+function hangulJamoCount(s){
+  var str = String(s == null ? "" : s), n = 0;
+  for(var i = 0; i < str.length; i++){
+    var c = str.charCodeAt(i);
+    if(c >= 0xAC00 && c <= 0xD7A3){
+      var v = c - 0xAC00, jong = v % 28, jung = Math.floor(v / 28) % 21;
+      n += 1;                                      /* 초성 */
+      n += HANGUL_JUNG2[jung] ? 2 : 1;             /* 중성 */
+      if(jong) n += HANGUL_JONG2[jong] ? 2 : 1;    /* 종성 */
+    }else if(c >= 0x1100 && c <= 0x11FF){
+      n += 1;                                      /* 낱자 자모(호환) */
+    }else if(!/\s/.test(str.charAt(i))){
+      n += 1;                                      /* 그 밖의 글자·숫자도 1 */
+    }
+  }
+  return n;
+}
+function tpWordPts(it){
+  if(!it || !it.w) return 0;
+  var w = String(it.w);
+  if(TP.mode === "en") return w.length * TYPE_EN_CHAR_PTS;
+  return hangulJamoCount(w) * TYPE_KO_JAMO_PTS;
+}
+function tpWordPtsHint(it){
+  if(!it || !it.w) return "";
+  var w = String(it.w), p = tpWordPts(it);
+  if(TP.mode === "en") return "글자 " + w.length + "개 → +" + p + "P";
+  return "자모 " + p + "개 → +" + p + "P";
 }
 /* ⌨️ 기록 — 오늘 세트 수 · 최고 타수(전체). 서버에는 hanjaRound.ty 로 함께 실립니다 */
 function tpStatObj(){
@@ -6586,23 +6858,7 @@ function typingAdoptServer(src){
   if(best > st.best) st.best = best;
   if(src.mode === "en" || src.mode === "ko") st.mode = src.mode;
 }
-function tpSecsNow(){ return Math.max(0, Math.round((Date.now() - TP.t0) / 1000)); }
-function tpCpmNow(){
-  var s = tpSecsNow();
-  return s >= 3 ? Math.round(TP.chars / (s / 60)) : 0;
-}
-function tpLiveText(){
-  var s = tpSecsNow(), m = Math.floor(s / 60), r = s % 60;
-  return "⏱️ " + m + ":" + (r < 10 ? "0" : "") + r + " · " + tpCpmNow() + "타/분";
-}
-function tpTickOn(){
-  tpTickOff();
-  TP.tick = setInterval(function(){
-    var el = $("#tyLive");
-    if(!el || TP.done || !TP.started){ tpTickOff(); return; }
-    el.textContent = tpLiveText();
-  }, 700);
-}
+/* v3.6.39 — 시간·타수 표시는 뺐습니다(류류님 "시간이랑 타수는 안해도 될거같옹") */
 function tpTickOff(){ if(TP.tick){ clearInterval(TP.tick); TP.tick = null; } }
 function tpFocus(){
   var el = $("#tyin"); if(!el) return;
@@ -6628,17 +6884,16 @@ function tpStart(mode){
   var st = tpStatObj();
   TP.mode = mode; st.mode = mode;
   TP.set = tpBuildSet(mode);
-  TP.i = 0; TP.ok = 0; TP.miss = 0; TP.skips = 0; TP.combo = 0; TP.maxCombo = 0; TP.chars = 0;
-  TP.t0 = Date.now(); TP.locked = false; TP.composing = false;
+  TP.i = 0; TP.ok = 0; TP.miss = 0; TP.skips = 0; TP.combo = 0; TP.maxCombo = 0;
+  TP.locked = false; TP.composing = false;
   TP.started = true; TP.done = false;
-  TP.fb = ""; TP.fbOk = false; TP.bonus = null; TP.cpm = 0; TP.secs = 0;
+  TP.fb = ""; TP.fbOk = false; TP.gain = 0; TP.pendingSubmit = false;
   save();
-  tpTickOn();
   renderStudyTyping();
   tpFocus();
 }
 function tpNext(){
-  TP.locked = false; TP.fb = ""; TP.fbOk = false;
+  TP.locked = false; TP.fb = ""; TP.fbOk = false; TP.pendingSubmit = false;
   TP.i++;
   if(TP.i >= TYPE_SET_N){ TP.i = TYPE_SET_N; tpFinish(); return; }
   renderStudyTyping();
@@ -6650,10 +6905,14 @@ function tpPass(){
   TP.locked = true;
   TP.ok++; TP.combo++;
   if(TP.combo > TP.maxCombo) TP.maxCombo = TP.combo;
-  TP.chars += String(it.w).length;
+  /* v3.6.39 — 단어 하나 맞힐 때마다 바로 지급: 한글 자모 수 · 영단어 글자 수 = +1P씩 (하루 제한 없음) */
+  var gain = tpWordPts(it);
+  TP.gain = (Number(TP.gain) || 0) + gain;
+  addPoints(gain, "⌨️ 타자 연습 · " + (TP.mode === "en" ? "영단어 " : "한글 ") + it.w + " +" + gain + "P",
+            {fly:{x:innerWidth/2, y:innerHeight*0.42}});
   TP.fbOk = true;
-  TP.fb = TP.combo >= 3 ? ("정답! 🔥 " + TP.combo + "연속!") : "정답!";
-  chime(true);
+  TP.fb = "정답! +" + gain + "P" + (TP.combo >= 3 ? (" · 🔥 " + TP.combo + "연속!") : "");
+  tpSndGood(TP.combo);
   if(TP.combo >= 3) burst(8, ["🔥","⭐","✨"]);
   renderStudyTyping();
   setTimeout(function(){ if(TP.started && !TP.done) tpNext(); }, 480);
@@ -6670,19 +6929,25 @@ function tpComboPaint(){
 }
 function tpMiss(){
   TP.miss++; TP.combo = 0; TP.fbOk = false; TP.fb = "아쉽다! 다시 써 봐";
-  chime(false);
+  tpSndBad();
   var inp = $("#tyin");
   if(inp){ inp.value = ""; inp.classList.add("bad"); try{ inp.focus({preventScroll:true}); }catch(e){} }
   var box = document.querySelector(".tp-fb"); if(box){ box.className = "tp-fb no"; box.textContent = TP.fb; }
   tpComboPaint();
 }
+/* v3.6.39 — 공백은 무시(.trim())하고 채점. 스페이스바·Enter(모바일 완료)·확인 버튼 모두 이 함수로 */
+function tpCheck(){
+  if(!TP.started || TP.done || TP.locked) return;
+  TP.pendingSubmit = false;
+  var inp = $("#tyin");
+  var v = inp ? String(inp.value == null ? "" : inp.value).trim() : "";
+  if(!v){ toast("단어를 써 봐!"); return; }
+  if(tpSame(v, tpItem().w)) tpPass(); else tpMiss();
+}
 function tpSubmit(){
   if(!TP.started || TP.done || TP.locked) return;
-  if(TP.composing) return;                       /* 한글 조합 중에는 넘깁니다 */
-  var inp = $("#tyin");
-  var v = inp ? inp.value : "";
-  if(!tpNorm(v)){ toast("단어를 써 봐!"); return; }
-  if(tpSame(v, tpItem().w)) tpPass(); else tpMiss();
+  if(TP.composing){ TP.pendingSubmit = true; return; }   /* 조합 중이면 조합 확정 뒤 tpCheck */
+  tpCheck();
 }
 function tpOnInput(v){
   if(!TP.started || TP.done || TP.locked) return;
@@ -6692,7 +6957,7 @@ function tpOnInput(v){
 }
 function tpSkip(){
   if(!TP.started || TP.done) return;
-  TP.skips++; TP.combo = 0; TP.locked = false; TP.fb = ""; TP.fbOk = false;
+  TP.skips++; TP.combo = 0; TP.locked = false; TP.fb = ""; TP.fbOk = false; TP.pendingSubmit = false;
   TP.i++;
   if(TP.i >= TYPE_SET_N){ TP.i = TYPE_SET_N; tpFinish(); return; }
   renderStudyTyping();
@@ -6700,17 +6965,13 @@ function tpSkip(){
 }
 function tpFinish(){
   TP.done = true; TP.started = false; TP.locked = false;
-  TP.secs = Math.max(1, tpSecsNow());
-  TP.cpm = Math.round(TP.chars / (TP.secs / 60));
-  tpTickOff();
   var st = tpStatObj(), day = bonusDay();
   if(st.day !== day){ st.day = day; st.sets = 0; }
   st.sets = st.sets + 1;
-  if(TP.cpm > st.best) st.best = TP.cpm;
   st.mode = TP.mode;
   save();
-  /* 기존 RP·Pathways 세트 완주와 같은 방식 — 같은 모드는 하루 한 번 +30P */
-  TP.bonus = setBonusAward("type|" + TP.mode, "⌨️ 타자 연습 " + tpModeObj(TP.mode).tag);
+  /* v3.6.39 — 세트 완주 보너스(+30P) 없음: 맞힌 단어마다 tpPass 에서 이미 바로 지급했습니다 */
+  tpSndWin();
   renderStudyTyping();
   renderHome();
 }
@@ -6735,18 +6996,19 @@ function tpPillsHTML(){
 function tpGateHTML(){
   var M = tpModeObj(TP.mode), st = tpStatObj();
   var todaySets = (st.day === bonusDay()) ? st.sets : 0;
-  var best = st.best;
   return '<div class="stcard tp tp-gate' + (M.cls ? " " + M.cls : "") + '">'
     + '<div class="tp-em" aria-hidden="true">⌨️</div>'
     + '<div class="tp-ttl">타자 연습</div>'
     + '<div class="tp-sub">' + M.emoji + " " + esc(M.name) + ' · 10문제 한 세트</div>'
+    + '<div class="tp-pay">1자모 · 1글자 = +1P</div>'
     + '<ul class="tp-rules">'
     +   '<li>화면 자판으로 <b>단어를 그대로</b> 쳐 봐</li>'
-    +   '<li>10문제를 다 넘기면 <b>+' + TYPE_BONUS_PTS + 'P</b> (모드마다 하루 한 번)</li>'
+    +   '<li><b>🇰🇷 한글 한자어</b> · 자모 수만큼 <b>1자모 +1P</b> (도서 4P · 학교 5P · 관찰 7P)</li>'
+    +   '<li><b>🇺🇸 영단어</b> · 글자 수만큼 <b>1글자 +1P</b> (apple 5P · imagination 11P)</li>'
+    +   '<li>맞힌 <b>단어마다 바로</b> 들어가 · <b>하루 제한 없음</b></li>'
     +   '<li>틀려도 <b>기회는 무제한</b>! 천천히 해도 돼</li>'
     + '</ul>'
-    + ((todaySets || best) ? '<div class="tp-stat">' + (todaySets ? "오늘 " + todaySets + "세트" : "")
-        + (todaySets && best ? " · " : "") + (best ? "최고 " + best + "타/분" : "") + '</div>' : '')
+    + (todaySets ? '<div class="tp-stat">오늘 ' + todaySets + '세트 완료</div>' : '')
     + '<button class="btn primary tp-start" data-act="tpStart">시작! ⌨️</button>'
     + '</div>';
 }
@@ -6772,28 +7034,28 @@ function tpPlayHTML(){
   return '<div class="stcard tp' + (M.cls ? " " + M.cls : "") + '">'
     + '<div class="tp-top">'
     +   '<span class="tp-badge">' + M.emoji + " " + esc(M.tag) + '</span>'
-    +   '<span class="tp-live" id="tyLive">' + tpLiveText() + '</span>'
+    +   '<span class="tp-coin" id="tyPts">🪙 +' + tpWordPts(it) + 'P</span>'
     + '</div>'
     + '<div class="tp-combo' + (TP.combo >= 2 ? " on" : "") + '">' + (TP.combo >= 2 ? "🔥 " + TP.combo + "연속!" : "") + '</div>'
     + '<div class="tp-word">' + esc(it.w) + '</div>'
     + '<div class="tp-hint' + (it.hint ? "" : " tp-hint-en") + '">' + esc(it.hint || "그대로 쳐 봐!") + '</div>'
+    + '<div class="tp-pts">' + esc(tpWordPtsHint(it)) + ' · 1자모 · 1글자 = +1P</div>'
     + body
     + tpDotsHTML()
     + '</div>';
 }
 function tpDoneHTML(){
   var M = tpModeObj(TP.mode), perfect = TP.ok >= TYPE_SET_N;
-  var mm = Math.floor(TP.secs / 60), ss = TP.secs % 60;
+  var gain = Number(TP.gain) || 0;
   return '<div class="stcard tp tp-done' + (M.cls ? " " + M.cls : "") + '">'
     + '<div class="tp-em" aria-hidden="true">' + (perfect ? "🏆" : "🎉") + '</div>'
     + '<div class="tp-ttl">세트 완주!</div>'
     + '<div class="tp-sub">' + M.emoji + " " + esc(M.name) + ' · 정답 ' + TP.ok + ' / ' + TYPE_SET_N
     +   (TP.skips ? " (건너뜀 " + TP.skips + ")" : "") + '</div>'
-    + '<div class="tp-run"><span>⏱️ ' + mm + ":" + (ss < 10 ? "0" : "") + ss + '</span>'
-    +   '<span>⚡ ' + TP.cpm + '타/분</span><span>🔥 ' + TP.maxCombo + '연속</span></div>'
-    + (TP.bonus
-        ? '<div class="tp-bonus">+' + TP.bonus + 'P 받았어! 포인트 내역에 남았어 🪙</div>'
-        : '<div class="tp-bonus tp-bonus-off">오늘 몫 +' + TYPE_BONUS_PTS + 'P는 이미 받았어. 그래도 완주! 💪</div>')
+    + (gain
+        ? '<div class="tp-bonus">이번 세트 +' + gain + 'P 받았어! 포인트 내역에 남았어 🪙</div>'
+        : '<div class="tp-bonus tp-bonus-off">이번 세트에는 받은 포인트가 없어. 다음엔 맞혀 보자! 💪</div>')
+    + '<div class="tp-ruleline">1자모 · 1글자 = +1P · 맞힌 단어마다 바로 지급 · 하루 제한 없음</div>'
     + '<button class="btn primary tp-start" data-act="tpRestart">🔁 새 세트 10문제</button>'
     + '</div>';
 }
@@ -7599,7 +7861,7 @@ function nhListenStop(){
   if(pick.text) NHV.heard = pick.text;
   if(!NHV.heard){ NHV.err = NHV.err || "none"; renderStudy(); return; }
   if(pick.n > 0){ NHV.pass = true; nhReadPass(x.ch, pick.n); return; }
-  chime(false);
+  hanjaSndBad();
   renderStudy();
   /* v3.6.5 — 들은 말은 화면에 보이니 토스트는 띄지 않음 */
 }
@@ -7914,7 +8176,7 @@ function nhwCheck(){
     }
     nhWritePass(x.ch); return;
   }
-  chime(false);
+  hanjaSndBad();
   nhwMsg("다시 써 볼까? 훈과 음을 함께 써 봐 · 예) " + nhHun(x));
   nhwBad();
 }
@@ -7930,7 +8192,7 @@ function nhWritePass(ch){
   NHV.writeVal = "";
   save();
   if(first) addPoints(NH_WRITE_PTS, "🌱 새 한자 쓰기 · " + x.ch + " (" + nhHun(x) + ") 통과");
-  chime(true); burst(first ? 14 : 8, ["🌱","✍️","⭐","✨"]);
+  hanjaSndGood(); burst(first ? 14 : 8, ["🌱","✍️","⭐","✨"]);
   renderStudy(); renderHome(); updatePtsBadge();
   if(!wasDone) nhAfterCard(ch);
 }
@@ -7948,11 +8210,11 @@ function nhReadPass(ch, times){
     n.paid[ch] = true;
     save();
     addPoints(3, "🌱 새 한자 읽기 · " + x.ch + " (" + nhHun(x) + ") 3번 통과");
-    chime(true); burst(12, ["🌱","⭐","✨"]);
+    hanjaSndGood(); burst(12, ["🌱","⭐","✨"]);
     maybeCheer(0.5);
   }else{
     save();
-    chime(true); burst(6, ["🌱","✨"]);
+    hanjaSndGood(); burst(6, ["🌱","✨"]);
   }
   renderStudy(); renderHome(); updatePtsBadge();
   if(got >= NH_READ_NEED) nhAfterCard(ch);
@@ -7969,7 +8231,7 @@ function nhAfterCard(ch){
     n.cardRewarded[s.no] = true;
     save();
     addPoints(SET_BONUS_PTS, "🎉 한자 " + s.no + "세트 완료 보너스 +" + SET_BONUS_PTS + "P");
-    bigCelebrate("🎉 한자 " + s.no + "세트 완료!", "5자를 다 읽었어 · +" + SET_BONUS_PTS + "P 보너스! 이제 20문제 퀴즈");
+    bigCelebrate("🎉 한자 " + s.no + "세트 완료!", "5자를 다 읽었어 · +" + SET_BONUS_PTS + "P 보너스! 이제 20문제 퀴즈", null, false, "hanja");
     praisePop(praiseNext("big"), "한자 " + s.no + "세트 완주!");   /* 🌟 v3.6.17 */
     renderStudy(); renderHome(); updatePtsBadge();
     return;
@@ -8019,8 +8281,9 @@ function nhNextSoon(ms){
   }, Math.max(0, Number(ms) || 0));
 }
 /* 화려한 축하 — 반짝 배너 + 폭죽(컨페티) + 종소리
-   v3.6.27 — emoji·dia 인자를 받아 다이아를 얻었을 때(5차 💎 · 6차+ 💎💎💎)는 💎 를 크게 보여 줍니다. */
-function bigCelebrate(title, sub, emoji, dia){
+   v3.6.27 — emoji·dia 인자를 받아 다이아를 얻었을 때(5차 💎 · 6차+ 💎💎💎)는 💎 를 크게 보여 줍니다.
+   v3.6.39 — sndKind("hanja" | "en") 로 모드별 완주 효과음을 고릅니다(한자 풍경종 · 영어 팝 징글). */
+function bigCelebrate(title, sub, emoji, dia, sndKind){
   try{
     const old = document.getElementById("nhCele");
     if(old && old.parentNode) old.parentNode.removeChild(old);
@@ -8031,9 +8294,11 @@ function bigCelebrate(title, sub, emoji, dia){
   const icon = String(emoji || "🎊");
   el.innerHTML = '<div class="nhcele-box"><div class="em' + (dia ? " dia" : "") + '">' + esc(icon) + '</div><b>' + esc(title) + '</b><span>' + esc(sub) + '</span></div>';
   document.body.appendChild(el);
-  chime(true);
+  if(sndKind === "hanja") hanjaSndWin();
+  else if(sndKind === "en") enSndWin();
+  else chime(true);
   burst(26, ["🎉","🎊","✨","⭐","🌱"]);
-  setTimeout(function(){ chime(true); burst(26, ["🎉","🎊","✨","⭐","🍬"]); }, 280);
+  setTimeout(function(){ if(!sndKind) chime(true); burst(26, ["🎉","🎊","✨","⭐","🍬"]); }, 280);
   setTimeout(function(){ burst(22, ["🎉","🎊","✨","🌟"]); }, 560);
   try{ if(navigator.vibrate) navigator.vibrate([40,70,40,70,140]); }catch(e){}
   setTimeout(function(){ if(el && el.parentNode) el.parentNode.removeChild(el); }, dia ? 3000 : 2500);
@@ -8181,8 +8446,8 @@ function nhAnswer(opt){
     save();
     /* v3.6.22 (류류님 2026-12-12) — 한 번 틀렸다 다시 나와 맞힌 문제도 첫 정답과 똑같이 +3P */
     addPoints(3, "🎯 새 한자 퀴즈 · " + cur.ch + " (" + right + ")" + (firstTry ? "" : " (재도전)"));
-    if(firstTry){ chime(true); burst(10, ["🎯","⭐","✨"]); }
-    else { chime(true); burst(7, ["🎯","✨"]); }
+    if(firstTry){ hanjaSndGood(); burst(10, ["🎯","⭐","✨"]); }
+    else { hanjaSndGood(); burst(7, ["🎯","✨"]); }
     renderStudy(); renderHome(); updatePtsBadge();
     const tok = ++ST.q;
     setTimeout(function(){
@@ -8194,7 +8459,7 @@ function nhAnswer(opt){
     n.wrong[cur.ch] = true;
     S.dayNo = (S.dayNo || 0) + 1;
     save();
-    chime(false);
+    hanjaSndBad();
     renderStudy(); renderHome();
   }
 }
@@ -8232,7 +8497,7 @@ function nhQuizDone(){
       const q = nhSetQuizInfo(no);
       head = "🌈 " + no + "세트 다이아 " + q.dia + "개!";
       sub = "잠금 폴린 뒤 20문제 한 번 더 → " + nhDiaText(q.dia) + " · " + NH_COOLDOWN_DAYS + "일 뒤에 다시 열려요";
-      bigCelebrate(head, sub, nhDiaText(q.dia), true);   /* v3.6.27 — 💎 를 크게 */
+      bigCelebrate(head, sub, nhDiaText(q.dia), true, "hanja");   /* v3.6.27 — 💎 를 크게 */
       done = true;
     }else{
       const cur = Math.max(0, Math.min(NH_SET_MAX, Number(n.quiz[no] || 0) || 0));
@@ -8243,16 +8508,16 @@ function nhQuizDone(){
       if(q.locked){
         head = "💎 " + no + "세트 5회 완주!";
         sub = "다이아몬드 획득! " + nhDiaText(1) + " · " + NH_COOLDOWN_DAYS + "일 뒤에 다시 열려요";
-        bigCelebrate(head, sub, nhDiaText(1), true);   /* v3.6.27 — 첫 다이아도 크게 💎 */
+        bigCelebrate(head, sub, nhDiaText(1), true, "hanja");   /* v3.6.27 — 첫 다이아도 크게 💎 */
         done = true;
       }else{
         head = "🎉 " + no + "세트 완주!";
         sub = "🎯 20문제 통과 · " + q.count + " / " + NH_SET_MAX + "회 · 도감에 " + nhTierColor(q.count) + " ★";
       }
     }
-    if(!done) bigCelebrate(head, sub);
+    if(!done) bigCelebrate(head, sub, null, false, "hanja");
   }else{
-    bigCelebrate("🎉 다시 볼 한자 끝!", "틀렸던 한자를 다 풀었어 🌱");
+    bigCelebrate("🎉 다시 볼 한자 끝!", "틀렸던 한자를 다 풀었어 🌱", null, false, "hanja");
   }
   renderHome();
   updatePtsBadge();
@@ -8525,7 +8790,7 @@ function hanjaAnswer(opt){
     hanjaMarkDone(cur.c);
     save();
     addPoints(pts, "🀄 한자 " + cur.c + " (" + cur.h + ")" + (first ? " 첫 정답" : " 복습"));
-    chime(true); burst(10, ["🀄","⭐","✨"]);
+    hanjaSndGood(); burst(10, ["🀄","⭐","✨"]);
     maybeCheer(0.4);   /* v3.6.21 — 한자 정답 칭찬 */
     renderHanja(); renderHome();
     const tok = ++ST.q;
@@ -8536,7 +8801,7 @@ function hanjaAnswer(opt){
     p.no = (p.no || 0) + 1; p.need = true;
     S.dayNo = (S.dayNo || 0) + 1;
     save();
-    chime(false);
+    hanjaSndBad();
     renderHanja(); renderHome();
     /* v3.4.5 — 틀린 선택(빨강)·정답(초록)을 남겨 두고 아이가 ➡️ 다음 문제를 눌러 넘어갑니다.
        (예전엔 1.3초 뒤 자동으로 넘어가 🙋 이의제기 버튼을 누를 수 없었습니다) */
@@ -8558,7 +8823,7 @@ function hjwCheck(){
     HJ.picked = {ok:true};
     save();
     addPoints(10, "✍️ 한자 쓰기 · " + cur.c + " (" + cur.h + ")");
-    chime(true); burst(14, ["🀄","✍️","⭐","✨"]);
+    hanjaSndGood(); burst(14, ["🀄","✍️","⭐","✨"]);
     renderHanja(); renderHome();
     const tok = ++ST.q;
     setTimeout(function(){ if(ST.q !== tok) return; HJ.c = null; HJ.picked = null; HJ.inp = ""; renderHanja(); }, 950);
@@ -8569,7 +8834,7 @@ function hjwCheck(){
     S.dayNo = (S.dayNo || 0) + 1;
     HJ.picked = {ok:false, sent:false};
     save();
-    chime(false);
+    hanjaSndBad();
     renderHanja(); renderHome();
   }
 }
@@ -8703,7 +8968,7 @@ function renderSummary(){
     + '<p>' + Q.items.length + '문제 중 ' + Q.ok + '개 정답 · +' + Q.earned + 'P 획득</p>'
     + '<div class="row"><button class="btn ghost" data-act="again">한 번 더</button>'
     + '<button class="btn blue" data-act="closeQuiz">닫기</button></div></div>';
-  if(Q.ok > 0){ burst(18); chime(true); }
+  if(Q.ok > 0){ burst(18); if(Q.kind === "wordReview") enSndWin(); else hanjaSndWin(); }
 }
 function answer(choice){
   if(!Q || Q.answered) return;
@@ -8738,7 +9003,7 @@ function answer(choice){
       Q.lastAward = 1; Q.earned += 1;
       addPoints(1, "⚡ 단어 복습 " + it.w);
     }
-    chime(true);
+    if(Q.kind === "wordReview") enSndGood(); else hanjaSndGood();
     burst(10, ["⭐","✨","🎉"]);
     if(Q.kind !== "wordReview") speak(it.h, "ko-KR");
   }else{
@@ -8752,7 +9017,7 @@ function answer(choice){
       it.boss = true;
       speak(it.w, "en-US");
     }
-    chime(false);
+    if(Q.kind === "wordReview") enSndBad(); else hanjaSndBad();
   }
   save();
   renderQuiz();
@@ -9225,7 +9490,7 @@ function finishSpeak(){
   if(g.ok){ passSpeak(); return; }
   /* 실제로 틀린 답을 했으니 이번 도전을 셉니다 — nosr(못 들었을 때)은 세지 않음 */
   SPK.tries = (SPK.tries || 0) + 1;
-  chime(false);
+  enSndBad();
   if(SPK.shown){                                /* v3.6.7 — 정답을 본 뒤에는 몇 번이든 다시 (정답은 계속 보임) */
     SPK.phase = "seen";
     renderSpeak();
@@ -9266,7 +9531,7 @@ function passSpeak(){
   SPK.award = pts;
   addPoints(pts, "🎤 " + wordScopeLabel(w) + " · " + M.short + " · " + w.w + (SPK.shown ? " (정답 본 뒤)" : (first ? "" : " (반복)")), {fly:{x:innerWidth/2, y:innerHeight*0.4}});
   SPK.phase = "pass"; renderSpeak();
-  chime(true); burst(20, ["🎤","⭐","🎉","✨"]);
+  enSndGood(); burst(20, ["🎤","⭐","🎉","✨"]);
   if(VIEW === "path") renderWordPane("pathways");
   renderHome();
   const st = roundStat();
@@ -9469,13 +9734,13 @@ function rpVoiceFinish(){
   if(!heard){
     RPV.phase = "miss";
     if(!RPV.error) RPV.error = "empty";
-    renderStudy(); chime(false); return;
+    renderStudy(); enSndBad(); return;
   }
   if(rpVoiceMatched(alts, target)){ rpVoicePass(); return; }
   /* 실제로 틀린 말을 했을 때만 도전 횟수를 셉니다 (못 들었을 때는 공짜) */
   const t = rpTryOf(w);
   t.n++;
-  chime(false);
+  enSndBad();
   RPH[w.id] = true;                              /* v3.6.5 — 한 번 틀리면 첫 글자 힌트가 나온다 */
   RPV.phase = "miss"; RPV.error = "wrong";
   renderStudy();
@@ -9500,12 +9765,12 @@ function rpVoicePass(){
   addPoints(pts, "🎤 " + wordScopeLabel(w) + " · " + w.w + " (말하기)", {fly:{x:innerWidth/2, y:innerHeight*0.42}});
   RPV.phase = "ok";
   ST.pin = {id:w.id, ok:true, pts:pts};
-  chime(true); burst(14, ["🎤","⭐","🎉","✨"]);
+  enSndGood(); burst(14, ["🎤","⭐","🎉","✨"]);
   maybeCheer(0.55);   /* v3.6.21 — 말하기 통과 칭찬 */
   renderStudy(); renderHome();
   const stt = rpRoundStat();
   if(stt.all){
-    setTimeout(function(){ burst(26, ["🎉","🎤","⭐","✨"]); chime(true); }, 500);
+    setTimeout(function(){ burst(26, ["🎉","🎤","⭐","✨"]); enSndGood(); }, 500);
     setBonusAward("rp|" + stt.sc.key, rpSetName(stt.sc));       /* v3.6.14 — 유닛 완주 +30P */
   }
   const tok = ++ST.q;
@@ -9538,12 +9803,12 @@ function rpCheck(id){
     rpMark(w.id);                                    /* 이번 바퀴(유닛)에 쓴 단어로 표시 */
     save();
     addPoints(pts, "✍️ " + wordScopeLabel(w) + " · " + w.w + (first ? "" : " (반복)"), {fly:{x:innerWidth/2, y:innerHeight*0.42}});
-    chime(true); burst(14, ["✍️","⭐","✨","🎉"]); speak(w.w, "en-US");
+    enSndGood(); burst(14, ["✍️","⭐","✨","🎉"]); speak(w.w, "en-US");
     ST.pin = {id:id, ok:true, pts:pts};
     renderWordPane("reading_planet"); renderHome();
     const stt = rpRoundStat();
     if(stt.all){
-      setTimeout(function(){ burst(26, ["🎉","✍️","⭐","✨"]); chime(true); }, 500);
+      setTimeout(function(){ burst(26, ["🎉","✍️","⭐","✨"]); enSndGood(); }, 500);
       setBonusAward("rp|" + stt.sc.key, rpSetName(stt.sc));   /* v3.6.14 — 유닛 완주 +30P */
     }
     const tok = ++ST.q;
@@ -9553,7 +9818,7 @@ function rpCheck(id){
     t.n++;                                         /* 이 카드의 도전 횟수 (쓰기·말하기 합쳐서) */
     w.boss = !w.doneAt;
     save();
-    chime(false);
+    enSndBad();
     RPH[id] = true;                                  /* v3.6.5 — 한 번 틀리면 첫 글자 힌트가 뜻 아래에 바로 나온다 */
     ST.pin = {id:id, ok:false, wrote:raw, aplSent:false};     /* v3.4.5 — 이의제기에 내가 쓴 답을 보여 주려고 남겨 둡니다 */
     renderWordPane("reading_planet");
@@ -9572,7 +9837,7 @@ function rpGiveUp(w){
   ST.pin = {id:w.id, ok:false, giveup:true, wrote:said, aplSent:false};
   renderWordPane("reading_planet");
   /* v3.6.5 — 오답(2번 짜) 검은 토스트 삭제: 카드 안 '아쉽다! 정답은 …' 칸으로 충분 */
-  chime(false);
+  enSndBad();
   /* v3.4.5 — 1.5초 뒤 자동으로 넘기지 않고, 아이가 ➡️ 다음 단어(또는 🙋 이의제기)를 누를 때까지 남겨 둡니다 */
 }
 function rpGiveupNext(){
@@ -9680,7 +9945,7 @@ function renderTypeSummary(){
     + '<p>' + TY.items.length + '문제 중 ' + TY.ok + '개 정답 · +' + TY.earned + 'P 획득</p>'
     + '<div class="row"><button class="btn ghost" data-act="tyAgain">한 번 더</button>'
     + '<button class="btn green" data-act="tyClose">닫기</button></div></div>';
-  if(TY.ok > 0){ burst(18, ["✍️","⭐","🎉"]); chime(true); }
+  if(TY.ok > 0){ burst(18, ["✍️","⭐","🎉"]); enSndWin(); }
 }
 function checkType(){
   if(TY.phase !== "ask") return;
@@ -9703,14 +9968,14 @@ function checkType(){
       save();
       addPoints(pts, "✍️ " + wordScopeLabel(it) + " · " + it.w + (first ? "" : " (반복)"), {fly:{x:innerWidth/2, y:innerHeight*0.42}});
     }
-    chime(true); burst(14, ["✍️","⭐","✨","🎉"]);
+    enSndGood(); burst(14, ["✍️","⭐","✨","🎉"]);
     speak(it.w, "en-US");
     const tok = TY.tok;
     renderTyping();
     setTimeout(()=>{ if(TY.phase === "ok" && TY.tok === tok) tyNext(); }, 1600);
   }else{
     TY.phase = "no";
-    chime(false);
+    enSndBad();
     if(!TY.sample) it.boss = !it.doneAt;
     save();
     renderTyping();
@@ -10134,7 +10399,7 @@ async function handleAct(act, el){
       save();
       renderWordPane(w.book); renderHome();
       addPoints(wordPts(), "💥 " + wordScopeLabel(w) + " · " + w.w + " 처치", {fly:{x:innerWidth/2, y:innerHeight*0.5}});
-      chime(true); burst(16, ["💥","⭐","✨","🎉"]); speak(w.w, "en-US");
+      enSndGood(); burst(16, ["💥","⭐","✨","🎉"]); speak(w.w, "en-US");
       maybeCheer(0.5);   /* v3.6.21 — 통과할 때 짧은 칭찬·응원 */
       break;
     }
@@ -10525,19 +10790,41 @@ document.addEventListener("compositionstart", function(e){
 document.addEventListener("compositionend", function(e){
   if(!e.target || e.target.id !== "tyin") return;
   TP.composing = false;
+  if(TP.pendingSubmit){                          /* 조합 중 Enter·스페이스로 확인을 기다린 경우 → 확정 값을 바로 채점 */
+    TP.pendingSubmit = false;
+    var val = e.target.value;
+    setTimeout(function(){ if($("#tyin")){ $("#tyin").value = String(val == null ? "" : val).trim(); tpCheck(); } }, 0);
+    return;
+  }
   tpOnInput(e.target.value);
 }, true);
 document.addEventListener("input", function(e){
   if(!e.target || e.target.id !== "tyin") return;
+  var val = String(e.target.value || "");
   if(TP.composing) return;
-  tpOnInput(e.target.value);
+  if(/\s$/.test(val)){                           /* 스페이스바 = 확인! 끝 공백은 지우고 .trim() 으로 바로 채점 */
+    e.target.value = val.replace(/\s+$/, "");
+    if(e.target.value) tpCheck();
+    return;
+  }
+  tpOnInput(val);
 }, true);
 document.addEventListener("keydown", function(e){
   if(!e.target || e.target.id !== "tyin") return;
+  if(e.key === " " || e.code === "Space"){
+    if(e.isComposing || TP.composing){ TP.pendingSubmit = true; return; }   /* 조합 중 스페이스 → 조합 확정 뒤 확인 */
+    e.preventDefault();                          /* 커서에 공백을 넣지 않고 바로 확인 */
+    e.target.value = String(e.target.value || "").replace(/\s+$/, "");
+    tpCheck();
+    return;
+  }
   if(e.key !== "Enter") return;
-  if(e.isComposing || TP.composing) return;      /* 조합 확정 Enter 는 조합에 맡깁니다 */
+  if(e.isComposing || TP.composing){             /* 모바일 IME 조합 중 Enter(완료) → 조합 확정 뒤 바로 확인 */
+    TP.pendingSubmit = true;
+    return;
+  }
   e.preventDefault();
-  tpSubmit();
+  tpCheck();
 }, true);
 $("#stClose").addEventListener("click", studyBack);
 $("#quzClose").addEventListener("click", function(){ modalBackOr(closeQuiz); });
@@ -10808,7 +11095,7 @@ showView(bootView, false);
 navSeedHome(bootView);
 swPaint();
 syncBoot();
-window.__questVersion = "3.6.38";
+window.__questVersion = "3.6.39";
 /* 🧪 테스트 모드 — 상단 바를 띄우고, 첫 진입이면 서버 사본으로 한 번 채웁니다(읽기 1회·쓰기 0회) */
 if(TEST_MODE){
   document.body.classList.add("tm");

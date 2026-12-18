@@ -156,7 +156,7 @@ body.mom .hdr{background:rgba(247,246,251,.97)}
 .hcard:after{content:"";position:absolute;inset:auto -30% -60% auto;width:150px;height:150px;background:radial-gradient(circle,rgba(255,255,255,.22),rgba(255,255,255,0) 70%);pointer-events:none}
 .hc-top{display:flex;align-items:center;gap:6px}
 .hc-emoji{font-size:28px;line-height:1;filter:drop-shadow(0 2px 4px rgba(0,0,0,.2))}
-/* v3.6.40 — Pathways · Reading Planet 홈 카드 아이콘 = 3D 책 표지 이미지 (assets/icon_*.webp) */
+/* v3.6.40 — Pathways · Reading Planet 홈 카드 아이콘 = 책 표지 이미지 (v3.6.41 평면 표지 · assets/icon_*.webp) */
 .hc-emoji.hc-book{display:inline-flex;align-items:center;justify-content:center;width:40px;height:40px;font-size:0;filter:drop-shadow(0 3px 6px rgba(0,0,0,.28))}
 .hc-emoji.hc-book img{display:block;width:100%;height:100%;object-fit:contain;border-radius:9px}
 .hc-tag{font-size:10px;font-weight:900;background:rgba(255,255,255,.24);padding:3px 7px;border-radius:99px;margin-left:auto;letter-spacing:-.2px}
@@ -2035,11 +2035,15 @@ body.gated #app,body.gated #ptsBadge{display:none !important}
 .qcrest{width:46px;height:46px;border-radius:14px;display:grid;place-items:center;font-size:23px;line-height:1;
   background:linear-gradient(180deg,var(--crest1) 0%,var(--crest2) 100%);border:2px solid var(--crest-b);
   box-shadow:0 3px 0 var(--crest-d),inset 0 2px 0 rgba(255,255,255,.45)}
-/* 📚 v3.6.36 교재 3종(Reading Planet · Pathways · Lemonade War) 메달 아이콘 — 3D 책 WEBP */
+/* 📚 v3.6.36 교재 3종(Reading Planet · Pathways · Lemonade War) — v3.6.41 부터 평면 표지는 제목 안 인라인 그림(qbook-in) */
 .qmedal{position:relative;overflow:hidden}
 .qmedal.book{padding:0;background:#fff;border-color:var(--crest-b)}
 .qmedal-img{width:100%;height:100%;display:block;object-fit:cover;border-radius:11px;pointer-events:none}
 .qbody{min-width:0;display:flex;flex-direction:column;align-items:flex-start;gap:4px}
+/* v3.6.41 — 미션 제목 속 rp/pw/lw 자리의 평면 책 표지 인라인 그림 (글줄 높이에 맞춤) */
+.qtitle .qbook-in{display:inline-block;height:1.16em;width:auto;max-width:none;vertical-align:-.22em;
+  margin:0 .1em 0 .02em;border-radius:.14em;object-fit:cover;pointer-events:none;
+  filter:drop-shadow(0 1.5px 1.5px rgba(20,20,60,.30))}
 .qkind{display:inline-flex;align-items:center;gap:3px;font-size:11px;font-weight:900;letter-spacing:-.1px;
   line-height:1.15;color:#fff;padding:2.5px 8px 3px;border-radius:99px;white-space:nowrap;
   background:linear-gradient(180deg,var(--badge1) 0%,var(--badge2) 100%);
@@ -2081,6 +2085,7 @@ body.gated #app,body.gated #ptsBadge{display:none !important}
 .mcard.qcard.clear .qkind{background:linear-gradient(180deg,#c6cbd4 0%,#a6acb7 100%);
   box-shadow:0 1.5px 0 rgba(0,0,0,.14);text-shadow:none;color:#fff}
 .mcard.qcard.clear .qtitle{color:#5a6170;text-shadow:none}
+.mcard.qcard.clear .qtitle .qbook-in{filter:grayscale(1) opacity(.7) drop-shadow(0 1px 1px rgba(20,20,60,.18))}
 .qgot{display:inline-flex;align-items:center;gap:3px;font-size:11px;font-weight:900;letter-spacing:-.1px;
   line-height:1.15;padding:2px 8px 3px;border-radius:99px;white-space:nowrap;
   color:#7a4a00;background:#fff3cf;border:1.5px solid #f2c655;
@@ -5323,13 +5328,14 @@ function missionColor(m){
    · 분홍(pink)            → 🐦‍🔥 원정대 출동
    · 500P 이상 / 보라·노랑 → 👑 보스 퀘스트
    · 그 외(주황 등 기본 색) → 💎 일반 퀘스트
-   이름·아이콘은 이 표 하나만 바꾸면 카드 배지·메달이 함께 바뀝니다. */
+   v3.6.41 — 왼쪽 큰 메달에 이미 같은 아이콘이 크게 들어가므로 **배지 글자에는 이모지를 뺍니다**(류류님 `#68503`).
+   아이콘은 `icon`(메달), 글자는 `badge`(알약) — 이 표 하나만 바꾸면 함께 바뀝니다. */
 var QKIND = {
-  en:     {key:"en",     badge:"⚔️ 영어 퀘스트", icon:"⚔️"},
-  school: {key:"school", badge:"🗡️ 학교 퀘스트", icon:"🗡️"},
-  attend: {key:"attend", badge:"🐦‍🔥 원정대 출동", icon:"🐦‍🔥"},
-  boss:   {key:"boss",   badge:"👑 보스 퀘스트", icon:"👑"},
-  normal: {key:"normal", badge:"💎 일반 퀘스트", icon:"💎"}
+  en:     {key:"en",     badge:"영어 퀘스트",   icon:"⚔️"},
+  school: {key:"school", badge:"학교 퀘스트",   icon:"🗡️"},
+  attend: {key:"attend", badge:"원정대 출동",   icon:"🐦‍🔥"},
+  boss:   {key:"boss",   badge:"보스 퀘스트",   icon:"👑"},
+  normal: {key:"normal", badge:"일반 퀘스트",   icon:"💎"}
 };
 var QKIND_BOSS_PTS = 500;
 function questKind(m){
@@ -5344,22 +5350,53 @@ function questKind(m){
 }
 function qRewardCoin(pts){ return (Number(pts) || 0) >= 300 ? "💎" : "🪙"; }
 
-/* ══════════ 📚 v3.6.36 교재 3종 메달 아이콘 — 3D 책(루비 제외) ══════════
+/* ══════════ 📚 v3.6.36 교재 3종(Reading Planet · Pathways · Lemonade War) — 평면 책 표지(루비 제외) ══════════
    v3.6.37 — 약어는 **괄호 없이** 써도 되게 단어 경계로 찾습니다(류류님: `rp 문제풀기`·`pw 온라인`).
-   앞뒤가 영문자만 아니면 매칭(`rp문제풀기` 처럼 한글이 붙어도 OK) — `(rp)`·`(pw)`·`(lw)` 도 그대로.
+   앞뒤가 영문자만 아니면 매칭(`rp단어외우기` 처럼 한글이 붙어도 OK) — `(rp)`·`(pw)`·`(lw)` 도 그대로.
    · Reading Planet — rp · (RP) · Reading Planet
    · Pathways       — pw · (PW) · (pathways) · Pathways
    · Lemonade War   — lw · (LW) · 레모네이드 · Lemonade      (RW 는 v3.6.37 에서 뺐습니다)
-   아이콘 파일은 raehyun-quest/assets/ 의 128×128 둥근 모서리 WebP 입니다. */
+   v3.6.41 — 표지가 3D 책 → **평면 책 표지**(202×256·196×256·180×256 둥근 모서리 WebP)로 바뀌고,
+     왼쪽 큰 메달(qcrest)은 다시 퀘스트 종류 아이콘(⚔️·🗡️·…)을 쓰고 **미션 제목 안의 rp/pw/lw 글자 자리**에
+     이 표지를 글줄 높이의 인라인 `<img class="qbook-in">` 로 넣습니다(류류님 `#68492`).
+   tok — 제목 안에서 표지로 바꿀 토막(괄호 친 `(RP)` 는 괄호째, 약어·책 이름은 단어 경계). */
 var QBOOK = [
-  {key:"rp",       label:"Reading Planet", icon:"assets/icon_rp.webp",       re:/(^|[^a-z])rp([^a-z]|$)|reading\s*planet/i},
-  {key:"pathways", label:"Pathways",       icon:"assets/icon_pathways.webp", re:/(^|[^a-z])pw([^a-z]|$)|pathways/i},
-  {key:"lemonade", label:"Lemonade War",   icon:"assets/icon_lemonade.webp", re:/(^|[^a-z])lw([^a-z]|$)|레모네이드|lemonade/i}
+  {key:"rp",       label:"Reading Planet", icon:"assets/icon_rp.webp",       w:196, h:256,
+   re:/(^|[^a-z])rp([^a-z]|$)|reading\s*planet/i,
+   tok:/(^|[^A-Za-z])(?:\(\s*rp\s*\)|\[\s*rp\s*\]|rp(?![A-Za-z])|reading\s*planet)/gi},
+  {key:"pathways", label:"Pathways",       icon:"assets/icon_pathways.webp", w:202, h:256,
+   re:/(^|[^a-z])pw([^a-z]|$)|pathways/i,
+   tok:/(^|[^A-Za-z])(?:\(\s*pw\s*\)|\[\s*pw\s*\]|pw(?![A-Za-z])|pathways)/gi},
+  {key:"lemonade", label:"Lemonade War",   icon:"assets/icon_lemonade.webp", w:180, h:256,
+   re:/(^|[^a-z])lw([^a-z]|$)|레모네이드|lemonade/i,
+   tok:/(^|[^A-Za-z])(?:\(\s*lw\s*\)|\[\s*lw\s*\]|lw(?![A-Za-z])|레모네이드|lemonade)/gi}
 ];
 function questBook(m){
   var t = String((m && m.title) || "");
   for(var i = 0; i < QBOOK.length; i++){ if(QBOOK[i].re.test(t)) return QBOOK[i]; }
   return null;
+}
+/* v3.6.41 — 미션 제목을 HTML 로: rp/pw/lw(또는 책 이름) 자리에 평면 표지 인라인 그림을 끼워 넣고,
+   나머지 글자는 esc() 로 그대로 안전하게. len 은 그림을 2글자로 센 화면 글자 수(긴 제목 .long 판단용). */
+function bookTitleInfo(title){
+  var raw = String(title == null ? "" : title);
+  var book = null;
+  for(var i = 0; i < QBOOK.length; i++){ if(QBOOK[i].re.test(raw)){ book = QBOOK[i]; break; } }
+  if(!book) return {html: esc(raw), len: Array.from(raw).length, book: null};
+  var rx = new RegExp(book.tok.source, "gi");
+  var out = "", last = 0, len = 0, m;
+  while((m = rx.exec(raw))){
+    if(!m[0].length){ rx.lastIndex++; continue; }
+    var pre = m[1] || "";
+    var s = m.index, e = s + m[0].length;
+    var seg = raw.slice(last, s) + pre;
+    out += esc(seg) + '<img class="qbook-in" src="' + book.icon + '" alt="' + esc(book.label) + '" width="' + book.w + '" height="' + book.h + '">';
+    len += Array.from(seg).length + 2;
+    last = e;
+  }
+  var tail = raw.slice(last);
+  out += esc(tail); len += Array.from(tail).length;
+  return {html: out, len: len, book: book};
 }
 
 /* ⚔️ 오늘의 퀘스트 EXP 게이지 HUD — N/M 클리어 · 분할 EXP 바(퀘스트 1개 = 1칸) · 남은 퀘스트 수 */
@@ -5384,8 +5421,10 @@ function renderQuestHud(mis){
   const leftEl = $("#qhudLeft"); if(leftEl) leftEl.textContent = left;
   const xp = $("#qhudXp");
   if(xp){
-    xp.innerHTML = mis.map(function(m){
-      const cls = misCleared(m) ? " on" : (misWaiting(m) ? " wt" : "");
+    /* v3.6.41 — 미션 순서(m[i])대로가 아니라 **왼쪽부터 개수대로** 채웁니다(류류님 `#68525`):
+       4·5번 미션을 먼저 깨도 1·2번째 칸이 차오르게 — ①~clearedN 칸 on ②그 다음 waitN 칸 wt ③나머지 빈칸 */
+    xp.innerHTML = mis.map(function(m, i){
+      const cls = i < clearedN ? " on" : (i < clearedN + waitN ? " wt" : "");
       return '<span class="qhud-seg' + cls + '"></span>';
     }).join("");
     xp.setAttribute("aria-label", "경험치 " + fmtP(exp) + " / " + fmtP(expMax) + ", " + mis.length + "칸 중 " + clearedN + "칸 클리어"
@@ -5399,15 +5438,13 @@ function missionCardHTML(m, i, today){
   const kcls = "k-" + kind.key;
   const pts = Math.max(0, Math.round(Number(m.pts) || 0));
   const coin = qRewardCoin(pts);
-  const tlen = Array.from(String(m.title || "")).length;
+  /* v3.6.41 — 왼쪽 큰 메달은 퀘스트 종류 아이콘(⚔️·🗡️·🐦‍🔥·👑·💎), 교재 표지는 제목 글줄 안 인라인 그림으로 */
+  const bt = bookTitleInfo(m.title);
+  const tlen = bt.len;
   const longCls = tlen >= 13 ? " long" : "";
-  const book = questBook(m);
-  const crest = book
-    ? '<div class="qcrest qmedal book" data-book="' + book.key + '" aria-hidden="true">'
-      + '<img class="qmedal-img" src="' + book.icon + '" alt="" width="46" height="46"></div>'
-    : '<div class="qcrest qmedal" aria-hidden="true">' + kind.icon + '</div>';
+  const crest = '<div class="qcrest qmedal" aria-hidden="true">' + kind.icon + '</div>';
   const kindBadge = '<span class="qkind">' + esc(kind.badge) + '</span>';
-  const title = '<h3 class="qtitle' + longCls + '">' + esc(m.title) + '</h3>';
+  const title = '<h3 class="qtitle' + longCls + '">' + bt.html + '</h3>';
   if(misCleared(m)){
     /* 완료 — 회색 톤으로 내려앉고 ✨ 보상 획득! 칩 + 기울어진 CLEAR! 스탬프 (누를 버튼 없음) */
     const isToday = misClearedToday(m, today);
@@ -11323,7 +11360,7 @@ showView(bootView, false);
 navSeedHome(bootView);
 swPaint();
 syncBoot();
-window.__questVersion = "3.6.40";
+window.__questVersion = "3.6.41";
 /* 🧪 테스트 모드 — 상단 바를 띄우고, 첫 진입이면 서버 사본으로 한 번 채웁니다(읽기 1회·쓰기 0회) */
 if(TEST_MODE){
   document.body.classList.add("tm");

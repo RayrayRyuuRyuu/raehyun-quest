@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- 래현 퀘스트 v3.6.37 (2026-12-18) — 🍚 밥 50·100·150P 고르기(생활 루틴 선택 시트) · 🗡️ 학교 퀘스트 단검 · 📚 교재 아이콘 괄호 없는 약어(rp·pw·lw)도 매칭(RW 제외) -->
+<!-- 래현 퀘스트 v3.6.38 (2026-12-18) — ⌨️ 타자 연습 도전 추가 (한글 2글자 한자어 · 영단어 4~10자 · 10문제 한 세트 +30P · 한글 IME 조합 처리) -->
 <html lang="ko">
 <head>
 <meta charset="utf-8">
@@ -2184,6 +2184,73 @@ body.gated #app,body.gated #ptsBadge{display:none !important}
   .ms-sub{font-size:13.5px}
   .ms-pill{height:27px;font-size:14px}.ms-emo{width:40px;height:40px;font-size:22px}
 }
+
+/* ═══ ⌨️ v3.6.38 — 타자 연습 (한글 2글자 한자어 · 영단어 4~10자) ═══
+   폰·태블릿 화면 자판으로 단어를 그대로 치는 도전. 큰 입력칸(24px)·큰 확인 버튼(44px 이상).
+   키보드가 올라와도 단어·입력칸이 같이 보이도록 카드를 위쪽에 붙이고(tpKb) 스크롤을 허용합니다. */
+.overlay.study.typing{background:linear-gradient(170deg,#04202f,#0b4b7e 52%,#041d2b)}
+.overlay.study.typing .quz-prog i{background:linear-gradient(90deg,#8fe3ff,#22a7e0)}
+.overlay.study.typing .stpill.on{color:#08456b;border-color:#8fe3ff}
+.overlay.study.typing .st-body{justify-content:center}
+.overlay.study.typing .st-body.tp-play{justify-content:flex-start}
+.tp .tp-em{font-size:40px;text-align:center;line-height:1}
+.tp .tp-ttl{font-size:25px;font-weight:900;color:#122a44;text-align:center;letter-spacing:-.6px;margin-top:6px}
+.tp .tp-sub{font-size:13px;font-weight:800;color:#6b7f95;text-align:center;margin-top:5px}
+.tp-gate .tp-rules{margin:14px 0 2px;padding:0 2px;list-style:none;display:flex;flex-direction:column;gap:7px}
+.tp-gate .tp-rules li{position:relative;padding-left:19px;font-size:13.5px;font-weight:800;color:#3d5268;line-height:1.35;letter-spacing:-.2px}
+.tp-gate .tp-rules li:before{content:"•";position:absolute;left:5px;color:#22a7e0;font-weight:900}
+.tp-gate .tp-rules b{color:#0b5c8a}
+.tp-gate .tp-stat{margin-top:12px;text-align:center;font-size:12.5px;font-weight:900;color:#12809f;font-variant-numeric:tabular-nums}
+.tp-start{display:block;width:100%;margin-top:14px;padding:16px;font-size:18px;border-radius:16px}
+.tp-top{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.tp-badge{font-size:11.5px;font-weight:900;color:#0b5c8a;background:#e6f6ff;border:1.5px solid #bfe6f8;border-radius:99px;padding:5px 10px;white-space:nowrap}
+.tp-live{font-size:11.5px;font-weight:900;color:#5f7791;font-variant-numeric:tabular-nums;white-space:nowrap}
+.tp-combo{margin-top:9px;text-align:center;font-size:13.5px;font-weight:900;color:#ff8a00;letter-spacing:-.2px;opacity:0;transition:opacity .15s;min-height:19px}
+.tp-combo.on{opacity:1}
+.tp-word{margin-top:5px;text-align:center;font-size:46px;font-weight:900;color:#0f2f4d;letter-spacing:-1px;line-height:1.16;overflow-wrap:anywhere}
+.tp.tp-en .tp-word{font-size:40px;letter-spacing:-.5px;word-break:break-all}
+.tp-hint{margin-top:4px;text-align:center;font-size:13px;font-weight:800;color:#7b8fa5;letter-spacing:-.2px}
+.tp-hint-en{color:#9aa9b8}
+.tp-in{display:block;width:100%;margin-top:13px;padding:15px 13px;border:2.5px solid #22a7e0;border-radius:16px;
+  background:#f2fbff;color:#0c3350;font-size:24px;font-weight:900;text-align:center;font-family:inherit;letter-spacing:.5px}
+.tp-in:focus{outline:0;border-color:#0b8ec6;background:#fff;box-shadow:0 0 0 4px rgba(34,167,224,.16)}
+.tp-in.bad{border-color:#ff6b6b;background:#fff4f4;animation:tpshake .28s ease}
+@keyframes tpshake{0%,100%{transform:translateX(0)}25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+.tp-fb{min-height:20px;margin-top:8px;text-align:center;font-size:13.5px;font-weight:900;letter-spacing:-.2px}
+.tp-fb.ok{color:#0f9d58}
+.tp-fb.no{color:#e05252}
+.tp-go{display:block;width:100%;margin-top:9px;padding:15px;border:0;border-radius:16px;
+  background:linear-gradient(135deg,#25b0e8,#0b7fb8);color:#fff;font-size:17px;font-weight:900;letter-spacing:-.2px;
+  box-shadow:0 5px 0 #08638f,0 10px 20px rgba(6,90,130,.28)}
+.tp-go:active{transform:translateY(3px);box-shadow:0 2px 0 #08638f}
+.tp-ok{margin-top:13px;padding:19px 14px;border-radius:16px;background:#e9fbf1;border:2.5px solid #6ede9e;
+  color:#0f8a4e;font-size:22px;font-weight:900;text-align:center;letter-spacing:-.3px}
+.tp-dots{display:flex;justify-content:center;gap:6px;margin-top:17px}
+.tp-dots i{width:8px;height:8px;border-radius:50%;background:#dbe7ef}
+.tp-dots i.on{background:#22a7e0}
+.tp-dots i.cur{background:#0f2f4d;transform:scale(1.25)}
+.tp-run{display:flex;justify-content:center;gap:14px;margin-top:14px;font-size:13.5px;font-weight:900;color:#0b5c8a;
+  flex-wrap:wrap;font-variant-numeric:tabular-nums}
+.tp-bonus{margin-top:12px;text-align:center;font-size:13px;font-weight:900;color:#8a6a00;background:#fff8dc;
+  border:1.5px solid #ffe08a;border-radius:12px;padding:10px 8px;line-height:1.3}
+.tp-bonus-off{color:#7b8fa5;background:#f6f8fa;border-color:#e3eaf0}
+/* 홈 도전 카드 — 한 줄 전체 폭(2열 그리드 아래) */
+.hcard.typing{grid-column:1 / -1;min-height:0;padding:14px 16px 13px;
+  background:linear-gradient(140deg,#0e5f9c,#1286c9 58%,#2bb3e6)}
+@media (min-width:600px){
+  .tp-word{font-size:58px}.tp.tp-en .tp-word{font-size:50px}
+  .tp-in{font-size:28px;padding:18px}
+  .tp-go{font-size:19px;padding:17px}
+  .tp .tp-ttl{font-size:29px}
+  .hcard.typing{padding:20px 22px 18px}
+}
+@media (max-width:380px){
+  .tp-word{font-size:39px}.tp.tp-en .tp-word{font-size:33px}
+  .tp-in{font-size:21px;padding:13px 11px}
+  .tp-go{padding:13px;font-size:16px}
+  .tp .tp-ttl{font-size:22px}
+  .tp .tp-em{font-size:34px}
+}
 </style>
 </head>
 <body>
@@ -2287,6 +2354,14 @@ body.gated #app,body.gated #ptsBadge{display:none !important}
           <div class="hc-sub">오늘 잘한 일<br>엄마에게 보내기</div>
           <div class="hc-bar"><i id="rqBar"></i></div>
           <div class="hc-foot"><span id="rqProg">아직 신청 없음</span><span class="arr">→</span></div>
+        </button>
+        <!-- ⌨️ v3.6.38 — 타자 연습 (한글 2글자 한자어 · 영단어) — 홈 그리드 마지막 한 줄 전체 -->
+        <button class="hcard typing" data-act="go" data-view="typing">
+          <div class="hc-top"><span class="hc-emoji">⌨️</span><span class="hc-tag">도전</span></div>
+          <div class="hc-title">타자 연습</div>
+          <div class="hc-sub">🇰🇷 한글 한자어 · 🇺🇸 영단어<br>10문제 한 세트 +30P</div>
+          <div class="hc-bar"><i id="tyGoBar"></i></div>
+          <div class="hc-foot"><span id="tyProg">오늘 아직 안 했어</span><span class="arr">→</span></div>
         </button>
       </div>
 
@@ -3078,6 +3153,10 @@ function mirrorExtras(){
     walletMirror();   /* 👛 v3.6.17 — 축하 선물 수령 기록도 서버로 */
     if(S.afRead && S.afRead.day) S.hanjaRound.af = {day:S.afRead.day, at:S.afRead.at||"", txt:String(S.afRead.txt||"").slice(0,120)};
     S.hanjaRound.rc = kidUniq(S.reqCancel || []).slice(-400);
+    /* ⌨️ v3.6.38 — 타자 연습 기록(오늘 세트 수·최고 타수)도 hanjaRound 에 실어 다른 폰에서 이어받습니다 */
+    if(S.typing && typeof S.typing === "object")
+      S.hanjaRound.ty = {day:S.typing.day || "", sets:Number(S.typing.sets) || 0, best:Number(S.typing.best) || 0,
+                         mode:(S.typing.mode === "en" ? "en" : "ko")};
   }catch(e){}
 }
 function save(){
@@ -3316,6 +3395,9 @@ function applyServer(st){
      v3.6.29 — DB 가 정식 키(walletGifts·afRead)로 실어 줘도 받도록 함께 봅니다 */
   if(st.hanjaRound && Array.isArray(st.hanjaRound.wg)) walletMergeServer(st.hanjaRound.wg);
   if(Array.isArray(st.walletGifts)) walletMergeServer(st.walletGifts);
+  /* ⌨️ v3.6.38 — 타자 연습 기록은 더 큰 값만 이어받습니다 */
+  if(st.hanjaRound && st.hanjaRound.ty) typingAdoptServer(st.hanjaRound.ty);
+  if(st.typing) typingAdoptServer(st.typing);
   if(st.afRead && typeof st.afRead === "object" && st.afRead.day){
     var _ar = (S.afRead && typeof S.afRead === "object") ? S.afRead : null;
     if(!_ar || String(st.afRead.day).slice(0, 10) >= String(_ar.day || ""))
@@ -4122,7 +4204,7 @@ function showView(view, push){
     /* 팝업을 닫고 바로 화면을 옮기는 길 — 팝업 칸 정리를 그만두고 지금 칸을 이 화면 칸으로 쓴다 */
     modalFlush();
   }
-  const themed = (view === "path" || view === "rp" || view === "hanja");
+  const themed = (view === "path" || view === "rp" || view === "hanja" || view === "typing");
   VIEW = view;
   /* 보던 화면을 이 폰에 적어 두고 주소에도 남긴다 — 새로고침해도 그 화면 그대로 (v3.4.4) */
   rqSaveView(view);
@@ -4850,6 +4932,17 @@ function renderHome(){
   const rqCard = document.querySelector(".hcard.req");
   if(rqCard){ rqCard.classList.toggle("hasnew", rqNew); rqCard.classList.toggle("hasgift", !!giftUn); }
 
+  /* ⌨️ v3.6.38 — 타자 연습 카드: 오늘 몇 세트 했는지 · 최고 타수 */
+  const tyEl = $("#tyProg"), tyBarEl = $("#tyGoBar");
+  if(tyEl || tyBarEl){
+    const tys = (S.typing && typeof S.typing === "object") ? S.typing : null;
+    const tyToday = (tys && tys.day === bonusDay()) ? (Number(tys.sets) || 0) : 0;
+    const tyBest = tys ? (Number(tys.best) || 0) : 0;
+    if(tyEl) tyEl.textContent = tyToday
+      ? ("오늘 " + tyToday + "세트" + (tyBest ? " · 최고 " + tyBest + "타/분" : ""))
+      : (tyBest ? ("최고 " + tyBest + "타/분 · 오늘도 도전!") : "오늘 아직 안 했어");
+    if(tyBarEl) tyBarEl.style.width = (tyBest ? Math.min(100, Math.round(tyBest / 200 * 100)) : 0) + "%";
+  }
   $("#rpNotice").hidden = bookWords("reading_planet").length > 0;
   renderAffirm();      /* 💬 v3.6.25 오늘의 한 마디 (지갑 아래) */
   updateHeaderSub();   /* 서버 상태를 받은 뒤(applyServer) 머리글도 바로 맞춘다 */
@@ -5690,15 +5783,18 @@ function stClearCurWord(){
 }
 
 function openStudy(view){
-  const book = view === "path" ? "pathways" : view === "rp" ? "reading_planet" : view === "hanja" ? "hanja" : null;
+  const book = view === "path" ? "pathways" : view === "rp" ? "reading_planet" : view === "hanja" ? "hanja"
+             : view === "typing" ? "typing" : null;
   if(!book) return;
   if(view !== "path") swStop();               /* 스탑워치는 Pathways 말하기 전용 */
   rpVoiceAbort();                     /* 다른 과목으로 옮기면 듣던 말은 끔 */
   ST.book = book; ST.view = view; ST.pin = null; ST.q++;
   stClearCurWord();                   /* 다른 과목으로 옮기면 보던 정답은 다시 가림 */
   if(view === "hanja"){ HJ.mode = "gate"; HJ.c = null; HJ.picked = null; HJ.inp = ""; }
+  /* ⌨️ v3.6.38 — 타자 연습: 하던 세트가 있으면 이어서, 시간은 다시 재기(화면을 비운 동안은 빼고) */
+  if(view === "typing" && TP.started && !TP.done){ TP.t0 = Date.now(); tpTickOn(); }
   const el = $("#study");
-  el.className = "overlay study" + (view === "rp" ? " rp" : view === "hanja" ? " hanja" : "");
+  el.className = "overlay study" + (view === "rp" ? " rp" : view === "hanja" ? " hanja" : view === "typing" ? " typing" : "");
   el.hidden = false;
   renderStudy();
 }
@@ -5708,6 +5804,7 @@ function closeStudy(){
   rpVoiceAbort();                     /* ✕·뒤로가기로 닫으면 듣기를 끔 */
   stClearCurWord();                   /* 다시 들어왔을 때 정답이 열려 있지 않게 */
   ST.book = null; ST.pin = null;
+  tpTickOff();                        /* ⌨️ v3.6.38 — 타자 연습 시간 표시도 멈춤 */
   swStop();                           /* v3.6.12 — 학습 화면을 나가면 스탑워치는 멈춤(누적은 이어짐) */
   document.body.style.overflow = ($("#quiz").hidden && $("#speak").hidden && $("#typer").hidden && $("#sheet").hidden) ? "" : "hidden";
 }
@@ -5719,6 +5816,7 @@ function renderStudy(){
   if(ST.book === "hanja") renderStudyHanja();
   else if(ST.book === "pathways") renderStudyPath();
   else if(ST.book === "reading_planet") renderStudyRP();
+  else if(ST.book === "typing") renderStudyTyping();   /* ⌨️ v3.6.38 타자 연습 */
   swPaint();
 }
 function stHead(bar, count){
@@ -6140,6 +6238,588 @@ function renderStudyRP(){
 function rpRevealBtn(w){
   return '<button class="rpreveal" data-act="reveal" data-id="' + w.id + '" data-book="reading_planet">'
     + '👀 정답 보기<span class="rpreveal-tag">(공부)</span></button>';
+}
+
+
+/* ══════════ ⌨️ 타자 연습 (v3.6.38 · 류류님 2026-12-18) ══════════
+   · 도전 영역(한자 · RP · Pathways 와 나란히)에 ⌨️ 타자 연습을 더합니다 — 홈 그리드 맨 아래 카드.
+   · 두 가지 모드: 🇰🇷 한글 한자어(2글자 · 초등 교과에서 중·고등 수준까지) / 🇺🇸 영단어(4~10자).
+   · 1세트 10문제(중복 없이 랜덤) · 진행 바 · 연속 정답 콤보 · 걸린 시간·타수.
+   · **한글 IME**: 조합 중(compositionstart~compositionend)에는 채점하지 않고, 조합이 끝나
+     글자가 목표와 똑같아지면 정답 처리 → 다음 문제. 확인 버튼·Enter 로도 채점(조합 중 Enter 는 조합 확정).
+   · 10문제를 다 넘기면 기존 RP·Pathways 세트 완주와 **같은 방식**(setBonusAward)으로 +30P —
+     같은 모드는 하루 한 번. 포인트 내역에 `🎉 ⌨️ 타자 연습 … 완료 보너스 +30P` 로 남습니다(지워지지 않음).
+   · 틀려도 기회 무제한(감점 없음). ⏭️ 건너뛰기 · 🔄 다시 시작.
+*/
+var TYPE_BONUS_PTS = 30;
+var TYPE_SET_N = 10;
+var TYPE_MODE = {
+  ko:{key:"ko", emoji:"🇰🇷", name:"한글 한자어", tag:"한글 2글자", cls:""},
+  en:{key:"en", emoji:"🇺🇸", name:"영단어", tag:"영단어 4~10자", cls:"tp-en"}
+};
+/* 2글자 한글 한자어 — 교과·생활 + 중·고등 수준 어휘 (한자 표기 · 짧은 뜻) */
+var TYPE_KO = [
+{w:"학교", h:"學校", m:"다니며 배우는 곳"},
+{w:"도서", h:"圖書", m:"책"},
+{w:"자연", h:"自然", m:"사람 손을 거치지 않은 세상"},
+{w:"과학", h:"科學", m:"자연을 밝히는 학문"},
+{w:"역사", h:"歷史", m:"지나온 일과 그 기록"},
+{w:"질서", h:"秩序", m:"차례와 순서"},
+{w:"예절", h:"禮節", m:"공손하게 갖추는 법도"},
+{w:"약속", h:"約束", m:"서로 지키기로 정한 것"},
+{w:"존중", h:"尊重", m:"높이 여겨 대함"},
+{w:"책임", h:"責任", m:"맡은 일을 다하는 것"},
+{w:"성실", h:"誠實", m:"참되고 부지런함"},
+{w:"탐구", h:"探究", m:"깊이 찾아 밝힘"},
+{w:"관찰", h:"觀察", m:"자세히 살펴봄"},
+{w:"실험", h:"實驗", m:"직접 해 보며 확인함"},
+{w:"환경", h:"環境", m:"둘러싼 자연과 조건"},
+{w:"문화", h:"文化", m:"한 사회가 이룬 생활 양식"},
+{w:"전통", h:"傳統", m:"예부터 이어 온 방식"},
+{w:"예술", h:"藝術", m:"아름다움을 표현하는 일"},
+{w:"미래", h:"未來", m:"앞으로 올 때"},
+{w:"희망", h:"希望", m:"바라고 기대함"},
+{w:"근거", h:"根據", m:"판단의 바탕이 되는 까닭"},
+{w:"원인", h:"原因", m:"일이 생긴 까닭"},
+{w:"결과", h:"結果", m:"일이 끝난 뒤에 나타난 것"},
+{w:"과정", h:"過程", m:"일이 되어 가는 길"},
+{w:"비교", h:"比較", m:"서로 견주어 봄"},
+{w:"분석", h:"分析", m:"여러 부분으로 나누어 살핌"},
+{w:"추론", h:"推論", m:"근거로 미루어 생각함"},
+{w:"개념", h:"概念", m:"어떤 사물에 대한 공통된 생각"},
+{w:"원리", h:"原理", m:"사물이 움직이는 기본 이치"},
+{w:"규칙", h:"規則", m:"지키기로 정한 법"},
+{w:"구조", h:"構造", m:"여러 부분이 짜인 모양"},
+{w:"기능", h:"機能", m:"하는 구실과 작용"},
+{w:"변화", h:"變化", m:"달라짐"},
+{w:"유지", h:"維持", m:"그대로 지켜 나감"},
+{w:"균형", h:"均衡", m:"어느 쪽으로도 기울지 않음"},
+{w:"조화", h:"調和", m:"서로 잘 어울림"},
+{w:"갈등", h:"葛藤", m:"서로 맞서는 다툼"},
+{w:"협력", h:"協力", m:"힘을 모아 도움"},
+{w:"타협", h:"妥協", m:"서로 양보해 정함"},
+{w:"설득", h:"說得", m:"까닭을 대어 마음을 움직임"},
+{w:"주장", h:"主張", m:"내세우는 생각"},
+{w:"비판", h:"批判", m:"옳고 그름을 따져 밝힘"},
+{w:"반성", h:"反省", m:"제 행동을 돌아봄"},
+{w:"성찰", h:"省察", m:"깊이 돌아보며 살핌"},
+{w:"가치", h:"價値", m:"소중하고 값있는 정도"},
+{w:"정의", h:"正義", m:"옳고 바른 도리"},
+{w:"권리", h:"權利", m:"마땅히 누려야 할 것"},
+{w:"의무", h:"義務", m:"마땅히 해야 할 일"},
+{w:"민주", h:"民主", m:"국민이 주인이 되는 일"},
+{w:"공공", h:"公共", m:"여러 사람 모두에게 관계됨"},
+{w:"효율", h:"效率", m:"적은 힘으로 큰 성과"},
+{w:"혁신", h:"革新", m:"낡은 것을 새롭게 바꿈"},
+{w:"창의", h:"創意", m:"새롭게 생각해 냄"},
+{w:"도전", h:"挑戰", m:"어려운 일에 맞서 봄"},
+{w:"극복", h:"克服", m:"어려움을 이겨 냄"},
+{w:"인내", h:"忍耐", m:"괴로움을 참고 견딤"},
+{w:"겸손", h:"謙遜", m:"자기를 낮추는 태도"},
+{w:"신뢰", h:"信賴", m:"믿고 의지함"},
+{w:"배경", h:"背景", m:"일이 생긴 바탕과 형편"},
+{w:"맥락", h:"脈絡", m:"앞뒤가 이어지는 흐름"},
+{w:"의도", h:"意圖", m:"무엇을 하려는 생각"},
+{w:"해석", h:"解釋", m:"뜻을 풀어 밝힘"},
+{w:"요약", h:"要約", m:"중요한 것만 짧게 줄임"},
+{w:"결론", h:"結論", m:"마지막에 내린 판단"},
+{w:"가설", h:"假說", m:"맞는지 아직 모르는 임시 설명"},
+{w:"검증", h:"檢證", m:"맞는지 확인함"},
+{w:"현상", h:"現象", m:"눈앞에 나타나는 일"},
+{w:"본질", h:"本質", m:"사물의 참된 바탕"},
+{w:"연관", h:"聯關", m:"서로 이어짐"},
+{w:"인과", h:"因果", m:"원인과 결과"},
+{w:"대안", h:"代案", m:"다른 대신의 방안"},
+{w:"예측", h:"豫測", m:"앞일을 미리 헤아림"},
+{w:"판단", h:"判斷", m:"옳고 그름을 가림"},
+{w:"선택", h:"選擇", m:"여럿 중에서 고름"},
+{w:"결정", h:"決定", m:"할 일을 딱 정함"},
+{w:"실천", h:"實踐", m:"생각한 대로 해 냄"},
+{w:"개선", h:"改善", m:"더 좋게 고침"},
+{w:"발전", h:"發展", m:"더 나아지며 자람"},
+{w:"성취", h:"成就", m:"해내어 이룸"},
+{w:"기여", h:"寄與", m:"힘을 보태 이롭게 함"},
+{w:"영향", h:"影響", m:"다른 데에 미치는 힘"},
+{w:"소통", h:"疏通", m:"뜻이 서로 통함"},
+{w:"공감", h:"共感", m:"남의 마음을 함께 느낌"},
+{w:"논리", h:"論理", m:"생각이 이어지는 바른 길"},
+{w:"타당", h:"妥當", m:"이치에 맞음"},
+{w:"객관", h:"客觀", m:"내 마음을 떼고 봄"},
+{w:"주관", h:"主觀", m:"내 생각과 느낌으로 봄"},
+{w:"모순", h:"矛盾", m:"앞뒤가 서로 맞지 않음"},
+{w:"역설", h:"逆說", m:"겉으로 빗나간 듯한 진리"},
+{w:"상징", h:"象徵", m:"다른 뜻을 겉으로 드러냄"},
+{w:"비유", h:"比喩", m:"다른 것에 견주어 표현함"},
+{w:"서사", h:"敍事", m:"사건을 차례대로 엮은 이야기"},
+{w:"정서", h:"情緒", m:"마음에 일어나는 느낌"},
+{w:"태도", h:"態度", m:"몸가짐과 마음가짐"},
+{w:"관점", h:"觀點", m:"보는 눈과 길"},
+{w:"시선", h:"視線", m:"눈이 가는 방향"},
+{w:"통합", h:"統合", m:"하나로 묶음"},
+{w:"분리", h:"分離", m:"따로 떼어 놓음"},
+{w:"축적", h:"蓄積", m:"조금씩 모아 쌓음"},
+{w:"확산", h:"擴散", m:"퍼져 나감"},
+{w:"전환", h:"轉換", m:"다른 쪽으로 바뀜"},
+{w:"지속", h:"持續", m:"오래 이어 감"},
+{w:"순환", h:"循環", m:"돌고 돌아 다시 옴"},
+{w:"보존", h:"保存", m:"그대로 지켜 둠"},
+{w:"생태", h:"生態", m:"생물과 환경의 어울림"},
+{w:"자원", h:"資源", m:"쓸 수 있는 바탕과 재료"},
+{w:"수단", h:"手段", m:"일을 이루는 방법과 도구"},
+{w:"목적", h:"目的", m:"이루려는 것"},
+{w:"조건", h:"條件", m:"갖추어야 할 것"},
+{w:"한계", h:"限界", m:"더 나아갈 수 없는 끝"},
+{w:"기준", h:"基準", m:"견주는 바탕"},
+{w:"표준", h:"標準", m:"여럿이 맞추는 표시"},
+{w:"질문", h:"質問", m:"모르는 것을 물음"},
+{w:"대화", h:"對話", m:"서로 말을 주고받음"},
+{w:"협동", h:"協同", m:"함께 힘을 모음"},
+{w:"배려", h:"配慮", m:"남을 먼저 생각해 줌"},
+{w:"감사", h:"感謝", m:"고마운 마음을 가짐"},
+{w:"우정", h:"友情", m:"친구 사이의 정"},
+{w:"지혜", h:"智慧", m:"슬기롭게 헤아리는 힘"},
+{w:"용기", h:"勇氣", m:"겁내지 않고 해내는 마음"},
+{w:"노력", h:"努力", m:"힘써 애씀"},
+{w:"목표", h:"目標", m:"나아가려는 곳"},
+{w:"성장", h:"成長", m:"자라서 커짐"},
+{w:"습관", h:"習慣", m:"굳어진 행동"},
+{w:"건강", h:"健康", m:"몸과 마음이 튼튼함"},
+{w:"안전", h:"安全", m:"다칠 염려가 없음"},
+{w:"교실", h:"敎室", m:"수업하는 방"},
+{w:"친구", h:"親舊", m:"가깝게 지내는 사람"},
+{w:"가족", h:"家族", m:"한집에 사는 사람들"},
+{w:"시민", h:"市民", m:"한 도시에 사는 사람"},
+{w:"사회", h:"社會", m:"사람들이 모여 사는 틀"},
+{w:"국가", h:"國家", m:"한 나라의 틀"},
+{w:"세계", h:"世界", m:"온 누리"},
+{w:"평화", h:"平和", m:"다투지 않고 조용함"},
+{w:"자유", h:"自由", m:"스스로 하는 것"},
+{w:"평등", h:"平等", m:"차별 없이 같음"},
+{w:"지식", h:"知識", m:"알고 깨달은 것"},
+{w:"정보", h:"情報", m:"알려 주는 내용"},
+{w:"기술", h:"技術", m:"잘 해내는 솜씨"},
+{w:"산업", h:"産業", m:"물건을 만들고 파는 일"},
+{w:"경제", h:"經濟", m:"살림과 재물의 흐름"},
+{w:"물질", h:"物質", m:"모양과 무게가 있는 것"},
+{w:"온도", h:"溫度", m:"차고 더운 정도"},
+{w:"기후", h:"氣候", m:"한곳의 오랜 날씨"},
+{w:"지구", h:"地球", m:"우리가 사는 별"},
+{w:"우주", h:"宇宙", m:"온 세상과 별들"},
+{w:"행성", h:"行星", m:"별 둘레를 도는 별"},
+{w:"중력", h:"重力", m:"지구가 끌어당기는 힘"},
+{w:"관용", h:"寬容", m:"너그럽게 받아 줌"},
+{w:"판결", h:"判決", m:"법에 따라 내리는 결정"}
+];
+/* 영단어 4~10자 — 대소문자 구분 없이 맞히면 정답 */
+var TYPE_EN = [
+"apple",
+"music",
+"river",
+"cloud",
+"tiger",
+"brave",
+"dream",
+"smile",
+"earth",
+"ocean",
+"forest",
+"planet",
+"rocket",
+"bridge",
+"garden",
+"castle",
+"silver",
+"golden",
+"friend",
+"school",
+"pencil",
+"window",
+"mirror",
+"shadow",
+"puzzle",
+"energy",
+"memory",
+"future",
+"moment",
+"nature",
+"animal",
+"season",
+"summer",
+"winter",
+"spring",
+"autumn",
+"island",
+"desert",
+"valley",
+"canyon",
+"rescue",
+"wonder",
+"symbol",
+"rhythm",
+"dragon",
+"knight",
+"pirate",
+"wizard",
+"shield",
+"temple",
+"travel",
+"camera",
+"museum",
+"library",
+"science",
+"history",
+"culture",
+"balance",
+"respect",
+"courage",
+"honest",
+"polite",
+"gentle",
+"clever",
+"active",
+"bright",
+"silent",
+"sudden",
+"simple",
+"modern",
+"ancient",
+"secret",
+"treasure",
+"journey",
+"adventure",
+"discover",
+"explore",
+"imagine",
+"inspire",
+"create",
+"protect",
+"connect",
+"improve",
+"achieve",
+"support",
+"promise",
+"believe",
+"curious",
+"patient",
+"careful",
+"cheerful",
+"grateful",
+"picture",
+"question",
+"answer",
+"morning",
+"evening",
+"holiday",
+"birthday",
+"festival",
+"mountain",
+"distance",
+"lightning",
+"butterfly",
+"wonderful",
+"beautiful",
+"delicious",
+"dangerous",
+"important",
+"different",
+"together",
+"favorite",
+"computer",
+"painting",
+"sentence",
+"language",
+"family",
+"brother",
+"sister",
+"grandma",
+"grandpa",
+"teacher",
+"student",
+"practice",
+"homework",
+"notebook",
+"alphabet",
+"dinosaur",
+"elephant",
+"kangaroo",
+"penguin",
+"dolphin",
+"turtle",
+"rabbit",
+"monkey",
+"flower"
+];
+var TP = {mode:"ko", set:[], i:0, ok:0, miss:0, skips:0, combo:0, maxCombo:0, chars:0,
+          t0:0, locked:false, composing:false, started:false, done:false, tick:null,
+          fb:"", fbOk:false, bonus:null, cpm:0, secs:0};
+
+function tpModeObj(k){ return TYPE_MODE[k] || TYPE_MODE.ko; }
+function tpItem(){ return TP.set[TP.i] || {w:"", hint:""}; }
+function tpPool(mode){
+  if(mode === "en") return TYPE_EN.map(function(w){ return {w:w, hint:""}; });
+  return TYPE_KO.map(function(x){ return {w:x.w, hint:(x.h ? x.h + " · " : "") + x.m}; });
+}
+function tpBuildSet(mode){ return shuffle(tpPool(mode)).slice(0, TYPE_SET_N); }
+function tpNorm(v){ return String(v == null ? "" : v).replace(/\s+/g, ""); }
+function tpSame(a, b){
+  var x = tpNorm(a), y = tpNorm(b);
+  if(TP.mode === "en") return x.toLowerCase() === y.toLowerCase();
+  return x === y;
+}
+/* ⌨️ 기록 — 오늘 세트 수 · 최고 타수(전체). 서버에는 hanjaRound.ty 로 함께 실립니다 */
+function tpStatObj(){
+  if(!S.typing || typeof S.typing !== "object") S.typing = {mode:"ko", day:"", sets:0, best:0};
+  var st = S.typing;
+  if(st.mode !== "en") st.mode = "ko";
+  st.sets = Number(st.sets) || 0;
+  st.best = Number(st.best) || 0;
+  if(typeof st.day !== "string") st.day = "";
+  return st;
+}
+function typingAdoptServer(src){
+  if(!src || typeof src !== "object") return;
+  var st = tpStatObj();
+  var day = String(src.day || "");
+  var sets = Number(src.sets) || 0, best = Number(src.best) || 0;
+  if(day && day === bonusDay() && day !== st.day){ st.day = day; st.sets = sets; }
+  else if(day && day === st.day && sets > st.sets) st.sets = sets;
+  if(best > st.best) st.best = best;
+  if(src.mode === "en" || src.mode === "ko") st.mode = src.mode;
+}
+function tpSecsNow(){ return Math.max(0, Math.round((Date.now() - TP.t0) / 1000)); }
+function tpCpmNow(){
+  var s = tpSecsNow();
+  return s >= 3 ? Math.round(TP.chars / (s / 60)) : 0;
+}
+function tpLiveText(){
+  var s = tpSecsNow(), m = Math.floor(s / 60), r = s % 60;
+  return "⏱️ " + m + ":" + (r < 10 ? "0" : "") + r + " · " + tpCpmNow() + "타/분";
+}
+function tpTickOn(){
+  tpTickOff();
+  TP.tick = setInterval(function(){
+    var el = $("#tyLive");
+    if(!el || TP.done || !TP.started){ tpTickOff(); return; }
+    el.textContent = tpLiveText();
+  }, 700);
+}
+function tpTickOff(){ if(TP.tick){ clearInterval(TP.tick); TP.tick = null; } }
+function tpFocus(){
+  var el = $("#tyin"); if(!el) return;
+  try{ el.focus({preventScroll:true}); }catch(e){ try{ el.focus(); }catch(e2){} }
+}
+function tpKeepVisible(){
+  if(!TP.started || TP.done) return;
+  var el = $("#tyin"); if(!el) return;
+  if(document.activeElement !== el) return;
+  try{ el.scrollIntoView({block:"center", behavior:"smooth"}); }catch(e){}
+}
+(function(){
+  if(!window.visualViewport || !window.visualViewport.addEventListener) return;
+  var tm = null;
+  window.visualViewport.addEventListener("resize", function(){
+    clearTimeout(tm); tm = setTimeout(tpKeepVisible, 180);
+  });
+})();
+
+/* ── 시작 · 다음 · 채점 ─────────────────────────── */
+function tpStart(mode){
+  if(mode !== "ko" && mode !== "en") mode = TP.mode || "ko";
+  var st = tpStatObj();
+  TP.mode = mode; st.mode = mode;
+  TP.set = tpBuildSet(mode);
+  TP.i = 0; TP.ok = 0; TP.miss = 0; TP.skips = 0; TP.combo = 0; TP.maxCombo = 0; TP.chars = 0;
+  TP.t0 = Date.now(); TP.locked = false; TP.composing = false;
+  TP.started = true; TP.done = false;
+  TP.fb = ""; TP.fbOk = false; TP.bonus = null; TP.cpm = 0; TP.secs = 0;
+  save();
+  tpTickOn();
+  renderStudyTyping();
+  tpFocus();
+}
+function tpNext(){
+  TP.locked = false; TP.fb = ""; TP.fbOk = false;
+  TP.i++;
+  if(TP.i >= TYPE_SET_N){ TP.i = TYPE_SET_N; tpFinish(); return; }
+  renderStudyTyping();
+  tpFocus();
+}
+function tpPass(){
+  if(!TP.started || TP.done || TP.locked) return;
+  var it = tpItem(); if(!it || !it.w) return;
+  TP.locked = true;
+  TP.ok++; TP.combo++;
+  if(TP.combo > TP.maxCombo) TP.maxCombo = TP.combo;
+  TP.chars += String(it.w).length;
+  TP.fbOk = true;
+  TP.fb = TP.combo >= 3 ? ("정답! 🔥 " + TP.combo + "연속!") : "정답!";
+  chime(true);
+  if(TP.combo >= 3) burst(8, ["🔥","⭐","✨"]);
+  renderStudyTyping();
+  setTimeout(function(){ if(TP.started && !TP.done) tpNext(); }, 480);
+}
+function tpClearBad(){
+  TP.fb = ""; TP.fbOk = false;
+  var inp = $("#tyin"); if(inp) inp.classList.remove("bad");
+  var box = document.querySelector(".tp-fb"); if(box){ box.className = "tp-fb"; box.textContent = ""; }
+}
+function tpComboPaint(){
+  var cb = document.querySelector(".tp-combo"); if(!cb) return;
+  if(TP.combo >= 2){ cb.className = "tp-combo on"; cb.textContent = "🔥 " + TP.combo + "연속!"; }
+  else{ cb.className = "tp-combo"; cb.textContent = ""; }
+}
+function tpMiss(){
+  TP.miss++; TP.combo = 0; TP.fbOk = false; TP.fb = "아쉽다! 다시 써 봐";
+  chime(false);
+  var inp = $("#tyin");
+  if(inp){ inp.value = ""; inp.classList.add("bad"); try{ inp.focus({preventScroll:true}); }catch(e){} }
+  var box = document.querySelector(".tp-fb"); if(box){ box.className = "tp-fb no"; box.textContent = TP.fb; }
+  tpComboPaint();
+}
+function tpSubmit(){
+  if(!TP.started || TP.done || TP.locked) return;
+  if(TP.composing) return;                       /* 한글 조합 중에는 넘깁니다 */
+  var inp = $("#tyin");
+  var v = inp ? inp.value : "";
+  if(!tpNorm(v)){ toast("단어를 써 봐!"); return; }
+  if(tpSame(v, tpItem().w)) tpPass(); else tpMiss();
+}
+function tpOnInput(v){
+  if(!TP.started || TP.done || TP.locked) return;
+  var it = tpItem(); if(!it || !it.w) return;
+  if(tpSame(v, it.w)){ tpPass(); return; }        /* 조합이 끝나 똑같아지면 바로 정답 */
+  if(TP.fb && !TP.fbOk) tpClearBad();             /* 오답 표시는 다시 칠 때 지움 */
+}
+function tpSkip(){
+  if(!TP.started || TP.done) return;
+  TP.skips++; TP.combo = 0; TP.locked = false; TP.fb = ""; TP.fbOk = false;
+  TP.i++;
+  if(TP.i >= TYPE_SET_N){ TP.i = TYPE_SET_N; tpFinish(); return; }
+  renderStudyTyping();
+  tpFocus();
+}
+function tpFinish(){
+  TP.done = true; TP.started = false; TP.locked = false;
+  TP.secs = Math.max(1, tpSecsNow());
+  TP.cpm = Math.round(TP.chars / (TP.secs / 60));
+  tpTickOff();
+  var st = tpStatObj(), day = bonusDay();
+  if(st.day !== day){ st.day = day; st.sets = 0; }
+  st.sets = st.sets + 1;
+  if(TP.cpm > st.best) st.best = TP.cpm;
+  st.mode = TP.mode;
+  save();
+  /* 기존 RP·Pathways 세트 완주와 같은 방식 — 같은 모드는 하루 한 번 +30P */
+  TP.bonus = setBonusAward("type|" + TP.mode, "⌨️ 타자 연습 " + tpModeObj(TP.mode).tag);
+  renderStudyTyping();
+  renderHome();
+}
+function tpModeChange(mode){
+  if(mode !== "ko" && mode !== "en") return;
+  if(TP.started && !TP.done && TP.i > 0 && mode !== TP.mode){
+    needConfirm(tpModeObj(mode).emoji + " " + tpModeObj(mode).name + "(으)로 바꿀까?\n지금 하던 세트는 처음부터 다시 해.",
+      "바꾸기", function(){ closeSheet(); tpStart(mode); });
+    return;
+  }
+  tpStart(mode);
+}
+
+/* ── 화면 ───────────────────────────────────────── */
+function tpPillsHTML(){
+  return ["ko", "en"].map(function(k){
+    var o = TYPE_MODE[k];
+    return '<button class="stpill tp-pill' + (TP.mode === k ? " on" : "") + '" data-act="tpMode" data-k="' + k
+      + '" aria-pressed="' + (TP.mode === k ? "true" : "false") + '">' + o.emoji + " " + esc(o.tag) + '</button>';
+  }).join("");
+}
+function tpGateHTML(){
+  var M = tpModeObj(TP.mode), st = tpStatObj();
+  var todaySets = (st.day === bonusDay()) ? st.sets : 0;
+  var best = st.best;
+  return '<div class="stcard tp tp-gate' + (M.cls ? " " + M.cls : "") + '">'
+    + '<div class="tp-em" aria-hidden="true">⌨️</div>'
+    + '<div class="tp-ttl">타자 연습</div>'
+    + '<div class="tp-sub">' + M.emoji + " " + esc(M.name) + ' · 10문제 한 세트</div>'
+    + '<ul class="tp-rules">'
+    +   '<li>화면 자판으로 <b>단어를 그대로</b> 쳐 봐</li>'
+    +   '<li>10문제를 다 넘기면 <b>+' + TYPE_BONUS_PTS + 'P</b> (모드마다 하루 한 번)</li>'
+    +   '<li>틀려도 <b>기회는 무제한</b>! 천천히 해도 돼</li>'
+    + '</ul>'
+    + ((todaySets || best) ? '<div class="tp-stat">' + (todaySets ? "오늘 " + todaySets + "세트" : "")
+        + (todaySets && best ? " · " : "") + (best ? "최고 " + best + "타/분" : "") + '</div>' : '')
+    + '<button class="btn primary tp-start" data-act="tpStart">시작! ⌨️</button>'
+    + '</div>';
+}
+function tpDotsHTML(){
+  var s = "";
+  for(var i = 0; i < TYPE_SET_N; i++){
+    s += '<i class="' + (i < TP.i ? "on" : (i === TP.i ? "cur" : "")) + '"></i>';
+  }
+  return '<div class="tp-dots" aria-hidden="true">' + s + '</div>';
+}
+function tpPlayHTML(){
+  var M = tpModeObj(TP.mode), it = tpItem();
+  var body;
+  if(TP.locked){
+    body = '<div class="tp-ok">✓ ' + esc(TP.fb || "정답!") + '</div>';
+  }else{
+    body = '<input class="tp-in' + (TP.fb && !TP.fbOk ? " bad" : "") + '" id="tyin" type="text" inputmode="text"'
+      + ' autocorrect="off" autocapitalize="off" autocomplete="off" spellcheck="false" enterkeyhint="done"'
+      + ' aria-label="' + esc(it.w) + ' 를 그대로 쳐 봐" placeholder="여기에 쳐 봐">'
+      + '<div class="tp-fb ' + (TP.fbOk ? "ok" : (TP.fb ? "no" : "")) + '">' + esc(TP.fb || "") + '</div>'
+      + '<button class="tp-go" data-act="tpSubmit">확인</button>';
+  }
+  return '<div class="stcard tp' + (M.cls ? " " + M.cls : "") + '">'
+    + '<div class="tp-top">'
+    +   '<span class="tp-badge">' + M.emoji + " " + esc(M.tag) + '</span>'
+    +   '<span class="tp-live" id="tyLive">' + tpLiveText() + '</span>'
+    + '</div>'
+    + '<div class="tp-combo' + (TP.combo >= 2 ? " on" : "") + '">' + (TP.combo >= 2 ? "🔥 " + TP.combo + "연속!" : "") + '</div>'
+    + '<div class="tp-word">' + esc(it.w) + '</div>'
+    + '<div class="tp-hint' + (it.hint ? "" : " tp-hint-en") + '">' + esc(it.hint || "그대로 쳐 봐!") + '</div>'
+    + body
+    + tpDotsHTML()
+    + '</div>';
+}
+function tpDoneHTML(){
+  var M = tpModeObj(TP.mode), perfect = TP.ok >= TYPE_SET_N;
+  var mm = Math.floor(TP.secs / 60), ss = TP.secs % 60;
+  return '<div class="stcard tp tp-done' + (M.cls ? " " + M.cls : "") + '">'
+    + '<div class="tp-em" aria-hidden="true">' + (perfect ? "🏆" : "🎉") + '</div>'
+    + '<div class="tp-ttl">세트 완주!</div>'
+    + '<div class="tp-sub">' + M.emoji + " " + esc(M.name) + ' · 정답 ' + TP.ok + ' / ' + TYPE_SET_N
+    +   (TP.skips ? " (건너뜀 " + TP.skips + ")" : "") + '</div>'
+    + '<div class="tp-run"><span>⏱️ ' + mm + ":" + (ss < 10 ? "0" : "") + ss + '</span>'
+    +   '<span>⚡ ' + TP.cpm + '타/분</span><span>🔥 ' + TP.maxCombo + '연속</span></div>'
+    + (TP.bonus
+        ? '<div class="tp-bonus">+' + TP.bonus + 'P 받았어! 포인트 내역에 남았어 🪙</div>'
+        : '<div class="tp-bonus tp-bonus-off">오늘 몫 +' + TYPE_BONUS_PTS + 'P는 이미 받았어. 그래도 완주! 💪</div>')
+    + '<button class="btn primary tp-start" data-act="tpRestart">🔁 새 세트 10문제</button>'
+    + '</div>';
+}
+function renderStudyTyping(){
+  stPills(tpPillsHTML(), "");
+  var body = $("#stBody"), tools = $("#stTools");
+  if(!body) return;
+  body.classList.remove("tp-play");
+  if(TP.done){
+    stHead(100, TYPE_SET_N + " / " + TYPE_SET_N);
+    body.innerHTML = tpDoneHTML();
+    tools.innerHTML = "";
+    tpTickOff();
+    return;
+  }
+  if(!TP.started){
+    stHead(0, "");
+    body.innerHTML = tpGateHTML();
+    tools.innerHTML = "";
+    tpTickOff();
+    return;
+  }
+  stHead(pct(TP.i, TYPE_SET_N), Math.min(TP.i + 1, TYPE_SET_N) + " / " + TYPE_SET_N);
+  body.classList.add("tp-play");
+  body.innerHTML = tpPlayHTML();
+  tools.innerHTML = stTool("tpSkip", "", "⏭️ 건너뛰기") + stTool("tpRestart", "", "🔄 다시 시작");
 }
 
 /* ── 📋 목록 시트 ── */
@@ -9243,6 +9923,12 @@ async function handleAct(act, el){
     case "rqReqOk": rqReqConfirm(el.dataset.id); break;
     case "rqAllOk": rqAllConfirm(); break;
     case "rqHide": swHide(el.closest(".swrow")); break;
+    /* ⌨️ v3.6.38 — 타자 연습 */
+    case "tpStart": tpStart(TP.mode); break;
+    case "tpMode": tpModeChange(String(el.dataset.k || "ko")); break;
+    case "tpSubmit": tpSubmit(); break;
+    case "tpSkip": tpSkip(); break;
+    case "tpRestart": tpStart(TP.mode); break;
     case "rpCheck": rpCheck(id); break;
     case "rpHint": rpHint(id); break;
     case "rpvStart": rpVoiceStart(id); break;
@@ -9832,6 +10518,27 @@ document.addEventListener("keydown", (e)=>{
     e.preventDefault(); rpCheck(el.id.slice(5));
   }
 });
+/* ⌨️ v3.6.38 — 타자 연습 입력 (한글 IME 조합 중에는 채점하지 않음 · 캡처 단계에서 먼저 받습니다) */
+document.addEventListener("compositionstart", function(e){
+  if(e.target && e.target.id === "tyin") TP.composing = true;
+}, true);
+document.addEventListener("compositionend", function(e){
+  if(!e.target || e.target.id !== "tyin") return;
+  TP.composing = false;
+  tpOnInput(e.target.value);
+}, true);
+document.addEventListener("input", function(e){
+  if(!e.target || e.target.id !== "tyin") return;
+  if(TP.composing) return;
+  tpOnInput(e.target.value);
+}, true);
+document.addEventListener("keydown", function(e){
+  if(!e.target || e.target.id !== "tyin") return;
+  if(e.key !== "Enter") return;
+  if(e.isComposing || TP.composing) return;      /* 조합 확정 Enter 는 조합에 맡깁니다 */
+  e.preventDefault();
+  tpSubmit();
+}, true);
 $("#stClose").addEventListener("click", studyBack);
 $("#quzClose").addEventListener("click", function(){ modalBackOr(closeQuiz); });
 $("#spkClose").addEventListener("click", function(){ modalBackOr(closeSpeak); });
@@ -10101,7 +10808,7 @@ showView(bootView, false);
 navSeedHome(bootView);
 swPaint();
 syncBoot();
-window.__questVersion = "3.6.37";
+window.__questVersion = "3.6.38";
 /* 🧪 테스트 모드 — 상단 바를 띄우고, 첫 진입이면 서버 사본으로 한 번 채웁니다(읽기 1회·쓰기 0회) */
 if(TEST_MODE){
   document.body.classList.add("tm");

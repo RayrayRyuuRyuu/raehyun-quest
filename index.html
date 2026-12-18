@@ -362,7 +362,7 @@ main{padding:10px 12px 0}
   box-shadow:inset 0 2px 3px rgba(255,255,255,.98),inset 0 -2px 4px rgba(201,138,0,.16),0 1px 2px rgba(160,110,0,.14)}
 .lifetile.done .lt-coin{background:linear-gradient(180deg,#fffbe2 0%,#ffe07a 46%,#f5b213 100%);
   box-shadow:0 0 0 1.5px #fff,0 1.5px 0 #c98400,inset 0 1px 0 rgba(255,255,255,.95),0 0 11px rgba(255,196,60,.9)}
-.lt-tick{position:absolute;top:-4px;right:-4px;width:17px;height:17px;border-radius:50%;display:grid;place-items:center;
+.lt-tick{position:absolute;top:-4px;left:-4px;width:17px;height:17px;border-radius:50%;display:grid;place-items:center;
   font-size:9.5px;font-weight:900;line-height:1;color:#7a4a00;transform:rotate(-9deg);z-index:2;
   background:linear-gradient(180deg,#fff3b0 0%,#ffc63d 55%,#f09a00 100%);
   border:1.5px solid #fff;box-shadow:0 2px 4px rgba(160,100,0,.42),inset 0 1px 0 rgba(255,255,255,.9)}
@@ -379,6 +379,12 @@ main{padding:10px 12px 0}
   display:inline-flex;align-items:center;justify-content:center;font-size:9.5px;font-weight:900;line-height:1;color:#8a4b00;
   background:linear-gradient(180deg,#fff8de 0%,#ffe2a2 100%);border:1.5px solid #fff;
   box-shadow:0 2px 4px rgba(160,100,0,.42),inset 0 1px 0 rgba(255,255,255,.95)}
+/* 🔢 v3.6.46 (#69953) — 오늘 완료 횟수 배지(1회·2회…) — 타일 우측 상단 보라 알약, ✓ 도장은 왼쪽 위로 */
+.lt-cnt{position:absolute;top:-5px;right:-4px;z-index:3;display:inline-flex;align-items:center;justify-content:center;
+  min-width:19px;height:17px;padding:0 4px;border-radius:99px;white-space:nowrap;
+  font-size:9.5px;font-weight:900;line-height:1;letter-spacing:-.3px;color:#fff;
+  background:linear-gradient(180deg,#8b5cf6 0%,#5b21b6 100%);
+  border:1.5px solid #fff;box-shadow:0 2px 4px rgba(76,29,149,.45),inset 0 1px 0 rgba(255,255,255,.45)}
 .lifetile .lt-sr{position:absolute!important;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
 /* 🌙 자러가요 — 밤하늘 그라데이션 + 금색 리본 */
 .lifetile.sleep{--bd:#8f7bf0!important;--sd:#1b1244!important;
@@ -419,8 +425,9 @@ main{padding:10px 12px 0}
   .lt-coin{height:20px;font-size:12px;padding:0 8px 0 6px}
   .lt-coin .ci{font-size:12px}
   .lt-stat{font-size:11px}
-  .lt-tick{width:22px;height:22px;font-size:12px;top:-5px;right:-5px}
+  .lt-tick{width:22px;height:22px;font-size:12px;top:-5px;left:-5px}
   .lt-wait{min-width:22px;height:22px;font-size:12px;top:-5px;right:-5px}
+  .lt-cnt{min-width:23px;height:21px;font-size:12px;padding:0 6px;top:-5px;right:-5px}
   .lifetile.sleep .lt-coin{height:20px;max-width:82px;font-size:11.5px}
 }
 
@@ -6431,7 +6438,8 @@ function lifeTileHTML(t){
   const c = LIFE_TILE_COLORS[t.k] || ["#f6f4ff","#ece8ff","#d5cdf5","#b9b0e0"];
   const vars = ' style="--bg1:' + c[0] + ';--bg2:' + c[1] + ';--bd:' + c[2] + ';--sd:' + c[3] + '"';
   let cls = "lifetile" + (isSleep ? " sleep" : "");
-  let badge = "", badgeCls = "lt-badge lt-sr", coin = "", stat = "", deco = "";
+  let badge = "", badgeCls = "lt-badge lt-sr", coin = "", stat = "", deco = "", cnt = "";
+  const cntHTML = st.okN ? '<span class="lt-cnt" aria-hidden="true">' + st.okN + '회</span>' : '';
   const doneDeco = '<span class="lt-spark s1" aria-hidden="true">✦</span>'
     + '<span class="lt-tick" aria-hidden="true">✓</span>'
     + '<span class="lt-spark s2" aria-hidden="true">✦</span>';
@@ -6440,7 +6448,7 @@ function lifeTileHTML(t){
        기본 ‘9시 200P!’ → 누른 뒤 ‘확인 중’ → 승인 뒤 ‘21:10 +100P’ → 포인트 없으면 ‘포인트 없음’ */
     let rib = "9시 200P!";
     if(st.pendN){ cls += " pend"; badge = "⏳" + st.pendN; badgeCls = "lt-wait lt-badge"; rib = "확인 중"; }
-    else if(st.okN){ cls += " done"; badge = "오늘 " + st.okN + "번"; deco = doneDeco;
+    else if(st.okN){ cls += " done"; badge = "오늘 " + st.okN + "번"; deco = doneDeco; cnt = cntHTML;
       rib = ((st.lastOk.lifeHM || "") + (st.okPts ? " +" + st.okPts + "P" : "")).trim() || "완료!"; }
     else if(!sleepPtsNow()){ cls += " late"; rib = "포인트 없음"; }
     coin = '<span class="lt-coin lt-pts"><span class="ci" aria-hidden="true">🌙</span>' + esc(rib) + '</span>';
@@ -6450,15 +6458,15 @@ function lifeTileHTML(t){
     coin = '<span class="lt-coin lt-pts' + (isAsk ? ' lt-wide' : '') + '"><span class="ci" aria-hidden="true">🪙</span>'
       + esc(isAsk && t.ptsMin ? (t.ptsMin + "~" + t.pts) : t.pts) + '</span>';
     if(st.pendN){ cls += " pend"; badge = "⏳" + st.pendN; badgeCls = "lt-wait lt-badge"; }
-    else if(st.okN){ cls += " done"; badge = "오늘 " + st.okN + "번"; deco = doneDeco; }
+    else if(st.okN){ cls += " done"; badge = "오늘 " + st.okN + "번"; deco = doneDeco; cnt = cntHTML; }
   }
   const ariaTxt = isSleep ? " — 누르면 바로 오늘 자러가요 완료 · 누른 시각만큼 포인트"
     : (t.ask && t.ptsMin ? " — 누르면 “밥 얼마나 먹었어?” 가 떠요 · " + t.ptsMin + "·" + (t.ptsMin + 50) + "·" + t.pts + "P 중 고르는 만큼 바로 지급"
                           : " — 누르면 바로 " + t.pts + "P");
   return '<button class="' + cls + '"' + vars + ' data-act="lifeTap" data-k="' + t.k + '"'
-    + ' aria-label="' + esc(t.name + ariaTxt) + '"'
+    + ' aria-label="' + esc(t.name + ariaTxt + (st.okN ? " · 오늘 " + st.okN + "회 완료" : "")) + '"'
     + ' title="">'
-    + deco
+    + deco + cnt
     + '<span class="lt-slot"><span class="lt-em lt-emoji" aria-hidden="true">' + t.emoji + '</span></span>'
     + '<span class="lt-name">' + esc(t.name) + '</span>'
     + coin
@@ -6469,14 +6477,16 @@ function lifeTileHTML(t){
 function renderLifeTiles(){
   const box = $("#lifeGrid");
   if(box) box.innerHTML = LIFE_TILES.map(lifeTileHTML).join("");
-  /* 🌟 v3.6.36 — 데일리 버프 바: 오늘 엄마 승인(ok)이 있는 타일 수 + 10칸 진행 핍 */
-  const doneMap = LIFE_TILES.map(function(t){ return lifeStat(t.k).okN > 0; });
-  const doneN = doneMap.filter(Boolean).length;
+  /* 🌟 v3.6.46 (#69953·#69995·#70005·#70010) — 데일리 버프 바: 서로 다른 종류 수가 아니라
+     **오늘 완료 횟수 합계(중복 포함)** 로 10칸 게이지를 왼쪽부터 차례대로 채웁니다.
+     10칸이 다 차면 더 세지 않고 10/10 에 머묾(타일마다 횟수 배지 · 취소하면 그만큼 줄어듦). */
+  const totalN = LIFE_TILES.reduce(function(s, t){ return s + Math.max(0, Number(lifeStat(t.k).okN) || 0); }, 0);
+  const filledN = Math.min(LIFE_TILES.length, totalN);
   const dots = $("#lifeDots");
-  if(dots) dots.innerHTML = LIFE_TILES.map(function(t, i){ return '<i' + (doneMap[i] ? ' class="on"' : '') + '></i>'; }).join("");
-  const dn = $("#lifeDone"); if(dn) dn.textContent = String(doneN);
+  if(dots) dots.innerHTML = LIFE_TILES.map(function(t, i){ return '<i' + (i < filledN ? ' class="on"' : '') + '></i>'; }).join("");
+  const dn = $("#lifeDone"); if(dn) dn.textContent = String(filledN);
   const bar = $("#lifeBar");
-  if(bar) bar.setAttribute("aria-label", "데일리 버프 생활 루틴 10칸 중 " + doneN + "칸 완료");
+  if(bar) bar.setAttribute("aria-label", "데일리 버프 생활 루틴 10칸 중 " + filledN + "칸 완료 (오늘 " + totalN + "회)");
 }
 function lifeTap(k, el){
   const t = LIFE_TILES.filter(x => x.k === k)[0];
@@ -8015,13 +8025,30 @@ function tpInpTap(el){
     el._tpTapT = setTimeout(function(){ el._tpTapT = null; try{ el.classList.remove("tp-tap"); }catch(e){} }, 150);
   }catch(e){}
 }
+/* ⌨️ v3.6.46 (#69911) — ⏭️ 건너뛰기는 문제 번호(TP.i · N/10 · 진행 바 · 점선 인디케이터)를 올리지 않고
+   **지금 칸의 단어만** 풀에 있는 다른 단어로 바꿉니다. 이 세트에 아직 안 나온 단어(세트에 없는 단어 →
+   뒤에 나올 단어 → 이미 나온 단어 순)를 우선 고릅니다. 그래서 10문제를 다 맞히고 완주하면
+   +30P 완주 보너스와 🏆 트로피 축하도 그대로 받습니다. */
 function tpSkip(){
   if(!TP.started || TP.done) return;
+  var pool = tpPool(TP.mode);
+  var curW = (tpItem() || {}).w;
+  var inSet = {}, inShown = {};
+  TP.set.forEach(function(x, i){
+    if(!x || !x.w) return;
+    inSet[x.w] = 1;
+    if(i <= TP.i) inShown[x.w] = 1;
+  });
+  var notCur = function(x){ return !!(x && x.w && x.w !== curW); };
+  var cand = pool.filter(function(x){ return notCur(x) && !inSet[x.w]; });       /* ① 이 세트에 아직 없는 단어 */
+  if(!cand.length) cand = pool.filter(function(x){ return notCur(x) && !inShown[x.w]; }); /* ② 아직 안 나온 단어 */
+  if(!cand.length) cand = pool.filter(notCur);                                   /* ③ 그 밖의 다른 단어 */
+  if(!cand.length) return;                                                       /* 바꿀 단어가 없으면 그대로 */
   TP.skips++; TP.combo = 0; TP.locked = false; TP.fb = ""; TP.fbOk = false; TP.pendingSubmit = false;
   TP.inLen = 0; TP.lastKeySnd = 0; TP.muteUntil = 0;
-  TP.i++;
-  if(TP.i >= TYPE_SET_N){ TP.i = TYPE_SET_N; tpFinish(); return; }
+  TP.set[TP.i] = cand[Math.floor(Math.random() * cand.length)];
   renderStudyTyping();
+  var inp = $("#tyin"); if(inp){ try{ inp.value = ""; }catch(e){} }
   tpFocus();
 }
 /* 🏆 v3.6.45 — 타자 연습 10문제 완주 트로피 축하 (bigCelebrate 스타일 · reward 느낌) */
@@ -8066,7 +8093,7 @@ function tpFinish(){
   st.sets = st.sets + 1;
   st.mode = TP.mode;
   /* ⌨️ v3.6.45 — 정책: 10문제를 다 맞히고 한 세트를 완주하면 매 세트 축하 포인트 +30P
-     (하루 제한 없음 · 건너뛰기로 끝내면 보너스 없음 · 아래 트로피 축하는 완주하면 언제나) */
+     (하루 제한 없음 · v3.6.46 건너뛰기는 단어만 다른 단어로 바꾸므로 완주하면 언제나 +30P · 아래 트로피 축하) */
   var perfect = TP.ok >= TYPE_SET_N;
   TP.bonus = perfect ? TYPE_SET_BONUS : 0;
   if(perfect){
@@ -12256,7 +12283,7 @@ showView(bootView, false);
 navSeedHome(bootView);
 swPaint();
 syncBoot();
-window.__questVersion = "3.6.45";
+window.__questVersion = "3.6.46";
 /* 🧪 테스트 모드 — 상단 바를 띄우고, 첫 진입이면 서버 사본으로 한 번 채웁니다(읽기 1회·쓰기 0회) */
 if(TEST_MODE){
   document.body.classList.add("tm");

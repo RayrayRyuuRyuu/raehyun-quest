@@ -272,10 +272,11 @@ function mirrorExtras(){
     walletMirror();   /* 👛 v3.6.17 — 축하 선물 수령 기록도 서버로 */
     if(S.afRead && S.afRead.day) S.hanjaRound.af = {day:S.afRead.day, at:S.afRead.at||"", txt:String(S.afRead.txt||"").slice(0,120)};
     S.hanjaRound.rc = kidUniq(S.reqCancel || []).slice(-400);
-    /* ⌨️ v3.6.38 — 타자 연습 기록(오늘 세트 수·최고 타수)도 hanjaRound 에 실어 다른 폰에서 이어받습니다 */
+    /* ⌨️ v3.6.38 — 타자 연습 기록(오늘 세트 수·최고 타수 · v3.6.50 누적 세트·단어·퍼펙트)도 hanjaRound 에 실어 다른 폰에서 이어받습니다 */
     if(S.typing && typeof S.typing === "object")
       S.hanjaRound.ty = {day:S.typing.day || "", sets:Number(S.typing.sets) || 0, best:Number(S.typing.best) || 0,
-                         mode:(S.typing.mode === "en" ? "en" : "ko")};
+                         mode:(S.typing.mode === "en" ? "en" : "ko"),
+                         ts:Number(S.typing.ts) || 0, tw:Number(S.typing.tw) || 0, pf:Number(S.typing.pf) || 0};
     /* 👑🌟 v3.6.47 — 보너스 선물상자 받은 날도 hanjaRound 에 실어 다른 폰에서 이어받습니다 */
     S.hanjaRound.qa = String(S.questAllClearDate || "");
     S.hanjaRound.l10 = String(S.life10Date || "");
@@ -305,6 +306,7 @@ function showView(view, push){
   const themed = (view === "path" || view === "rp" || view === "hanja" || view === "typing");
   VIEW = view;
   document.body.classList.toggle("lobby-mode", view === "home");   /* 🎮 v3.6.49 — 홈은 트로피 로드 로비(다크)로 */
+  document.body.classList.toggle("mail-mode", view === "request");   /* 📜 v3.6.50 — 전령함은 다크 판타지 양피지 테마 */
   /* 보던 화면을 이 폰에 적어 두고 주소에도 남긴다 — 새로고침해도 그 화면 그대로 (v3.4.4) */
   rqSaveView(view);
   try{
@@ -357,6 +359,8 @@ function backHome(){
 }/* 열려 있는 팝업이 있으면 뒤로가기로 닫는다 */
 function closeTopOverlay(){
   if($("#sheet") && !$("#sheet").hidden){ closeSheet(); return true; }
+  if($("#badgeCert") && !$("#badgeCert").hidden){ closeBadgeCert(); return true; }   /* 🖨️ v3.6.50 상장 */
+  if($("#badgePop") && !$("#badgePop").hidden){ closeBadges(); return true; }   /* 🏅 v3.6.50 뱃지 도감 */
   if($("#armoryPop") && !$("#armoryPop").hidden){ closeArmory(); return true; }   /* ⚔️ v3.6.49 무기고 */
   if($("#quiz") && !$("#quiz").hidden){ closeQuiz(); return true; }
   if($("#speak") && !$("#speak").hidden){ closeSpeak(); return true; }
@@ -667,9 +671,15 @@ function renderLobbyHud(sp){
   var cr = crystalCount();
   var crEl = $("#hudCrys"); if(crEl) crEl.textContent = fmtP(cr);
   var crPill = $("#hudCrysPill"); if(crPill) crPill.setAttribute("aria-label", "한자 수정 " + cr + "개");
-  var inK = cur % 1000;
-  var nextGift = inK === 0 ? 1000 : (1000 - inK);
-  var ngEl = $("#hudNext"); if(ngEl) ngEl.textContent = fmtP(nextGift) + "P";
+  var expPill = $("#hudExpPill"); if(expPill) expPill.setAttribute("aria-label", "총 경험치 " + fmtP(pts) + " EXP");
+  /* 🏅 v3.6.50 — 우측 퀵 `용사의 뱃지` 부제 = 해금 N/100 */
+  var bqs = $("#badgeQuickSub");
+  if(bqs && typeof bdgUnlockedCount === "function"){
+    var bn = bdgUnlockedCount();
+    bqs.textContent = bn + "/" + (typeof BDG_DEFS !== "undefined" ? BDG_DEFS.length : 100);
+    var bqb = document.querySelector(".lb-qb.badge");
+    if(bqb) bqb.setAttribute("aria-label", "용사의 뱃지 도감 " + bn + "/100");
+  }
   var ec = $("#expCur"); if(ec) ec.textContent = fmtP(cur);
   var em = $("#expMax"); if(em) em.textContent = "10,000P";
   var fill = $("#expFill"); if(fill) fill.style.width = p + "%";
@@ -694,7 +704,7 @@ function renderLobbyHud(sp){
   }
   var tag = $("#lobbyWtag");
   if(tag) tag.textContent = "Lv." + lv + " " + w.name + " +" + enh + "강";
-  return {pts:pts, lv:lv, tier:eqTier, curTier:curTier, enh:enh, weapon:w, aura:aura, crystals:cr, cur:cur, nextGift:nextGift, percent:p, giftPct:giftPct};
+  return {pts:pts, lv:lv, tier:eqTier, curTier:curTier, enh:enh, weapon:w, aura:aura, crystals:cr, cur:cur, percent:p, giftPct:giftPct};
 }
 function renderGauge(){
   const wp = wordPts();
@@ -934,7 +944,7 @@ function hasNewUnit(book){
   if(rqCard){
     rqCard.classList.toggle("hasnew", rqNew);
     rqCard.classList.toggle("hasgift", !!giftUn);
-    rqCard.setAttribute("aria-label", "편지함" + (rqNew ? " · 새 소식" : "") + (giftUn ? " · 선물 " + giftUn + "개" : ""));
+    rqCard.setAttribute("aria-label", "전령함" + (rqNew ? " · 새 소식" : "") + (giftUn ? " · 선물 " + giftUn + "개" : ""));
   }
 
   /* ⌨️ v3.6.38~39 — 타자 연습: 오늘 몇 세트 했는지 (홈 독에는 '10문제 한 세트' 고정 문구, 값은 숨김 칸에) */
@@ -980,7 +990,7 @@ function renderArmory(){
   var pts = walletPoints(), lv = weaponLvFor(pts), eq = equippedWeaponTier(lv), cry = crystalCount();
   var w = WEAPONS[eq] || WEAPONS[0], enh = weaponEnhForLv(lv);
   var sub = $("#armSub");
-  if(sub) sub.textContent = "Lv." + lv + " · " + w.name + " +" + enh + "강 · 🔮 수정 " + cry + "개";
+  if(sub) sub.textContent = "Lv." + lv + " · " + w.name + " +" + enh + "강 · 💎 수정 " + cry + "개";
   grid.innerHTML = WEAPONS.map(function(x, i){ return armoryCardHTML(x, i, lv, eq, cry); }).join("");
   var auras = $("#armAuras");
   if(auras){
@@ -1031,7 +1041,9 @@ var MODAL_PUSH = 0;      /* 우리가 쌓아 둔 팝업 칸 수 (0 또는 1) */v
       || !!($("#quiz")   && !$("#quiz").hidden)
       || !!($("#speak")  && !$("#speak").hidden)
       || !!($("#typer")  && !$("#typer").hidden)
-      || !!($("#armoryPop") && !$("#armoryPop").hidden);
+      || !!($("#armoryPop") && !$("#armoryPop").hidden)
+      || !!($("#badgePop") && !$("#badgePop").hidden)
+      || !!($("#badgeCert") && !$("#badgeCert").hidden);
 }function modalFlush(){
   /* 예약된 '칸 되돌리기'를 취소하고 그 칸을 지금 화면의 칸으로 넘겨받는다 */
   if(MODAL_TIMER){ clearTimeout(MODAL_TIMER); MODAL_TIMER = null; }
@@ -1145,7 +1157,14 @@ async function handleAct(act, el){
     case "armoryClose": closeArmory(); break;
     case "armoryEquip": equipWeapon(el.dataset.tier); break;
     case "armoryAura": setWeaponAura(el.dataset.aura); break;
-    case "badgeSoon": toast("🏅 100종 뱃지 도감이 곧 열려요!"); break;
+    /* 🏅 v3.6.50 — 용사의 뱃지 100종 도감 · 🖨️ A4 상장 */
+    case "badgeOpen": openBadges(); break;
+    case "badgeClose": closeBadges(); break;
+    case "badgeFilter": setBadgeFilter(el.dataset.k || "all"); break;
+    case "badgeSel": selectBadge(el.dataset.id || ""); break;
+    case "badgeCert": openBadgeCert(); break;
+    case "badgeCertClose": closeBadgeCert(); break;
+    case "badgePrint": printBadgeCert(); break;
     /* ⌨️ v3.6.38 — 타자 연습 */
     case "tpStart": tpStart(TP.mode); break;
     case "tpMode": tpModeChange(String(el.dataset.k || "ko")); break;
@@ -1687,6 +1706,8 @@ document.addEventListener("compositionupdate", function(e){
   if(!$("#quiz").hidden) modalBackOr(closeQuiz);
   else if(!$("#speak").hidden) modalBackOr(closeSpeak);
   else if(!$("#typer").hidden) modalBackOr(closeTyping);
+  else if($("#badgeCert") && !$("#badgeCert").hidden) modalBackOr(closeBadgeCert);
+  else if($("#badgePop") && !$("#badgePop").hidden) modalBackOr(closeBadges);
   else if($("#armoryPop") && !$("#armoryPop").hidden) modalBackOr(closeArmory);
   else if(!$("#sheet").hidden) modalBackOr(closeSheet);
 });$("#importFile").addEventListener("change", (e)=>{
@@ -1732,7 +1753,7 @@ showView(bootView, false);
 navSeedHome(bootView);
 swPaint();
 syncBoot();
-window.__questVersion = "3.6.49";
+window.__questVersion = "3.6.50";
 /* 🧪 테스트 모드 — 상단 바를 띄우고, 첫 진입이면 서버 사본으로 한 번 채웁니다(읽기 1회·쓰기 0회) */
 if(TEST_MODE){
   document.body.classList.add("tm");

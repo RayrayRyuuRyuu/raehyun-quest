@@ -770,6 +770,9 @@ function tpStatObj(){
   if(st.mode !== "en") st.mode = "ko";
   st.sets = Number(st.sets) || 0;
   st.best = Number(st.best) || 0;
+  st.ts = Number(st.ts) || 0;   /* 🏅 v3.6.50 — 누적 완주 세트(뱃지 · 타자 세트 완주 티어) */
+  st.tw = Number(st.tw) || 0;   /* 🏅 v3.6.50 — 누적 통과 타자 단어 */
+  st.pf = Number(st.pf) || 0;   /* 🏅 v3.6.50 — 노스킵 퍼펙트 세트 */
   if(typeof st.day !== "string") st.day = "";
   return st;
 }function typingAdoptServer(src){
@@ -781,6 +784,7 @@ function tpStatObj(){
   else if(day && day === st.day && sets > st.sets) st.sets = sets;
   if(best > st.best) st.best = best;
   if(src.mode === "en" || src.mode === "ko") st.mode = src.mode;
+  ["ts", "tw", "pf"].forEach(function(k){ var v = Number(src[k]) || 0; if(v > (Number(st[k]) || 0)) st[k] = v; });   /* 🏅 v3.6.50 — 누적 기록은 큰 값만 */
 }/* v3.6.39 — 시간·타수 표시는 뺐습니다(류류님 "시간이랑 타수는 안해도 될거같옹") */
 function tpTickOff(){ if(TP.tick){ clearInterval(TP.tick); TP.tick = null; } }function tpFocus(){
   var el = $("#tyin"); if(!el) return;
@@ -986,11 +990,14 @@ var TPTRO_TIMER = null;function tptroHide(){
   if(st.day !== day){ st.day = day; st.sets = 0; }
   st.sets = st.sets + 1;
   st.mode = TP.mode;
+  st.ts = (Number(st.ts) || 0) + 1;                                  /* 🏅 v3.6.50 — 누적 완주 세트 */
+  st.tw = (Number(st.tw) || 0) + Math.max(0, Number(TP.ok) || 0);    /* 🏅 v3.6.50 — 누적 통과 타자 단어 */
   /* ⌨️ v3.6.45 — 정책: 10문제를 다 맞히고 한 세트를 완주하면 매 세트 축하 포인트 +30P
      (하루 제한 없음 · v3.6.46 건너뛰기는 단어만 다른 단어로 바꾸므로 완주하면 언제나 +30P · 아래 트로피 축하) */
   var perfect = TP.ok >= TYPE_SET_N;
   TP.bonus = perfect ? TYPE_SET_BONUS : 0;
   if(perfect){
+    st.pf = (Number(st.pf) || 0) + 1;                                  /* 🏅 v3.6.50 — 노스킵 퍼펙트 세트 */
     TP.gain = (Number(TP.gain) || 0) + TYPE_SET_BONUS;
     addPoints(TYPE_SET_BONUS, "⌨️ 타자 연습 " + (TP.mode === "en" ? "영어" : "한국어") + " 10문제 완주 축하 +" + TYPE_SET_BONUS + "P");
   }
@@ -1021,7 +1028,7 @@ function tpPillsHTML(){
   var todaySets = (st.day === bonusDay()) ? st.sets : 0;
   return '<div class="stcard tp tp-gate' + (M.cls ? " " + M.cls : "") + '">'
     + '<div class="tp-em" aria-hidden="true">⌨️</div>'
-    + '<div class="tp-ttl">타자 연습</div>'
+    + '<div class="tp-ttl">타자 도전</div>'
     + '<div class="tp-sub">' + M.emoji + " " + esc(M.name) + ' · 10문제 한 세트</div>'
     + '<div class="tp-pay">1자모 · 1글자 = +1P</div>'
     + '<ul class="tp-rules">'

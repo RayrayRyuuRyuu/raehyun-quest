@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- 래현 퀘스트 v3.6.49 (2026-12-19) — 🎮 트로피 로드 모험 로비 · ⚔️ 무기 100단계 진화·강화 · 무기고 · 💎 수정 오라 · ⚡ EXP 로드 -->
+<!-- 래현 퀘스트 v3.6.50 (2026-12-19) — 🏅 용사의 뱃지 100종 도감 · 📜 용사의 전령함 · ⚡ EXP HUD · 무대 왼쪽 균형 · 무기고 정리 -->
 <html lang="ko">
 <head>
 <meta charset="utf-8">
@@ -14,7 +14,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
-<link rel="stylesheet" href="styles.css?v=3.6.49">
+<link rel="stylesheet" href="styles.css?v=3.6.50">
 </head>
 <body>
 <!-- 🔒 로그인 게이트 (v3.6.31) — 로그인하기 전에는 퀘스트 화면·이름·포인트가 보이지 않습니다 -->
@@ -70,9 +70,8 @@
               <img src="icon-192.png" alt="래현 퀘스트">
               <span class="lb-lvl" id="lvBadge">Lv.1</span>
             </div>
-            <div class="lb-pill lb-gem" aria-label="포인트"><span class="e">💎</span><b id="hudPts">0</b><i>P</i></div>
-            <div class="lb-pill lb-crys" id="hudCrysPill" aria-label="한자 수정"><span class="e">🔮</span><b id="hudCrys">0</b><i>개</i></div>
-            <div class="lb-pill lb-gnext" aria-label="다음 선물"><span class="e">🎯</span>다음 선물<b id="hudNext">1,000P</b></div>
+            <div class="lb-pill lb-exp" id="hudExpPill" aria-label="총 경험치"><span class="e">⚡</span><b id="hudPts">0</b><i>EXP</i></div>
+            <div class="lb-pill lb-crys" id="hudCrysPill" aria-label="한자 수정"><span class="e">💎</span><b id="hudCrys">0</b><i>개</i></div>
             <button class="lb-hist" id="btnHist" type="button" aria-label="포인트 내역"><span class="e">📜</span>내역</button>
           </div>
           <div class="lb-road">
@@ -118,13 +117,42 @@
           <button class="lb-wtag" id="lobbyWtag" type="button" data-act="armoryOpen" aria-label="무기고 열기">Lv.1 나무 막대 +1강</button>
           <button class="lb-armhint" id="lobbyArmHint" type="button" data-act="armoryOpen" aria-label="무기고 열기"><span>⚔️</span> 무기고 <i>▸</i></button>
           <aside class="lb-quick" aria-label="빠른 메뉴">
-            <button class="lb-qb mail" type="button" data-act="go" data-view="request" aria-label="편지함">
-              <span class="qi">💌</span><b>편지함</b><i>엄마에게</i>
+            <button class="lb-qb mail" type="button" data-act="go" data-view="request" aria-label="전령함">
+              <span class="qi"><svg class="qi-svg crest-mail" viewBox="0 0 64 64" aria-hidden="true" focusable="false">
+                <defs>
+                  <linearGradient id="lbMailPaper" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFF3D0"/><stop offset=".5" stop-color="#F0D49A"/><stop offset="1" stop-color="#C99A56"/></linearGradient>
+                  <radialGradient id="lbMailWax" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#FF8A7A"/><stop offset=".5" stop-color="#D62839"/><stop offset="1" stop-color="#7A0C1E"/></radialGradient>
+                </defs>
+                <rect x="14" y="13" width="36" height="38" rx="4" fill="url(#lbMailPaper)" stroke="#5A3410" stroke-width="2"/>
+                <path d="M10 14 C10 9 14 8 18 8 H46 C50 8 54 9 54 14 C54 17 51 18 48 18 H16 C13 18 10 17 10 14 Z" fill="#E8C27A" stroke="#5A3410" stroke-width="2" stroke-linejoin="round"/>
+                <path d="M10 50 C10 55 14 56 18 56 H46 C50 56 54 55 54 50 C54 47 51 46 48 46 H16 C13 46 10 47 10 50 Z" fill="#D9AE62" stroke="#5A3410" stroke-width="2" stroke-linejoin="round"/>
+                <path d="M21 25 H43 M21 30 H38 M21 35 H40" stroke="#8A5A22" stroke-width="2" stroke-linecap="round" opacity=".78"/>
+                <circle cx="41" cy="44" r="9.5" fill="url(#lbMailWax)" stroke="#5E0816" stroke-width="1.6"/>
+                <circle cx="41" cy="44" r="6.4" fill="none" stroke="#FFD9D0" stroke-width="1" stroke-dasharray="1.5 2.5" opacity=".85"/>
+                <path d="M36.8 46.6 L37.8 43.4 L41 45.2 L44.2 43.4 L45.2 46.6 L43 45.6 L41 46.9 L39 45.6 Z" fill="#FFE9A8"/>
+              </svg></span><b>전령함</b><i>서신 · 보급품</i>
               <span class="lb-rqnew" id="rqNew" hidden>NEW</span>
               <span class="lb-rqgift" id="rqGift" hidden></span>
             </button>
-            <button class="lb-qb badge" type="button" data-act="badgeSoon" aria-label="뱃지 도감">
-              <span class="qi">🏅</span><b>뱃지</b><i>도감</i>
+            <button class="lb-qb badge" type="button" data-act="badgeOpen" aria-label="용사의 뱃지 도감">
+              <span class="qi"><svg class="qi-svg crest-hero" viewBox="0 0 64 64" aria-hidden="true" focusable="false">
+                <defs>
+                  <linearGradient id="lbHeroGold" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFF6CC"/><stop offset=".45" stop-color="#FFD24A"/><stop offset="1" stop-color="#C27A10"/></linearGradient>
+                  <linearGradient id="lbHeroShield" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FF6A5C"/><stop offset=".55" stop-color="#B0162E"/><stop offset="1" stop-color="#5C0716"/></linearGradient>
+                  <linearGradient id="lbHeroBlade" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FFFFFF"/><stop offset="1" stop-color="#9FC3FF"/></linearGradient>
+                </defs>
+                <path d="M18 21 C10 17 5 20 2 26 C8 26 11 28 14 31 C9 32 5 35 2 40 C8 39 13 39 17 41 Z" fill="url(#lbHeroGold)" stroke="#6B3A05" stroke-width="1.5" stroke-linejoin="round"/>
+                <path d="M46 21 C54 17 59 20 62 26 C56 26 53 28 50 31 C55 32 59 35 62 40 C56 39 51 39 47 41 Z" fill="url(#lbHeroGold)" stroke="#6B3A05" stroke-width="1.5" stroke-linejoin="round"/>
+                <g stroke="#4A1E00" stroke-width="1.3" stroke-linejoin="round">
+                  <path d="M4 3 L10 2 L60 52 L54 58 Z" fill="url(#lbHeroBlade)"/>
+                  <path d="M60 3 L54 2 L4 52 L10 58 Z" fill="url(#lbHeroBlade)"/>
+                </g>
+                <path d="M3 47 L15 56" stroke="#8A4A08" stroke-width="3" stroke-linecap="round"/>
+                <path d="M61 47 L49 56" stroke="#8A4A08" stroke-width="3" stroke-linecap="round"/>
+                <path d="M32 13 L47 18 V32 C47 43 40 50 32 55 C24 50 17 43 17 32 V18 Z" fill="url(#lbHeroShield)" stroke="url(#lbHeroGold)" stroke-width="3" stroke-linejoin="round"/>
+                <path d="M32 17.5 L43.5 21 V32 C43.5 40.5 38.5 46.3 32 50.3 C25.5 46.3 20.5 40.5 20.5 32 V21 Z" fill="none" stroke="#FFE9A8" stroke-width="1.2" opacity=".7"/>
+                <path d="M32 23 L35.1 29.3 L42 30.2 L36.9 35 L38.2 41.9 L32 38.7 L25.8 41.9 L27.1 35 L22 30.2 L28.9 29.3 Z" fill="#FFE9A8" stroke="#8A4A08" stroke-width="1" stroke-linejoin="round"/>
+              </svg></span><b>용사의 뱃지</b><i id="badgeQuickSub">0/100</i>
             </button>
           </aside>
         </section>
@@ -144,13 +172,13 @@
           </button>
           <button class="lb-dt hanja" type="button" data-act="go" data-view="hanja">
             <span class="lb-di"><span class="han">漢</span></span>
-            <b>한자 도전</b><i id="hnSub">복습 · 새 한자</i>
+            <b>한자 도전</b>
             <span class="lb-dtbar" hidden><i id="hnBar"></i></span>
             <span id="hnProg" hidden></span>
           </button>
           <button class="lb-dt typing" type="button" data-act="go" data-view="typing">
             <span class="lb-di"><span class="emo">⌨️</span></span>
-            <b>타자 연습</b><i id="tySub">10문제 한 세트</i>
+            <b>타자 도전</b>
             <span class="lb-dtbar" hidden><i id="tyGoBar"></i></span>
             <span id="tyProg" hidden></span>
           </button>
@@ -211,16 +239,21 @@
       <p class="qhud-tip" id="questTip">⚔️ <b>완료!</b> 버튼을 누르면 바로 보상이 내 ⚡ EXP로 🪙 · 완료 카드를 0.5초 길게 누르면 취소</p>
     </section>
 
-    <!-- ══ 💌 편지함 (포인트 신청) — v3.6.45 작성 칸 접기/펼치기 ══ -->
-    <section id="pane-request" class="pane" hidden>
-      <div class="pane-head"><h2>💌 편지함</h2><span class="pane-sub" id="rqSub"></span></div>
+    <!-- ══ 📜 용사의 전령함 (v3.6.50 — 다크 판타지 양피지 + 붉은 밀랍 인장 · 기존 편지함/포인트 신청 데이터·동작 그대로) ══ -->
+    <section id="pane-request" class="pane req-pane" hidden>
+      <div class="pane-head rqpane-head">
+        <h2><span class="rq-seal" aria-hidden="true">🕯️</span>📜 용사의 전령함</h2>
+        <span class="pane-sub" id="rqSub"></span>
+      </div>
+      <div class="rqhint-paper">여왕 폐하의 격려 서신 · 참모 피피의 긴급 보급품 · 올린 공적 보고서가 이곳에 도착해요</div>
       <div class="rqnewbar" id="rqNewBar" hidden></div>
       <div class="rqbox rqcomposebox" id="rqCompose">
         <button type="button" class="rqfold" id="rqFold" data-act="rqFold" aria-expanded="false" aria-controls="rqComposeBody">
-          <span class="rqfold-t">✏️ 오늘 잘한 일을 엄마한테 보내 볼까?</span>
+          <span class="rqfold-t">📜 공적 보고서 올리기</span>
           <span class="rqfold-a" id="rqFoldTx">펼치기 ▾</span>
         </button>
         <div class="rqcompose" id="rqComposeBody" hidden>
+          <div class="rqcomp-lead">오늘의 공적을 여왕 폐하께 보고해 볼까?</div>
           <textarea class="rqmemo" id="rqMemo" maxlength="60" rows="3" placeholder="예) 오늘 숙제 혼자 먼저 끝냈어요!"></textarea>
           <div class="rqmemorow">
             <button type="button" class="rqmic" id="rqMic" data-act="rqMic" aria-pressed="false" aria-label="말로 쓰기 (한국어 음성인식)">
@@ -231,7 +264,7 @@
           <div class="rqmstat" id="rqMicStat" role="status" aria-live="polite" hidden></div>
           <div class="rqchips" id="rqChips"></div>
           <div class="rqsendrow">
-            <button class="btn primary" data-act="rqSend">💌 신청 보내기</button>
+            <button class="btn primary rqsendbtn" data-act="rqSend">📜 공적 보고서 올리기</button>
             <button class="rqreset" data-act="rqReset" aria-label="작성 칸과 포인트 선택을 처음으로">↩️ 초기화</button>
           </div>
         </div>
@@ -340,20 +373,48 @@
       <button class="arm-x" type="button" data-act="armoryClose" aria-label="닫기">✕</button>
     </div>
     <div class="arm-sub" id="armSub"></div>
-    <div class="arm-aurahead">💎 한자 수정으로 무기 오라 장착</div>
     <div class="arm-auralist" id="armAuras"></div>
     <div class="arm-grid" id="armGrid"></div>
     <div class="arm-tip">🎁 선물상자 = <b>+1강 강화</b> · 🪙 보물상자 = <b>무기 진화</b> · 1,000P = Lv.1</div>
+  </div>
+</div>
+<!-- 🏅 v3.6.50 용사의 뱃지 100종 도감 -->
+<div id="badgePop" class="bdgpop" hidden role="dialog" aria-modal="true" aria-labelledby="bdgTitle">
+  <div class="bdg-dim" data-act="badgeClose"></div>
+  <div class="bdg-card">
+    <div class="bdg-head">
+      <h3 id="bdgTitle">🏅 용사의 뱃지</h3>
+      <button class="bdg-certbtn" id="bdgCertBtn" type="button" data-act="badgeCert">🖨️ A4 상장 인쇄</button>
+      <button class="bdg-x" type="button" data-act="badgeClose" aria-label="닫기">✕</button>
+    </div>
+    <div class="bdg-sub" id="bdgSub"></div>
+    <div class="bdg-tools">
+      <div class="bdg-filters" id="bdgFilters" role="tablist" aria-label="뱃지 분류"></div>
+    </div>
+    <div class="bdg-detail" id="bdgDetail" hidden></div>
+    <div class="bdg-grid" id="bdgGrid"></div>
+  </div>
+</div>
+<!-- 🖨️ v3.6.50 용사의 상장 (A4 인쇄용) -->
+<div id="badgeCert" class="bdgcertpop" hidden role="dialog" aria-modal="true" aria-labelledby="bdgCertTitle">
+  <div class="bdg-dim" data-act="badgeCertClose"></div>
+  <div class="bdg-certwrap">
+    <div class="bdg-cert" id="bdgCertSheet"></div>
+    <div class="bdg-certfoot">
+      <button class="bdg-print" type="button" data-act="badgePrint">🖨️ 인쇄하기</button>
+      <button class="bdg-certclose" type="button" data-act="badgeCertClose">닫기</button>
+    </div>
   </div>
 </div>
 <div id="fx" class="fx"></div>
 <input type="file" id="importFile" accept="application/json,.json" hidden>
 
 
-<script defer src="js/data.js?v=3.6.49"></script>
-<script defer src="js/sync.js?v=3.6.49"></script>
-<script defer src="js/study.js?v=3.6.49"></script>
-<script defer src="js/missions.js?v=3.6.49"></script>
-<script defer src="js/app.js?v=3.6.49"></script>
+<script defer src="js/data.js?v=3.6.50"></script>
+<script defer src="js/sync.js?v=3.6.50"></script>
+<script defer src="js/study.js?v=3.6.50"></script>
+<script defer src="js/missions.js?v=3.6.50"></script>
+<script defer src="js/badges.js?v=3.6.50"></script>
+<script defer src="js/app.js?v=3.6.50"></script>
 </body>
 </html>

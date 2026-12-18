@@ -72,11 +72,11 @@ function rqSeenMigrate(){
 /* v3.4.4 — 💌 편지함은 편지만: 탭 3개(전체 · 엄마가 준 포인트 · 내가 보낸 신청). 전체 포인트 내역은 💎 배지 → 📜 시트. */
 var RQ_TABS = [
   {k:"all",  t:"전체"},
-  {k:"mom",  t:"🌟 엄마가 준 포인트"},
-  {k:"req",  t:"🙋 내가 보낸 신청"}
+  {k:"mom",  t:"👑 여왕의 서신"},
+  {k:"req",  t:"📜 공적 보고서"}
 ];function rqTab(){ var k = RQ.tab; return (k === "mom" || k === "req") ? k : "all"; }function rqWantSumUI(){
   var sum = $("#rqWantSum");
-  if(sum) sum.innerHTML = RQ.want > 0 ? ('오늘 신청 <b>+' + fmtP(RQ.want) + 'P</b>') : '포인트 없이 그냥 보내도 돼!';
+  if(sum) sum.innerHTML = RQ.want > 0 ? ('오늘 공적 보상 <b>+' + fmtP(RQ.want) + 'P</b>') : '보상 없이 그냥 보고해도 돼!';
 }function rqMomCard(h){
   var nw = isMomNew(h), d = Number(h.delta) || 0, minus = d < 0;
   var why = momGiveWhy(h), ms = Date.parse(h.at);
@@ -84,10 +84,10 @@ var RQ_TABS = [
     + '<div class="rqrow"><span class="rqkind">' + esc(momKindLabel(h)) + '</span>'
     + '<span class="rqrowR">' + (nw ? '<span class="rqnewb">NEW</span>' : '') + '</span></div>'
     + '<div class="rqmomp"><span class="rqpts' + (minus ? " minus" : "") + '">' + (minus ? "−" : "+") + fmtP(Math.abs(d)) + 'P</span>'
-    + '<span class="rqwhy">' + esc(why || (minus ? "엄마가 포인트를 줄였어요"
-        : momKind(h) === "mission" ? "엄마가 미션을 확인해 줬어요!"
-        : momKind(h) === "approve" ? "엄마가 신청을 받아 줬어요!"
-        : "엄마가 래현이를 칭찬했어요!")) + '</span></div>'
+    + '<span class="rqwhy">' + esc(why || (minus ? "여왕 폐하가 공적을 삭감하셨어요"
+        : momKind(h) === "mission" ? "여왕 폐하가 미션 공적을 인정해 주셨어요!"
+        : momKind(h) === "approve" ? "여왕 폐하가 공적 보고서를 받아 주셨어요!"
+        : "여왕 폐하가 래현 용사를 칭찬하셨어요!")) + '</span></div>'
     + '<div class="rqfoot"><span class="rqmeta">' + (isNaN(ms) ? "" : whenStr(ms)) + '</span>'
     + (nw ? '<button class="rqok" data-act="rqMomOk" data-hid="' + esc(momId(h)) + '">💖 확인</button>'
           : '<span class="rqok gray">확인함 ✓</span>')
@@ -98,14 +98,14 @@ var RQ_TABS = [
      큰 +NP(.rqpts 22px/900)로 보여 준다. 거절·대기 카드는 예전 그대로. */
   if(r.status === "ok"){
     var aw = Math.max(0, Math.round(Number(r.award) || 0)), want = Math.round(Number(r.want) || 0);
-    var oksay = r.say ? '<div class="rqsay"><span class="lb2">💬 엄마 답장</span><span class="tx2">' + esc(r.say) + '</span></div>' : "";
+    var oksay = r.say ? '<div class="rqsay"><span class="lb2">👑 여왕 폐하의 회신</span><span class="tx2">' + esc(r.say) + '</span></div>' : "";
     return '<div class="rqcard reqok' + (nw ? " isnew" : "") + '">'
-      + '<div class="rqrow"><span class="rqkind">💌 신청 승인</span>'
+      + '<div class="rqrow"><span class="rqkind">📜 공적 보고서 승인</span>'
       + '<span class="rqrowR">' + (nw ? '<span class="rqnewb">NEW</span>' : '') + '</span></div>'
       + '<div class="rqmomp">' + (aw > 0 ? '<span class="rqpts">+' + fmtP(aw) + 'P</span>'
                                           : '<span class="rqpts zero">승인!</span>')
       + '<span class="rqwhy">' + esc(r.memo) + '</span></div>'
-      + (want && want !== aw ? '<div class="rqmeta num">신청 ' + fmtP(want) + 'P</div>' : '')
+      + (want && want !== aw ? '<div class="rqmeta num">보고 ' + fmtP(want) + 'P</div>' : '')
       + oksay
       + '<div class="rqfoot"><span class="rqmeta">' + when + '</span>'
       + (nw ? '<button class="rqok" data-act="rqReqOk" data-id="' + esc(r.id) + '">💖 확인</button>'
@@ -113,14 +113,14 @@ var RQ_TABS = [
       + '</div></div>';
   }
   var st = r.status === "no" ? '<span class="rqst no">💬 다음에 또</span>'
-         : '<span class="rqst wait">⏳ 엄마 확인 중</span>';
+         : '<span class="rqst wait">⏳ 여왕 폐하 확인 중</span>';
   var say = r.status === "no" && r.say
-    ? '<div class="rqsay"><span class="lb2">💬 엄마 답장</span><span class="tx2">' + esc(r.say) + '</span></div>' : "";
+    ? '<div class="rqsay"><span class="lb2">👑 여왕 폐하의 회신</span><span class="tx2">' + esc(r.say) + '</span></div>' : "";
   return '<div class="rqcard' + (nw ? " isnew" : "") + '">'
     + '<div class="rqrow"><span class="rqmeta">' + when + '</span>'
     + '<span class="rqrowR">' + (nw ? '<span class="rqnewb">NEW</span>' : '') + st + '</span></div>'
     + '<div class="rqmemo2">' + esc(r.memo) + '</div>'
-    + (r.want ? '<div class="rqmeta">신청 ' + r.want + 'P</div>' : '') + say
+    + (r.want ? '<div class="rqmeta">보고 ' + r.want + 'P</div>' : '') + say
     + (nw ? '<div class="rqokline"><button class="rqok" data-act="rqReqOk" data-id="' + esc(r.id) + '">💖 확인</button></div>' : '')
     + '</div>';
 }function rqHistRow(h){
@@ -176,10 +176,10 @@ function kidSeenMergeLocal(){
 }function rqMomWrap(h){ return swWrap("hist", momId(h), isMomNew(h), rqMomCard(h)); }function rqReqWrap(r){ return swWrap("req", rqSeenId(r), isReqNew(r), rqReqCard(r)); }function rqHistWrap(h){ var nw = isMomGive(h) && !isApproveGive(h) && isMomNew(h); return swWrap("hist", histHid(h), nw, rqHistRow(h)); }   /* v3.4.4: 편지함에서 전체 내역 탭 제거로 쓰이지 않음(기록용, 📜 시트는 historySheetHTML) */function rqPipiCard(it){
   var d = it.amount, ms = Date.parse(it.at);
   return '<div class="rqcard pipi' + (it.nw ? " isnew" : "") + '">'
-    + '<div class="rqrow"><span class="rqkind">🌟 피피 칭찬</span>'
+    + '<div class="rqrow"><span class="rqkind">🤖 참모 피피의 긴급 보급품</span>'
     + '<span class="rqrowR">' + (it.nw ? '<span class="rqnewb">NEW</span>' : '') + '</span></div>'
     + '<div class="rqmomp"><span class="rqpts">+' + fmtP(d) + 'P</span>'
-    + '<span class="rqwhy">' + esc(it.why || "피피가 칭찬했어요!") + '</span></div>'
+    + '<span class="rqwhy">' + esc(it.why || "참모 피피가 긴급 보급품을 보냈어요!") + '</span></div>'
     + '<div class="rqfoot"><span class="rqmeta">' + (isNaN(ms) ? "" : whenStr(ms)) + '</span>'
     + (it.nw ? '<button class="rqok giftbtn" data-act="chestOpenPipi" data-key="' + esc(it.key) + '">🎁 열기!</button>'
             : '<span class="rqok gray">확인함 ✓</span>')
@@ -204,14 +204,14 @@ function kidSeenMergeLocal(){
   var tab = rqTab();
   pipis = pipis || [];
   if(tab === "mom"){
-    if(!moms.length && !pipis.length) return '<div class="empty" style="padding:16px">엄마·피피가 준 포인트가 아직 없어요.<br>칭찬하면 여기에 하나씩 쌓여요! 🌟</div>';
+    if(!moms.length && !pipis.length) return '<div class="empty" style="padding:16px">여왕 폐하의 서신도, 참모 피피의 보급품도 아직 없어요.<br>칭찬하면 여기에 하나씩 도착해요! 🌟</div>';
     var gm = moms.map(function(h){ return {at:h.at||"", k:"mom", h:h}; })
       .concat(pipis.map(function(it){ return {at:it.at||"", k:"pipi", it:it}; }));
     gm.sort(function(a,b){ return String(b.at||"").localeCompare(String(a.at||"")); });
     return gm.map(function(x){ return x.k === "mom" ? rqMomWrap(x.h) : rqPipiWrap(x.it); }).join("");
   }
   if(tab === "req"){
-    if(!reqs.length) return '<div class="empty" style="padding:16px">아직 엄마 답장이 없어요.<br>보낸 신청은 엄마가 답장하면 여기에 떠요! 💌</div>';
+    if(!reqs.length) return '<div class="empty" style="padding:16px">아직 여왕 폐하의 회신이 없어요.<br>올린 공적 보고서는 여왕 폐하가 답장하면 여기에 떠요! 📜</div>';
     return reqs.map(rqReqWrap).join("");
   }
   var chests = rqChestList();
@@ -220,7 +220,7 @@ function kidSeenMergeLocal(){
     .concat(pipis.map(function(it){ return {at:it.at||"", k:"pipi", it:it}; }))
     .concat(reqs.map(function(r){ return {at:r.at||"", k:"req", r:r}; }));
   all.sort(function(a,b){ return String(b.at||"").localeCompare(String(a.at||"")); });
-  if(!all.length) return '<div class="empty" style="padding:16px">엄마가 보낸 포인트도, 피피 칭찬도, 엄마 답장도 아직 없어요.<br>보낸 신청은 엄마가 답장하면 여기에 떠요! 💌</div>';
+  if(!all.length) return '<div class="empty" style="padding:16px">여왕 폐하의 서신도, 참모 피피의 보급품도, 회신도 아직 없어요.<br>공적 보고서를 올리면 여왕 폐하가 답장해요! 📜</div>';
   return all.map(function(x){
     return x.k === "mom" ? rqMomWrap(x.h)
          : x.k === "pipi" ? rqPipiWrap(x.it)
@@ -276,7 +276,7 @@ function rqKidVisible(r){ return !!r && !r.auto && !isPipiReq(r) && (r.status !=
     if(newAll){
       bar.hidden = false;
       bar.innerHTML = '<span>🌟 새 소식 <b>' + newAll + '개</b>'
-        + (momNew ? ' · 엄마 포인트 ' + momNew : '') + (pipiNew ? ' · 피피 칭찬 ' + pipiNew : '') + (reqNew ? ' · 엄마 답장 ' + reqNew : '') + '</span>'
+        + (momNew ? ' · 여왕 서신 ' + momNew : '') + (pipiNew ? ' · 피피 보급품 ' + pipiNew : '') + (reqNew ? ' · 여왕 회신 ' + reqNew : '') + '</span>'
         + '<button class="rqok" data-act="rqAllOk">모두 확인</button>';
     } else { bar.hidden = true; bar.innerHTML = ""; }
   }
@@ -329,7 +329,7 @@ function rqReset(){
     if((RQMIC.finalText || "").trim()) rqMemoPut(rqMicCompose());
   }
   var memo = ($("#rqMemo") ? $("#rqMemo").value : "").trim();
-  if(!memo){ toast("오늘 잘한 일을 한 줄만 써 줘!"); var m=$("#rqMemo"); if(m) m.focus(); return; }
+  if(!memo){ toast("오늘의 공적을 한 줄만 써 줘!"); var m=$("#rqMemo"); if(m) m.focus(); return; }
   var custom = $("#rqCustom");
   /* 입력칸에 쓴 숫자가 있으면 그게 실제 금액입니다(50 → 500 으로 고쳐도 그대로) */
   var typed = (custom && String(custom.value || "").trim() !== "") ? rqClamp(custom.value) : 0;
@@ -342,7 +342,7 @@ function rqReset(){
   rqMemoCntPaint();                              /* v3.6.16 — 보낸 뒤 글자 수 0 / 60 */
   save();
   renderRequestPane(); renderHome();
-  chime(true); burst(12, ["💌","✨","💖"]);
+  chime(true); burst(12, ["📜","🕯️","✨"]);
   syncPush();
 }
 /* ══════════════ 🎤 말로 쓰기 (한국어 음성인식) — v3.6.16 ══════════════
@@ -896,8 +896,8 @@ function momKind(h){
   return "";
 }function momKindLabel(h){
   const k = momKind(h);
-  return k === "minus" ? "➖ 엄마 차감" : k === "approve" ? "💌 신청 승인"
-       : k === "mission" ? "✉️ 미션 승인" : "🌟 엄마 칭찬";
+  return k === "minus" ? "➖ 여왕 폐하의 삭감" : k === "approve" ? "📜 공적 보고서 승인"
+       : k === "mission" ? "👑 여왕 폐하의 격려 서신" : "👑 여왕 폐하의 격려 서신";
 }function momId(h){ return String((h && h.id) || (((h && h.at) || "") + "|" + ((h && h.label) || ""))); }function momGiveLogs(){
   return (Array.isArray(S.history) ? S.history : [])
     .filter(function(h){ return isMomGive(h) && !isApproveGive(h); })   /* 신청 승인은 신청 카드 한 곳에서만 */

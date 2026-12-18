@@ -2050,9 +2050,9 @@ body.gated #app,body.gated #ptsBadge{display:none !important}
   box-shadow:0 1.5px 0 rgba(0,0,0,.20),inset 0 1px 0 rgba(255,255,255,.35);
   text-shadow:0 1px 1px rgba(0,0,0,.18)}
 .mcard.qcard.k-boss .qkind{color:#4a2200;text-shadow:0 1px 0 rgba(255,255,255,.4)}
-.qtitle{margin:0;font-size:18px;font-weight:900;letter-spacing:-.55px;line-height:1.18;color:#151238;
+/* 🔤 v3.6.43 — 미션 제목 글씨 크기를 150%(18→27px)로 통일 · 글자 수와 무관하게 같은 크기(.long 축소 규칙 제거) */
+.qtitle{margin:0;font-size:27px;font-weight:900;letter-spacing:-.8px;line-height:1.22;color:#151238;
   word-break:keep-all;overflow-wrap:anywhere;text-shadow:0 1px 0 rgba(255,255,255,.8)}
-.qtitle.long{font-size:16px;letter-spacing:-.5px}
 /* 오른쪽: 보상 배지 + 완료! 버튼 */
 .qside{display:flex;flex-direction:column;align-items:stretch;gap:4px;min-width:72px}
 .qreward{align-self:flex-end;display:inline-flex;align-items:center;justify-content:center;gap:3px;
@@ -2112,7 +2112,7 @@ body.gated #app,body.gated #ptsBadge{display:none !important}
   .mcard.qcard{grid-template-columns:42px minmax(0,1fr) auto;column-gap:8px;padding:10px;border-radius:16px}
   .qcrest{width:42px;height:42px;border-radius:13px;font-size:21px}
   .qkind{font-size:10.5px;padding:2px 7px 2.5px}
-  .qtitle{font-size:17px}.qtitle.long{font-size:15px}
+  .qtitle{font-size:25.5px}
   .qside{min-width:66px}
   .qreward{font-size:11.5px;padding:3px 7px 3px 6px}.qreward .ci{font-size:12px}
   .qgo{min-width:66px;height:40px;font-size:14px;padding:0 7px}
@@ -2132,7 +2132,7 @@ body.gated #app,body.gated #ptsBadge{display:none !important}
   .mcard.qcard{grid-template-columns:56px minmax(0,1fr) auto;column-gap:13px;padding:14px;border-radius:22px}
   .qcrest{width:56px;height:56px;border-radius:17px;font-size:28px}
   .qkind{font-size:12.5px;padding:3px 10px 3.5px}
-  .qtitle{font-size:21px}.qtitle.long{font-size:19px}
+  .qtitle{font-size:31.5px}
   .qside{min-width:86px;gap:5px}
   .qreward{font-size:14px;padding:5px 10px 5px 9px}.qreward .ci{font-size:14px}
   .qgo{min-width:86px;height:48px;font-size:17px}
@@ -2149,13 +2149,15 @@ body.gated #app,body.gated #ptsBadge{display:none !important}
   .mcard.qcard{grid-template-columns:62px minmax(0,1fr) auto;column-gap:15px;padding:16px;border-radius:24px}
   .qcrest{width:62px;height:62px;border-radius:19px;font-size:31px}
   .qkind{font-size:13.5px;padding:3.5px 11px}
-  .qtitle{font-size:23px}.qtitle.long{font-size:21px}
   .qside{min-width:94px}
   .qreward{font-size:15px;padding:6px 11px}
   .qgo{min-width:94px;height:52px;font-size:18px}
   .qwait,.qgot{font-size:13.5px;padding:3px 11px}
   .qstamp-wrap{width:120px;height:82px}.qstamp{font-size:22px;padding:8px 11px 9px 13px}
   .qhud-tip{font-size:14px}
+}
+@media (min-width:900px){
+  .qtitle{font-size:34.5px}
 }
 /* ═══ 🍚 v3.6.37 — 생활 루틴 '밥' 50·100·150P 고르기 시트 (아이용 큰 3D 버튼) ═══ */
 .lt-coin.lt-wide{font-size:8.5px;letter-spacing:-.45px;padding:0 4px 0 3px}
@@ -5479,11 +5481,10 @@ function missionCardHTML(m, i, today){
   const coin = qRewardCoin(pts);
   /* v3.6.41 — 왼쪽 큰 메달은 퀘스트 종류 아이콘(⚔️·🗡️·🐦‍🔥·👑·💎), 교재 표지는 제목 글줄 안 인라인 그림으로 */
   const bt = bookTitleInfo(m.title);
-  const tlen = bt.len;
-  const longCls = tlen >= 13 ? " long" : "";
+  /* 🔤 v3.6.43 — 글자 수와 무관하게 미션 제목 글씨 크기를 150% 로 통일 (long 축소 클래스 없음) */
   const crest = '<div class="qcrest qmedal" aria-hidden="true">' + kind.icon + '</div>';
   const kindBadge = '<span class="qkind">' + esc(kind.badge) + '</span>';
-  const title = '<h3 class="qtitle' + longCls + '">' + bt.html + '</h3>';
+  const title = '<h3 class="qtitle">' + bt.html + '</h3>';
   if(misCleared(m)){
     /* 완료 — 회색 톤으로 내려앉고 ✨ 보상 획득! 칩 + 기울어진 CLEAR! 스탬프
        🛡️ v3.6.42 — 완료 카드를 0.5초 길게 누르면 완료를 풀고 포인트를 회수합니다(data-mislong) */
@@ -11503,7 +11504,7 @@ showView(bootView, false);
 navSeedHome(bootView);
 swPaint();
 syncBoot();
-window.__questVersion = "3.6.42";
+window.__questVersion = "3.6.43";
 /* 🧪 테스트 모드 — 상단 바를 띄우고, 첫 진입이면 서버 사본으로 한 번 채웁니다(읽기 1회·쓰기 0회) */
 if(TEST_MODE){
   document.body.classList.add("tm");

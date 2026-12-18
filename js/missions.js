@@ -568,9 +568,11 @@ function questAllClearCheck(){
 }/* 🌟 생활 루틴 오늘 완료 횟수 합계 — 10칸 게이지(filledN)와 같은 기준(중복 포함) */
 function lifeTenTotal(){
   return LIFE_TILES.reduce(function(s, t){ return s + Math.max(0, Number(lifeStat(t.k).okN) || 0); }, 0);
-}function life10Check(){
+}function life10Check(beforeN){
   var today = todayStr();
   if(S.life10Date === today) return false;         /* 오늘 이미 받았으면 중복 없음 */
+  /* v3.6.51 — 날짜가 바뀌어도 생활 루틴 횟수는 그대로라서, 이미 10칸을 넘긴 상태에서 한 번 더 누른 것으로는 새 상자가 뜨지 않게 */
+  if(typeof beforeN === "number" && beforeN >= LIFE10_GOAL) return false;
   if(lifeTenTotal() < LIFE10_GOAL) return false;
   return chestBonusEnqueue("life10", today);
 }function chestShownMap(){
@@ -1271,7 +1273,10 @@ function affirmBuildOrder(){
   var p = String(day || "").split("-");
   if(p.length !== 3) return 0;
   return Math.floor(Date.UTC(Number(p[0]), Number(p[1]) - 1, Number(p[2])) / 86400000);
-}function affirmAutoText(){ var d = affirmDayNo(todayStr()); return AFFIRM_ORDER[((d % 50) + 50) % 50]; }/* 엄마가 골라 보낸 오늘 문장 (있으면 자동 순환보다 먼저) */
+}/* 💬 v3.6.51 (#71377·#71328) — 새벽 2시 자동 리셋 삭제: 문장은 날짜가 아니라 **엄마 🔄 완료 리셋 횟수(goal.manualResetSeq)** 로 회전합니다.
+   · 리셋할 때마다 다음 문장으로 넘어가고, 리셋 전에 읽은 기록은 지난 회차라서 확인 +10P 버튼이 다시 보입니다.
+   · 아직 리셋이 없으면(seq 0) v3.6.51 배포일(2026-12-19) 문장부터 시작합니다. */
+function affirmAutoText(){ var d = affirmDayNo(MANUAL_RESET_EPOCH_DAY) + manualResetSeq(); return AFFIRM_ORDER[((d % 50) + 50) % 50]; }/* 엄마가 골라 보낸 오늘 문장 (있으면 자동 순환보다 먼저) */
 function affirmMomPick(){
   var t = todayStr(), pick = "";
   function okDay(d){ return !d || String(d).slice(0, 10) === t; }
@@ -1280,12 +1285,32 @@ function affirmMomPick(){
   var g = (S.goal && S.goal.affirm) ? S.goal.affirm : null;
   if(g && String(g.text || "").trim() && okDay(g.day)) pick = String(g.text).trim();
   return pick;
-}function affirmText(){ return affirmMomPick() || affirmAutoText(); }function affirmReadState(){ return (S.afRead && typeof S.afRead === "object") ? S.afRead : null; }function affirmUnread(){ var r = affirmReadState(); return !(r && String(r.day || "") === todayStr()); }/* 서버 사본(hanjaRound.af)에 남은 오늘 읽음 기록을 이어받습니다 */
+}function affirmText(){ return affirmMomPick() || affirmAutoText(); }function affirmReadState(){ return (S.afRead && typeof S.afRead === "object") ? S.afRead : null; }
+/* v3.6.51 — 읽음 기록 비교(날짜가 같으면 더 늦은 at 이 이김) — 리셋 뒤 같은 날 다시 읽은 기록이 지난 읽음에 덮이지 않게 */
+function affirmNewer(a, b){
+  if(!a) return false;
+  if(!b) return true;
+  var da = String(a.day || ""), db = String(b.day || "");
+  if(da !== db) return da > db;
+  var ta = Date.parse(String(a.at || "")) || 0, tb = Date.parse(String(b.at || "")) || 0;
+  return ta > tb;
+}
+/* v3.6.51 (#71328·#71377) — 읽음 상태도 새벽 2시에 자동으로 풀리지 않습니다.
+   엄마 🔄 완료 리셋(goal.manualResetAt) 전에 읽은 기록이거나 문구가 바뀌었으면 아직 안 읽은 것(확인 +10P 버튼 보임). */
+function affirmUnread(){
+  var r = affirmReadState();
+  if(!r) return true;
+  var at = Date.parse(String(r.at || ""));
+  if(!isFinite(at) || at < manualResetCutoffMs()) return true;
+  var txt = String(r.txt || "");
+  if(txt && txt !== affirmText()) return true;
+  return false;
+}/* 서버 사본(hanjaRound.af)에 남은 오늘 읽음 기록을 이어받습니다 */
 function affirmAdoptServer(){
   var af = (S.hanjaRound && S.hanjaRound.af && typeof S.hanjaRound.af === "object") ? S.hanjaRound.af : null;
   if(!af || !af.day) return false;
   var cur = affirmReadState();
-  if(cur && String(cur.day || "") > String(af.day || "")) return false;
+  if(cur && !affirmNewer(af, cur)) return false;
   S.afRead = {day: String(af.day).slice(0, 10), at: af.at || "", txt: af.txt || ""};
   return true;
 }/* 🎮 v3.6.49 — 오늘의 한 마디가 홈 로비 히어로의 말풍선(#lobbyBubble)으로 들어갑니다 (류류님 #71017).
@@ -1382,11 +1407,16 @@ const LIFE_TILES = [
   if(!isFinite(ms)) return "";
   const d = new Date(ms + 7 * 3600 * 1000);   /* 하루 경계 새벽 2시 — todayStr 과 같은 기준 */
   return d.getUTCFullYear() + "-" + String(d.getUTCMonth() + 1).padStart(2, "0") + "-" + String(d.getUTCDate()).padStart(2, "0");
+}/* v3.6.51 — 생활 루틴은 날짜(새벽 2시)가 아니라 엄마 🔄 완료 리셋(goal.manualResetAt) 이후 기록만 현재 회차로 셈 */
+function lifeInRound(r){
+  if(!r) return false;
+  var ms = Number(r.ts);
+  if(!isFinite(ms) || !ms) ms = Date.parse(String(r.at || ""));
+  return isFinite(ms) && ms >= manualResetCutoffMs();
 }function lifeStat(k){
-  const t = todayStr();
   const cancelSet = reqCancelSet();                /* 🌿 v3.6.25 — 아이가 취소한 건은 세지 않는다 */
   const rs = (Array.isArray(S.pointRequests) ? S.pointRequests : [])
-    .filter(r => r && r.life === k && lifeDayOf(r) === t)
+    .filter(r => r && r.life === k && lifeInRound(r))
     /* 🌿 v3.6.25 — 취소한 건은 숨기되, 엄마가 그 뒤에 승인했다면(ok) 보여 준다 — 포인트가 이미 들어왔으니까
        🛡️ v3.6.42 — 아이가 바로 완료한 건(auto)은 취소하면 포인트도 회수했으므로 ok 라도 숨긴다 */
     .filter(r => !(reqCanceled(r.id, cancelSet) && !(r.status === "ok" && !r.auto)));
@@ -1510,6 +1540,7 @@ function lifeAdd(k, el, pts){
                memo:(t.emoji + " " + (mid ? mid.name : t.name) + (t.once ? " · " + hm : "")).slice(0, 60),
                want:pts, award:pts, status:"ok", auto:true, decidedAt:iso, life:k, lifeDate:day, lifeHM:hm,
                lifeAt:(Number(day.slice(5, 7)) + "/" + Number(day.slice(8, 10)) + " " + hm)};
+  const beforeN = lifeTenTotal();     /* v3.6.51 — 이번에 채운 한 칸으로 10칸을 넘었는지(life10Check) */
   S.pointRequests = [rec].concat(S.pointRequests || []);
   if(S.pointRequests.length > 200) S.pointRequests.length = 200;
   let fly = null;
@@ -1525,7 +1556,7 @@ function lifeAdd(k, el, pts){
   toast(mid ? (t.emoji + " " + mid.name + " +" + pts + "P 바로 받았어! 🎉") : lifeCheer(t), lifeTileEl(k) || el);
   if(SYNC.timer){ clearTimeout(SYNC.timer); SYNC.timer = null; }
   syncPush();
-  life10Check();     /* 🌟 v3.6.47 — 오늘 생활 루틴 10칸을 채운 직후 한 번만 상자 도착 */
+  life10Check(beforeN);     /* 🌟 v3.6.47 — 오늘 생활 루틴 10칸을 채운 직후 한 번만 상자 도착 (v3.6.51 — 이미 10칸을 넘긴 상태의 추가 클릭으로는 안 뜸) */
 }
 /* ══ 🍚 v3.6.37 — 밥 얼마나 먹었어? 50 · 100 · 150P 고르기 시트
    타일을 누르면 바로 150P 가 아니라 이 시트가 먼저 뜨고, 고른 포인트로 pointRequests 에 대기 1건이 올라간다. */
@@ -1567,10 +1598,9 @@ var LIFE_LP = {timer:null, k:"", x0:0, y0:0, suppressUntil:0};var LIFE_TAP = {la
 function lifeCancelLast(k){
   const t = LIFE_TILES.filter(x => x.k === k)[0];
   if(!t) return;
-  const day = todayStr();
   const cancelSet = reqCancelSet();
   const pend = (Array.isArray(S.pointRequests) ? S.pointRequests : [])
-    .filter(r => r && r.life === k && lifeDayOf(r) === day && !reqCanceled(r.id, cancelSet))
+    .filter(r => r && r.life === k && lifeInRound(r) && !reqCanceled(r.id, cancelSet))   /* v3.6.51 — 이번 회차(완료 리셋 이후) 기록만 취소 */
     .filter(r => r.status === "pending" || (r.status === "ok" && r.auto));
   if(!pend.length){ toast("↩️ " + t.name + " — 오늘 취소할 완료가 없어!", lifeTileEl(k)); return; }
   pend.sort((a, b) => (Number(b.ts) || Date.parse(b.at) || 0) - (Number(a.ts) || Date.parse(a.at) || 0));

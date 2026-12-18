@@ -209,7 +209,8 @@ function isRoundScope(v){ return !!v && typeof v === "object" && !!v.done && typ
   if(Array.isArray(o.wg) || Array.isArray(loc.wg)) o.wg = mergeWgArr(o.wg, loc.wg);
   if(Array.isArray(o.rc) || Array.isArray(loc.rc)) o.rc = unionIdsArr(o.rc, loc.rc, 400);
   if(o.af && loc.af && typeof o.af === "object" && typeof loc.af === "object"){
-    o.af = (String(loc.af.day || "") > String(o.af.day || "")) ? loc.af : o.af;
+    /* v3.6.51 — 같은 날에도 리셋 뒤에 다시 읽은 기록(at 이 더 늦음)이 이깁니다 */
+    o.af = affirmNewer(loc.af, o.af) ? loc.af : o.af;
   }else if(!o.af && loc.af){
     o.af = loc.af;
   }
@@ -377,7 +378,7 @@ function misAckBox(){
   if(st.typing) typingAdoptServer(st.typing);
   if(st.afRead && typeof st.afRead === "object" && st.afRead.day){
     var _ar = (S.afRead && typeof S.afRead === "object") ? S.afRead : null;
-    if(!_ar || String(st.afRead.day).slice(0, 10) >= String(_ar.day || ""))
+    if(!_ar || affirmNewer(st.afRead, _ar))
       S.afRead = {day: String(st.afRead.day).slice(0, 10), at: st.afRead.at || "", txt: st.afRead.txt || ""};
   }
   if(Array.isArray(st.history)){
@@ -621,7 +622,7 @@ function nhBootPull(){
     try{
       if(st.hanjaRound && st.hanjaRound.af && typeof st.hanjaRound.af === "object" && st.hanjaRound.af.day){
         var _af0 = (S.afRead && S.afRead.day) ? S.afRead : null;
-        if(!_af0 || String(st.hanjaRound.af.day).slice(0,10) >= String(_af0.day || ""))
+        if(!_af0 || affirmNewer(st.hanjaRound.af, _af0))
           S.afRead = {day:String(st.hanjaRound.af.day).slice(0,10), at:st.hanjaRound.af.at||"", txt:st.hanjaRound.af.txt||""};
       }
     }catch(e){}

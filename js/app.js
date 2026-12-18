@@ -14,6 +14,22 @@ function dayOfTs(s){
   if(!isFinite(ms)) return v.slice(0, 10);
   const d = new Date(ms + 7 * 3600 * 1000);
   return d.getUTCFullYear() + "-" + String(d.getUTCMonth() + 1).padStart(2, "0") + "-" + String(d.getUTCDate()).padStart(2, "0");
+}/* ══════════ 🔄 v3.6.51 (#71262·#71301·#71328·#71377) — 엄마 다이어리 `🔄 완료 리셋` 기준 ══════════
+   새벽 2시(02:00 KST) 자동 리셋 삭제: 생활 루틴 10칸 · Pathways/Reading Planet 오늘 N개 · 오늘의 한 마디는
+   날짜가 바뀌어도 저절로 풀리지 않고, 엄마가 다이어리에서 `🔄 완료 리셋`을 누른 시각(goal.manualResetAt)만 기준으로 합니다.
+   · goal.manualResetAt = 리셋 시각(ISO) · goal.manualResetSeq = 리셋 횟수(오늘의 한 마디 다음 문구 회전)
+   · 아직 리셋 기록이 없으면(v3.6.51 배포 전 마지막 날 경계) 2026-12-19 02:00 KST 부터 셉니다.
+   · 이미 받은 S.points · S.history 포인트 내역 · 누적 뱃지/도감 수치는 건드리지 않습니다. */
+var MANUAL_RESET_EPOCH_MS = Date.parse("2026-12-19T02:00:00+09:00");
+var MANUAL_RESET_EPOCH_DAY = "2026-12-19";
+function manualResetGoal(){ return (S && S.goal && typeof S.goal === "object") ? S.goal : {}; }
+function manualResetMs(){ var ms = Date.parse(String(manualResetGoal().manualResetAt || "")); return isFinite(ms) ? ms : 0; }
+function manualResetSeq(){ var n = Number(manualResetGoal().manualResetSeq); return (isFinite(n) && n > 0) ? Math.floor(n) : 0; }
+function manualResetCutoffMs(){ return Math.max(MANUAL_RESET_EPOCH_MS, manualResetMs()); }
+function afterManualReset(at){
+  if(at === null || at === undefined || at === "") return false;
+  var ms = (typeof at === "number") ? at : Date.parse(String(at));
+  return isFinite(ms) && ms >= manualResetCutoffMs();
 }function uid(){ return Math.random().toString(36).slice(2,9); }function esc(s){ return String(s==null?"":s).replace(/[&<>"']/g, c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])); }function shuffle(a){ a=a.slice(); for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]];} return a; }function pick(a){ return a[Math.floor(Math.random()*a.length)]; }function whenStr(ms){ const d=new Date(ms); return (d.getMonth()+1)+"/"+d.getDate()+" "+String(d.getHours()).padStart(2,"0")+":"+String(d.getMinutes()).padStart(2,"0"); }function normWord(s){ return String(s||"").toLowerCase().replace(/[^a-z0-9]/g,""); }function pct(a,b){ return b>0 ? Math.round(a/b*100) : 0; }
 /* ── 상태 ────────────────────────────── */
 let S = null;const revealed = new Set();const filters = {pathways:"all", reading_planet:"all", pathwaysSet:"all", pathwaysShowDone:false,
@@ -783,21 +799,21 @@ function toast(msg, anchor){
   toastTimer = setTimeout(()=>t.classList.remove("on"), 2100);
 }
 /* ── 홈 ─────────────────────────────── */
-/* 📊 v3.6.45 — 홈 카드 하단 '오늘 N개' (퀘스트 하루 = 새벽 2시 KST 경계 · dayOfTs)
-   · Pathways / Reading Planet: 오늘 완료된 단어 수 (단어의 완료 시각 + 오늘 포인트 내역의 🎤/✍️ 줄, 같은 단어는 한 번)
-   · 한자 도전: 오늘 맞힌 한자 수 (오늘 포인트 내역의 한자 성공 줄 · dayOk 중 큰 값) */
+/* 📊 v3.6.45 — 홈 카드 하단 '오늘 N개'
+   v3.6.51 (#71328·#71301) — 새벽 2시 자동 리셋 삭제: 날짜가 아니라 **엄마 🔄 완료 리셋(goal.manualResetAt) 이후**만 센다.
+   · Pathways / Reading Planet: 완료 리셋 이후 완료된 단어 수 (단어의 완료 시각 + 포인트 내역의 🎤/✍️ 줄, 같은 단어는 한 번)
+   · 한자 도전: 오늘 맞힌 한자 수 (오늘 포인트 내역의 한자 성공 줄 · dayOk 중 큰 값 — 02:00 KST 경계 그대로) */
 function todayWordCount(book){
-  var t = todayStr(), seen = {}, name = book === "pathways" ? "Pathways" : "Reading Planet";
-  function dayIs(s){ return !!s && dayOfTs(s) === t; }
+  var seen = {}, name = book === "pathways" ? "Pathways" : "Reading Planet";
   (S.words || []).forEach(function(w){
     if(!w || (w.book || "pathways") !== book) return;
     var on = (book === "pathways")
-      ? (dayIs(w.doneAt) || dayIs(w.spokeAt) || dayIs(w.wroteAt))
-      : (dayIs(w.doneAt) || dayIs(w.wroteAt) || dayIs(w.rpSpokeAt) || dayIs(w.spokeAt));
+      ? (afterManualReset(w.doneAt) || afterManualReset(w.spokeAt) || afterManualReset(w.wroteAt))
+      : (afterManualReset(w.doneAt) || afterManualReset(w.wroteAt) || afterManualReset(w.rpSpokeAt) || afterManualReset(w.spokeAt));
     if(on) seen[normWord(w.w)] = 1;
   });
   (S.history || []).forEach(function(h){
-    if(!h || dayOfTs(h.at) !== t) return;
+    if(!h || !afterManualReset(h.at)) return;
     var lb = String(h.label || "");
     if(lb.indexOf("🎤 " + name + " ") !== 0 && lb.indexOf("✍️ " + name + " ") !== 0) return;
     var seg = lb.split(" · ");
@@ -1753,7 +1769,7 @@ showView(bootView, false);
 navSeedHome(bootView);
 swPaint();
 syncBoot();
-window.__questVersion = "3.6.50";
+window.__questVersion = "3.6.51";
 /* 🧪 테스트 모드 — 상단 바를 띄우고, 첫 진입이면 서버 사본으로 한 번 채웁니다(읽기 1회·쓰기 0회) */
 if(TEST_MODE){
   document.body.classList.add("tm");

@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- 래현 퀘스트 v3.6.59 (2026-12-19) — ⚔️ 무기 10종 v2 일러스트 교체(넓어진 날개·장식 가드) · 무기 이미지 ?v= 캐시버스터 · 넓은 무기 로비 레이아웃 보정 -->
+<!-- 래현 퀘스트 v3.6.60 (2026-12-19) — ✨ 움직이는 무기 오라·마법진·궤도·별빛·파티클 · 태블릿 풀와이드·말풍선 가운데·간격 보정 · ⚔️ 5,000 EXP마다 무기 진화 -->
 <html lang="ko">
 <head>
 <meta charset="utf-8">
@@ -14,7 +14,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
-<link rel="stylesheet" href="styles.css?v=3.6.59">
+<link rel="stylesheet" href="styles.css?v=3.6.60">
 </head>
 <body>
 <!-- 🔒 로그인 게이트 (v3.6.31) — 로그인하기 전에는 퀘스트 화면·이름·포인트가 보이지 않습니다 -->
@@ -75,7 +75,7 @@
             <button class="lb-hist" id="btnHist" type="button" aria-label="포인트 내역"><span class="e">📜</span>내역</button>
           </div>
           <div class="lb-road">
-            <span class="lb-rdlbl"><span class="e">⚡</span> EXP <b id="expCur">0</b> <span class="of">/ <span id="expMax">10,000 EXP</span></span></span>
+            <span class="lb-rdlbl"><span class="e">⚡</span> EXP <b id="expCur">0</b> <span class="of">/ <span id="expMax">5,000 EXP</span></span></span>
             <div class="lb-track" id="expTrack" role="img" aria-label="⚡ EXP 로드">
               <i class="lb-fill" id="expFill"></i>
               <span class="lb-knob" id="expKnob"></span>
@@ -94,12 +94,16 @@
                 <stop offset="0" stop-color="#8FF6FF"/><stop offset=".5" stop-color="#9B7BFF"/><stop offset="1" stop-color="#FF7AD9"/>
               </linearGradient>
             </defs>
-            <circle cx="160" cy="160" r="118" fill="none" stroke="rgba(160,190,255,.24)" stroke-width="1" stroke-dasharray="2 9"/>
-            <g transform="rotate(-24 160 160)">
-              <ellipse cx="160" cy="160" rx="150" ry="54" fill="none" stroke="url(#lbog)" stroke-width="2" opacity=".78"/>
-              <ellipse cx="160" cy="160" rx="126" ry="42" fill="none" stroke="#8FD8FF" stroke-width="1" stroke-dasharray="4 7" opacity=".55"/>
-              <circle cx="290" cy="160" r="6" fill="#FFF3B0" opacity=".95"/>
-              <circle cx="34" cy="160" r="4" fill="#9BFFE6" opacity=".9"/>
+            <g class="orb-dots">
+              <circle cx="160" cy="160" r="118" fill="none" stroke="rgba(160,190,255,.24)" stroke-width="1" stroke-dasharray="2 9"/>
+            </g>
+            <g class="orb-plane">
+              <g transform="rotate(-24 160 160)">
+                <ellipse cx="160" cy="160" rx="150" ry="54" fill="none" stroke="url(#lbog)" stroke-width="2" opacity=".78"/>
+                <ellipse cx="160" cy="160" rx="126" ry="42" fill="none" stroke="#8FD8FF" stroke-width="1" stroke-dasharray="4 7" opacity=".55"/>
+                <circle class="orb-p1" cx="290" cy="160" r="6" fill="#FFF3B0" opacity=".95"/>
+                <circle class="orb-p2" cx="34" cy="160" r="4" fill="#9BFFE6" opacity=".9"/>
+              </g>
             </g>
           </svg>
           <span class="lb-spk s1" aria-hidden="true">✦</span><span class="lb-spk s2" aria-hidden="true">✧</span><span class="lb-spk s3" aria-hidden="true">✦</span>
@@ -114,7 +118,11 @@
             <button class="bb-ok" id="affirmBtn" type="button" data-act="affirmRead" aria-label="오늘의 한 마디 읽음 확인" title="오늘의 한 마디 읽음 확인">확인<span>⚡+10 EXP</span></button>
           </div>
           <div class="lb-show">
-            <img class="lb-weapon" id="lobbyWeapon" src="assets/weapons/w01.webp?v=3.6.59" alt="나무 막대" width="365" height="480" data-act="armoryOpen" role="button" tabindex="0" aria-label="무기고 열기">
+            <!-- ✨ v3.6.60 — 움직이는 무기 오라: 다층 발광 코어·회전 마법진·무기 실루엣 글로우·피어오르는 빛 입자 -->
+            <div class="lb-aura2" id="lobbyAuraFx" aria-hidden="true"><span class="ax-halo"></span><span class="ax-core"></span><span class="ax-ring r1"></span><span class="ax-ring r2"></span><span class="ax-ring r3"></span></div>
+            <div class="lb-wglow" id="lobbyWglow" aria-hidden="true"></div>
+            <div class="lb-motes" id="lobbyMotes" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+            <img class="lb-weapon" id="lobbyWeapon" src="assets/weapons/w01.webp?v=3.6.60" alt="나무 막대" width="365" height="480" data-act="armoryOpen" role="button" tabindex="0" aria-label="무기고 열기">
             <div class="lb-podium"></div>
             <button class="lb-wtag" id="lobbyWtag" type="button" data-act="armoryOpen" aria-label="무기고 열기">Lv.1 나무 막대 +1강</button>
             <button class="lb-armhint" id="lobbyArmHint" type="button" data-act="armoryOpen" aria-label="무기고 열기"><span>⚔️</span> 무기고 <i>▸</i></button>
@@ -376,7 +384,7 @@
     <div class="arm-sub" id="armSub"></div>
     <div class="arm-auralist" id="armAuras"></div>
     <div class="arm-grid" id="armGrid"></div>
-    <div class="arm-tip">🎁 선물상자 = <b>+1강 강화</b> · 🪙 보물상자 = <b>무기 진화</b> · 1,000 EXP = Lv.1</div>
+    <div class="arm-tip">🎁 선물상자 = <b>+1강 강화</b> · ⚔️ <b>5,000 EXP마다 무기 진화</b> · 1,000 EXP = Lv.1</div>
   </div>
 </div>
 <!-- 🏅 v3.6.50 용사의 뱃지 100종 도감 -->
@@ -411,11 +419,11 @@
 <input type="file" id="importFile" accept="application/json,.json" hidden>
 
 
-<script defer src="js/data.js?v=3.6.59"></script>
-<script defer src="js/sync.js?v=3.6.59"></script>
-<script defer src="js/study.js?v=3.6.59"></script>
-<script defer src="js/missions.js?v=3.6.59"></script>
-<script defer src="js/badges.js?v=3.6.59"></script>
-<script defer src="js/app.js?v=3.6.59"></script>
+<script defer src="js/data.js?v=3.6.60"></script>
+<script defer src="js/sync.js?v=3.6.60"></script>
+<script defer src="js/study.js?v=3.6.60"></script>
+<script defer src="js/missions.js?v=3.6.60"></script>
+<script defer src="js/badges.js?v=3.6.60"></script>
+<script defer src="js/app.js?v=3.6.60"></script>
 </body>
 </html>

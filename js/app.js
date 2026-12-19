@@ -646,18 +646,26 @@ var cheerAt = 0;function maybeCheer(prob){
   var el = $("#praise"); if(el) el.classList.remove("on");
 }
 /* ══════════ ⚔️ v3.6.49 레벨·무기 100단계 · 수정 오라 · ⚡ EXP 로드 ══════════
-   · 1,000P = 1레벨 (lv = max(1, floor(points/1000))) · 10,000P마다 다음 무기로 진화
-   · 강화(enh) = lv >= 100 ? 9 : lv % 10 — 1,000P 선물상자마다 +1강
+   · 1,000 EXP = 1레벨 (lv = max(1, floor(points/1000)))
+   · ⚔️ v3.6.60 steering — 무기 진화는 5,000 EXP마다(WEAPON_EVO_LV = 5레벨) · 강화(enh) = 구간 안 1,000 EXP마다 +1강 → +0~+4강(lv % 5, Lv.50 이상 +4강)
    · 한자 수정(🔮) = 기존 새 한자 데이터에서 통과(master)한 글자 수 (최대 75자) */
 function weaponLvFor(pts){ return Math.max(1, Math.floor((Number(pts) || 0) / WEAPON_LV_UNIT)); }
-function weaponTierForLv(lv){ return Math.max(0, Math.min(WEAPON_TIERS - 1, Math.floor((Number(lv) || 1) / 10))); }
-function weaponEnhForLv(lv){ lv = Number(lv) || 1; return lv >= 100 ? 9 : (lv % 10); }
+function weaponTierForLv(lv){ return Math.max(0, Math.min(WEAPON_TIERS - 1, Math.floor((Number(lv) || 1) / WEAPON_EVO_LV))); }
+function weaponEnhForLv(lv){ lv = Number(lv) || 1; return lv >= WEAPON_TIERS * WEAPON_EVO_LV ? WEAPON_MAX_ENH : (lv % WEAPON_EVO_LV); }
 function equippedWeaponTier(lv){
   var t = (S && typeof S.equippedWeapon === "number" && isFinite(S.equippedWeapon)) ? Math.round(S.equippedWeapon) : null;
   var cur = weaponTierForLv(lv);
   if(t == null || t < 0 || t >= WEAPON_TIERS) return cur;
-  if(lv < t * 10) return cur;         /* 잠긴 무기는 장착 해제(현재 레벨 무기로) */
+  if(lv < t * WEAPON_EVO_LV) return cur;         /* 잠긴 무기는 장착 해제(현재 레벨 무기로) */
   return t;
+}
+/* ✨ v3.6.60 — 오라 색(hex) → rgba 문자열 (오라 코어·광륜·마법진 그라데이션용) */
+function hexRgba(hex, a){
+  var h = String(hex || "").replace("#", "");
+  if(h.length === 3) h = h[0] + h[0] + h[1] + h[1] + h[2] + h[2];
+  var n = parseInt(h, 16);
+  if(h.length !== 6 || !isFinite(n)) return "rgba(143,216,255," + a + ")";
+  return "rgba(" + ((n >> 16) & 255) + "," + ((n >> 8) & 255) + "," + (n & 255) + "," + a + ")";
 }
 function crystalCount(){
   try{
@@ -718,7 +726,7 @@ function renderLobbyHud(sp){
   var enh = weaponEnhForLv(lv);
   var w = WEAPONS[eqTier] || WEAPONS[0];
   var aura = activeAura();
-  var cycle = 10000;
+  var cycle = (typeof WEAPON_EVO_EXP !== "undefined" ? WEAPON_EVO_EXP : 5000);   /* ⚔️ v3.6.60 — 5,000 EXP마다 무기 진화 */
   var cur = pts % cycle;
   var p = Math.min(100, Math.round(cur / cycle * 1000) / 10);
   var lvEl = $("#lvBadge"); if(lvEl) lvEl.textContent = "Lv." + lv;
@@ -736,26 +744,32 @@ function renderLobbyHud(sp){
     if(bqb) bqb.setAttribute("aria-label", "용사의 뱃지 도감 " + bn + "/100");
   }
   var ec = $("#expCur"); if(ec) ec.textContent = fmtP(cur);
-  var em = $("#expMax"); if(em) em.textContent = "10,000 EXP";
+  var em = $("#expMax"); if(em) em.textContent = fmtP(cycle) + " EXP";   /* ⚔️ v3.6.60 — 5,000 EXP */
   var fill = $("#expFill"); if(fill) fill.style.width = p + "%";
   var knob = $("#expKnob"); if(knob) knob.style.left = p + "%";
   var giftPct = Math.min(100, ((Math.floor(cur / 1000) + 1) * 1000) / cycle * 100);
   var giftEl = $("#expGift"); if(giftEl) giftEl.style.left = giftPct + "%";
-  var track = $("#expTrack"); if(track) track.setAttribute("aria-label", "⚡ EXP " + fmtP(cur) + " / 10,000 EXP");
+  var track = $("#expTrack"); if(track) track.setAttribute("aria-label", "⚡ EXP " + fmtP(cur) + " / " + fmtP(cycle) + " EXP");
   var img = $("#lobbyWeapon");
   if(img){
-    var src = "assets/weapons/" + w.file + "?v=" + (window.__questVersion || "3.6.59");   /* ⚔️ v3.6.59 — 무기 일러스트 교체분이 캐시에 묶이지 않게 버전 쿼리 */
+    var src = "assets/weapons/" + w.file + "?v=" + (window.__questVersion || "3.6.60");   /* ⚔️ v3.6.59 — 무기 일러스트 교체분이 캐시에 묶이지 않게 버전 쿼리 */
     if(img.getAttribute("data-w") !== String(eqTier)){ img.setAttribute("src", src); img.setAttribute("data-w", String(eqTier)); }
     img.alt = w.name;
   }
   var hero = $("#lobbyHero");
   if(hero){
     hero.dataset.enh = String(enh);
-    hero.dataset.egrp = String(enh <= 2 ? 0 : (enh <= 5 ? 1 : 2));
+    hero.dataset.egrp = String(enh <= 1 ? 0 : (enh <= 3 ? 1 : 2));   /* ⚔️ v3.6.60 — +0~+4강 기준(0~1 / 2~3 / 4) */
     hero.dataset.aura = aura.id;
     hero.dataset.tier = String(eqTier);
     hero.style.setProperty("--wcol", w.color);
     hero.style.setProperty("--acol", aura.color);
+    /* ✨ v3.6.60 — 움직이는 오라·마법진·파티클이 쓰는 오라 2색(rgba) */
+    var a2 = aura.color2 || aura.color;
+    hero.style.setProperty("--acol2", a2);
+    hero.style.setProperty("--acolA", hexRgba(aura.color, .72));
+    hero.style.setProperty("--acolB", hexRgba(aura.color, .30));
+    hero.style.setProperty("--acol2A", hexRgba(a2, .55));
   }
   var tag = $("#lobbyWtag");
   if(tag) tag.textContent = "Lv." + lv + " " + w.name + " +" + enh + "강";
@@ -799,17 +813,34 @@ function lobbyArmFit(){
 }
 /* 📱 v3.6.58 — 태블릿(600px 이상)에서만 궤도(.lb-orbit) 크기·세로 위치를 무기·단상 묶음에 맞춘다.
    무기 위쪽 끝 ~ 단상 아래쪽 끝을 한 상자로 보고 그 가운데에 궤도를 두며,
-   무대 밖으로 넘치지 않게 --orb-s(지름) · --orb-t(hero 안 top)를 계산합니다. 폰에서는 지운다. */
+   무대 밖으로 넘치지 않게 --orb-s(지름) · --orb-t(hero 안 top)를 계산합니다. 폰에서는 지운다.
+   ✨ v3.6.60 — 모든 화면에서 무기 그림 실제 영역(--fx-x/--fx-y/--fx-w/--fx-h, .lb-show 기준 px)과
+   무기 그림 주소(--wsrc)를 실측해 오라 이펙트(.lb-aura2 · .lb-wglow · .lb-motes)가 무기에 딱 붙게 한다. */
 function lobbyStageFit(){
   var hero = $("#lobbyHero"), show = $(".lb-show"), img = $("#lobbyWeapon"), pod = $(".lb-podium");
   if(!hero || !show || !img || !pod) return;
   try{
+    var sr = show.getBoundingClientRect(), wr = img.getBoundingClientRect(), pr = pod.getBoundingClientRect();
+    if(!sr.width || !sr.height || !wr.height || !wr.width) return;
+    var nw = img.naturalWidth || 0, nh = img.naturalHeight || 0;
+    var dw = wr.width, dh = wr.height, dx = wr.left, dy = wr.bottom - dh;
+    if(nw && nh){   /* object-fit:contain + object-position:center bottom → 실제 그려지는 그림 영역 */
+      var sc = Math.min(wr.width / nw, wr.height / nh);
+      dw = nw * sc; dh = nh * sc; dx = wr.left + (wr.width - dw) / 2; dy = wr.bottom - dh;
+    }
+    show.style.setProperty("--fx-x", (dx - sr.left + dw / 2).toFixed(1) + "px");
+    show.style.setProperty("--fx-y", (dy - sr.top + dh / 2).toFixed(1) + "px");
+    show.style.setProperty("--fx-w", dw.toFixed(1) + "px");
+    show.style.setProperty("--fx-h", dh.toFixed(1) + "px");
+    var wsrc = img.getAttribute("src") || "";
+    if(wsrc) show.style.setProperty("--wsrc", 'url("' + wsrc + '")');
+
     var tablet = !window.matchMedia || window.matchMedia("(min-width:600px)").matches;
     if(!tablet){
       hero.style.removeProperty("--orb-s"); hero.style.removeProperty("--orb-t"); return;
     }
-    var hr = hero.getBoundingClientRect(), wr = img.getBoundingClientRect(), pr = pod.getBoundingClientRect();
-    if(!hr.height || !hr.width || !wr.height || !wr.width) return;
+    var hr = hero.getBoundingClientRect();
+    if(!hr.height || !hr.width) return;
     var top = wr.top - hr.top, bot = pr.bottom - hr.top;
     var cx = (top + bot) / 2, gh = bot - top;
     var room = Math.min(hr.width - 16, hr.height - 12);
@@ -1093,16 +1124,16 @@ function hasNewUnit(book){
 }
 /* ══════════ ⚔️ v3.6.49 무기고 — 모은 무기 보관·장착 · 💎 한자 수정 오라 ══════════ */
 function armoryCardHTML(w, i, lv, eqTier, cry){
-  var unlocked = lv >= i * 10;
+  var unlocked = lv >= i * WEAPON_EVO_LV;                      /* ⚔️ v3.6.60 — 5레벨(5,000 EXP)마다 진화 */
   var on = unlocked && i === eqTier;
-  var lockTxt = "🔒 Lv." + (i * 10) + " (" + fmtP(i * 10 * 1000) + " EXP) 해금";
-  var lvTxt = i === 0 ? "Lv.1~9" : (i === 9 ? "Lv.90~100" : "Lv." + (i * 10) + "~" + (i * 10 + 9));
+  var lockTxt = "🔒 Lv." + (i * WEAPON_EVO_LV) + " (" + fmtP(i * WEAPON_EVO_LV * WEAPON_LV_UNIT) + " EXP) 해금";
+  var lvTxt = i === 0 ? ("Lv.1~" + (WEAPON_EVO_LV - 1)) : (i === WEAPON_TIERS - 1 ? ("Lv." + (i * WEAPON_EVO_LV) + "~50") : "Lv." + (i * WEAPON_EVO_LV) + "~" + (i * WEAPON_EVO_LV + WEAPON_EVO_LV - 1));
   var foot = unlocked
     ? (on ? '<span class="arm-btn on" aria-current="true">장착 중</span>'
           : '<button class="arm-btn" type="button" data-act="armoryEquip" data-tier="' + i + '" aria-label="' + esc(w.name) + ' 장착하기">장착하기</button>')
     : '<span class="arm-lock">' + lockTxt + '</span>';
   return '<div class="arm-w' + (unlocked ? " on" : " lock") + (on ? " equipped" : "") + '" data-tier="' + i + '" data-unlocked="' + (unlocked ? "1" : "0") + '">'
-    + '<div class="arm-imgwrap"><img src="assets/weapons/' + w.file + '?v=' + (window.__questVersion || "3.6.59") + '" alt="' + esc(w.name) + '"></div>'
+    + '<div class="arm-imgwrap"><img src="assets/weapons/' + w.file + '?v=' + (window.__questVersion || "3.6.60") + '" alt="' + esc(w.name) + '"></div>'
     + '<div class="arm-name">' + esc(w.name) + '</div>'
     + '<div class="arm-lv">' + lvTxt + '</div>'
     + foot
@@ -1148,7 +1179,7 @@ function equipWeapon(tier){
   tier = Math.round(Number(tier));
   if(!isFinite(tier) || tier < 0 || tier >= WEAPON_TIERS) return;
   var lv = weaponLvFor(walletPoints());
-  if(lv < tier * 10) return;             /* 아직 잠긴 무기 */
+  if(lv < tier * WEAPON_EVO_LV) return;             /* 아직 잠긴 무기 (⚔️ v3.6.60: 5레벨마다 해금) */
   S.equippedWeapon = tier;
   save();
   renderArmory(); renderGauge(); renderHome();
@@ -1885,7 +1916,7 @@ showView(bootView, false);
 navSeedHome(bootView);
 swPaint();
 syncBoot();
-window.__questVersion = "3.6.59";
+window.__questVersion = "3.6.60";
 /* 🧪 테스트 모드 — 상단 바를 띄우고, 첫 진입이면 서버 사본으로 한 번 채웁니다(읽기 1회·쓰기 0회) */
 if(TEST_MODE){
   document.body.classList.add("tm");

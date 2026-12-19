@@ -154,11 +154,12 @@ var BDG_DEFS = [];
   });
   for(var w = 0; w < 10; w++){
     var W = (typeof WEAPONS !== "undefined" && WEAPONS[w]) ? WEAPONS[w] : {name:"무기" + (w + 1)};
+    var WEVO = (typeof WEAPON_EVO_LV !== "undefined") ? WEAPON_EVO_LV : 5;   /* ⚔️ v3.6.60 — 5레벨(5,000 EXP)마다 무기 해금 */
     BDG_DEFS.push({
       id: "weapon-" + (w + 1), cat: "legend", grp: "weapon", tier: w + 1, tiers: 10,
       grade: bdgGrade(w, 10), name: BDG_WEAPON_NAMES[w], em: BDG_WEAPON_EMS[w],
-      need: Math.max(1, w * 10), metric: "lv",
-      desc: "Lv." + Math.max(1, w * 10) + " · " + W.name + " 해금", hidden: false
+      need: Math.max(1, w * WEVO), metric: "lv",
+      desc: "Lv." + Math.max(1, w * WEVO) + " · " + W.name + " 해금", hidden: false
     });
   }
   BDG_SPECIAL.forEach(function(sp){

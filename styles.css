@@ -3696,3 +3696,146 @@ body.missions-mode .mcard.qcard.clear .qsp2{color:#FF8FB8;text-shadow:0 0 8px rg
 @media (max-width:380px){
   .lb-armhint{bottom:88px}
 }
+
+/* ═══════════════════════════════════════════════════════════════════
+   ✨ v3.6.60 (2026-12-19) — 움직이는 무기 오라·마법진·궤도·별빛·파티클
+   + 태블릿 풀와이드(양옆 여백 제거) · 말풍선 가로 가운데 · 꼬리→무기 끝 간격 당김
+
+   ① 다층 발광 오라(.lb-aura2)  : 숨 쉬는 에너지 코어(.ax-core) + 은은한 광륜(.ax-halo)
+                                   + 회전하는 마법진 링 3겹(.ax-ring r1·r2·r3)
+   ② 무기 실루엣 글로우(.lb-wglow): 무기 그림을 흐린 복사본으로 깔고 opacity·scale 맥동
+                                   (drop-shadow 맥동 느낌 — 정적 filter 1회 + transform/opacity 애니메이션)
+   ③ 피어오르는 빛 입자(.lb-motes): 10개 — translateY + opacity + scale 로 천천히 상승
+   ④ 궤도(.lb-orbit)             : 행성·고리 평면이 천천히 회전(.orb-plane) · 점선 고리 역회전(.orb-dots)
+                                   · 행성 반짝임(.orb-p1/.orb-p2) — SVG transform-box: view-box
+   ⑤ 별빛(.lb-stars)             : 은은한 반짝임 + 두 번째 별 레이어(::after) 교차 반짝임
+   · 모두 pointer-events:none · transform/opacity 위주(GPU 친화) · prefers-reduced-motion 이면 정지
+   · 오라 색 = WEAPON_AURAS color / color2 (JS renderLobbyHud 가 --acol·--acol2·--acolA·--acolB·--acol2A 설정)
+   · 이펙트 중심·크기는 lobbyStageFit() 이 무기 그림 실제 영역으로 실측한 --fx-x/--fx-y/--fx-w/--fx-h
+   ═══════════════════════════════════════════════════════════════════ */
+
+/* ── ①~③ 무기 이펙트 (무기 그림 상자 기준) ── */
+.lb-show{--fx-x:50%;--fx-y:46%;--fx-w:210px;--fx-h:290px}
+.lb-show{--axk:.84;--mk:1}
+.lb-aura2,.lb-wglow,.lb-motes{position:absolute;left:var(--fx-x);top:var(--fx-y);width:var(--fx-w);height:var(--fx-h);
+  transform:translate(-50%,-50%);pointer-events:none}
+.lb-aura2,.lb-aura2 *,.lb-wglow,.lb-motes,.lb-motes i{pointer-events:none !important}
+.lb-aura2,.lb-wglow{z-index:1}
+.lb-aura2{opacity:var(--afx,1);will-change:auto}
+.lb-hero[data-aura="basic"]{--afx:.8}
+.lb-hero[data-aura="sapphire"]{--afx:.9}
+.lb-hero[data-aura="ruby"]{--afx:.96}
+.lb-hero[data-aura="gold"]{--afx:1}
+
+.lb-aura2 .ax-core{position:absolute;left:50%;top:50%;width:118%;height:126%;border-radius:50%;
+  transform:translate(-50%,-50%);
+  background:radial-gradient(closest-side, var(--acolA,rgba(143,216,255,.72)) 0%, var(--acolB,rgba(143,216,255,.3)) 44%, rgba(0,0,0,0) 72%);
+  filter:blur(12px);animation:axCore 3.4s ease-in-out infinite;will-change:transform,opacity}
+.lb-aura2 .ax-halo{position:absolute;left:50%;top:50%;width:158%;height:168%;border-radius:50%;
+  transform:translate(-50%,-50%);
+  background:radial-gradient(closest-side, var(--acol2A,rgba(181,155,255,.55)) 0%, rgba(0,0,0,0) 70%);
+  filter:blur(16px);animation:axHalo 5.6s ease-in-out infinite;will-change:transform,opacity}
+.lb-aura2 .ax-ring{position:absolute;left:50%;top:50%;height:calc(104% * var(--axk,1));aspect-ratio:1/1;border-radius:50%;
+  transform:translate(-50%,-50%);will-change:transform;opacity:.82}
+.lb-aura2 .ax-ring.r1{
+  background:conic-gradient(from 0deg,
+    rgba(0,0,0,0) 0 8%, var(--acolA,rgba(143,216,255,.72)) 10% 12.5%, rgba(0,0,0,0) 14.5% 33%,
+    var(--acol2A,rgba(181,155,255,.55)) 35% 37.5%, rgba(0,0,0,0) 39.5% 58%,
+    var(--acolA,rgba(143,216,255,.72)) 60% 62.5%, rgba(0,0,0,0) 64.5% 83%,
+    var(--acol2A,rgba(181,155,255,.55)) 85% 87.5%, rgba(0,0,0,0) 89.5%);
+  -webkit-mask:radial-gradient(closest-side, rgba(0,0,0,0) 86%, #000 88% 95%, rgba(0,0,0,0) 97%);
+  mask:radial-gradient(closest-side, rgba(0,0,0,0) 86%, #000 88% 95%, rgba(0,0,0,0) 97%);
+  animation:axSpin 17s linear infinite}
+.lb-aura2 .ax-ring.r2{height:calc(80% * var(--axk,1));opacity:.7;
+  background:repeating-conic-gradient(from 0deg, var(--acol2A,rgba(181,155,255,.55)) 0 2deg, rgba(0,0,0,0) 2deg 15deg);
+  -webkit-mask:radial-gradient(closest-side, rgba(0,0,0,0) 72%, #000 74% 82%, rgba(0,0,0,0) 84%);
+  mask:radial-gradient(closest-side, rgba(0,0,0,0) 72%, #000 74% 82%, rgba(0,0,0,0) 84%);
+  animation:axSpinR 11s linear infinite}
+.lb-aura2 .ax-ring.r3{height:calc(118% * var(--axk,1));opacity:.5;
+  background:radial-gradient(closest-side, rgba(0,0,0,0) 92%, var(--acolA,rgba(143,216,255,.72)) 93.5% 96%, rgba(0,0,0,0) 97.5%);
+  animation:axSpin 30s linear infinite}
+@keyframes axCore{0%,100%{transform:translate(-50%,-50%) scale(.9);opacity:.7}50%{transform:translate(-50%,-50%) scale(1.07);opacity:1}}
+@keyframes axHalo{0%,100%{transform:translate(-50%,-50%) scale(.94);opacity:.55}50%{transform:translate(-50%,-50%) scale(1.06);opacity:.95}}
+@keyframes axSpin{from{transform:translate(-50%,-50%) rotate(0deg)}to{transform:translate(-50%,-50%) rotate(360deg)}}
+@keyframes axSpinR{from{transform:translate(-50%,-50%) rotate(360deg)}to{transform:translate(-50%,-50%) rotate(0deg)}}
+
+/* ② 무기 실루엣 글로우 — 그림 복사본(--wsrc, JS)을 흐리게 깔고 opacity·scale 만 맥동 */
+.lb-show .lb-wglow{background:var(--wsrc,none) center/contain no-repeat;
+  filter:blur(11px) saturate(2.1) brightness(1.45);mix-blend-mode:screen;opacity:.4;
+  animation:lbWglow 2.9s ease-in-out infinite;will-change:transform,opacity}
+@keyframes lbWglow{0%,100%{transform:translate(-50%,-50%) scale(.985);opacity:.26}50%{transform:translate(-50%,-50%) scale(1.035);opacity:.62}}
+
+/* ③ 천천히 피어오르는 빛 입자 10개 */
+.lb-motes{z-index:3}
+.lb-motes i{position:absolute;width:var(--ms,7px);height:var(--ms,7px);border-radius:50%;
+  left:var(--mx,50%);top:var(--my,80%);opacity:0;
+  background:radial-gradient(circle at 35% 35%, #fff 0%, var(--acol,#8fd8ff) 46%, rgba(0,0,0,0) 72%);
+  box-shadow:0 0 8px var(--acolA,rgba(143,216,255,.72));
+  animation:lbMote var(--md,5s) ease-in-out infinite;animation-delay:var(--mdl,0s);will-change:transform,opacity}
+@keyframes lbMote{
+  0%{transform:translate(0, 14px) scale(.35);opacity:0}
+  14%{opacity:.95}
+  68%{opacity:.75}
+  100%{transform:translate(var(--mdx,0px), calc(-1 * var(--mh,96px))) scale(1.22);opacity:0}}
+.lb-motes i:nth-child(1){--mx:30%;--my:86%;--md:4.6s;--mdl:0s;--mdx:-12px;--mh:calc(96px * var(--mk,1));--ms:7px}
+.lb-motes i:nth-child(2){--mx:64%;--my:80%;--md:5.4s;--mdl:.7s;--mdx:10px;--mh:calc(120px * var(--mk,1));--ms:5px}
+.lb-motes i:nth-child(3){--mx:42%;--my:93%;--md:6.0s;--mdl:1.6s;--mdx:6px;--mh:calc(84px * var(--mk,1));--ms:8px}
+.lb-motes i:nth-child(4){--mx:74%;--my:70%;--md:4.9s;--mdl:2.4s;--mdx:14px;--mh:calc(110px * var(--mk,1));--ms:6px}
+.lb-motes i:nth-child(5){--mx:20%;--my:66%;--md:5.7s;--mdl:3.1s;--mdx:-8px;--mh:calc(100px * var(--mk,1));--ms:5px}
+.lb-motes i:nth-child(6){--mx:52%;--my:60%;--md:6.4s;--mdl:.4s;--mdx:-6px;--mh:calc(130px * var(--mk,1));--ms:9px}
+.lb-motes i:nth-child(7){--mx:82%;--my:88%;--md:5.1s;--mdl:1.2s;--mdx:8px;--mh:calc(90px * var(--mk,1));--ms:6px}
+.lb-motes i:nth-child(8){--mx:12%;--my:82%;--md:4.4s;--mdl:2.9s;--mdx:-14px;--mh:calc(104px * var(--mk,1));--ms:7px}
+.lb-motes i:nth-child(9){--mx:58%;--my:52%;--md:6.8s;--mdl:3.7s;--mdx:4px;--mh:calc(140px * var(--mk,1));--ms:5px}
+.lb-motes i:nth-child(10){--mx:36%;--my:74%;--md:5.9s;--mdl:4.3s;--mdx:12px;--mh:calc(116px * var(--mk,1));--ms:6px}
+
+/* ④ 궤도 — 행성·고리 평면 회전 · 점선 고리 역회전 · 행성 반짝임 */
+.lb-orbit .orb-plane{transform-box:view-box;transform-origin:160px 160px;animation:lbOrbSpin 46s linear infinite;will-change:transform}
+.lb-orbit .orb-dots{transform-box:view-box;transform-origin:160px 160px;animation:lbOrbSpin 110s linear infinite reverse;will-change:transform}
+.lb-orbit .orb-p1{animation:lbOrbTwinkle 2.6s ease-in-out infinite}
+.lb-orbit .orb-p2{animation:lbOrbTwinkle 3.6s ease-in-out infinite;animation-delay:.9s}
+@keyframes lbOrbSpin{from{transform:rotate(0deg)}to{transform:rotate(360deg)}}
+@keyframes lbOrbTwinkle{0%,100%{opacity:.5}50%{opacity:1}}
+
+/* ⑤ 별빛 은은한 반짝임 (두 겹 교차) */
+.lb-deco.lb-stars{animation:lbTwinkle 5.2s ease-in-out infinite}
+.lb-deco.lb-stars::after{content:"";position:absolute;inset:0;pointer-events:none;opacity:.5;
+  background-image:
+    radial-gradient(1.5px 1.5px at 48px 64px, #FFFFFF 50%, transparent 55%),
+    radial-gradient(1.2px 1.2px at 156px 122px, #BBD4FF 50%, transparent 55%),
+    radial-gradient(1.7px 1.5px at 96px 26px, #FFF3C4 50%, transparent 55%),
+    radial-gradient(1.2px 1.2px at 206px 186px, #FFFFFF 50%, transparent 55%),
+    radial-gradient(1.4px 1.4px at 28px 174px, #9FD0FF 50%, transparent 55%),
+    radial-gradient(1.3px 1.3px at 128px 152px, #DCE8FF 50%, transparent 55%);
+  background-size:230px 250px,270px 240px,300px 260px,250px 230px,210px 260px,290px 250px;
+  animation:lbTwinkle2 7.4s ease-in-out infinite}
+@keyframes lbTwinkle{0%,100%{opacity:.95}50%{opacity:.68}}
+@keyframes lbTwinkle2{0%,100%{opacity:.25}45%{opacity:.92}72%{opacity:.4}}
+
+/* 반짝이 ✦ ✧ ✦ — 모든 강화 단계에서 은은하게 반짝 (기존 egrp=2 는 더 빠르게) */
+.lb-hero .lb-spk{animation:lbSpark 2.8s ease-in-out infinite}
+.lb-hero .lb-spk.s2{animation-duration:3.6s;animation-delay:.7s}
+.lb-hero .lb-spk.s3{animation-duration:2.3s;animation-delay:1.2s}
+.lb-hero[data-egrp="2"] .lb-spk{animation-duration:1.5s}
+
+@media (min-width:600px){
+  .lb-show{--axk:1;--mk:1.45}
+}
+
+/* ── 📱 태블릿(600px 이상) 보정 — 양옆 여백 제거 · 무대/말풍선 가운데 · 간격 당김 ── */
+@media (min-width:600px){
+  /* ⓵ 로비가 화면을 꽉 채움: 680 → min(860px, 98vw). 배경 그라데이션도 함께 넓어짐 */
+  .lobby{max-width:min(860px, 98vw)}
+  /* ⓶ 무대(무기·궤도·단상·명패·무기고 배지)를 화면 가로 한가운데로 — 말풍선 꼬리와 무기 끝이 같은 중심선 */
+  .lb-hero{--stgx:50%}
+  /* ⓷ 말풍선은 확인 버튼이 사라진(읽음) 상태에서도 가로 가운데(transform 없음) */
+  .lb-bubble{transform:none}
+  /* ⓸ 말풍선 꼬리 → 무기 끝 간격을 자연스럽게 당김: margin-bottom 16 → 8 · 무기 높이 상한 600 → 680(무대 높이−84) */
+  .lb-bubble{margin-bottom:8px}
+  .lb-weapon{height:min(680px, calc(100% - 84px))}
+}
+
+@media (prefers-reduced-motion: reduce){
+  .lb-aura2 .ax-core,.lb-aura2 .ax-halo,.lb-aura2 .ax-ring,.lb-show .lb-wglow,
+  .lb-motes i,.lb-orbit .orb-plane,.lb-orbit .orb-dots,.lb-orbit .orb-p1,.lb-orbit .orb-p2,
+  .lb-deco.lb-stars,.lb-deco.lb-stars::after,.lb-hero .lb-spk{animation:none !important}
+}

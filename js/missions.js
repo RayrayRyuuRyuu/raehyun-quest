@@ -730,11 +730,14 @@ function lifeTenTotal(){
   /* 💎 v3.6.57 — 보너스 상자 열면 +EXP 와 함께 '💎 수정 +1개' 배지 (열린 뒤에도 그대로 보임) */
   var cryEl = $("#chestCry");
   if(cryEl){ cryEl.hidden = !(binfo && binfo.cry); cryEl.textContent = (binfo && binfo.cry) ? ("💎 수정 +" + binfo.cry + "개") : ""; }
-  /* ⚔️ v3.6.49 — 선물상자(1,000P) 열면 '레벨업 & 무기 +1강 강화!' · 보물상자(10,000P) 열면 '무기 진화!' 연출 */
+  /* ⚔️ v3.6.49 → v3.6.60 — 선물상자(1,000P) 열면 '레벨업 & 무기 +1강 강화!' (5,000 EXP 자리면 '무기 진화!') · 보물상자(10,000P) 열면 '무기 진화!' 연출 */
   var up = $("#chestUp");
   if(up){
     if(it.t === "chest" && it.kind === "gift"){
-      up.hidden = false; up.className = "chest-up gift"; up.textContent = "⚔️ 레벨업 & 무기 +1강 강화!";
+      var evoStep = (typeof WEAPON_EVO_EXP !== "undefined" ? WEAPON_EVO_EXP : 5000);
+      var evoHit = (Number(it.m) || 0) > 0 && ((Number(it.m) || 0) % evoStep === 0);
+      up.hidden = false; up.className = "chest-up gift";
+      up.textContent = evoHit ? "⚔️ 레벨업 & 무기 진화!" : "⚔️ 레벨업 & 무기 +1강 강화!";
     }else if(isTreasure){
       up.hidden = false; up.className = "chest-up treasure"; up.textContent = "✨ 무기 진화!";
     }else{

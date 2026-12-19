@@ -755,29 +755,33 @@ var TYPE_EN = [
 "responsibility"
 ];
 
-/* ══════════ ⚔️ v3.6.49 무기 진화 10단계 (100단계) · 수정 오라 ══════════
+/* ══════════ ⚔️ v3.6.49 무기 진화 10단계 · 수정 오라 ══════════
    · v3.6.59 — body:[L,R] = 새 v2 일러스트 캔버스에서 실제로 보이는 몸통의 왼쪽/오른쪽 비율(하단 78~98% 구간, 알파≥64).
      캔버스 좌우가 투명 여백이라 무기고 ▶ 배지·궤도 충돌은 이 몸통 기준으로 계산한다.
-   · 1,000P = 1레벨 (lv = max(1, floor(points/1000))) · 10,000P마다 다음 무기로 진화
-   · 0: Lv.1~9 나무 막대 … 9: Lv.90~100 ★ 전설의 창 ★
-   · 강화(enh) = lv >= 100 ? 9 : lv % 10 — 1,000P 선물상자마다 +1강 */
+   · v3.6.60 (steering 확정) — 1,000 EXP = 1레벨은 그대로, **무기 진화는 5,000 EXP마다**(WEAPON_EVO_EXP = 5000 = 5레벨)
+     · 0: Lv.1~4 나무 막대(0~4,999) … 5: Lv.25~29 화염의 창(25,000~29,999) … 9: Lv.45~50 ★ 전설의 창 ★(45,000~)
+     · 강화(enh) = 해당 무기 구간 안에서 1,000 EXP마다 +1강 → +0강 ~ +4강 (lv % 5, Lv.50 이상은 +4강)
+   · v3.6.60 — 오라 색 보조(color2: 광륜·마법진 두 번째 색) 추가 */
 const WEAPON_LV_UNIT = 1000;
+const WEAPON_EVO_EXP = 5000;        /* ⚔️ v3.6.60 — 무기 진화 단위 (10,000 → 5,000 EXP) */
+const WEAPON_EVO_LV = 5;             /* = WEAPON_EVO_EXP / WEAPON_LV_UNIT — 5레벨마다 다음 무기 */
+const WEAPON_MAX_ENH = 4;            /* 구간 안 1,000 EXP마다 +1강 → +0 ~ +4강 */
 const WEAPON_TIERS = 10;
 const WEAPONS = [
-  {idx:0, file:"w01.webp", name:"나무 막대",    from:1,  to:9,   color:"#d9a066", body:[0.460, 0.534]},
-  {idx:1, file:"w02.webp", name:"돌창",        from:10, to:19,  color:"#c2b8a8", body:[0.456, 0.542]},
-  {idx:2, file:"w03.webp", name:"철 장창",      from:20, to:29,  color:"#c7d3e3", body:[0.467, 0.531]},
-  {idx:3, file:"w04.webp", name:"강철 할버드",   from:30, to:39,  color:"#9fc3ff", body:[0.461, 0.536]},
-  {idx:4, file:"w05.webp", name:"마법 룬 창",    from:40, to:49,  color:"#7ed8ff", body:[0.464, 0.533]},
-  {idx:5, file:"w06.webp", name:"화염의 창",     from:50, to:59,  color:"#ff8a3d", body:[0.447, 0.550]},
-  {idx:6, file:"w07.webp", name:"번개의 창",     from:60, to:69,  color:"#ffd75e", body:[0.450, 0.547]},
-  {idx:7, file:"w08.webp", name:"드래곤 창",     from:70, to:79,  color:"#5fe08b", body:[0.447, 0.550]},
-  {idx:8, file:"w09.webp", name:"천상의 성창",   from:80, to:89,  color:"#ffe9a3", body:[0.431, 0.566]},
-  {idx:9, file:"w10.webp", name:"★ 전설의 창 ★", from:90, to:100, color:"#b9a2ff", body:[0.302, 0.703]}
+  {idx:0, file:"w01.webp", name:"나무 막대",    from:1,  to:4,   color:"#d9a066", body:[0.460, 0.534]},
+  {idx:1, file:"w02.webp", name:"돌창",        from:5,  to:9,   color:"#c2b8a8", body:[0.456, 0.542]},
+  {idx:2, file:"w03.webp", name:"철 장창",      from:10, to:14,  color:"#c7d3e3", body:[0.467, 0.531]},
+  {idx:3, file:"w04.webp", name:"강철 할버드",   from:15, to:19,  color:"#9fc3ff", body:[0.461, 0.536]},
+  {idx:4, file:"w05.webp", name:"마법 룬 창",    from:20, to:24,  color:"#7ed8ff", body:[0.464, 0.533]},
+  {idx:5, file:"w06.webp", name:"화염의 창",     from:25, to:29,  color:"#ff8a3d", body:[0.447, 0.550]},
+  {idx:6, file:"w07.webp", name:"번개의 창",     from:30, to:34,  color:"#ffd75e", body:[0.450, 0.547]},
+  {idx:7, file:"w08.webp", name:"드래곤 창",     from:35, to:39,  color:"#5fe08b", body:[0.447, 0.550]},
+  {idx:8, file:"w09.webp", name:"천상의 성창",   from:40, to:44,  color:"#ffe9a3", body:[0.431, 0.566]},
+  {idx:9, file:"w10.webp", name:"★ 전설의 창 ★", from:45, to:50,  color:"#b9a2ff", body:[0.302, 0.703]}
 ];
 const WEAPON_AURAS = [
-  {id:"basic",    name:"기본 오라",      icon:"✨", need:0,  color:"#8fd8ff"},
-  {id:"sapphire", name:"사파이어 오라",  icon:"💎", need:10, color:"#3fa8ff"},
-  {id:"ruby",     name:"루비 오라",      icon:"🔥", need:30, color:"#ff3d5e"},
-  {id:"gold",     name:"골드 오라",      icon:"🌟", need:50, color:"#ffcf3d"}
+  {id:"basic",    name:"기본 오라",      icon:"✨", need:0,  color:"#8fd8ff", color2:"#b59bff"},
+  {id:"sapphire", name:"사파이어 오라",  icon:"💎", need:10, color:"#3fa8ff", color2:"#6ff0ff"},
+  {id:"ruby",     name:"루비 오라",      icon:"🔥", need:30, color:"#ff3d5e", color2:"#ff9a3d"},
+  {id:"gold",     name:"골드 오라",      icon:"🌟", need:50, color:"#ffcf3d", color2:"#fff6c2"}
 ];

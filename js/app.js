@@ -129,7 +129,9 @@ function mkWord(src, book){
     life10Date: "",                    /* 🌟 생활 루틴 10칸 달성 선물상자 (+30P)를 받은 날 */
     /* ⚔️ v3.6.49 — 장착 무기(0~9 단계 인덱스 · null 이면 현재 레벨 무기) · 한자 수정 오라 */
     equippedWeapon: null,
-    crystalAura: "basic"
+    crystalAura: "basic",
+    /* 💎 v3.6.57 — 보너스 상자로 받은 수정(올클리어 +1 · 생활 10칸 +1) — "YYYY-MM-DD:종류" 키 모음 */
+    crystalGifts: []
   };
 }function hid(){ return "h" + Date.now().toString(36) + Math.random().toString(36).slice(2,7); }function migrate(st){
   st.v = 3;
@@ -162,6 +164,9 @@ function mkWord(src, book){
   /* ⚔️ v3.6.49 — 장착 무기(0~9 또는 null) · 수정 오라(기본 오라) */
   if(!(typeof st.equippedWeapon === "number" && isFinite(st.equippedWeapon) && st.equippedWeapon >= 0 && st.equippedWeapon <= 9 && Math.floor(st.equippedWeapon) === st.equippedWeapon)) st.equippedWeapon = null;
   if(!st.crystalAura || !WEAPON_AURAS.some(function(a){ return a.id === st.crystalAura; })) st.crystalAura = "basic";
+  /* 💎 v3.6.57 — 보너스 상자 수정 키("YYYY-MM-DD:allclear|life10") — 옛 저장값에는 빈 목록 */
+  if(!Array.isArray(st.crystalGifts)) st.crystalGifts = [];
+  st.crystalGifts = kidUniq(st.crystalGifts).slice(-4000);
   if(!st.afRead || typeof st.afRead !== "object") st.afRead = {day:"", at:"", txt:""};   /* 💬 v3.6.25 */
   if(!st.goal || typeof st.goal !== "object") st.goal = {title:"🏝️ 오키나와 포인트", target:300};
   /* 🔧 v3.6.48 — 엄마가 다이어리 단어장에서 지운 묶음·단어 톰스톤(goal.delUnits · goal.delWords)을 정리해 두고,
@@ -300,6 +305,8 @@ function mirrorExtras(){
     S.hanjaRound.l10 = String(S.life10Date || "");
     /* ⚔️ v3.6.49 — 장착 무기·수정 오라도 hanjaRound 에 실어 다른 폰에서 이어받습니다 */
     S.hanjaRound.eq = {w:(typeof S.equippedWeapon === "number" ? S.equippedWeapon : null), a:String(S.crystalAura || "basic")};
+    /* 💎 v3.6.57 — 상자 보너스 수정 기록도 hanjaRound 에 실어 다른 폰에서 이어받습니다 */
+    S.hanjaRound.cg = crystalGiftKeys().slice(-4000);
   }catch(e){}
 }function save(){
   /* v3.5 — 🌱 새 한자 진도는 S.newHanja 에 저장하고, 서버가 그대로 받아 주는 hanjaRound 에도 같은 값을 실어 둡니다.
@@ -655,8 +662,37 @@ function equippedWeaponTier(lv){
 function crystalCount(){
   try{
     var n = newHanjaObj();
-    return NEW_HANJA.filter(function(x){ return !!n.master[x.ch]; }).length;
+    return NEW_HANJA.filter(function(x){ return !!n.master[x.ch]; }).length + crystalGiftCount();
   }catch(e){ return 0; }
+}
+/* 💎 v3.6.57 — 보너스 상자 수정: 오늘의 퀘스트 올클리어(+50 EXP)·생활 루틴 10칸(+30 EXP) 상자를
+   열 때마다 💎 수정 +1개. "YYYY-MM-DD:allclear|life10" 키를 모아 두고(하루 한 번이라 겹치지 않음),
+   서버 hanjaRound.cg 와 합집합으로 맞춰 다른 폰·새 폰에서도 이어지고 중복 지급되지 않습니다. */
+function crystalGiftKeys(){
+  if(!Array.isArray(S.crystalGifts)) S.crystalGifts = [];
+  return S.crystalGifts;
+}
+function crystalGiftCount(){ return crystalGiftKeys().length; }
+function crystalGiftAdd(day, kind){
+  var k = String(day || todayStr()) + ":" + String(kind || "");
+  if(k === ":") return false;
+  var a = crystalGiftKeys();
+  if(a.indexOf(k) >= 0) return false;
+  a.push(k);
+  if(a.length > 4000) S.crystalGifts = a.slice(-4000);
+  return true;
+}
+function crystalGiftAdoptServer(st){
+  var add = [];
+  if(st && Array.isArray(st.crystalGifts)) add = add.concat(st.crystalGifts);
+  if(st && st.hanjaRound && Array.isArray(st.hanjaRound.cg)) add = add.concat(st.hanjaRound.cg);
+  var a = crystalGiftKeys();
+  add.forEach(function(x){
+    x = String(x == null ? "" : x).trim();
+    if(x && a.indexOf(x) < 0) a.push(x);
+  });
+  if(a.length > 4000) S.crystalGifts = a.slice(-4000);
+  try{ if(S.hanjaRound && typeof S.hanjaRound === "object") S.hanjaRound.cg = crystalGiftKeys().slice(-4000); }catch(e){}
 }
 function auraOf(id){ return WEAPON_AURAS.filter(function(a){ return a.id === id; })[0] || WEAPON_AURAS[0]; }
 function activeAura(){ var a = auraOf(S && S.crystalAura); return crystalCount() >= a.need ? a : WEAPON_AURAS[0]; }
@@ -689,7 +725,7 @@ function renderLobbyHud(sp){
   countTo($("#hudPts"), pts);
   var cr = crystalCount();
   var crEl = $("#hudCrys"); if(crEl) crEl.textContent = fmtP(cr);
-  var crPill = $("#hudCrysPill"); if(crPill) crPill.setAttribute("aria-label", "한자 수정 " + cr + "개");
+  var crPill = $("#hudCrysPill"); if(crPill) crPill.setAttribute("aria-label", "수정 " + cr + "개");
   var expPill = $("#hudExpPill"); if(expPill) expPill.setAttribute("aria-label", "총 경험치 " + fmtP(pts) + " EXP");
   /* 🏅 v3.6.50 — 우측 퀵 `용사의 뱃지` 부제 = 해금 N/100 */
   var bqs = $("#badgeQuickSub");
@@ -1811,7 +1847,7 @@ showView(bootView, false);
 navSeedHome(bootView);
 swPaint();
 syncBoot();
-window.__questVersion = "3.6.56";
+window.__questVersion = "3.6.57";
 /* 🧪 테스트 모드 — 상단 바를 띄우고, 첫 진입이면 서버 사본으로 한 번 채웁니다(읽기 1회·쓰기 0회) */
 if(TEST_MODE){
   document.body.classList.add("tm");

@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- 래현 퀘스트 v3.6.56 (2026-12-19) — 오늘의 미션 다크 네온 RPG 리테마 · 하단 안내 문구 삭제 · 💎→⚡ EXP 통일 · 무기고 ▶ 단상 왼쪽 위 -->
+<!-- 래현 퀘스트 v3.6.57 (2026-12-19) — 올클리어·생활 10칸 선물상자에 💎 수정 +1개 함께 지급 · 상자 팝업에 💎 수정 +1개 배지 -->
 <html lang="ko">
 <head>
 <meta charset="utf-8">
@@ -14,7 +14,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
-<link rel="stylesheet" href="styles.css?v=3.6.56">
+<link rel="stylesheet" href="styles.css?v=3.6.57">
 </head>
 <body>
 <!-- 🔒 로그인 게이트 (v3.6.31) — 로그인하기 전에는 퀘스트 화면·이름·포인트가 보이지 않습니다 -->
@@ -71,7 +71,7 @@
               <span class="lb-lvl" id="lvBadge">Lv.1</span>
             </div>
             <div class="lb-pill lb-exp" id="hudExpPill" aria-label="총 경험치"><span class="e">⚡</span><b id="hudPts">0</b><i>EXP</i></div>
-            <div class="lb-pill lb-crys" id="hudCrysPill" aria-label="한자 수정"><span class="e">💎</span><b id="hudCrys">0</b><i>개</i></div>
+            <div class="lb-pill lb-crys" id="hudCrysPill" aria-label="수정"><span class="e">💎</span><b id="hudCrys">0</b><i>개</i></div>
             <button class="lb-hist" id="btnHist" type="button" aria-label="포인트 내역"><span class="e">📜</span>내역</button>
           </div>
           <div class="lb-road">
@@ -358,6 +358,7 @@
       <div class="chest-title" id="chestTitle">🎁 선물상자가 도착했어!</div>
       <div class="chest-sub" id="chestSub">상자를 톡 눌러서 열어 볼까?</div>
       <div class="chest-pts" id="chestPts" hidden>+100 EXP</div>
+      <div class="chest-cry" id="chestCry" hidden>💎 수정 +1개</div>
       <div class="chest-up" id="chestUp" hidden></div>
       <div class="chest-msg" id="chestMsg" hidden></div>
       <button class="chest-btn" id="chestBtn" type="button" data-act="chestOpen">열기!</button>
@@ -410,11 +411,11 @@
 <input type="file" id="importFile" accept="application/json,.json" hidden>
 
 
-<script defer src="js/data.js?v=3.6.56"></script>
-<script defer src="js/sync.js?v=3.6.56"></script>
-<script defer src="js/study.js?v=3.6.56"></script>
-<script defer src="js/missions.js?v=3.6.56"></script>
-<script defer src="js/badges.js?v=3.6.56"></script>
-<script defer src="js/app.js?v=3.6.56"></script>
+<script defer src="js/data.js?v=3.6.57"></script>
+<script defer src="js/sync.js?v=3.6.57"></script>
+<script defer src="js/study.js?v=3.6.57"></script>
+<script defer src="js/missions.js?v=3.6.57"></script>
+<script defer src="js/badges.js?v=3.6.57"></script>
+<script defer src="js/app.js?v=3.6.57"></script>
 </body>
 </html>

@@ -2402,6 +2402,11 @@ body.gated #app,body.gated #ptsBadge{display:none !important}
   background:linear-gradient(180deg,#fffbe0 0%,#ffe066 55%,#f59e0b 100%);color:#4a2200;font-size:30px;font-weight:900;letter-spacing:-.8px;line-height:1.05;
   box-shadow:0 5px 0 #b45309,0 10px 16px rgba(120,60,0,.25),inset 0 2px 0 rgba(255,255,255,.7);animation:chestPtsPop .5s cubic-bezier(.2,1.6,.4,1)}
 .chest-pts[hidden]{display:none}
+/* 💎 v3.6.57 — 보너스 상자(올클리어·생활 10칸)의 '💎 수정 +1개' 보상 배지 */
+.chest-cry{position:relative;z-index:1;margin-top:8px;display:inline-flex;align-items:center;justify-content:center;gap:3px;padding:6px 16px 7px;border-radius:99px;
+  background:linear-gradient(180deg,#f6ecff 0%,#cdaaff 52%,#8f5cff 100%);color:#2c1166;font-size:20px;font-weight:900;letter-spacing:-.5px;line-height:1.05;
+  border:2px solid #fbf5ff;box-shadow:0 4px 0 #4b248f,0 8px 16px rgba(88,40,160,.28),inset 0 2px 0 rgba(255,255,255,.72);animation:chestPtsPop .5s cubic-bezier(.2,1.6,.4,1)}
+.chest-cry[hidden]{display:none}
 @keyframes chestPtsPop{0%{transform:scale(.4);opacity:0}70%{transform:scale(1.14);opacity:1}100%{transform:scale(1);opacity:1}}
 .chest-msg{position:relative;z-index:1;margin-top:9px;max-width:96%;padding:9px 12px;border-radius:14px;background:rgba(255,255,255,.74);
   border:1.5px solid rgba(200,130,20,.32);font-size:13.5px;font-weight:800;color:#5a3200;line-height:1.42;text-align:center;word-break:keep-all}
@@ -2413,7 +2418,7 @@ body.gated #app,body.gated #ptsBadge{display:none !important}
   text-shadow:0 1px 0 rgba(255,255,255,.5);animation:chestBtnPulse 1.3s ease-in-out infinite;-webkit-tap-highlight-color:transparent}
 .chest-btn:active{transform:translateY(3px);box-shadow:0 3px 0 #b45309,0 6px 12px rgba(90,40,0,.3)}
 @keyframes chestBtnPulse{0%,100%{box-shadow:0 6px 0 #b45309,0 12px 20px rgba(90,40,0,.32),inset 0 2px 0 rgba(255,255,255,.75)}50%{box-shadow:0 6px 0 #b45309,0 16px 34px rgba(255,190,30,.78),inset 0 2px 0 rgba(255,255,255,.75)}}
-@media (prefers-reduced-motion: reduce){.chest-card,.chest-card:not(.opened) .chest-img-closed,.chest-card.opened .chest-img-open,.chest-card.opened .chest-rays,.chest-btn,.chest-pts,.chest-sp{animation:none}}
+@media (prefers-reduced-motion: reduce){.chest-card,.chest-card:not(.opened) .chest-img-closed,.chest-card.opened .chest-img-open,.chest-card.opened .chest-rays,.chest-btn,.chest-pts,.chest-cry,.chest-sp{animation:none}}
 /* ══ v3.6.45 🏆 타자 10문제 완주 트로피 축하 ══ */
 .tptro{position:fixed;inset:0;z-index:76;display:flex;align-items:center;justify-content:center;pointer-events:none;padding:16px}
 .tptro-box{position:relative;width:min(84vw,330px);padding:26px 18px 22px;border-radius:30px;text-align:center;color:#4a2200;overflow:hidden;
@@ -2463,6 +2468,7 @@ body.gated #app,body.gated #ptsBadge{display:none !important}
   .chest-title{font-size:24px}
   .chest-sub{font-size:15px}
   .chest-pts{font-size:36px;padding:9px 26px}
+  .chest-cry{font-size:24px;padding:8px 20px 9px}
   .chest-msg{font-size:15px}
   .chest-btn{font-size:28px;min-height:64px}
   .chest-x{width:40px;height:40px;font-size:17px}

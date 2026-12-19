@@ -543,14 +543,14 @@ var CHESTQ = [], CHESTOPEN = null, CHESTPHASE = "closed", CHEST_TIMER = null;/* 
    · 하루 한 번: 받은 날(S.questAllClearDate · S.life10Date)이 오늘(todayStr())이면 다시 뜨지 않습니다.
    · 상자 그림은 기존 선물상자(box_gift.webp / box_gift_open.webp) 그대로. */
 var CHEST_BONUS = {
-  allclear: {key:"questAllClearDate", pts:QUEST_ALL_CLEAR_PTS,
-             banner:"보상이 도착했어요!", title:"👑 오늘의 퀘스트 올클리어!", sub:"하루치 미션을 모두 끝냈어! 열어 볼까?",
+  allclear: {key:"questAllClearDate", pts:QUEST_ALL_CLEAR_PTS, cry:1,
+             banner:"보상이 도착했어요!", title:"👑 오늘의 퀘스트 올클리어!", sub:"하루치 미션을 모두 끝냈어! 💎 수정 +1개도 함께! 열어 볼까?",
              obanner:"선물상자를 열었어!", otitle:"🎁 퀘스트 올클리어 보너스!", osub:"오늘 미션 전부 완료! 정말 멋져 🎉",
-             label:"👑 오늘의 퀘스트 올클리어 선물상자 +" + QUEST_ALL_CLEAR_PTS + " EXP"},
-  life10:   {key:"life10Date", pts:LIFE10_PTS,
-             banner:"보상이 도착했어요!", title:"🌟 생활 루틴 10칸 달성!", sub:"오늘 생활 루틴 10번 채웠어! 열어 볼까?",
+             label:"👑 오늘의 퀘스트 올클리어 선물상자 +" + QUEST_ALL_CLEAR_PTS + " EXP · 💎 수정 +1개"},
+  life10:   {key:"life10Date", pts:LIFE10_PTS, cry:1,
+             banner:"보상이 도착했어요!", title:"🌟 생활 루틴 10칸 달성!", sub:"오늘 생활 루틴 10번 채웠어! 💎 수정 +1개도 함께! 열어 볼까?",
              obanner:"선물상자를 열었어!", otitle:"🎁 생활 루틴 10칸 보너스!", osub:"꾸준히 잘 지켰어! 최고야 🎉",
-             label:"🌟 생활 루틴 10칸 달성 선물상자 +" + LIFE10_PTS + " EXP"}
+             label:"🌟 생활 루틴 10칸 달성 선물상자 +" + LIFE10_PTS + " EXP · 💎 수정 +1개"}
 };function chestBonusEnqueue(kind, day){
   var info = CHEST_BONUS[kind]; if(!info) return false;
   day = String(day || todayStr());
@@ -633,6 +633,9 @@ function lifeTenTotal(){
   if(title) title.textContent = binfo ? binfo.title : (isTreasure ? "🪙 10,000 EXP 보물상자가 도착했어!" : (isPipi ? "🌟 피피가 칭찬 선물을 보냈어!" : "🎁 선물상자가 도착했어!"));
   if(sub) sub.textContent = binfo ? binfo.sub : "상자를 톡 눌러서 열어 볼까?";
   if(pts){ pts.hidden = true; pts.textContent = ""; }
+  /* 💎 v3.6.57 — 보너스 상자(올클리어·생활 10칸)는 열기 전부터 '💎 수정 +1개' 배지를 보여 줍니다 */
+  var cry0 = $("#chestCry");
+  if(cry0){ cry0.hidden = !(binfo && binfo.cry); cry0.textContent = (binfo && binfo.cry) ? ("💎 수정 +" + binfo.cry + "개") : ""; }
   var up0 = $("#chestUp"); if(up0){ up0.hidden = true; up0.textContent = ""; up0.className = "chest-up"; }
   if(msg){ msg.hidden = true; msg.textContent = ""; }
   if(btn) btn.textContent = "열기!";
@@ -693,11 +696,14 @@ function lifeTenTotal(){
       checkWalletMilestones();
     }
   }else if(binfo){
-    /* 👑🌟 v3.6.47 — 보너스 상자: 열면 바로 지급하고 오늘 받은 날짜를 적습니다 */
+    /* 👑🌟 v3.6.47 — 보너스 상자: 열면 바로 지급하고 오늘 받은 날짜를 적습니다
+       💎 v3.6.57 — 올클리어·생활 10칸 상자는 💎 수정 +1개도 함께 (하루 한 번 · 날짜:종류 키로 중복 방지) */
     showAmt = Math.max(0, Math.round(Number(binfo.pts) || 0));
     gain = showAmt;
     if(showAmt > 0) addPoints(showAmt, binfo.label);
-    S[binfo.key] = todayStr();
+    var bday = todayStr();
+    S[binfo.key] = bday;
+    if(binfo.cry) crystalGiftAdd(bday, it.kind);
     save();
     try{ syncPush(); }catch(e){}
   }
@@ -721,6 +727,9 @@ function lifeTenTotal(){
     if(sub) sub.textContent = fmtP(it.m) + " EXP 모았어! 축하해 🎉";
   }
   if(pts){ pts.hidden = false; pts.textContent = "+" + fmtP(showAmt) + " EXP"; }
+  /* 💎 v3.6.57 — 보너스 상자 열면 +EXP 와 함께 '💎 수정 +1개' 배지 (열린 뒤에도 그대로 보임) */
+  var cryEl = $("#chestCry");
+  if(cryEl){ cryEl.hidden = !(binfo && binfo.cry); cryEl.textContent = (binfo && binfo.cry) ? ("💎 수정 +" + binfo.cry + "개") : ""; }
   /* ⚔️ v3.6.49 — 선물상자(1,000P) 열면 '레벨업 & 무기 +1강 강화!' · 보물상자(10,000P) 열면 '무기 진화!' 연출 */
   var up = $("#chestUp");
   if(up){

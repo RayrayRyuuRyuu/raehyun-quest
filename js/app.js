@@ -801,8 +801,10 @@ function toast(msg, anchor){
 /* ── 홈 ─────────────────────────────── */
 /* 📊 v3.6.45 — 홈 카드 하단 '오늘 N개'
    v3.6.51 (#71328·#71301) — 새벽 2시 자동 리셋 삭제: 날짜가 아니라 **엄마 🔄 완료 리셋(goal.manualResetAt) 이후**만 센다.
+   v3.6.52 (#71628·#71631·#71639) — 한자 도전 · 타자 도전에도 같은 '오늘 N개'를 표시한다.
    · Pathways / Reading Planet: 완료 리셋 이후 완료된 단어 수 (단어의 완료 시각 + 포인트 내역의 🎤/✍️ 줄, 같은 단어는 한 번)
-   · 한자 도전: 오늘 맞힌 한자 수 (오늘 포인트 내역의 한자 성공 줄 · dayOk 중 큰 값 — 02:00 KST 경계 그대로) */
+   · 한자 도전: 완료 리셋 이후 한자 도전/성공 줄 수 (리셋이 있으면 이 값만 · 리셋 전에는 dayOk 와 큰 값)
+   · 타자 도전: 완료 리셋 이후 맞힌 타자 단어 수 (`⌨️ 타자 연습 · …` 줄 · 세트 완주 보너스 줄은 제외) */
 function todayWordCount(book){
   var seen = {}, name = book === "pathways" ? "Pathways" : "Reading Planet";
   (S.words || []).forEach(function(w){
@@ -823,15 +825,29 @@ function todayWordCount(book){
   });
   return Object.keys(seen).length;
 }function todayHanjaCount(){
-  var t = todayStr(), n = 0;
+  var n = 0;
   (S.history || []).forEach(function(h){
-    if(!h || dayOfTs(h.at) !== t) return;
+    if(!h || !afterManualReset(h.at)) return;
     var lb = String(h.label || "");
     if(lb.indexOf("🌱 새 한자 읽기") === 0 || lb.indexOf("🌱 새 한자 쓰기") === 0 || lb.indexOf("🎯 새 한자 퀴즈") === 0
        || lb.indexOf("✍️ 한자 쓰기") === 0 || lb.indexOf("⚡ 한자 복습") === 0 || lb.indexOf("🀄 한자") === 0) n++;
   });
+  /* v3.6.52 — 엄마 🔄 완료 리셋(goal.manualResetAt)이 있으면 리셋 이후 내역만 센다.
+     S.dayOk 는 새벽 2시 기준(하루가 지나야 0)이라 리셋 직후에도 남을 수 있어 함께 쓰지 않는다. */
+  if(manualResetMs() > 0) return n;
+  var t = todayStr();
   var okApp = (String(S.day || "") === t) ? Math.round(Number(S.dayOk) || 0) : 0;
   return Math.max(n, okApp);
+}/* ⌨️ v3.6.52 (#71628·#71631·#71639) — 타자 도전 '오늘 N개'
+   타자 연습은 단어 하나 맞힐 때마다 `⌨️ 타자 연습 · 한글/영단어 <단어> +NP` 줄이 남습니다(js/study.js tpPass).
+   세트 완주 보너스 줄(`⌨️ 타자 연습 ... 10문제 완주 축하 +30P`)은 단어가 아니라서 빼고, 리셋 이후 맞힌 단어 수를 셉니다. */
+function todayTypingCount(){
+  var n = 0;
+  (S.history || []).forEach(function(h){
+    if(!h || !afterManualReset(h.at)) return;
+    if(String(h.label || "").indexOf("⌨️ 타자 연습 · ") === 0) n++;
+  });
+  return n;
 }
 /* v3.4.5 (류류님) — 홈 카드 진행률도 **이번 바퀴** 기준입니다.
    예전엔 누적(spokeAt·wroteAt)이라 2바퀴째에 들어가도 홈은 20 / 20(100%)로 보였습니다.
@@ -963,12 +979,12 @@ function hasNewUnit(book){
     rqCard.setAttribute("aria-label", "전령함" + (rqNew ? " · 새 소식" : "") + (giftUn ? " · 선물 " + giftUn + "개" : ""));
   }
 
-  /* ⌨️ v3.6.38~39 — 타자 연습: 오늘 몇 세트 했는지 (홈 독에는 '10문제 한 세트' 고정 문구, 값은 숨김 칸에) */
+  /* ⌨️ v3.6.38~39 — 타자 연습: 오늘 몇 개 맞혔는지 (v3.6.52 — 홈 독 '오늘 N개' · 엄마 완료 리셋 이후 기준) */
   const tyEl = $("#tyProg"), tyBarEl = $("#tyGoBar");
   if(tyEl || tyBarEl){
     const tys = (S.typing && typeof S.typing === "object") ? S.typing : null;
     const tyToday = (tys && tys.day === bonusDay()) ? (Number(tys.sets) || 0) : 0;
-    if(tyEl) tyEl.textContent = tyToday ? ("오늘 " + tyToday + "세트 완료") : "오늘 아직 안 했어";
+    if(tyEl) tyEl.textContent = "오늘 " + todayTypingCount() + "개";
     if(tyBarEl) tyBarEl.style.width = (tyToday ? Math.min(100, tyToday * 20) : 0) + "%";
   }
   const rpn = $("#rpNotice"); if(rpn) rpn.hidden = bookWords("reading_planet").length > 0;
@@ -1769,7 +1785,7 @@ showView(bootView, false);
 navSeedHome(bootView);
 swPaint();
 syncBoot();
-window.__questVersion = "3.6.51";
+window.__questVersion = "3.6.52";
 /* 🧪 테스트 모드 — 상단 바를 띄우고, 첫 진입이면 서버 사본으로 한 번 채웁니다(읽기 1회·쓰기 0회) */
 if(TEST_MODE){
   document.body.classList.add("tm");

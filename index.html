@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- 래현 퀘스트 v3.6.51 (2026-12-19) — 🔄 엄마 완료 리셋 하나로 미션·생활 루틴·오늘 N개·오늘의 한 마디 함께 리셋 (새벽 2시 자동 리셋 삭제) -->
+<!-- 래현 퀘스트 v3.6.52 (2026-12-19) — 던전 독 한자 도전·타자 도전에도 오늘 N개 표시 (엄마 완료 리셋 기준) -->
 <html lang="ko">
 <head>
 <meta charset="utf-8">
@@ -14,7 +14,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
-<link rel="stylesheet" href="styles.css?v=3.6.51">
+<link rel="stylesheet" href="styles.css?v=3.6.52">
 </head>
 <body>
 <!-- 🔒 로그인 게이트 (v3.6.31) — 로그인하기 전에는 퀘스트 화면·이름·포인트가 보이지 않습니다 -->
@@ -172,15 +172,13 @@
           </button>
           <button class="lb-dt hanja" type="button" data-act="go" data-view="hanja">
             <span class="lb-di"><span class="han">漢</span></span>
-            <b>한자 도전</b>
+            <b>한자 도전</b><i id="hnProg">오늘 0개</i>
             <span class="lb-dtbar" hidden><i id="hnBar"></i></span>
-            <span id="hnProg" hidden></span>
           </button>
           <button class="lb-dt typing" type="button" data-act="go" data-view="typing">
             <span class="lb-di"><span class="emo">⌨️</span></span>
-            <b>타자 도전</b>
+            <b>타자 도전</b><i id="tyProg">오늘 0개</i>
             <span class="lb-dtbar" hidden><i id="tyGoBar"></i></span>
-            <span id="tyProg" hidden></span>
           </button>
         </nav>
 
@@ -410,11 +408,11 @@
 <input type="file" id="importFile" accept="application/json,.json" hidden>
 
 
-<script defer src="js/data.js?v=3.6.51"></script>
-<script defer src="js/sync.js?v=3.6.51"></script>
-<script defer src="js/study.js?v=3.6.51"></script>
-<script defer src="js/missions.js?v=3.6.51"></script>
-<script defer src="js/badges.js?v=3.6.51"></script>
-<script defer src="js/app.js?v=3.6.51"></script>
+<script defer src="js/data.js?v=3.6.52"></script>
+<script defer src="js/sync.js?v=3.6.52"></script>
+<script defer src="js/study.js?v=3.6.52"></script>
+<script defer src="js/missions.js?v=3.6.52"></script>
+<script defer src="js/badges.js?v=3.6.52"></script>
+<script defer src="js/app.js?v=3.6.52"></script>
 </body>
 </html>

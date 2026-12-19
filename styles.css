@@ -3839,3 +3839,28 @@ body.missions-mode .mcard.qcard.clear .qsp2{color:#FF8FB8;text-shadow:0 0 8px rg
   .lb-motes i,.lb-orbit .orb-plane,.lb-orbit .orb-dots,.lb-orbit .orb-p1,.lb-orbit .orb-p2,
   .lb-deco.lb-stars,.lb-deco.lb-stars::after,.lb-hero .lb-spk{animation:none !important}
 }
+
+/* ═══════════════════════════════════════════════════════════════════
+   📱 v3.6.61 (2026-12-19) — 폰(<600px) 로비 무기 정중앙·확대 (태블릿 600px 이상 규칙은 v3.6.60 그대로)
+   ① --stgx:50% — 말풍선·무기·오라·궤도·단상·명패·무기고 ▶ 가 모두 화면 가로 한가운데
+      · .lb-bubble transform:none — 확인 버튼이 사라진 READ 상태도 가운데 유지
+   ② 무기 확대 — 위(.lb-hero margin-top 28→10 · 380 이하 8) · 아래(#lobbyFuture 28→10 · 380 이하 8)
+      · 말풍선 아래 여백(16→10 · 380 이하 14→9)을 줄여 무대(.lb-show)를 키움
+      · .lb-weapon max-width 60%→75% — 커진 키(CSS height)에 캔버스 가로 비율(360~373/480)이
+        max-width 에 걸려 실제 그림이 줄지 않게(걸리면 object-fit contain 이 위쪽을 비움)
+      → 390×844 무기 271→313(BTN)/331(READ) · 360×800 265.9→307/323 · 꼬리→무기 끝 간격 유지
+   ③ 우측 전령함·뱃지 슬림 — 폭 88→76(390) · 78→70(360) → 넓은 무기(w03·w07·w08·w09)와 겹침 0
+   ═══════════════════════════════════════════════════════════════════ */
+@media (max-width:599.98px){
+  .lb-hero{--stgx:50%;margin-top:10px}
+  .lb-bubble{transform:none;margin-bottom:10px}
+  .lb-future{flex:0 0 10px;min-height:0}
+  .lb-weapon{max-width:75%}
+  .lb-qb{width:76px}
+}
+@media (max-width:380px){
+  .lb-hero{margin-top:8px}
+  .lb-bubble{transform:none;margin-bottom:9px}
+  .lb-future{flex:0 0 8px;min-height:0}
+  .lb-qb{width:70px}
+}

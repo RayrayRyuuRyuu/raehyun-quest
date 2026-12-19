@@ -752,7 +752,7 @@ function renderLobbyHud(sp){
   var track = $("#expTrack"); if(track) track.setAttribute("aria-label", "⚡ EXP " + fmtP(cur) + " / " + fmtP(cycle) + " EXP");
   var img = $("#lobbyWeapon");
   if(img){
-    var src = "assets/weapons/" + w.file + "?v=" + (window.__questVersion || "3.6.60");   /* ⚔️ v3.6.59 — 무기 일러스트 교체분이 캐시에 묶이지 않게 버전 쿼리 */
+    var src = "assets/weapons/" + w.file + "?v=" + (window.__questVersion || "3.6.61");   /* ⚔️ v3.6.59 — 무기 일러스트 교체분이 캐시에 묶이지 않게 버전 쿼리 */
     if(img.getAttribute("data-w") !== String(eqTier)){ img.setAttribute("src", src); img.setAttribute("data-w", String(eqTier)); }
     img.alt = w.name;
   }
@@ -1133,7 +1133,7 @@ function armoryCardHTML(w, i, lv, eqTier, cry){
           : '<button class="arm-btn" type="button" data-act="armoryEquip" data-tier="' + i + '" aria-label="' + esc(w.name) + ' 장착하기">장착하기</button>')
     : '<span class="arm-lock">' + lockTxt + '</span>';
   return '<div class="arm-w' + (unlocked ? " on" : " lock") + (on ? " equipped" : "") + '" data-tier="' + i + '" data-unlocked="' + (unlocked ? "1" : "0") + '">'
-    + '<div class="arm-imgwrap"><img src="assets/weapons/' + w.file + '?v=' + (window.__questVersion || "3.6.60") + '" alt="' + esc(w.name) + '"></div>'
+    + '<div class="arm-imgwrap"><img src="assets/weapons/' + w.file + '?v=' + (window.__questVersion || "3.6.61") + '" alt="' + esc(w.name) + '"></div>'
     + '<div class="arm-name">' + esc(w.name) + '</div>'
     + '<div class="arm-lv">' + lvTxt + '</div>'
     + foot
@@ -1916,7 +1916,7 @@ showView(bootView, false);
 navSeedHome(bootView);
 swPaint();
 syncBoot();
-window.__questVersion = "3.6.60";
+window.__questVersion = "3.6.61";
 /* 🧪 테스트 모드 — 상단 바를 띄우고, 첫 진입이면 서버 사본으로 한 번 채웁니다(읽기 1회·쓰기 0회) */
 if(TEST_MODE){
   document.body.classList.add("tm");

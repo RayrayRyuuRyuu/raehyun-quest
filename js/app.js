@@ -776,10 +776,33 @@ function lobbyArmFit(){
       var ar = ah.getBoundingClientRect();
       var push = Math.ceil((ar.right + 4) - wr.left);
       hero.style.setProperty("--armdx", Math.max(0, push) + "px");
+      lobbyStageFit();   /* 📱 v3.6.58 — 태블릿 궤도를 무기 몸통·단상 한가운데 맞춤 */
     }catch(e){}
   };
   if(img.complete && img.naturalWidth) fit();
   else { img.onload = fit; }
+}
+/* 📱 v3.6.58 — 태블릿(600px 이상)에서만 궤도(.lb-orbit) 크기·세로 위치를 무기·단상 묶음에 맞춘다.
+   무기 위쪽 끝 ~ 단상 아래쪽 끝을 한 상자로 보고 그 가운데에 궤도를 두며,
+   무대 밖으로 넘치지 않게 --orb-s(지름) · --orb-t(hero 안 top)를 계산합니다. 폰에서는 지운다. */
+function lobbyStageFit(){
+  var hero = $("#lobbyHero"), show = $(".lb-show"), img = $("#lobbyWeapon"), pod = $(".lb-podium");
+  if(!hero || !show || !img || !pod) return;
+  try{
+    var tablet = !window.matchMedia || window.matchMedia("(min-width:600px)").matches;
+    if(!tablet){
+      hero.style.removeProperty("--orb-s"); hero.style.removeProperty("--orb-t"); return;
+    }
+    var hr = hero.getBoundingClientRect(), wr = img.getBoundingClientRect(), pr = pod.getBoundingClientRect();
+    if(!hr.height || !hr.width || !wr.height || !wr.width) return;
+    var top = wr.top - hr.top, bot = pr.bottom - hr.top;
+    var cx = (top + bot) / 2, gh = bot - top;
+    var room = Math.min(hr.width - 16, hr.height - 12);
+    var size = Math.max(300, Math.min(600, gh + 76, room));
+    var t = Math.max(2, Math.min(hr.height - size - 2, cx - size / 2));
+    hero.style.setProperty("--orb-s", Math.round(size) + "px");
+    hero.style.setProperty("--orb-t", Math.round(t) + "px");
+  }catch(e){}
 }
 if(typeof window !== "undefined" && window.addEventListener){
   window.addEventListener("resize", function(){ try{ lobbyArmFit(); }catch(e){} });
@@ -1847,7 +1870,7 @@ showView(bootView, false);
 navSeedHome(bootView);
 swPaint();
 syncBoot();
-window.__questVersion = "3.6.57";
+window.__questVersion = "3.6.58";
 /* 🧪 테스트 모드 — 상단 바를 띄우고, 첫 진입이면 서버 사본으로 한 번 채웁니다(읽기 1회·쓰기 0회) */
 if(TEST_MODE){
   document.body.classList.add("tm");

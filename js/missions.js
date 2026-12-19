@@ -1336,6 +1336,10 @@ function renderAffirm(){
   box.classList.toggle("read", read);
   var line = "오늘의 한 마디: " + txt + (read ? " (읽음)" : "");
   box.setAttribute("aria-label", line);
+  /* 📱 v3.6.58 — 말풍선이 1줄↔2줄로 바뀌면 무대 높이도 바뀌므로 궤도·무기고 배지를 다시 맞춤 */
+  if(typeof lobbyArmFit === "function" && typeof requestAnimationFrame === "function"){
+    requestAnimationFrame(function(){ try{ lobbyArmFit(); }catch(e){} });
+  }
   var old = $("#affirmCard");            /* 옛 카드가 남아 있으면(테스트·구 저장) 함께 맞춰 둡니다 */
   if(old){
     if(read){ old.className = "afcard read one"; old.textContent = txt; }

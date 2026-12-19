@@ -2591,7 +2591,9 @@ body.tm .lobby{padding-top:calc(6px + var(--tmh))}
 .lb-track .lb-end{position:absolute;right:-15px;top:-5px;font-size:12px;line-height:1;filter:drop-shadow(0 0 5px rgba(255,200,80,.8))}
 
 /* ② 히어로 무기 쇼케이스 */
-.lb-hero{flex:1 1 auto;min-height:0;position:relative;z-index:2;overflow:hidden}
+.lb-hero{flex:1 1 auto;min-height:0;position:relative;z-index:2;overflow:hidden;display:flex;flex-direction:column;align-items:flex-start}
+/* 🎮 v3.6.53 — 말풍선 아래 무대(무기·단상·명패·무기고 배지). 무기는 이 상자 안에서만 배치되어 말풍선을 절대 누르지 않는다 */
+.lb-show{position:relative;flex:1 1 auto;width:100%;min-height:0;z-index:2}
 .lb-halo{position:absolute;left:44%;top:-10px;width:292px;height:344px;max-width:110%;transform:translateX(-50%);pointer-events:none;
   background:radial-gradient(closest-side, rgba(120,110,255,.52) 0%, rgba(70,150,255,.22) 46%, rgba(70,150,255,0) 74%)}
 .lb-orbit{position:absolute;left:-14px;top:0;width:320px;height:320px;max-width:96vw;pointer-events:none;
@@ -2620,11 +2622,13 @@ body.tm .lobby{padding-top:calc(6px + var(--tmh))}
 .lb-spk.s3{left:244px;top:262px;font-size:11px}
 .lb-hero[data-egrp="2"] .lb-spk{animation:lbSpark 1.5s ease-in-out infinite}
 @keyframes lbSpark{0%,100%{opacity:.5;transform:scale(.85)}50%{opacity:1;transform:scale(1.2)}}
-.lb-bubble{position:absolute;left:2px;top:0;z-index:5;display:flex;align-items:center;gap:5px;white-space:nowrap;max-width:calc(100% - 92px);
-  padding:8px 13px 9px 11px;border-radius:16px;background:#FFFFFF;color:#1B1646;
-  border:2.5px solid #1B1646;box-shadow:0 4px 0 #1B1646, 0 0 20px rgba(160,190,255,.45)}
-.lb-bubble::after{content:"";position:absolute;right:36px;bottom:-9px;width:15px;height:15px;background:#fff;
-  border-right:2.5px solid #1B1646;border-bottom:2.5px solid #1B1646;transform:rotate(45deg);border-radius:0 0 3px 0}
+/* 💬 v3.6.53 — 말풍선: 흐름 안(무대 위) + 우주/RPG 다크 네온·골드 배너 (흰 삼각형 꼬리 삭제) */
+.lb-bubble{position:relative;left:auto;top:auto;z-index:5;flex:0 0 auto;align-self:flex-start;display:flex;align-items:center;gap:5px;white-space:nowrap;max-width:calc(100% - 92px);
+  margin:0 0 clamp(10px, 1.9vh, 14px) 2px;padding:8px 11px 9px 11px;border-radius:16px;color:#F3F0FF;
+  background:linear-gradient(180deg,rgba(48,36,116,.94) 0%,rgba(22,16,60,.96) 60%,rgba(13,10,40,.97) 100%);
+  border:1.5px solid rgba(255,210,90,.78);
+  box-shadow:0 3px 0 #05061A, 0 0 18px rgba(130,100,255,.42), inset 0 1px 0 rgba(220,210,255,.3), inset 0 -7px 12px rgba(6,5,26,.45)}
+.lb-bubble::after{content:none}
 .lb-bubble .bb-e{font-size:13px;line-height:1;flex:0 0 auto}
 .lb-bubble b{font-size:13px;font-weight:900;letter-spacing:-.3px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .lb-podium{position:absolute;left:50%;margin-left:-136px;bottom:8px;width:272px;max-width:84%;height:54px;border-radius:50%;z-index:1;
@@ -2892,19 +2896,19 @@ body.tm .lobby{padding-top:calc(6px + var(--tmh))}
 }
 
 /* 💬 v3.6.49 #71017 — 오늘의 한 마디 말풍선 (쪼매난 확인 버튼 포함) */
-.lb-bubble{align-items:center;gap:6px;padding:7px 9px 8px 10px;white-space:normal;max-width:calc(100% - 86px)}
+.lb-bubble{align-items:center;gap:6px;padding:7px 9px 8px 10px;white-space:normal;max-width:calc(100% - 92px)}
 .lb-bubble .bb-body{display:flex;flex-direction:column;min-width:0;text-align:left;line-height:1.15}
-.lb-bubble .bb-kick{font-size:8.5px;font-weight:900;color:#6d4bff;letter-spacing:-.1px;line-height:1.1}
-.lb-bubble .bb-quote{font-size:12px;font-weight:900;letter-spacing:-.3px;color:#1B1646;line-height:1.22;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;word-break:keep-all;margin-top:1px}
+.lb-bubble .bb-kick{font-size:8.5px;font-weight:900;color:#FFD24A;letter-spacing:-.1px;line-height:1.1;text-shadow:0 0 8px rgba(255,200,70,.55)}
+.lb-bubble .bb-quote{font-size:12px;font-weight:900;letter-spacing:-.3px;color:#FFF6E6;line-height:1.22;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;word-break:keep-all;margin-top:1px;text-shadow:0 1px 0 rgba(0,0,0,.5)}
 .lb-bubble .bb-ok{flex:0 0 auto;align-self:center;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.05;
-  padding:4px 7px 5px;border-radius:9px;background:linear-gradient(180deg,#8a6bff 0%,#5a36e0 100%);color:#fff;font-size:10px;font-weight:900;letter-spacing:-.2px;
-  border:1.5px solid #c9bcff;box-shadow:0 2px 0 #2a1670, 0 0 10px rgba(140,110,255,.5)}
-.lb-bubble .bb-ok span{font-size:7px;color:#ffe9a8;font-weight:900;margin-top:1px}
-.lb-bubble .bb-ok:active{transform:translateY(2px);box-shadow:0 0 0 #2a1670}
+  padding:4px 7px 5px;border-radius:9px;background:linear-gradient(180deg,#FFE066 0%,#FF9A1E 100%);color:#3F2100;font-size:10px;font-weight:900;letter-spacing:-.2px;
+  border:1.5px solid #FFF3C4;box-shadow:0 2px 0 #5E3600, 0 0 10px rgba(255,190,60,.5)}
+.lb-bubble .bb-ok span{font-size:7px;color:#7A3600;font-weight:900;margin-top:1px}
+.lb-bubble .bb-ok:active{transform:translateY(2px);box-shadow:0 0 0 #5E3600}
 .lb-bubble .bb-ok[hidden]{display:none !important}
-.lb-bubble.read{background:#f6f3ff}
+.lb-bubble.read{border-color:rgba(170,160,255,.55);box-shadow:0 3px 0 #05061A, 0 0 14px rgba(110,90,230,.32), inset 0 1px 0 rgba(210,200,255,.2)}
 @media (max-width:380px){
-  .lb-bubble{max-width:calc(100% - 78px);padding:6px 8px 7px 8px;gap:5px}
+  .lb-bubble{max-width:calc(100% - 82px);padding:6px 8px 7px 8px;gap:5px}
   .lb-bubble .bb-quote{font-size:11px}
   .lb-bubble .bb-ok{font-size:9px;padding:3px 6px 4px}
 }
@@ -2931,7 +2935,11 @@ body.tm .lobby{padding-top:calc(6px + var(--tmh))}
 .lb-seg i.wt{background:linear-gradient(180deg,#FFF3C0,#DDAE4A);opacity:.62;animation:none}
 @keyframes lbSegGlow{0%,100%{filter:brightness(1)}50%{filter:brightness(1.22)}}
 .lb-play.allclear .lb-seg i{background:linear-gradient(180deg,#FFFFFF 0%,#9BFFE6 42%,#35C8FF 100%);box-shadow:0 0 9px rgba(110,230,255,.95), inset 0 1px 0 rgba(255,255,255,.8)}
-.lb-future{flex:0 0 78px;min-height:64px}
+/* 📐 v3.6.53 — 세로 가운데 정렬: .lb-top 아래 남는 높이를 위·아래 같은 여백으로 나눈다 (아래 #lobbyFuture 는 나중 기능 자리)
+   · 390×844: 위 = gap 6 + margin 58 = 64 · 아래 = gap 6 + future 20 + gap 6 + 🔐 26 + pad 6 = 64
+   · 무대(.lb-hero) 높이는 예전과 같게 유지된다(372@844 · 443@915 · 370@800). 아래 여백은 #lobbyFuture 가 맡는다. */
+.lb-hero{margin-top:58px}
+.lb-future{flex:0 0 20px;min-height:0}
 .lb-cap{display:none}
 .lb-acct{bottom:10px}
 @media (max-width:380px){
@@ -2945,12 +2953,14 @@ body.tm .lobby{padding-top:calc(6px + var(--tmh))}
   .lb-playscore .cnt{font-size:17px}
   .lb-seg{gap:2.5px;padding:3px}
   .lb-seg i{width:10px;height:7px}
-  .lb-future{flex-basis:66px;min-height:56px}
+  .lb-hero{margin-top:50px}
+  .lb-future{flex-basis:16px;min-height:0}
 }
 @media (min-width:600px){
   .lb-play{height:138px}
   .lb-playmain{font-size:50px}
-  .lb-future{flex-basis:84px}
+  .lb-hero{margin-top:61px}
+  .lb-future{flex-basis:23px}
 }
 
 /* 🎮 v3.6.49 #71076 — 우측 퀵메뉴는 편지함·뱃지 2개만 · 무기 그림/명패 탭 = ⚔️ 무기고 */
@@ -3006,7 +3016,7 @@ body.tm .lobby{padding-top:calc(6px + var(--tmh))}
 .lb-halo{left:var(--stgx)}
 .lb-orbit{left:calc(var(--stgx) - 160px)}
 .lb-aura{left:var(--stgx)}
-.lb-weapon{left:var(--stgx);bottom:85px;height:min(212px, 57%)}
+.lb-weapon{left:var(--stgx);bottom:85px;height:min(31vh, calc(100% - 93px))}
 .lb-podium{left:var(--stgx);margin-left:-136px;bottom:34px}
 .lb-wtag{left:var(--stgx);bottom:47px}
 .lb-armhint{left:var(--stgx);bottom:7px}
@@ -3014,7 +3024,7 @@ body.tm .lobby{padding-top:calc(6px + var(--tmh))}
 .lb-spk.s3{left:calc(var(--stgx) + 70px);top:auto;bottom:104px}
 @media (max-width:380px){
   .lb-hero{--stgx:calc((100% - 74px) / 2)}
-  .lb-weapon{height:min(204px, 55%);bottom:86px}
+  .lb-weapon{height:min(31vh, calc(100% - 94px));bottom:86px}
   .lb-podium{margin-left:-124px;width:248px}
   .lb-spk.s2{left:calc(var(--stgx) + 54px)}
   .lb-spk.s3{left:calc(var(--stgx) + 60px)}

@@ -744,7 +744,7 @@ function renderLobbyHud(sp){
   var track = $("#expTrack"); if(track) track.setAttribute("aria-label", "⚡ EXP " + fmtP(cur) + " / 10,000 EXP");
   var img = $("#lobbyWeapon");
   if(img){
-    var src = "assets/weapons/" + w.file;
+    var src = "assets/weapons/" + w.file + "?v=" + (window.__questVersion || "3.6.59");   /* ⚔️ v3.6.59 — 무기 일러스트 교체분이 캐시에 묶이지 않게 버전 쿼리 */
     if(img.getAttribute("data-w") !== String(eqTier)){ img.setAttribute("src", src); img.setAttribute("data-w", String(eqTier)); }
     img.alt = w.name;
   }
@@ -763,7 +763,10 @@ function renderLobbyHud(sp){
   return {pts:pts, lv:lv, tier:eqTier, curTier:curTier, enh:enh, weapon:w, aura:aura, crystals:cr, cur:cur, percent:p, giftPct:giftPct};
 }
 /* 🌌 v3.6.56 #71952 — 무기고 ▶ 를 단상 왼쪽 위로: 배지 오른쪽 끝이 무기 왼쪽 끝보다 4px 이상 왼쪽에 오도록
-   실제 사각형으로 --armdx(기본 0)를 계산한다(380 이하 −92 · 600+ −104 오프셋도 그대로 맞음). */
+   실제 사각형으로 --armdx(기본 0)를 계산한다(380 이하 −92 · 600+ −104 오프셋도 그대로 맞음).
+   ⚔️ v3.6.59 — 새 무기 v2 일러스트는 캔버스 좌우가 투명 여백이라, 판정을 캔버스 사각형이 아니라
+   WEAPONS[tier].body(하단 78~98% 구간에서 실제 보이는 몸통의 좌우 비율)로 한다. 배지가 화면(무대) 밖으로
+   밀려 잘리지 않도록 --armdx 상한은 무대 왼쪽 +6px 까지. */
 function lobbyArmFit(){
   var img = $("#lobbyWeapon"), hero = $("#lobbyHero"), ah = $("#lobbyArmHint");
   if(!img || !hero) return;
@@ -774,8 +777,20 @@ function lobbyArmFit(){
       if(!ah) return;
       hero.style.setProperty("--armdx", "0px");
       var ar = ah.getBoundingClientRect();
-      var push = Math.ceil((ar.right + 4) - wr.left);
-      hero.style.setProperty("--armdx", Math.max(0, push) + "px");
+      var nw = img.naturalWidth || 0, nh = img.naturalHeight || 0;
+      var dw = wr.width, dx = wr.left;
+      if(nw && nh){   /* object-fit:contain(아래 기준) 로 실제 그려지는 그림 영역 */
+        var sc = Math.min(wr.width / nw, wr.height / nh);
+        dw = nw * sc; dx = wr.left + (wr.width - dw) / 2;
+      }
+      var tier = Number(img.getAttribute("data-w"));
+      var wd = (typeof WEAPONS !== "undefined" && isFinite(tier) && tier >= 0) ? WEAPONS[tier] : null;
+      var bl = (wd && wd.body && isFinite(wd.body[0])) ? wd.body[0] : 0;   /* 몸통 왼쪽 비율(투명 여백 제외) */
+      var bodyL = dx + dw * bl;
+      var push = Math.ceil((ar.right + 4) - bodyL);
+      var hr = hero.getBoundingClientRect();
+      var room = Math.max(0, Math.floor(ar.left - hr.left - 6));
+      hero.style.setProperty("--armdx", Math.min(Math.max(0, push), room) + "px");
       lobbyStageFit();   /* 📱 v3.6.58 — 태블릿 궤도를 무기 몸통·단상 한가운데 맞춤 */
     }catch(e){}
   };
@@ -1087,7 +1102,7 @@ function armoryCardHTML(w, i, lv, eqTier, cry){
           : '<button class="arm-btn" type="button" data-act="armoryEquip" data-tier="' + i + '" aria-label="' + esc(w.name) + ' 장착하기">장착하기</button>')
     : '<span class="arm-lock">' + lockTxt + '</span>';
   return '<div class="arm-w' + (unlocked ? " on" : " lock") + (on ? " equipped" : "") + '" data-tier="' + i + '" data-unlocked="' + (unlocked ? "1" : "0") + '">'
-    + '<div class="arm-imgwrap"><img src="assets/weapons/' + w.file + '" alt="' + esc(w.name) + '"></div>'
+    + '<div class="arm-imgwrap"><img src="assets/weapons/' + w.file + '?v=' + (window.__questVersion || "3.6.59") + '" alt="' + esc(w.name) + '"></div>'
     + '<div class="arm-name">' + esc(w.name) + '</div>'
     + '<div class="arm-lv">' + lvTxt + '</div>'
     + foot
@@ -1870,7 +1885,7 @@ showView(bootView, false);
 navSeedHome(bootView);
 swPaint();
 syncBoot();
-window.__questVersion = "3.6.58";
+window.__questVersion = "3.6.59";
 /* 🧪 테스트 모드 — 상단 바를 띄우고, 첫 진입이면 서버 사본으로 한 번 채웁니다(읽기 1회·쓰기 0회) */
 if(TEST_MODE){
   document.body.classList.add("tm");

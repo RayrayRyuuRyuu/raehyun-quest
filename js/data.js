@@ -756,22 +756,24 @@ var TYPE_EN = [
 ];
 
 /* ══════════ ⚔️ v3.6.49 무기 진화 10단계 (100단계) · 수정 오라 ══════════
+   · v3.6.59 — body:[L,R] = 새 v2 일러스트 캔버스에서 실제로 보이는 몸통의 왼쪽/오른쪽 비율(하단 78~98% 구간, 알파≥64).
+     캔버스 좌우가 투명 여백이라 무기고 ▶ 배지·궤도 충돌은 이 몸통 기준으로 계산한다.
    · 1,000P = 1레벨 (lv = max(1, floor(points/1000))) · 10,000P마다 다음 무기로 진화
    · 0: Lv.1~9 나무 막대 … 9: Lv.90~100 ★ 전설의 창 ★
    · 강화(enh) = lv >= 100 ? 9 : lv % 10 — 1,000P 선물상자마다 +1강 */
 const WEAPON_LV_UNIT = 1000;
 const WEAPON_TIERS = 10;
 const WEAPONS = [
-  {idx:0, file:"w01.webp", name:"나무 막대",    from:1,  to:9,   color:"#d9a066"},
-  {idx:1, file:"w02.webp", name:"돌창",        from:10, to:19,  color:"#c2b8a8"},
-  {idx:2, file:"w03.webp", name:"철 장창",      from:20, to:29,  color:"#c7d3e3"},
-  {idx:3, file:"w04.webp", name:"강철 할버드",   from:30, to:39,  color:"#9fc3ff"},
-  {idx:4, file:"w05.webp", name:"마법 룬 창",    from:40, to:49,  color:"#7ed8ff"},
-  {idx:5, file:"w06.webp", name:"화염의 창",     from:50, to:59,  color:"#ff8a3d"},
-  {idx:6, file:"w07.webp", name:"번개의 창",     from:60, to:69,  color:"#ffd75e"},
-  {idx:7, file:"w08.webp", name:"드래곤 창",     from:70, to:79,  color:"#5fe08b"},
-  {idx:8, file:"w09.webp", name:"천상의 성창",   from:80, to:89,  color:"#ffe9a3"},
-  {idx:9, file:"w10.webp", name:"★ 전설의 창 ★", from:90, to:100, color:"#b9a2ff"}
+  {idx:0, file:"w01.webp", name:"나무 막대",    from:1,  to:9,   color:"#d9a066", body:[0.460, 0.534]},
+  {idx:1, file:"w02.webp", name:"돌창",        from:10, to:19,  color:"#c2b8a8", body:[0.456, 0.542]},
+  {idx:2, file:"w03.webp", name:"철 장창",      from:20, to:29,  color:"#c7d3e3", body:[0.467, 0.531]},
+  {idx:3, file:"w04.webp", name:"강철 할버드",   from:30, to:39,  color:"#9fc3ff", body:[0.461, 0.536]},
+  {idx:4, file:"w05.webp", name:"마법 룬 창",    from:40, to:49,  color:"#7ed8ff", body:[0.464, 0.533]},
+  {idx:5, file:"w06.webp", name:"화염의 창",     from:50, to:59,  color:"#ff8a3d", body:[0.447, 0.550]},
+  {idx:6, file:"w07.webp", name:"번개의 창",     from:60, to:69,  color:"#ffd75e", body:[0.450, 0.547]},
+  {idx:7, file:"w08.webp", name:"드래곤 창",     from:70, to:79,  color:"#5fe08b", body:[0.447, 0.550]},
+  {idx:8, file:"w09.webp", name:"천상의 성창",   from:80, to:89,  color:"#ffe9a3", body:[0.431, 0.566]},
+  {idx:9, file:"w10.webp", name:"★ 전설의 창 ★", from:90, to:100, color:"#b9a2ff", body:[0.302, 0.703]}
 ];
 const WEAPON_AURAS = [
   {id:"basic",    name:"기본 오라",      icon:"✨", need:0,  color:"#8fd8ff"},

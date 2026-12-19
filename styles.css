@@ -2615,7 +2615,7 @@ body.tm .lobby{padding-top:calc(6px + var(--tmh))}
 .lb-hero[data-aura="sapphire"][data-egrp="2"] .lb-aura{opacity:.78}
 .lb-hero[data-aura="ruby"][data-egrp="2"] .lb-aura{opacity:.8}
 .lb-hero[data-aura="gold"][data-egrp="2"] .lb-aura{opacity:.82}
-.lb-weapon{position:absolute;left:44%;bottom:56px;transform:translateX(-50%);height:min(300px, 76%);width:auto;max-width:44%;z-index:2;pointer-events:none;
+.lb-weapon{position:absolute;left:44%;bottom:56px;transform:translateX(-50%);height:min(300px, 76%);width:auto;max-width:60%;z-index:2;pointer-events:none;object-fit:contain;object-position:center bottom;
   filter:drop-shadow(0 0 10px rgba(120,190,255,.75)) drop-shadow(0 0 24px rgba(130,90,255,.5)) drop-shadow(0 8px 10px rgba(0,0,0,.6));
   animation:lbFloat 3.6s ease-in-out infinite}
 .lb-hero[data-egrp="1"] .lb-weapon{filter:drop-shadow(0 0 14px var(--acol,#8fd8ff)) drop-shadow(0 0 30px rgba(130,90,255,.7)) drop-shadow(0 0 8px var(--wcol,#fff)) drop-shadow(0 8px 10px rgba(0,0,0,.6))}
@@ -3354,7 +3354,7 @@ body.mail-mode #pane-request .swdel{background:linear-gradient(135deg,#c0392b,#7
   .lb-bubble .bb-ok{font-size:10.5px;padding:4px 6px 5px}
 
   .lb-hero{--stgx:calc((100% - 78px) / 2)}
-  .lb-armhint{left:calc(var(--stgx) + 92px + var(--armdx, 0px));bottom:84px;font-size:8px;padding:2px 7px 2px}
+  .lb-armhint{left:calc(var(--stgx) + 92px + var(--armdx, 0px));bottom:88px;font-size:8px;padding:2px 7px 2px}
   .lb-spk.s3{left:calc(var(--stgx) + 54px);bottom:118px}
   .lb-play{height:90px;padding:0 8px 4px 8px;gap:7px;border-radius:18px}
   .lb-playem{width:48px;height:48px}
@@ -3632,7 +3632,7 @@ body.missions-mode .mcard.qcard.clear .qsp2{color:#FF8FB8;text-shadow:0 0 8px rg
   .lb-orbit{left:var(--stgx);top:var(--orb-t, calc(50% - 250px));width:var(--orb-s, 500px);height:var(--orb-s, 500px);max-width:calc(100% - 16px);transform:translateX(-50%)}
   .lb-halo{left:var(--stgx);top:auto;bottom:10px;width:min(560px, 90%);height:88%}
   .lb-aura{left:var(--stgx);bottom:30px;width:320px;height:320px}
-  .lb-weapon{left:var(--stgx);bottom:74px;height:min(600px, calc(100% - 88px));max-width:52%}
+  .lb-weapon{left:var(--stgx);bottom:74px;height:min(600px, calc(100% - 88px));max-width:72%}
   .lb-podium{left:var(--stgx);margin-left:-188px;bottom:30px;width:376px;max-width:84%;height:78px;border-width:2.5px}
   .lb-wtag{left:var(--stgx);bottom:46px;padding:6px 18px 7px;border-radius:12px;font-size:15.5px;border-width:2px;max-width:76%}
   .lb-armhint{left:calc(var(--stgx) - 170px - var(--armdx, 0px));bottom:116px;min-height:26px;padding:4px 12px 5px;font-size:12px;gap:4px;border-width:1.5px}
@@ -3681,4 +3681,18 @@ body.missions-mode .mcard.qcard.clear .qsp2{color:#FF8FB8;text-shadow:0 0 8px rg
   .lb-seg i{width:14px;height:9px}
   .lb-future{flex-basis:34px}
   .lb-acct{width:32px;height:32px;font-size:14px;left:8px;bottom:4px}
+}
+
+/* ═══════════════════════════════════════════════════════════════════
+   ⚔️ v3.6.59 (2026-12-19) — 무기 10종 v2 일러스트(캔버스 365~373×480 · 넓어진 날개/가드)
+   · .lb-weapon 에 object-fit:contain + object-position:center bottom — max-width 에 걸려도
+     비율이 찌그러지지 않고 아래(단상) 기준으로 줄어듦
+   · max-width 확대: 폰 44% → 60% · 태블릿 52% → 72% — 새 무기 캔버스(최대 w07 373/480)가
+     높이 꽉 찬 크기 그대로 들어오도록(폰 271px·태블릿 600px 높이 유지)
+   · 무기고 ▶ 배지 충돌 판정은 lobbyArmFit() 이 '실제 보이는 몸통'(하단 78~98% 구간,
+     WEAPONS[i].body)으로 계산 — 캔버스 좌우 투명 여백 때문에 배지가 화면 밖으로 밀리지 않음
+   · 380 이하 무기고 ▶ bottom 84 → 88px (단상 위 테두리와 4px 겹침 제거)
+   ═══════════════════════════════════════════════════════════════════ */
+@media (max-width:380px){
+  .lb-armhint{bottom:88px}
 }

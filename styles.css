@@ -3232,3 +3232,169 @@ body.mail-mode #pane-request .swdel{background:linear-gradient(135deg,#c0392b,#7
   #badgeCert .bdg-cborder{background:none}
   *{-webkit-print-color-adjust:exact !important;print-color-adjust:exact !important}
 }
+
+/* ═══════════════════════════════════════════════════════════════════
+   🎨 v3.6.55 #71896 — 로비 5종 미세조정 (주석 사진 2026-12-19 33409)
+   ① 상단 HUD(.lb-top) 키움 · ② 말풍선 꼬리 복구 + 본문 확대 · ③ 무기고 ▶ 를 단상 오른쪽 위로
+   ④ PLAY! 축소 + 하단 여백 · ⑤ 전령함·뱃지 카드 확대 (말풍선과 ≥8px)
+   ═══════════════════════════════════════════════════════════════════ */
+
+/* ① 상단 경험치 HUD — 86 → 106px, 안쪽 상하 여백·배지·칩·진행 바 비례 확대 */
+.lb-top{height:106px;display:flex;flex-direction:column;justify-content:center;gap:7px;padding:2px 2px 0}
+.lb-top::after{height:2px}
+.lb-tr{height:48px;gap:5px}
+.lb-who{width:46px;height:48px}
+.lb-who img{width:36px;height:36px;border-radius:10px}
+.lb-lvl{padding:1.5px 6px 2.5px;border-radius:7px;font-size:10px}
+.lb-pill{padding:6px 8px 5px;border-radius:11px;gap:3px}
+.lb-pill .e{font-size:13px}
+.lb-pill b{font-size:15.5px}
+.lb-pill i{font-size:10px}
+.lb-pill.lb-exp{padding:6px 9px 5px}
+.lb-pill.lb-exp .e{font-size:13.5px}
+.lb-pill.lb-exp b{font-size:15.5px}
+.lb-pill.lb-exp i{font-size:10px}
+.lb-pill.lb-crys{padding:6px 8px 5px}
+.lb-pill.lb-crys .e{font-size:14px}
+.lb-pill.lb-crys b{font-size:15.5px}
+.lb-pill.lb-crys i{font-size:10px}
+.lb-hist{padding:6px 9px 5px 6px;border-radius:11px;font-size:10.5px;gap:3px}
+.lb-hist .e{font-size:13.5px}
+.lb-road{height:34px;gap:7px;padding:0 2px}
+.lb-rdlbl{font-size:11px}
+.lb-rdlbl .e{font-size:12.5px}
+.lb-rdlbl b{font-size:14.5px}
+.lb-rdlbl .of{font-size:10.5px}
+.lb-track{height:12px}
+.lb-track .lb-knob{width:14px;height:14px}
+.lb-track .lb-gift{font-size:13.5px;top:-12px}
+.lb-track .lb-end{font-size:13.5px;top:-6px}
+
+/* ② 말풍선 — 꼬리 복구(흰 바탕 + #1B1646 테두리) · 본문 12 → 14.5px · 우측 퀵과 ≥8px */
+.lb-bubble{gap:7px;padding:9px 12px 10px 11px;border-radius:18px;max-width:calc(100% - 104px);transform:translateX(-44px);
+  margin-bottom:16px}
+.lb-bubble::after{content:"";position:absolute;left:50%;bottom:-10px;width:15px;height:15px;margin-left:-7.5px;
+  transform:rotate(45deg);background:#FFFFFF;border-right:2.5px solid #1B1646;border-bottom:2.5px solid #1B1646;
+  border-radius:0 0 4px 0}
+.lb-bubble.read::after{background:#f6f3ff}
+.lb-bubble .bb-e{font-size:17px}
+.lb-bubble .bb-kick{font-size:10.5px;line-height:1.15}
+.lb-bubble .bb-quote{font-size:14.5px;line-height:1.24;margin-top:2px}
+.lb-bubble .bb-ok{padding:5px 8px 6px;border-radius:10px;font-size:11.5px}
+.lb-bubble .bb-ok span{font-size:8px;margin-top:1px}
+
+/* ③ 무기고 ▶ — 단상 아래 → 단상 원판 오른쪽 위(명패 오른쪽 위)로 이동 · 44px 터치 영역 */
+.lb-armhint{left:calc(var(--stgx) + 98px + var(--armdx, 0px));bottom:88px;min-height:20px;padding:2px 8px 3px}
+.lb-armhint::before{content:"";position:absolute;left:50%;top:50%;width:max(100%,88px);height:44px;transform:translate(-50%,-50%)}
+/* 반짝이(s3)가 무기고 배지에 눌러앉지 않도록 배지 위로 살짝 올림 */
+.lb-spk.s3{left:calc(var(--stgx) + 56px);bottom:124px}
+
+/* ④ PLAY! — 128 → 98px · 글자·엠블럼·점수칸 비례 축소 · 아래 여백 확보(#lobbyFuture 20 → 28) */
+.lb-play{height:98px;padding:0 10px 5px 10px;gap:9px;border-radius:20px}
+.lb-playem{width:54px;height:54px}
+.lb-playem span{font-size:25px}
+.lb-playkick{font-size:10px}
+.lb-playmain{margin-top:1px;font-size:36px}
+.lb-playcap{margin-top:2px;font-size:10px}
+.lb-playcap span{font-size:10.5px}
+.lb-playscore{gap:4px;padding:5px 7px 6px;min-width:80px;border-radius:12px}
+.lb-playscore .cnt{font-size:18px}
+.lb-seg{padding:3px 4px;gap:3px;border-radius:7px}
+.lb-seg i{width:10px;height:7px}
+.lb-future{flex:0 0 28px;min-height:0}
+
+/* ⑤ 전령함·용사의 뱃지 — 84×88 → 88×90 · 아이콘·글씨 확대 · 말풍선 아래 자연스럽게 */
+.lb-hero{--stgx:calc((100% - 88px) / 2)}
+.lb-quick{top:82px;gap:12px}
+.lb-qb{width:88px;height:90px;border-radius:18px}
+.lb-qb .qi svg.qi-svg{width:44px;height:44px}
+.lb-qb.badge .qi svg.qi-svg{width:46px;height:46px}
+.lb-qb b{font-size:14px;margin-top:3px}
+.lb-qb.mail i{font-size:8.5px}
+.lb-qb.badge b{font-size:12px}
+.lb-qb.badge i{font-size:13px}
+
+@media (max-width:380px){
+  .lb-top{height:100px;gap:5px;padding:1px 1px 0}
+  .lb-tr{height:44px;gap:3px}
+  .lb-who{width:40px;height:44px}
+  .lb-who img{width:32px;height:32px}
+  .lb-lvl{font-size:9px;padding:1px 5px 2px}
+  .lb-pill{padding:5px 6px 4px;border-radius:10px}
+  .lb-pill .e{font-size:11.5px}
+  .lb-pill b{font-size:13.5px}
+  .lb-pill i{font-size:9px}
+  .lb-pill.lb-exp,.lb-pill.lb-crys{padding:5px 6px 4px}
+  .lb-pill.lb-exp .e,.lb-pill.lb-crys .e{font-size:12px}
+  .lb-pill.lb-exp b,.lb-pill.lb-crys b{font-size:13.5px}
+  .lb-pill.lb-exp i,.lb-pill.lb-crys i{font-size:9px}
+  .lb-hist{padding:5px 7px 4px 5px;font-size:9.5px;border-radius:10px}
+  .lb-hist .e{font-size:12px}
+  .lb-road{height:30px;gap:4px}
+  .lb-rdlbl{font-size:9.5px}
+  .lb-rdlbl .e{font-size:11px}
+  .lb-rdlbl b{font-size:12.5px}
+  .lb-rdlbl .of{font-size:9.5px}
+  .lb-track{height:11px}
+  .lb-track .lb-knob{width:12px;height:12px}
+  .lb-track .lb-gift{font-size:12px;top:-11px}
+  .lb-track .lb-end{font-size:12px;top:-5px}
+
+  .lb-bubble{max-width:calc(100% - 96px);transform:translateX(-39px);padding:8px 10px 9px 9px;gap:5px;margin-bottom:14px}
+  .lb-bubble::after{width:13px;height:13px;margin-left:-6.5px;bottom:-9px}
+  .lb-bubble .bb-e{font-size:15px}
+  .lb-bubble .bb-kick{font-size:9.5px}
+  .lb-bubble .bb-quote{font-size:13px}
+  .lb-bubble .bb-ok{font-size:10.5px;padding:4px 6px 5px}
+
+  .lb-hero{--stgx:calc((100% - 78px) / 2)}
+  .lb-armhint{left:calc(var(--stgx) + 92px + var(--armdx, 0px));bottom:84px;font-size:8px;padding:2px 7px 2px}
+  .lb-spk.s3{left:calc(var(--stgx) + 54px);bottom:118px}
+  .lb-play{height:90px;padding:0 8px 4px 8px;gap:7px;border-radius:18px}
+  .lb-playem{width:48px;height:48px}
+  .lb-playem span{font-size:22px}
+  .lb-playkick{font-size:9px}
+  .lb-playmain{font-size:32px}
+  .lb-playcap{font-size:9px;margin-top:2px}
+  .lb-playscore{min-width:74px;padding:4px 6px 5px}
+  .lb-playscore .cnt{font-size:16px}
+  .lb-seg i{width:9px;height:6px}
+  .lb-future{flex-basis:24px}
+
+  .lb-quick{top:80px;gap:10px}
+  .lb-qb{width:78px;height:86px;border-radius:16px}
+  .lb-qb .qi svg.qi-svg{width:38px;height:38px}
+  .lb-qb.badge .qi svg.qi-svg{width:40px;height:40px}
+  .lb-qb b{font-size:12.5px}
+  .lb-qb.mail i{font-size:7.5px}
+  .lb-qb.badge b{font-size:11px}
+  .lb-qb.badge i{font-size:11.5px}
+}
+
+@media (min-width:600px){
+  .lb-hero{--stgx:calc((100% - 94px) / 2)}
+  .lb-bubble{max-width:calc(100% - 110px);transform:translateX(-47px)}
+  .lb-armhint{left:calc(var(--stgx) + 104px + var(--armdx, 0px));bottom:90px}
+  .lb-play{height:106px}
+  .lb-playmain{font-size:40px}
+  .lb-playem{width:58px;height:58px}
+  .lb-playem span{font-size:27px}
+  .lb-future{flex-basis:30px}
+  .lb-quick{top:84px}
+  .lb-qb{width:94px;height:96px}
+  .lb-qb .qi svg.qi-svg{width:48px;height:48px}
+  .lb-qb.badge .qi svg.qi-svg{width:50px;height:50px}
+  .lb-qb b{font-size:14.5px}
+  .lb-qb.badge b{font-size:12.5px}
+  .lb-qb.badge i{font-size:13.5px}
+}
+
+/* 아주 낮은 화면(375×667 등)에서 퀵 카드가 무대 밖으로 잘리지 않게 */
+@media (max-height:700px){
+  .lb-quick{top:70px;gap:8px}
+  .lb-qb{height:84px}
+}
+
+@media (prefers-reduced-motion: reduce){
+  .lb-armhint{animation:none}
+}

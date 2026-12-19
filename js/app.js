@@ -720,7 +720,25 @@ function renderLobbyHud(sp){
   }
   var tag = $("#lobbyWtag");
   if(tag) tag.textContent = "Lv." + lv + " " + w.name + " +" + enh + "강";
+  lobbyArmFit();   /* 🎨 v3.6.55 — 넓은 무기(예: w09 날개 검)일 때 무기고 ▶ 배지가 무기 몸통을 가리지 않게 오른쪽으로 밀고 --armdx 로 넘겨준다 */
   return {pts:pts, lv:lv, tier:eqTier, curTier:curTier, enh:enh, weapon:w, aura:aura, crystals:cr, cur:cur, percent:p, giftPct:giftPct};
+}
+/* 🎨 v3.6.55 #71896 3번 — 무기고 ▶ 위치 보정: 무기 반폭 + 4px + 배지 반폭(32) 이상 떨어지도록 --armdx(기본 0) 설정 */
+function lobbyArmFit(){
+  var img = $("#lobbyWeapon"), hero = $("#lobbyHero");
+  if(!img || !hero) return;
+  var fit = function(){
+    try{
+      var w = img.getBoundingClientRect().width;
+      if(!w) return;
+      hero.style.setProperty("--armdx", Math.max(0, Math.ceil(w / 2 + 4 + 32 - 98)) + "px");
+    }catch(e){}
+  };
+  if(img.complete && img.naturalWidth) fit();
+  else { img.onload = fit; }
+}
+if(typeof window !== "undefined" && window.addEventListener){
+  window.addEventListener("resize", function(){ try{ lobbyArmFit(); }catch(e){} });
 }
 function renderGauge(){
   const wp = wordPts();
@@ -1785,7 +1803,7 @@ showView(bootView, false);
 navSeedHome(bootView);
 swPaint();
 syncBoot();
-window.__questVersion = "3.6.54";
+window.__questVersion = "3.6.55";
 /* 🧪 테스트 모드 — 상단 바를 띄우고, 첫 진입이면 서버 사본으로 한 번 채웁니다(읽기 1회·쓰기 0회) */
 if(TEST_MODE){
   document.body.classList.add("tm");

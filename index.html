@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- 래현 퀘스트 v3.6.61 (2026-12-19) — 📱 폰 로비 무기 정중앙(--stgx 50%)·확대 · 전령함·뱃지 슬림 · 태블릿은 v3.6.60 그대로 -->
+<!-- 래현 퀘스트 v3.6.62 (2026-12-19) — 🎁 상자 열기 전 보상 숨김 + 열 때 ⚡ EXP·💎 수정 팡! 튀어나오기(배지 팝아웃·파티클) -->
 <html lang="ko">
 <head>
 <meta charset="utf-8">
@@ -14,7 +14,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
-<link rel="stylesheet" href="styles.css?v=3.6.61">
+<link rel="stylesheet" href="styles.css?v=3.6.62">
 </head>
 <body>
 <!-- 🔒 로그인 게이트 (v3.6.31) — 로그인하기 전에는 퀘스트 화면·이름·포인트가 보이지 않습니다 -->
@@ -122,7 +122,7 @@
             <div class="lb-aura2" id="lobbyAuraFx" aria-hidden="true"><span class="ax-halo"></span><span class="ax-core"></span><span class="ax-ring r1"></span><span class="ax-ring r2"></span><span class="ax-ring r3"></span></div>
             <div class="lb-wglow" id="lobbyWglow" aria-hidden="true"></div>
             <div class="lb-motes" id="lobbyMotes" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
-            <img class="lb-weapon" id="lobbyWeapon" src="assets/weapons/w01.webp?v=3.6.61" alt="나무 막대" width="365" height="480" data-act="armoryOpen" role="button" tabindex="0" aria-label="무기고 열기">
+            <img class="lb-weapon" id="lobbyWeapon" src="assets/weapons/w01.webp?v=3.6.62" alt="나무 막대" width="365" height="480" data-act="armoryOpen" role="button" tabindex="0" aria-label="무기고 열기">
             <div class="lb-podium"></div>
             <button class="lb-wtag" id="lobbyWtag" type="button" data-act="armoryOpen" aria-label="무기고 열기">Lv.1 나무 막대 +1강</button>
             <button class="lb-armhint" id="lobbyArmHint" type="button" data-act="armoryOpen" aria-label="무기고 열기"><span>⚔️</span> 무기고 <i>▸</i></button>
@@ -362,10 +362,11 @@
         <i class="chest-sp s4" aria-hidden="true">🌟</i>
         <img class="chest-img chest-img-closed" id="chestImgClosed" src="box_gift.webp" alt="">
         <img class="chest-img chest-img-open" id="chestImgOpen" src="box_gift_open.webp" alt="">
+        <span class="chest-burst" id="chestBurst" aria-hidden="true"></span>
       </button>
       <div class="chest-title" id="chestTitle">🎁 선물상자가 도착했어!</div>
       <div class="chest-sub" id="chestSub">상자를 톡 눌러서 열어 볼까?</div>
-      <div class="chest-pts" id="chestPts" hidden>+100 EXP</div>
+      <div class="chest-pts" id="chestPts" hidden>⚡ +100 EXP</div>
       <div class="chest-cry" id="chestCry" hidden>💎 수정 +1개</div>
       <div class="chest-up" id="chestUp" hidden></div>
       <div class="chest-msg" id="chestMsg" hidden></div>
@@ -419,11 +420,11 @@
 <input type="file" id="importFile" accept="application/json,.json" hidden>
 
 
-<script defer src="js/data.js?v=3.6.61"></script>
-<script defer src="js/sync.js?v=3.6.61"></script>
-<script defer src="js/study.js?v=3.6.61"></script>
-<script defer src="js/missions.js?v=3.6.61"></script>
-<script defer src="js/badges.js?v=3.6.61"></script>
-<script defer src="js/app.js?v=3.6.61"></script>
+<script defer src="js/data.js?v=3.6.62"></script>
+<script defer src="js/sync.js?v=3.6.62"></script>
+<script defer src="js/study.js?v=3.6.62"></script>
+<script defer src="js/missions.js?v=3.6.62"></script>
+<script defer src="js/badges.js?v=3.6.62"></script>
+<script defer src="js/app.js?v=3.6.62"></script>
 </body>
 </html>

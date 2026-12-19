@@ -544,11 +544,11 @@ var CHESTQ = [], CHESTOPEN = null, CHESTPHASE = "closed", CHEST_TIMER = null;/* 
    · 상자 그림은 기존 선물상자(box_gift.webp / box_gift_open.webp) 그대로. */
 var CHEST_BONUS = {
   allclear: {key:"questAllClearDate", pts:QUEST_ALL_CLEAR_PTS, cry:1,
-             banner:"보상이 도착했어요!", title:"👑 오늘의 퀘스트 올클리어!", sub:"하루치 미션을 모두 끝냈어! 💎 수정 +1개도 함께! 열어 볼까?",
+             banner:"보상이 도착했어요!", title:"👑 오늘의 퀘스트 올클리어!", sub:"하루치 미션을 모두 끝냈어! 상자를 눌러 열어 볼까?",
              obanner:"선물상자를 열었어!", otitle:"🎁 퀘스트 올클리어 보너스!", osub:"오늘 미션 전부 완료! 정말 멋져 🎉",
              label:"👑 오늘의 퀘스트 올클리어 선물상자 +" + QUEST_ALL_CLEAR_PTS + " EXP · 💎 수정 +1개"},
   life10:   {key:"life10Date", pts:LIFE10_PTS, cry:1,
-             banner:"보상이 도착했어요!", title:"🌟 생활 루틴 10칸 달성!", sub:"오늘 생활 루틴 10번 채웠어! 💎 수정 +1개도 함께! 열어 볼까?",
+             banner:"보상이 도착했어요!", title:"🌟 생활 루틴 10칸 달성!", sub:"오늘 생활 루틴 10번 채웠어! 상자를 눌러 열어 볼까?",
              obanner:"선물상자를 열었어!", otitle:"🎁 생활 루틴 10칸 보너스!", osub:"꾸준히 잘 지켰어! 최고야 🎉",
              label:"🌟 생활 루틴 10칸 달성 선물상자 +" + LIFE10_PTS + " EXP · 💎 수정 +1개"}
 };function chestBonusEnqueue(kind, day){
@@ -632,11 +632,12 @@ function lifeTenTotal(){
   if(banner) banner.textContent = binfo ? binfo.banner : (isTreasure ? "보물상자가 도착했어요!" : (isPipi ? "피피 칭찬이 도착했어요!" : "보상이 도착했어요!"));
   if(title) title.textContent = binfo ? binfo.title : (isTreasure ? "🪙 10,000 EXP 보물상자가 도착했어!" : (isPipi ? "🌟 피피가 칭찬 선물을 보냈어!" : "🎁 선물상자가 도착했어!"));
   if(sub) sub.textContent = binfo ? binfo.sub : "상자를 톡 눌러서 열어 볼까?";
-  if(pts){ pts.hidden = true; pts.textContent = ""; }
-  /* 💎 v3.6.57 — 보너스 상자(올클리어·생활 10칸)는 열기 전부터 '💎 수정 +1개' 배지를 보여 줍니다 */
+  if(pts){ pts.hidden = true; pts.textContent = ""; pts.classList.remove("pop"); }
+  /* 🎁 v3.6.62 — 열기 전에는 💎 수정 배지도 숨깁니다(스포일러 0). 열 때 chestReveal 에서 팡! 튀어나옵니다 */
   var cry0 = $("#chestCry");
-  if(cry0){ cry0.hidden = !(binfo && binfo.cry); cry0.textContent = (binfo && binfo.cry) ? ("💎 수정 +" + binfo.cry + "개") : ""; }
+  if(cry0){ cry0.hidden = true; cry0.textContent = ""; cry0.classList.remove("pop"); }
   var up0 = $("#chestUp"); if(up0){ up0.hidden = true; up0.textContent = ""; up0.className = "chest-up"; }
+  chestBurstClear();
   if(msg){ msg.hidden = true; msg.textContent = ""; }
   if(btn) btn.textContent = "열기!";
   var ic = $("#chestImgClosed"), io = $("#chestImgOpen");
@@ -644,6 +645,85 @@ function lifeTenTotal(){
   if(io) io.src = isTreasure ? "box_treasure_open.webp" : "box_gift_open.webp";
   var stage = $("#chestStage");
   if(stage) stage.setAttribute("aria-label", (isTreasure ? "보물상자" : (isPipi ? "피피 칭찬 선물상자" : "선물상자")) + " 열기");
+}/* 🎁 v3.6.62 — 상자 열 때 팡! 튀어나오는 연출: 상자 입구에서 빛·⚡·💎 파티클 + 보상 배지 팝아웃 */
+function chestBurstClear(){
+  var b = $("#chestBurst"); if(b){ while(b.firstChild) b.removeChild(b.firstChild); }
+}function chestBurstFx(it, cryN){
+  var stage = $("#chestStage"), burst = $("#chestBurst"), io = $("#chestImgOpen");
+  if(!stage || !burst || !io) return;
+  var sr = stage.getBoundingClientRect(), ir = io.getBoundingClientRect();
+  if(sr.width < 100 || ir.width < 60) return;        /* 레이아웃 전(숨김)이면 건너뜀 */
+  var isPipi = !!(it && it.t === "pipi");
+  var isTreasure = !!(it && it.t === "chest" && it.kind === "treasure");
+  /* 🎁 열린 상자 그림의 layout 위치(offset*: transform 애니메이션에 흔들리지 않음)로 상자 입구(빛이 솟는 곳)를 잡습니다 */
+  var rx = io.offsetLeft + io.offsetWidth * 0.5;
+  var ry = io.offsetTop + io.offsetHeight * (isTreasure ? 0.46 : 0.56);
+  burst.style.left = rx.toFixed(1) + "px";
+  burst.style.top = ry.toFixed(1) + "px";
+  chestBurstClear();
+  var frag = document.createDocumentFragment();
+  var fl = document.createElement("i"); fl.className = "chf"; frag.appendChild(fl);
+  var rg = document.createElement("i"); rg.className = "chr"; frag.appendChild(rg);
+  /* 황금/보라 빛 입자 — 위쪽 부채꼴(-74°~+74°) 로 솟구침 */
+  var lcols = isPipi ? [["#f5ebff","#b07cff","rgba(180,130,255,.92)"], ["#e9d5ff","#8f5cff","rgba(160,110,255,.92)"], ["#fff3c8","#ffd23d","rgba(255,214,80,.92)"]]
+            : (cryN > 0 ? [["#fff6c8","#ffd23d","rgba(255,214,80,.94)"], ["#f0e2ff","#a874ff","rgba(170,120,255,.92)"], ["#fffbe0","#ffb300","rgba(255,190,40,.92)"], ["#e4d2ff","#8f5cff","rgba(150,100,255,.9)"]]
+                        : [["#fff6c8","#ffd23d","rgba(255,214,80,.94)"], ["#fffbe0","#ffb300","rgba(255,190,40,.92)"], ["#fff0d0","#ff9a2e","rgba(255,170,60,.92)"]]);
+  var lightN = 18, i, ang, dist, dur, dl, sz, rad, el, c;
+  for(i = 0; i < lightN; i++){
+    ang = (-74 + 148 * i / (lightN - 1)) + (Math.random() * 8 - 4);
+    dist = 46 + Math.random() * 58 + (Math.abs(ang) < 28 ? 20 : 0) + (cryN > 0 ? 8 : 0);
+    dur = 0.72 + Math.random() * 0.44;
+    dl = 0.02 + Math.random() * 0.14;
+    sz = 5 + Math.round(Math.random() * 5);
+    rad = ang * Math.PI / 180;
+    c = lcols[i % lcols.length];
+    el = document.createElement("i"); el.className = "chp";
+    el.style.setProperty("--dx", (Math.sin(rad) * dist).toFixed(1) + "px");
+    el.style.setProperty("--dy", (-Math.cos(rad) * dist).toFixed(1) + "px");
+    el.style.setProperty("--rot", Math.round(Math.random() * 150 - 75) + "deg");
+    el.style.setProperty("--dur", dur.toFixed(2) + "s");
+    el.style.setProperty("--dl", dl.toFixed(2) + "s");
+    el.style.setProperty("--sz", sz + "px");
+    el.style.setProperty("--pc", c[0]); el.style.setProperty("--pc2", c[1]); el.style.setProperty("--pg", c[2]);
+    frag.appendChild(el);
+  }
+  /* 작은 ⚡·💎 아이콘 파티클 — 💎 는 수정 보상(cry>0)일 때만 */
+  var icons = cryN > 0 ? ["⚡","💎","⚡","💎","✨","💎"] : (isPipi ? ["⚡","💜","⭐","✨"] : (isTreasure ? ["⚡","🪙","⚡","✨"] : ["⚡","⚡","✨","⚡"]));
+  var iconN = cryN > 0 ? 12 : 9;
+  for(i = 0; i < iconN; i++){
+    ang = (-66 + 132 * i / (iconN - 1)) + (Math.random() * 10 - 5);
+    dist = 54 + Math.random() * 58;
+    dur = 0.82 + Math.random() * 0.4;
+    dl = 0.03 + Math.random() * 0.12;
+    sz = 15 + Math.round(Math.random() * 8);
+    rad = ang * Math.PI / 180;
+    el = document.createElement("i"); el.className = "chp ic";
+    el.textContent = icons[i % icons.length];
+    el.style.setProperty("--dx", (Math.sin(rad) * dist).toFixed(1) + "px");
+    el.style.setProperty("--dy", (-Math.cos(rad) * dist).toFixed(1) + "px");
+    el.style.setProperty("--rot", Math.round(Math.random() * 140 - 70) + "deg");
+    el.style.setProperty("--dur", dur.toFixed(2) + "s");
+    el.style.setProperty("--dl", dl.toFixed(2) + "s");
+    el.style.setProperty("--sz", sz + "px");
+    el.style.setProperty("--pg", isPipi ? "rgba(170,120,255,.92)" : (cryN > 0 && el.textContent === "💎" ? "rgba(150,100,255,.92)" : "rgba(255,214,80,.92)"));
+    frag.appendChild(el);
+  }
+  burst.appendChild(frag);
+  /* ⚡ EXP · 💎 수정 배지 — 상자 입구 중심에서 위로 솟구쳤다가 제자리로 */
+  var ox = sr.left + rx, oy = sr.top + ry;
+  var aim = function(badge, extra){
+    if(!badge || badge.hidden) return;
+    badge.classList.remove("pop");
+    var r = badge.getBoundingClientRect();
+    if(!r.width) return;
+    badge.style.setProperty("--bx", (ox - (r.left + r.width / 2)).toFixed(1) + "px");
+    badge.style.setProperty("--by", (oy - (r.top + r.height / 2)).toFixed(1) + "px");
+    badge.style.setProperty("--rise", (26 + extra) + "px");
+    void badge.offsetWidth;
+    badge.classList.add("pop");
+  };
+  aim($("#chestPts"), 0);
+  aim($("#chestCry"), 10);
 }function chestSndTick(){
   try{
     if(typeof tpAudio !== "function" || typeof tpTone !== "function") return;
@@ -726,10 +806,11 @@ function lifeTenTotal(){
     if(title) title.textContent = "🎁 선물상자를 열었어!";
     if(sub) sub.textContent = fmtP(it.m) + " EXP 모았어! 축하해 🎉";
   }
-  if(pts){ pts.hidden = false; pts.textContent = "+" + fmtP(showAmt) + " EXP"; }
-  /* 💎 v3.6.57 — 보너스 상자 열면 +EXP 와 함께 '💎 수정 +1개' 배지 (열린 뒤에도 그대로 보임) */
+  if(pts){ pts.hidden = false; pts.textContent = "⚡ +" + fmtP(showAmt) + " EXP"; }
+  /* 💎 v3.6.62 — 수정 보상이 있는 상자(cry>0)만 열 때 '💎 수정 +1개' 배지가 함께 튀어나옵니다(없으면 숨김 유지) */
   var cryEl = $("#chestCry");
-  if(cryEl){ cryEl.hidden = !(binfo && binfo.cry); cryEl.textContent = (binfo && binfo.cry) ? ("💎 수정 +" + binfo.cry + "개") : ""; }
+  var cryN = (binfo && binfo.cry) ? binfo.cry : 0;
+  if(cryEl){ cryEl.hidden = !cryN; cryEl.textContent = cryN ? ("💎 수정 +" + cryN + "개") : ""; }
   /* ⚔️ v3.6.49 → v3.6.60 — 선물상자(1,000P) 열면 '레벨업 & 무기 +1강 강화!' (5,000 EXP 자리면 '무기 진화!') · 보물상자(10,000P) 열면 '무기 진화!' 연출 */
   var up = $("#chestUp");
   if(up){
@@ -745,6 +826,7 @@ function lifeTenTotal(){
     }
   }
   if(btn) btn.textContent = "확인";
+  chestBurstFx(it, cryN);   /* 🎁 v3.6.62 — 상자 입구에서 파티클 팡! + EXP·수정 배지 팝아웃 */
   try{ tpSndWin(); }catch(e){}
   setTimeout(function(){ try{ chime(true); }catch(e){} }, 160);
   burst(30, isPipi ? ["💜","🌟","✨","🎉","💖"] : ["⚡","✨","⭐","🎉","✨"]);
@@ -759,6 +841,9 @@ function lifeTenTotal(){
   var pop = $("#chestPop"); if(pop){ pop.hidden = true; pop.setAttribute("aria-hidden", "true"); }
   var card = $("#chestCard"); if(card) card.classList.remove("opened", "shake");
   var up = $("#chestUp"); if(up){ up.hidden = true; up.textContent = ""; up.className = "chest-up"; }
+  var ptsC = $("#chestPts"); if(ptsC){ ptsC.classList.remove("pop"); }
+  var cryC = $("#chestCry"); if(cryC){ cryC.classList.remove("pop"); }
+  chestBurstClear();
   renderHome(); if(VIEW === "request") renderRequestPane();
   try{ if(!$("#study").hidden && TP.started && !TP.done) tpFocus(); }catch(e){}
   setTimeout(chestPump, 80);

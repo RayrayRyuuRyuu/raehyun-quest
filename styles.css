@@ -2400,12 +2400,12 @@ body.gated #app,body.gated #ptsBadge{display:none !important}
 .chest-card.pipi .chest-sub{color:#5b3a9e}
 .chest-pts{position:relative;z-index:1;margin-top:9px;display:inline-flex;align-items:center;justify-content:center;padding:8px 22px;border-radius:99px;
   background:linear-gradient(180deg,#fffbe0 0%,#ffe066 55%,#f59e0b 100%);color:#4a2200;font-size:30px;font-weight:900;letter-spacing:-.8px;line-height:1.05;
-  box-shadow:0 5px 0 #b45309,0 10px 16px rgba(120,60,0,.25),inset 0 2px 0 rgba(255,255,255,.7);animation:chestPtsPop .5s cubic-bezier(.2,1.6,.4,1)}
+  box-shadow:0 5px 0 #b45309,0 10px 16px rgba(120,60,0,.25),inset 0 2px 0 rgba(255,255,255,.7)}
 .chest-pts[hidden]{display:none}
 /* 💎 v3.6.57 — 보너스 상자(올클리어·생활 10칸)의 '💎 수정 +1개' 보상 배지 */
 .chest-cry{position:relative;z-index:1;margin-top:8px;display:inline-flex;align-items:center;justify-content:center;gap:3px;padding:6px 16px 7px;border-radius:99px;
   background:linear-gradient(180deg,#f6ecff 0%,#cdaaff 52%,#8f5cff 100%);color:#2c1166;font-size:20px;font-weight:900;letter-spacing:-.5px;line-height:1.05;
-  border:2px solid #fbf5ff;box-shadow:0 4px 0 #4b248f,0 8px 16px rgba(88,40,160,.28),inset 0 2px 0 rgba(255,255,255,.72);animation:chestPtsPop .5s cubic-bezier(.2,1.6,.4,1)}
+  border:2px solid #fbf5ff;box-shadow:0 4px 0 #4b248f,0 8px 16px rgba(88,40,160,.28),inset 0 2px 0 rgba(255,255,255,.72)}
 .chest-cry[hidden]{display:none}
 @keyframes chestPtsPop{0%{transform:scale(.4);opacity:0}70%{transform:scale(1.14);opacity:1}100%{transform:scale(1);opacity:1}}
 .chest-msg{position:relative;z-index:1;margin-top:9px;max-width:96%;padding:9px 12px;border-radius:14px;background:rgba(255,255,255,.74);
@@ -3863,4 +3863,57 @@ body.missions-mode .mcard.qcard.clear .qsp2{color:#FF8FB8;text-shadow:0 0 8px rg
   .lb-bubble{transform:none;margin-bottom:9px}
   .lb-future{flex:0 0 8px;min-height:0}
   .lb-qb{width:70px}
+}
+
+/* ═══════════════════════════════════════════════════════════════════
+   🎁 v3.6.62 (2026-12-19) — 상자 열기 전 보상 숨김 + 열 때 ⚡ EXP·💎 수정 팡! 튀어나오기
+   ① 닫힌 상자: #chestPts·#chestCry·#chestUp 모두 hidden (missions.js chestShow)
+   ② 열리면 #chestBurst(상자 입구)에서 황금/보라 빛 입자 + ⚡·💎 아이콘 파티클이 부채꼴로 솟음
+   ③ #chestPts·#chestCry 배지는 상자 입구 중심(--bx·--by)에서 위로 솟구쳤다가 제자리로 (--rise)
+   ④ pointer-events:none · prefers-reduced-motion 존중
+   ═══════════════════════════════════════════════════════════════════ */
+.chest-burst{position:absolute;left:50%;top:56%;width:0;height:0;z-index:6;pointer-events:none;overflow:visible}
+/* 🎁 열린 순간에 카드가 다시 chestCardIn(scale .72→1)으로 되감기지 않게 — 배지·파티클 좌표가 카드 축소에 흔들리지 않습니다 */
+.chest-card.opened{animation:none}
+.chest-burst .chp{position:absolute;left:0;top:0;width:var(--sz,8px);height:var(--sz,8px);margin:calc(var(--sz,8px) / -2) 0 0 calc(var(--sz,8px) / -2);border-radius:50%;pointer-events:none;opacity:0;
+  background:radial-gradient(circle at 35% 35%,#fff 0%,var(--pc,#ffe066) 42%,var(--pc2,#ffb300) 78%,rgba(255,255,255,0) 100%);
+  box-shadow:0 0 10px 2px var(--pg,rgba(255,214,80,.85));
+  animation:chestPartFly var(--dur,1s) cubic-bezier(.16,.84,.32,1) var(--dl,0s) both}
+.chest-burst .chp.ic{display:grid;place-items:center;border-radius:0;background:none;box-shadow:none;
+  font-style:normal;font-size:calc(var(--sz,18px) * .92);line-height:1;font-weight:900;
+  filter:drop-shadow(0 0 6px var(--pg,rgba(255,214,80,.9)));text-shadow:0 1px 0 rgba(255,255,255,.7)}
+.chest-burst .chf{position:absolute;left:0;top:0;width:150px;height:150px;margin:-75px 0 0 -75px;border-radius:50%;pointer-events:none;opacity:0;
+  background:radial-gradient(circle,rgba(255,250,215,.98) 0%,rgba(255,224,110,.82) 28%,rgba(255,190,50,.3) 52%,rgba(255,180,40,0) 72%);
+  animation:chestFlash .52s ease-out both}
+.chest-burst .chr{position:absolute;left:0;top:0;width:44px;height:44px;margin:-22px 0 0 -22px;border-radius:50%;pointer-events:none;opacity:0;
+  border:3px solid rgba(255,232,130,.95);box-shadow:0 0 18px rgba(255,214,80,.85),inset 0 0 12px rgba(255,240,180,.6);
+  animation:chestRingWave .66s ease-out .03s both}
+.chest-card.pipi .chest-burst .chf{background:radial-gradient(circle,rgba(247,236,255,.98) 0%,rgba(208,166,255,.84) 28%,rgba(150,100,255,.3) 52%,rgba(140,90,255,0) 72%)}
+.chest-card.pipi .chest-burst .chr{border-color:rgba(222,192,255,.95);box-shadow:0 0 18px rgba(170,120,255,.85),inset 0 0 12px rgba(240,225,255,.6)}
+@keyframes chestPartFly{
+  0%{transform:translate(0,0) scale(.25) rotate(0deg);opacity:0}
+  12%{opacity:1}
+  38%{transform:translate(calc(var(--dx,0px) * .58), calc(var(--dy,0px) * .58)) scale(1.18) rotate(calc(var(--rot,0deg) * .4));opacity:1}
+  68%{transform:translate(calc(var(--dx,0px) * .92), calc(var(--dy,0px) * .92)) scale(.96) rotate(calc(var(--rot,0deg) * .8));opacity:.92}
+  84%{opacity:.6}
+  100%{transform:translate(var(--dx,0px), calc(var(--dy,0px) + 12px)) scale(.5) rotate(var(--rot,0deg));opacity:0}
+}
+@keyframes chestFlash{0%{opacity:0;transform:scale(.22)}22%{opacity:1;transform:scale(1)}100%{opacity:0;transform:scale(1.8)}}
+@keyframes chestRingWave{0%{opacity:0;transform:scale(.3)}22%{opacity:.95}100%{opacity:0;transform:scale(3.3)}}
+/* ⚡ EXP · 💎 수정 배지 — 상자 입구 중심(--bx·--by)에서 위로 솟구쳤다가 팡! 하고 제자리로 */
+.chest-pts.pop,.chest-cry.pop{animation:chestRewardBurst .82s cubic-bezier(.22,.75,.3,1) both}
+.chest-cry.pop{animation-delay:.09s}
+@keyframes chestRewardBurst{
+  0%{transform:translate(var(--bx,0px), var(--by,0px)) scale(.16) rotate(-12deg);opacity:0}
+  9%{opacity:1}
+  24%{transform:translate(calc(var(--bx,0px) * 1.04), calc(var(--by,0px) - var(--rise,26px) * 1.45)) scale(1.04) rotate(7deg);opacity:1}
+  44%{transform:translate(calc(var(--bx,0px) * .92), calc(var(--by,0px) - var(--rise,26px) * 2.05)) scale(1.38) rotate(-4deg);opacity:1}
+  64%{transform:translate(calc(var(--bx,0px) * .52), calc(var(--by,0px) * .52 - var(--rise,26px) * 1.05)) scale(1.22) rotate(2deg);opacity:1}
+  82%{transform:translate(0px,-8px) scale(.96) rotate(0deg);opacity:1}
+  91%{transform:translate(0px,3px) scale(1.05) rotate(0deg);opacity:1}
+  100%{transform:translate(0,0) scale(1) rotate(0deg);opacity:1}
+}
+@media (prefers-reduced-motion: reduce){
+  .chest-burst{display:none}
+  .chest-pts.pop,.chest-cry.pop{animation:none}
 }

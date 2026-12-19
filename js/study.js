@@ -619,11 +619,11 @@ function stResetBtn(book){
   const dLen = String(w.d || "").length;
   const defClass = dLen > 60 ? "long" : (dLen > 40 ? "mid" : "");
   const voiceBtn = '<button class="rpvbtn" data-act="rpvStart" data-id="' + w.id + '">🎤 '
-    + (vmiss ? "다시 말해 보기" : "말로 맞히기") + ' <b>+' + rpSayPts(w.id) + 'P</b></button>';
+    + (vmiss ? "다시 말해 보기" : "말로 맞히기") + ' <b>+' + rpSayPts(w.id) + ' EXP</b></button>';
   body.innerHTML = '<div class="stcard">'
     /* v3.6.5 — 기회 무제한(남은 기회 없음) + 이번 단어 포인트 칩은 늘 보이게 (v3.6.16 — 힌트·감점 없이 +20P) */
     + '<div class="rpquiz-hint">Reading Planet · 단어 쓰기'
-    +   (isRev ? '' : '<span class="rppts">+' + rpPts() + 'P</span>') + '</div>'
+    +   (isRev ? '' : '<span class="rppts">+' + rpPts() + ' EXP</span>') + '</div>'
     + (isRev
         /* v3.6.4 — 정답 확인: 정답 단어 크게 맨 위 · 뜻 작게 바로 아래 (칸 없이) */
         ? '<div class="rpansrow"><div class="rpdef rpans">' + esc(w.w) + '</div>'
@@ -639,7 +639,7 @@ function stResetBtn(book){
         ? '<div class="stanswer">' + esc(w.w) + '</div>'
         : listening
           ? rpVoicePanel()
-          : '<input class="rpwrite" id="rpin-' + w.id + '" type="text" inputmode="text" autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false" enterkeyhint="done" placeholder="단어를 써 봐 +' + rpPts() + 'P">'
+          : '<input class="rpwrite" id="rpin-' + w.id + '" type="text" inputmode="text" autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false" enterkeyhint="done" placeholder="단어를 써 봐 +' + rpPts() + ' EXP">'
             + '<button class="rpgo2" data-act="rpCheck" data-id="' + w.id + '">확인</button>'
             + voiceBtn)
     + (vmiss
@@ -657,7 +657,7 @@ function stResetBtn(book){
               + '<button class="btn primary wide aplnext" data-act="rpGiveupNext">➡️ 다음 단어</button>'
             : (pin.ok
                 ? '<div class="stfb ok">'
-                    + (pin.byMom ? "🛡️ 엄마가 인정! 통과 · +" + pin.pts + "P" : "정답! +" + pin.pts + "P 🎉") + '</div>'
+                    + (pin.byMom ? "🛡️ 엄마가 인정! 통과 · +" + pin.pts + " EXP" : "정답! +" + pin.pts + " EXP 🎉") + '</div>'
                 : '<div class="rpvfb"><span class="rpvfb-tx">다시 해 봐!</span>'
                     + aplMini("rp-pin", !!pin.aplSent)
                   + '</div>'))
@@ -735,8 +735,8 @@ var HANGUL_JUNG2 = {9:1, 10:1, 11:1, 14:1, 15:1, 16:1, 19:1};var HANGUL_JONG2 = 
 }function tpWordPtsHint(it){
   if(!it || !it.w) return "";
   var w = String(it.w), p = tpWordPts(it);
-  if(TP.mode === "en") return "글자 " + w.length + "개 → +" + p + "P";
-  return "자모 " + p + "개 → +" + p + "P";
+  if(TP.mode === "en") return "글자 " + w.length + "개 → +" + p + " EXP";
+  return "자모 " + p + "개 → +" + p + " EXP";
 }/* v3.6.40 — "잘 치고 있어!" 앞부분 일치 판정
    한글은 자모 단위로 분해해 비교합니다: 학교 → ㅎㅏㄱㄱㅛ, 입력 'ㅎ'·'하'·'학' 모두 앞부분과 일치 ✓ */
 var TP_CHO = "ㄱㄲㄴㄷㄸㄹㅁㅂㅃㅅㅆㅇㅈㅉㅊㅋㅌㅍㅎ";var TP_JUNG = "ㅏㅐㅑㅒㅓㅔㅕㅖㅗㅘㅙㅚㅛㅜㅝㅞㅟㅠㅡㅢㅣ";var TP_JONG = ["","ㄱ","ㄲ","ㄳ","ㄴ","ㄵ","ㄶ","ㄷ","ㄹ","ㄺ","ㄻ","ㄼ","ㄽ","ㄾ","ㄿ","ㅀ","ㅁ","ㅂ","ㅄ","ㅅ","ㅆ","ㅇ","ㅈ","ㅊ","ㅋ","ㅌ","ㅍ","ㅎ"];var TP_JAMO_SPLIT = {"ㄳ":"ㄱㅅ","ㄵ":"ㄴㅈ","ㄶ":"ㄴㅎ","ㄺ":"ㄹㄱ","ㄻ":"ㄹㅁ","ㄼ":"ㄹㅂ","ㄽ":"ㄹㅅ","ㄾ":"ㄹㅌ","ㄿ":"ㄹㅍ","ㅀ":"ㄹㅎ","ㅄ":"ㅂㅅ",
@@ -831,7 +831,7 @@ function tpHitFx(it, gain, combo){
     var n = Number(combo) || 1;
     var pop = document.createElement("div");
     pop.className = "tp-pop" + (n >= 3 ? " combo" : "");
-    pop.textContent = n >= 3 ? ("🔥 " + n + "연속 +" + gain + "P!!") : ("+" + gain + "P! ✨");
+    pop.textContent = n >= 3 ? ("🔥 " + n + "연속 +" + gain + " EXP!!") : ("+" + gain + " EXP! ✨");
     var r = card ? card.getBoundingClientRect() : null;
     var cx = r ? (r.left + r.width / 2) : innerWidth / 2;
     var cy = r ? (r.top + Math.min(r.height * 0.34, 170)) : innerHeight * 0.34;
@@ -842,7 +842,7 @@ function tpHitFx(it, gain, combo){
     if(window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     var pcx = r ? (r.left + r.width / 2) : innerWidth / 2;
     var pcy = r ? (r.top + r.height * 0.52) : innerHeight * 0.45;
-    var emo = n >= 3 ? ["🪙","✨","⭐","💥","🔥"] : ["🪙","✨","⭐","💥"];
+    var emo = n >= 3 ? ["⚡","✨","⭐","💥","🔥"] : ["⚡","✨","⭐","💥"];
     var cnt = 10 + Math.floor(Math.random() * 5);       /* 10~14개 */
     for(var i = 0; i < cnt; i++){
       var p = document.createElement("i");
@@ -870,9 +870,9 @@ function tpHitFx(it, gain, combo){
   /* v3.6.39 — 단어 하나 맞힐 때마다 바로 지급: 한글 자모 수 · 영단어 글자 수 = +1P씩 (하루 제한 없음) */
   var gain = tpWordPts(it);
   TP.gain = (Number(TP.gain) || 0) + gain;
-  addPoints(gain, "⌨️ 타자 연습 · " + (TP.mode === "en" ? "영단어 " : "한글 ") + it.w + " +" + gain + "P");
+  addPoints(gain, "⌨️ 타자 연습 · " + (TP.mode === "en" ? "영단어 " : "한글 ") + it.w + " +" + gain + " EXP");
   TP.fbOk = true;
-  TP.fb = "정답! +" + gain + "P" + (TP.combo >= 3 ? (" · 🔥 " + TP.combo + "연속!") : "");
+  TP.fb = "정답! +" + gain + " EXP" + (TP.combo >= 3 ? (" · 🔥 " + TP.combo + "연속!") : "");
   TP.lastKeySnd = Date.now(); TP.inLen = 0;      /* 채점 직후 자판 클릭음이 성공음과 겹치지 않게 */
   tpSndGood(TP.combo);
   renderStudyTyping();
@@ -969,8 +969,8 @@ var TPTRO_TIMER = null;function tptroHide(){
     + '<div class="tptro-ttl">' + (perfect ? "10문제 완주 트로피!" : "세트 완주!") + '</div>'
     + '<div class="tptro-sub">' + (perfect
         ? "한 문제도 안 빠지고 다 맞혔어! 정말 대단해!"
-        : "건너뛴 문제가 있어. 다 맞히면 🏆 +" + TYPE_SET_BONUS + "P!") + '</div>'
-    + '<div class="tptro-pts' + (perfect ? "" : " off") + '">+' + TYPE_SET_BONUS + 'P</div>'
+        : "건너뛴 문제가 있어. 다 맞히면 🏆 +" + TYPE_SET_BONUS + " EXP!") + '</div>'
+    + '<div class="tptro-pts' + (perfect ? "" : " off") + '">+' + TYPE_SET_BONUS + ' EXP</div>'
     + '</div>';
   document.body.appendChild(el);
   if(perfect){
@@ -999,7 +999,7 @@ var TPTRO_TIMER = null;function tptroHide(){
   if(perfect){
     st.pf = (Number(st.pf) || 0) + 1;                                  /* 🏅 v3.6.50 — 노스킵 퍼펙트 세트 */
     TP.gain = (Number(TP.gain) || 0) + TYPE_SET_BONUS;
-    addPoints(TYPE_SET_BONUS, "⌨️ 타자 연습 " + (TP.mode === "en" ? "영어" : "한국어") + " 10문제 완주 축하 +" + TYPE_SET_BONUS + "P");
+    addPoints(TYPE_SET_BONUS, "⌨️ 타자 연습 " + (TP.mode === "en" ? "영어" : "한국어") + " 10문제 완주 축하 +" + TYPE_SET_BONUS + " EXP");
   }
   save();
   tpSndWin();
@@ -1030,13 +1030,13 @@ function tpPillsHTML(){
     + '<div class="tp-em" aria-hidden="true">⌨️</div>'
     + '<div class="tp-ttl">타자 도전</div>'
     + '<div class="tp-sub">' + M.emoji + " " + esc(M.name) + ' · 10문제 한 세트</div>'
-    + '<div class="tp-pay">1자모 · 1글자 = +1P</div>'
+    + '<div class="tp-pay">1자모 · 1글자 = +1 EXP</div>'
     + '<ul class="tp-rules">'
     +   '<li>화면 자판으로 <b>단어를 그대로</b> 쳐 봐</li>'
-    +   '<li><b>🇰🇷 한국어</b> · 한자어 단어를 자모 수만큼 <b>1자모 +1P</b> (도서 4P · 학교 5P · 관찰 7P)</li>'
-    +   '<li><b>🇺🇸 영어</b> · 글자 수만큼 <b>1글자 +1P</b> (apple 5P · imagination 11P)</li>'
+    +   '<li><b>🇰🇷 한국어</b> · 한자어 단어를 자모 수만큼 <b>1자모 +1 EXP</b> (도서 4 · 학교 5 · 관찰 7 EXP)</li>'
+    +   '<li><b>🇺🇸 영어</b> · 글자 수만큼 <b>1글자 +1 EXP</b> (apple 5 · imagination 11 EXP)</li>'
     +   '<li>맞힌 <b>단어마다 바로</b> 들어가 · <b>하루 제한 없음</b></li>'
-    +   '<li>10문제를 <b>다 맞히고 완주</b>하면 <b>🏆 +' + TYPE_SET_BONUS + 'P</b> 축하 보너스!</li>'
+    +   '<li>10문제를 <b>다 맞히고 완주</b>하면 <b>🏆 +' + TYPE_SET_BONUS + ' EXP</b> 축하 보너스!</li>'
     +   '<li>틀려도 <b>기회는 무제한</b>! 천천히 해도 돼</li>'
     + '</ul>'
     + (todaySets ? '<div class="tp-stat">오늘 ' + todaySets + '세트 완료</div>' : '')
@@ -1063,7 +1063,7 @@ function tpPillsHTML(){
   return '<div class="stcard tp' + (M.cls ? " " + M.cls : "") + '" id="tpCard">'
     + '<div class="tp-top">'
     +   '<span class="tp-badge tp-flag" aria-label="' + esc(M.name) + '">' + M.emoji + '</span>'
-    +   '<span class="tp-coin" id="tyPts">🪙 +' + tpWordPts(it) + 'P</span>'
+    +   '<span class="tp-coin" id="tyPts">⚡ +' + tpWordPts(it) + ' EXP</span>'
     + '</div>'
     + '<div class="tp-combo' + (TP.combo >= 2 ? " on" : "") + '">' + (TP.combo >= 2 ? "🔥 " + TP.combo + "연속!" : "") + '</div>'
     + '<div class="tp-word">' + esc(it.w) + '</div>'
@@ -1079,11 +1079,11 @@ function tpPillsHTML(){
     + '<div class="tp-ttl">세트 완주!</div>'
     + '<div class="tp-sub">' + M.emoji + " " + esc(M.name) + ' · 정답 ' + TP.ok + ' / ' + TYPE_SET_N
     +   (TP.skips ? " (건너뜀 " + TP.skips + ")" : "") + '</div>'
-    + (TP.bonus ? '<div class="tp-bonus tp-setbonus">🏆 10문제 완주 축하 보너스 +' + TP.bonus + 'P!</div>' : '')
+    + (TP.bonus ? '<div class="tp-bonus tp-setbonus">🏆 10문제 완주 축하 보너스 +' + TP.bonus + ' EXP!</div>' : '')
     + (gain
-        ? '<div class="tp-bonus">이번 세트 +' + gain + 'P 받았어! 포인트 내역에 남았어 🪙</div>'
+        ? '<div class="tp-bonus">이번 세트 +' + gain + ' EXP 받았어! 포인트 내역에 남았어 ⚡</div>'
         : '<div class="tp-bonus tp-bonus-off">이번 세트에는 받은 포인트가 없어. 다음엔 맞혀 보자! 💪</div>')
-    + '<div class="tp-ruleline">1자모 · 1글자 = +1P · 10문제 완주 보너스 +' + TYPE_SET_BONUS + 'P</div>'
+    + '<div class="tp-ruleline">1자모 · 1글자 = +1 EXP · 10문제 완주 보너스 +' + TYPE_SET_BONUS + ' EXP</div>'
     + '<button class="btn primary tp-start" data-act="tpRestart">🔁 새 세트 10문제</button>'
     + '</div>';
 }function renderStudyTyping(){
@@ -1128,7 +1128,7 @@ function openStudyList(){
     }).join("");
     openSheet("📋 " + sc.label + " · " + st.done + " / " + st.total,
       '<div class="hintline">이번 바퀴에 통과한 단어는 ✅ 로 보여요.</div>'
-      + '<button class="review-banner" data-act="wordReview" style="margin:10px 0 12px"><span class="rb-i">⚡</span><span><b>틈틈이 복습 보너스</b><span>처치한 단어로 5문제 → 문제마다 +1P</span></span></button>'
+      + '<button class="review-banner" data-act="wordReview" style="margin:10px 0 12px"><span class="rb-i">⚡</span><span><b>틈틈이 복습 보너스</b><span>처치한 단어로 5문제 → 문제마다 +1 EXP</span></span></button>'
       + '<div class="wlist">' + rows + '</div>');
   }else{
     const sc = rpScope();
@@ -1143,7 +1143,7 @@ function openStudyList(){
     }).join("");
     openSheet("📋 " + sc.label + " · " + done + " / " + sc.base.length,
       '<div class="hintline">이번 바퀴에 쓴 단어는 ✅ 로 보여요.</div>'
-      + '<button class="review-banner" data-act="wordReview" style="margin:10px 0 12px"><span class="rb-i">⚡</span><span><b>틈틈이 복습 보너스</b><span>쓴 단어로 5문제 → 문제마다 +1P</span></span></button>'
+      + '<button class="review-banner" data-act="wordReview" style="margin:10px 0 12px"><span class="rb-i">⚡</span><span><b>틈틈이 복습 보너스</b><span>쓴 단어로 5문제 → 문제마다 +1 EXP</span></span></button>'
       + '<div class="wlist">' + rows + '</div>');
   }
 }/* 옛 호출 이름 유지 — 학습 화면이 열려 있을 때만 다시 그립니다 */
@@ -1809,7 +1809,7 @@ function nhShowCard(setNo, ci, peek){
         + '<button class="nhmic' + (NHV.on ? " rec" : "") + '" data-act="nhListen">' + micText + '</button>'
         + heardLine + errLine
         + '<div class="nhw">'
-        +   '<div class="nhw-lb">✍️ 글로 써도 돼요' + (done ? '' : ' <em>+' + NH_WRITE_PTS + 'P</em>') + '</div>'
+        +   '<div class="nhw-lb">✍️ 글로 써도 돼요' + (done ? '' : ' <em>+' + NH_WRITE_PTS + ' EXP</em>') + '</div>'
         +   '<div class="nhw-row" id="nhwRow">'
         +     '<input id="nhwIn" class="nhw-in" type="text" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false"'
         +       ' placeholder="훈음 직접 쓰기 (예: 나라 국)" value="' + esc(NHV.writeVal || "") + '">'
@@ -1821,7 +1821,7 @@ function nhShowCard(setNo, ci, peek){
         +   '<button class="nhmini" data-act="nhSay" data-ch="' + esc(card.ch) + '">🔊 미리 듣기</button>'
         +   '<button class="nhmini ap' + (aplSent ? " done" : "") + '" data-act="nhAppeal"' + (aplSent ? " disabled" : "") + '>' + (aplSent ? "✓ 보냈어!" : "🙋 이의제기") + '</button>'
         + '</div>'
-        + (appealed && !done ? '<div class="nhsetnote">🙋 이의제기 보냄 · 이 카드는 넘어갈 수 있어 (0P)</div>' : ''))
+        + (appealed && !done ? '<div class="nhsetnote">🙋 이의제기 보냄 · 이 카드는 넘어갈 수 있어 (0 EXP)</div>' : ''))
     + (nav ? '<div class="nhnav">' + nav + '</div>' : '')
     + (q.count ? '<div class="nhsetnote">이 세트 20문제 완주 ' + q.count + ' / ' + NH_SET_MAX + '회</div>' : '')
     + '</div>';
@@ -1956,8 +1956,8 @@ function nhAfterCard(ch){
   if(allDone && allRead && !n.cardRewarded[s.no]){
     n.cardRewarded[s.no] = true;
     save();
-    addPoints(SET_BONUS_PTS, "🎉 한자 " + s.no + "세트 완료 보너스 +" + SET_BONUS_PTS + "P");
-    bigCelebrate("🎉 한자 " + s.no + "세트 완료!", "5자를 다 읽었어 · +" + SET_BONUS_PTS + "P 보너스! 이제 20문제 퀴즈", null, false, "hanja");
+    addPoints(SET_BONUS_PTS, "🎉 한자 " + s.no + "세트 완료 보너스 +" + SET_BONUS_PTS + " EXP");
+    bigCelebrate("🎉 한자 " + s.no + "세트 완료!", "5자를 다 읽었어 · +" + SET_BONUS_PTS + " EXP 보너스! 이제 20문제 퀴즈", null, false, "hanja");
     praisePop(praiseNext("big"), "한자 " + s.no + "세트 완주!");   /* 🌟 v3.6.17 */
     renderStudy(); renderHome(); updatePtsBadge();
     return;
@@ -2344,14 +2344,14 @@ function hjTabsHTML(){
   body.innerHTML = '<div class="hgate">'
     + '<button class="hbig pick" data-act="hjGo" data-mode="pick">'
     +   '<span class="hbig-em">🎯</span>'
-    +   '<span class="hbig-tx"><b>한자 고르기 <em>+3P</em></b>'
+    +   '<span class="hbig-tx"><b>한자 고르기 <em>+3 EXP</em></b>'
     +     '<span>네 개 중에 골라요</span>'
     +     '<span>이번 바퀴 ' + st.done + ' / ' + st.total + '</span></span>'
     +   '<span class="hbig-arr">→</span>'
     + '</button>'
     + '<button class="hbig write" data-act="hjGo" data-mode="write">'
     +   '<span class="hbig-em">✍️</span>'
-    +   '<span class="hbig-tx"><b>훈음 직접 쓰기 <em>+10P</em></b>'
+    +   '<span class="hbig-tx"><b>훈음 직접 쓰기 <em>+10 EXP</em></b>'
     +     '<span>한글로 써 봐요 (띄어쓰기 괜찮아요)</span>'
     +     '<span>이번 바퀴 ' + w.done + ' / ' + w.total + '</span></span>'
     +   '<span class="hbig-arr">→</span>'
@@ -2430,7 +2430,7 @@ function renderStudyHanjaWrite(){
     tools.innerHTML = stTool("hjGate", "", "◀ 입장 화면") + stTool("hanjaList", "", "📚 한자 " + st.total + "자");
     return;
   }
-  const okfb = (HJ.picked && HJ.picked.ok) ? '<div class="hjw-ans">정답! +10P 🎉</div>' : "";
+  const okfb = (HJ.picked && HJ.picked.ok) ? '<div class="hjw-ans">정답! +10 EXP 🎉</div>' : "";
   const nofb = (HJ.picked && !HJ.picked.ok)
     ? '<div class="stfb no">아쉽다! 정답은 <b>' + esc(cur.h) + '</b></div>'
       + aplBtn("hj-write", !!(HJ.picked && HJ.picked.sent))
@@ -2444,7 +2444,7 @@ function renderStudyHanjaWrite(){
     +   ' placeholder="훈음을 써 봐 (예: 목숨명)" value="' + esc(HJ.inp || "") + '"' + (HJ.picked ? " disabled" : "") + '>'
     + '<button class="hjw-go" data-act="hjwCheck"' + (HJ.picked ? " disabled" : "") + '>확인</button>'
     + okfb + nofb
-    + '<div class="hjw-note">띄어쓰기 없이 써도 돼요 · 한 번에 맞히면 +10P</div>'
+    + '<div class="hjw-note">띄어쓰기 없이 써도 돼요 · 한 번에 맞히면 +10 EXP</div>'
     + '</div>';
   tools.innerHTML = stTool("hjGate", "", "◀ 입장 화면")
     + stTool("hjwPass", "", "⏭️ 패스")
@@ -2628,7 +2628,7 @@ function makeHanjaOptions(entry){
   let fb = "";
   if(Q.answered){
     if(Q.chosen === currentExpected()){
-      fb = '<div class="fb ok">정답! <span class="ans">' + esc(currentExpected()) + '</span> · +' + Q.lastAward + 'P 🎉</div>'
+      fb = '<div class="fb ok">정답! <span class="ans">' + esc(currentExpected()) + '</span> · +' + Q.lastAward + ' EXP 🎉</div>'
          + '<button class="fb-next" data-act="next">다음 문제 →</button>';
     }else{
       fb = '<div class="fb no">아쉬워! 정답은 <span class="ans">' + esc(currentExpected()) + '</span>' + (Q.kind === "wordReview" ? "" : " 야") + '.<br>이 문제는 <b>복습 목록</b>에 넣어 둘게!</div>'
@@ -2649,7 +2649,7 @@ function makeHanjaOptions(entry){
   $("#quzCard").innerHTML =
     '<div class="quz-sum"><div class="em">' + em + '</div>'
     + '<h3>' + title + '</h3>'
-    + '<p>' + Q.items.length + '문제 중 ' + Q.ok + '개 정답 · +' + Q.earned + 'P 획득</p>'
+    + '<p>' + Q.items.length + '문제 중 ' + Q.ok + '개 정답 · +' + Q.earned + ' EXP 획득</p>'
     + '<div class="row"><button class="btn ghost" data-act="again">한 번 더</button>'
     + '<button class="btn blue" data-act="closeQuiz">닫기</button></div></div>';
   if(Q.ok > 0){ burst(18); if(Q.kind === "wordReview") enSndWin(); else hanjaSndWin(); }
@@ -2818,7 +2818,7 @@ const SPK_MODES = {
   const M = SPK_MODES[mode];
   return '<button class="spk3 ' + mode + '" data-act="saySpeak" data-id="' + id + '" data-mode="' + mode + '">'
     + '<span class="em">' + M.em + '</span><span class="nm">' + M.btn + '</span>'
-    + '<span class="pt">+' + M.pts + 'P</span></button>';
+    + '<span class="pt">+' + M.pts + ' EXP</span></button>';
 }/* 녹음 중에 보여 줄 힌트 — 문장 전체 / 앞 2~3단어만 / 아무것도 안 보여 주기 */
 function spkClueHTML(){
   const w = SPK.word; if(!w) return "";
@@ -2890,7 +2890,7 @@ function openSpeak(wordId, auto, mode){   /* auto=true — 🎤 카드에서 누
     + (appeal ? '<button class="appealmini" data-act="spkAppeal">🛡️ 항의하기</button>' : '')
     + '<button class="btn ghost" data-act="spkClose">닫기</button></div>';
   /* v3.6.7 — 정답을 숨기는 모드의 3버튼: 🎤 다시 말하기 / 👀 정답 보기 / ⏭️ 패스 */
-  const ptsTag = (p)=>'<span class="pt">+' + p + 'P</span>';
+  const ptsTag = (p)=>'<span class="pt">+' + p + ' EXP</span>';
   const spkRetryRow = ()=>'<div class="speakbtns"><button class="btn blue" data-act="spkStart">🎤 다시 말하기 '
     + ptsTag(SPK.shown ? spkRevealPts() : spkMode().pts) + '</button></div>';
   const spkSkipRow = (withReveal)=>'<div class="speakbtns two">'
@@ -2903,7 +2903,7 @@ function openSpeak(wordId, auto, mode){   /* auto=true — 🎤 카드에서 누
       + '<div class="quz-main">' + head + '</div>'
       + listen
       + spkClueHTML()
-      + '<div class="speakask">통과하면 <b>+' + spkMode().pts + 'P</b></div>'
+      + '<div class="speakask">통과하면 <b>+' + spkMode().pts + ' EXP</b></div>'
       + '<button class="micbtn" data-act="spkStart">🎤 영영 뜻 말하기</button>';
   }
   else if(SPK.phase === "rec"){
@@ -2920,7 +2920,7 @@ function openSpeak(wordId, auto, mode){   /* auto=true — 🎤 카드에서 누
       + '<div class="livetext">🔎 듣고 있어요…</div>';
   }
   else if(SPK.phase === "pass"){
-    el.innerHTML = '<div class="quz-hint">' + (SPK.byMom ? '🛡️ 엄마가 인정! 통과 <b>' : '🎉 통과! <b>') + SPK.award + 'P</b> · ' + esc(spkMode().short) + (SPK.shown ? ' · 정답 본 뒤' : '') + '</div>'
+    el.innerHTML = '<div class="quz-hint">' + (SPK.byMom ? '🛡️ 엄마가 인정! 통과 <b>' : '🎉 통과! <b>') + SPK.award + ' EXP</b> · ' + esc(spkMode().short) + (SPK.shown ? ' · 정답 본 뒤' : '') + '</div>'
       + '<div class="quz-main">' + head + '</div>'
       + defCard("영영 뜻")
       + (SPK.heard ? heardNote() : '')
@@ -2951,7 +2951,7 @@ function openSpeak(wordId, auto, mode){   /* auto=true — 🎤 카드에서 누
   }
   else if(SPK.phase === "seen"){
     /* v3.6.7 — 👀 정답 보기를 누른 뒤: 정답 공개 · 몇 번이든 다시 · 맞히면 +5P */
-    el.innerHTML = '<div class="quz-hint">👀 정답을 봤어! · 다시 맞히면 +' + spkRevealPts() + 'P</div>'
+    el.innerHTML = '<div class="quz-hint">👀 정답을 봤어! · 다시 맞히면 +' + spkRevealPts() + ' EXP</div>'
       + '<div class="quz-main">' + head + '</div>'
       + defCard("정답 영영 뜻")
       + (SPK.heard ? heardNote() : '')
@@ -2963,7 +2963,7 @@ function openSpeak(wordId, auto, mode){   /* auto=true — 🎤 카드에서 누
   }
   else if(SPK.phase === "passview"){
     /* v3.6.7 — ⏭️ 패스: 정답을 보여 주고 0P · ➡️ 다음 단어로 (Reading Planet 패스와 같은 방식) */
-    el.innerHTML = '<div class="quz-hint">⏭️ 패스 · 0P</div>'
+    el.innerHTML = '<div class="quz-hint">⏭️ 패스 · 0 EXP</div>'
       + '<div class="quz-main">' + head + '</div>'
       + defCard("정답 영영 뜻")
       + '<div class="speakbtns"><button class="btn primary" data-act="spkPassNext">➡️ 다음 단어로</button></div>'
@@ -3531,14 +3531,14 @@ function startTyping(items, opts){
       + hint
       + '<input class="tyinput" id="tyInput" type="text" inputmode="text" autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false" enterkeyhint="done" placeholder="단어를 써 봐">'
       + '<div class="tybtns"><button class="btn green" data-act="tyCheck">확인</button></div>'
-      + '<div class="tyask">뜻을 보고 <b>영어 단어</b>를 써 봐. 맞히면 <b>+' + rpPts() + 'P</b>!</div>';
+      + '<div class="tyask">뜻을 보고 <b>영어 단어</b>를 써 봐. 맞히면 <b>+' + rpPts() + ' EXP</b>!</div>';
     setTimeout(()=>{ const i2 = $("#tyInput"); if(i2) i2.focus(); }, 60);
   }
   else if(TY.phase === "ok"){
     el.innerHTML = '<div class="quz-hint">정답!</div>'
       + '<div class="quz-main"><div class="tyans">' + esc(it.w) + '</div></div>'
       + '<div class="defbox" style="margin-top:10px">뜻: ' + esc(it.d) + '</div>'
-      + '<div class="quz-fb"><div class="fb ok">+' + TY.lastAward + 'P 🎉</div>'
+      + '<div class="quz-fb"><div class="fb ok">+' + TY.lastAward + ' EXP 🎉</div>'
       + '<button class="fb-next" style="background:linear-gradient(135deg,#12b981,#0f9d7a)" data-act="tyNext">다음 문제 →</button></div>';
   }
   else if(TY.phase === "no"){
@@ -3557,7 +3557,7 @@ function startTyping(items, opts){
   const title = p >= 80 ? "완벽해! 다 맞혔어!" : p >= 50 ? "잘했어!" : "끝까지 해냈어!";
   $("#tyCard").innerHTML = '<div class="quz-sum"><div class="em">' + em + '</div>'
     + '<h3>' + title + '</h3>'
-    + '<p>' + TY.items.length + '문제 중 ' + TY.ok + '개 정답 · +' + TY.earned + 'P 획득</p>'
+    + '<p>' + TY.items.length + '문제 중 ' + TY.ok + '개 정답 · +' + TY.earned + ' EXP 획득</p>'
     + '<div class="row"><button class="btn ghost" data-act="tyAgain">한 번 더</button>'
     + '<button class="btn green" data-act="tyClose">닫기</button></div></div>';
   if(TY.ok > 0){ burst(18, ["✍️","⭐","🎉"]); enSndWin(); }

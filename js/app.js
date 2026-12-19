@@ -31,6 +31,8 @@ function afterManualReset(at){
   var ms = (typeof at === "number") ? at : Date.parse(String(at));
   return isFinite(ms) && ms >= manualResetCutoffMs();
 }function uid(){ return Math.random().toString(36).slice(2,9); }function esc(s){ return String(s==null?"":s).replace(/[&<>"']/g, c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])); }function shuffle(a){ a=a.slice(); for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]];} return a; }function pick(a){ return a[Math.floor(Math.random()*a.length)]; }function whenStr(ms){ const d=new Date(ms); return (d.getMonth()+1)+"/"+d.getDate()+" "+String(d.getHours()).padStart(2,"0")+":"+String(d.getMinutes()).padStart(2,"0"); }function normWord(s){ return String(s||"").toLowerCase().replace(/[^a-z0-9]/g,""); }function pct(a,b){ return b>0 ? Math.round(a/b*100) : 0; }
+/* v3.6.56 — 옛 기록 라벨의 "+30P" 도 화면에서는 "+30 EXP" 로 보이게 */
+function expUnit(s){ return String(s == null ? "" : s).replace(/(\d[\d,]*)\s*P(?![A-Za-z])/g, "$1 EXP"); }
 /* ── 상태 ────────────────────────────── */
 let S = null;const revealed = new Set();const filters = {pathways:"all", reading_planet:"all", pathwaysSet:"all", pathwaysShowDone:false,
                  pathwaysSingle:true, rpSingle:true};/* 한 장씩 보기: 단어 순서 큐 (패스하면 맨 뒤로, 순서 섞기로 다시 섞기) */
@@ -323,6 +325,7 @@ function showView(view, push){
   VIEW = view;
   document.body.classList.toggle("lobby-mode", view === "home");   /* 🎮 v3.6.49 — 홈은 트로피 로드 로비(다크)로 */
   document.body.classList.toggle("mail-mode", view === "request");   /* 📜 v3.6.50 — 전령함은 다크 판타지 양피지 테마 */
+  document.body.classList.toggle("missions-mode", view === "missions");   /* 🌌 v3.6.56 — 오늘의 미션은 다크 네온 RPG 테마 */
   /* 보던 화면을 이 폰에 적어 두고 주소에도 남긴다 — 새로고침해도 그 화면 그대로 (v3.4.4) */
   rqSaveView(view);
   try{
@@ -499,8 +502,8 @@ const SET_BONUS_PTS = 30;function bonusDay(){
   if(!key || !name || setBonusDone(key)) return 0;
   if(!S.setBonus || typeof S.setBonus !== "object") S.setBonus = {};
   S.setBonus[key] = {day:bonusDay(), at:new Date().toISOString()};
-  addPoints(SET_BONUS_PTS, "🎉 " + name + " 완료 보너스 +" + SET_BONUS_PTS + "P");
-  bigCelebrate("🎉 " + name + " 완료!", "축하 보너스 +" + SET_BONUS_PTS + "P · 포인트 내역에 남았어", null, false, "en");
+  addPoints(SET_BONUS_PTS, "🎉 " + name + " 완료 보너스 +" + SET_BONUS_PTS + " EXP");
+  bigCelebrate("🎉 " + name + " 완료!", "축하 보너스 +" + SET_BONUS_PTS + " EXP · 포인트 내역에 남았어", null, false, "en");
   burst(22, ["🎉","🎊","⭐","✨"]);
   praisePop(praiseNext("big"), name + " 완주!");   /* 🌟 v3.6.17 — 세트 완주 칭찬 팝업 */
   return SET_BONUS_PTS;
@@ -697,12 +700,12 @@ function renderLobbyHud(sp){
     if(bqb) bqb.setAttribute("aria-label", "용사의 뱃지 도감 " + bn + "/100");
   }
   var ec = $("#expCur"); if(ec) ec.textContent = fmtP(cur);
-  var em = $("#expMax"); if(em) em.textContent = "10,000P";
+  var em = $("#expMax"); if(em) em.textContent = "10,000 EXP";
   var fill = $("#expFill"); if(fill) fill.style.width = p + "%";
   var knob = $("#expKnob"); if(knob) knob.style.left = p + "%";
   var giftPct = Math.min(100, ((Math.floor(cur / 1000) + 1) * 1000) / cycle * 100);
   var giftEl = $("#expGift"); if(giftEl) giftEl.style.left = giftPct + "%";
-  var track = $("#expTrack"); if(track) track.setAttribute("aria-label", "⚡ EXP " + fmtP(cur) + " / 10,000P");
+  var track = $("#expTrack"); if(track) track.setAttribute("aria-label", "⚡ EXP " + fmtP(cur) + " / 10,000 EXP");
   var img = $("#lobbyWeapon");
   if(img){
     var src = "assets/weapons/" + w.file;
@@ -720,18 +723,23 @@ function renderLobbyHud(sp){
   }
   var tag = $("#lobbyWtag");
   if(tag) tag.textContent = "Lv." + lv + " " + w.name + " +" + enh + "강";
-  lobbyArmFit();   /* 🎨 v3.6.55 — 넓은 무기(예: w09 날개 검)일 때 무기고 ▶ 배지가 무기 몸통을 가리지 않게 오른쪽으로 밀고 --armdx 로 넘겨준다 */
+  lobbyArmFit();   /* 🌌 v3.6.56 — 왼쪽 위로 옮긴 무기고 ▶ 배지가 넓은 무기(예: w09) 몸통을 가리지 않게 왼쪽으로 더 밀고 --armdx 로 넘겨준다 */
   return {pts:pts, lv:lv, tier:eqTier, curTier:curTier, enh:enh, weapon:w, aura:aura, crystals:cr, cur:cur, percent:p, giftPct:giftPct};
 }
-/* 🎨 v3.6.55 #71896 3번 — 무기고 ▶ 위치 보정: 무기 반폭 + 4px + 배지 반폭(32) 이상 떨어지도록 --armdx(기본 0) 설정 */
+/* 🌌 v3.6.56 #71952 — 무기고 ▶ 를 단상 왼쪽 위로: 배지 오른쪽 끝이 무기 왼쪽 끝보다 4px 이상 왼쪽에 오도록
+   실제 사각형으로 --armdx(기본 0)를 계산한다(380 이하 −92 · 600+ −104 오프셋도 그대로 맞음). */
 function lobbyArmFit(){
-  var img = $("#lobbyWeapon"), hero = $("#lobbyHero");
+  var img = $("#lobbyWeapon"), hero = $("#lobbyHero"), ah = $("#lobbyArmHint");
   if(!img || !hero) return;
   var fit = function(){
     try{
-      var w = img.getBoundingClientRect().width;
-      if(!w) return;
-      hero.style.setProperty("--armdx", Math.max(0, Math.ceil(w / 2 + 4 + 32 - 98)) + "px");
+      var wr = img.getBoundingClientRect();
+      if(!wr.width) return;
+      if(!ah) return;
+      hero.style.setProperty("--armdx", "0px");
+      var ar = ah.getBoundingClientRect();
+      var push = Math.ceil((ar.right + 4) - wr.left);
+      hero.style.setProperty("--armdx", Math.max(0, push) + "px");
     }catch(e){}
   };
   if(img.complete && img.naturalWidth) fit();
@@ -743,11 +751,11 @@ if(typeof window !== "undefined" && window.addEventListener){
 function renderGauge(){
   const wp = wordPts();
   const pbs = $("#pathBigSub"), rbs = $("#rpBigSub");
-  if(pbs) pbs.textContent = "음성인식 · 통과하면 +" + wp + "P";
-  if(rbs) rbs.textContent = "쓰면 +" + rpPts() + "P · 말하면 +" + RP_SAY_PTS + "P";
+  if(pbs) pbs.textContent = "음성인식 · 통과하면 +" + wp + " EXP";
+  if(rbs) rbs.textContent = "쓰면 +" + rpPts() + " EXP · 말하면 +" + RP_SAY_PTS + " EXP";
   const sp = walletPoints();                    /* 💖 확인 전 포인트는 보류 — 보이는 포인트 */
   renderLobbyHud(sp);                           /* ⚡ EXP · Lv · 무기 명패 · 수정 */
-  updatePtsBadge();      /* 💎 화면 우측 상단에 늘 보이는 포인트 (v3.3) */
+  updatePtsBadge();      /* ⚡ 화면 우측 상단에 늘 보이는 EXP (v3.3 · v3.6.56 EXP 통일) */
   /* 👛 지갑은 '모으는 곳'입니다. 10,000P를 자동으로 빼 쓰는 교환 버튼은 숨깁니다 (v3.6.17) */
   const rb = $("#btnRedeem");
   if(rb) rb.hidden = true;
@@ -785,7 +793,7 @@ function renderGauge(){
 }function flyPoints(delta, at){
   const el = document.createElement("div");
   el.className = "fly";
-  el.textContent = (delta>0?"+":"") + delta + "P";
+  el.textContent = (delta>0?"+":"") + delta + " EXP";
   const x = at && at.x ? at.x : window.innerWidth/2;
   const y = at && at.y ? at.y : window.innerHeight*0.42;
   el.style.left = x + "px"; el.style.top = y + "px";
@@ -1013,7 +1021,7 @@ function hasNewUnit(book){
 function armoryCardHTML(w, i, lv, eqTier, cry){
   var unlocked = lv >= i * 10;
   var on = unlocked && i === eqTier;
-  var lockTxt = "🔒 Lv." + (i * 10) + " (" + fmtP(i * 10 * 1000) + "P) 해금";
+  var lockTxt = "🔒 Lv." + (i * 10) + " (" + fmtP(i * 10 * 1000) + " EXP) 해금";
   var lvTxt = i === 0 ? "Lv.1~9" : (i === 9 ? "Lv.90~100" : "Lv." + (i * 10) + "~" + (i * 10 + 9));
   var foot = unlocked
     ? (on ? '<span class="arm-btn on" aria-current="true">장착 중</span>'
@@ -1143,12 +1151,12 @@ function modalConsume(){
     const d = new Date(h.at);
     const when = (d.getMonth()+1) + "/" + d.getDate() + " " + String(d.getHours()).padStart(2,"0") + ":" + String(d.getMinutes()).padStart(2,"0");
     const nw = isMomGive(h) && !isApproveGive(h) && isMomNew(h);
-    return '<div class="histrow' + (nw ? " isnew" : "") + '"><b class="' + (h.delta>0?"plus":"minus") + '">' + (h.delta>0?"+":"−") + fmtP(Math.abs(h.delta)) + 'P</b>'
-      + '<span class="lb">' + esc(h.label) + '</span>' + (nw ? '<span class="rqnewb">NEW</span>' : '')
+    return '<div class="histrow' + (nw ? " isnew" : "") + '"><b class="' + (h.delta>0?"plus":"minus") + '">' + (h.delta>0?"+":"−") + fmtP(Math.abs(h.delta)) + ' EXP</b>'
+      + '<span class="lb">' + esc(expUnit(h.label)) + '</span>' + (nw ? '<span class="rqnewb">NEW</span>' : '')
       + '<span class="when">' + when + '</span></div>';
   }).join("") : '<div class="empty">아직 내역이 없어요. 미션을 클리어해 보세요!</div>';
   return `
-    <div class="momnote">지금 <b>${fmtP(shownPoints())}P</b> · 모은 <b class="plus">${fmtP(earned)}P</b> · 쓴 <b class="minus">${fmtP(Math.abs(spent))}P</b> · ${walletCompleted() ? fmtP(walletStep()) + 'P <b>' + walletCompleted() + '회</b> 달성 · ' : ''}목표 <b>${fmtP(walletStep())}P</b></div>
+    <div class="momnote">지금 <b>${fmtP(shownPoints())} EXP</b> · 모은 <b class="plus">${fmtP(earned)} EXP</b> · 쓴 <b class="minus">${fmtP(Math.abs(spent))} EXP</b> · ${walletCompleted() ? fmtP(walletStep()) + ' EXP <b>' + walletCompleted() + '회</b> 달성 · ' : ''}목표 <b>${fmtP(walletStep())} EXP</b></div>
     <div style="margin-top:10px">${rows}</div>
   `;
 }function refreshHistorySheet(){ const b = $("#sheetBody"); if(b && !$("#sheet").hidden) b.innerHTML = historySheetHTML(); }function openHistory(){
@@ -1164,7 +1172,7 @@ function modalConsume(){
   const mastered = pool.filter(h=>hp(h.c).ok > 0).length;
   openSheet("📚 한자 7급 " + st.total + "자 · " + st.done + " / " + st.total,
     '<div class="hintline">노란 칸 = 복습 필요 · 초록 칸 = 한 번 이상 맞힘</div>'
-    + '<button class="review-banner" data-act="hanjaReview" style="margin:10px 0 12px"' + (mastered ? "" : " disabled") + '><span class="rb-i">⚡</span><span><b>틈틈이 복습 보너스</b><span>' + (mastered ? "외운 한자 " + mastered + "자로 5문제 → 문제마다 +3P" : "한자를 맞히면 복습 보너스가 열려요") + '</span></span></button>'
+    + '<button class="review-banner" data-act="hanjaReview" style="margin:10px 0 12px"' + (mastered ? "" : " disabled") + '><span class="rb-i">⚡</span><span><b>틈틈이 복습 보너스</b><span>' + (mastered ? "외운 한자 " + mastered + "자로 5문제 → 문제마다 +3 EXP" : "한자를 맞히면 복습 보너스가 열려요") + '</span></span></button>'
     + '<div class="hanja-list">' + items + '</div>');
 }function needConfirm(msg, yesLabel, fn){
   openSheet("확인", '<div class="fb no" style="margin-bottom:12px">' + esc(msg) + '</div>'
@@ -1317,8 +1325,8 @@ async function handleAct(act, el){
            fly:{x:innerWidth/2, y:innerHeight*0.42}});
       }
       save(); renderMissions(); renderHome();
-      chime(true); burst(16, ["🎉","⭐","✨","🪙"]);
-      praisePop(praiseNext(), "미션 클리어! +" + fmtP(pts) + "P 바로 받았어!");
+      chime(true); burst(16, ["🎉","⭐","✨","⚡"]);
+      praisePop(praiseNext(), "미션 클리어! +" + fmtP(pts) + " EXP 바로 받았어!");
       if(SYNC.timer){ clearTimeout(SYNC.timer); SYNC.timer = null; }
       syncPush();
       questAllClearCheck();     /* 👑 v3.6.47 — 오늘의 퀘스트를 모두 끝낸 직후 한 번만 올클리어 상자 도착 */
@@ -1501,7 +1509,7 @@ async function handleAct(act, el){
     case "spkHint": {
       SPK.hinted = true;
       openSheet("💡 힌트", '<div class="defbox" style="font-size:15px">' + esc(SPK.word.d) + '</div>'
-        + '<div class="hintline">이제 영어로 말해 봐! (힌트 사용 시 +' + hintPts() + 'P)</div>'
+        + '<div class="hintline">이제 영어로 말해 봐! (힌트 사용 시 +' + hintPts() + ' EXP)</div>'
         + '<button class="btn primary wide" data-close="1">알겠어!</button>');
       break;
     }
@@ -1603,7 +1611,7 @@ async function handleAct(act, el){
       if(!g || g.claimedAt) break;
       g.claimedAt = new Date().toISOString();
       walletMirror();
-      addPoints(Number(g.amount) || 0, "🎁 " + fmtP(g.m) + "P 달성 축하 선물 +" + fmtP(g.amount) + "P");
+      addPoints(Number(g.amount) || 0, "🎁 " + fmtP(g.m) + " EXP 달성 축하 선물 +" + fmtP(g.amount) + " EXP");
       try{ syncPush(); }catch(e){}          /* v3.6.22 — 선물 수령은 미루지 않고 바로 서버로 */
       chime(true);
       burst(20, ["🎁","🎉","⭐","✨","💖"]);
@@ -1803,7 +1811,7 @@ showView(bootView, false);
 navSeedHome(bootView);
 swPaint();
 syncBoot();
-window.__questVersion = "3.6.55";
+window.__questVersion = "3.6.56";
 /* 🧪 테스트 모드 — 상단 바를 띄우고, 첫 진입이면 서버 사본으로 한 번 채웁니다(읽기 1회·쓰기 0회) */
 if(TEST_MODE){
   document.body.classList.add("tm");

@@ -127,7 +127,7 @@ var BDG_SPECIAL = [
   {id:"first-out",     cat:"legend", metric:"firstOut",  need:1,    name:"첫 출정",        em:"🚩", grade:2, hidden:false,
    desc:"첫 학습 통과 (단어·한자·타자·퀘스트 중 하나)"},
   {id:"first-treasure",cat:"legend", metric:"treasure",  need:1,    name:"보물상자 개척자", em:"🪙", grade:3, hidden:false,
-   desc:"첫 10,000P 보물상자 열기"},
+   desc:"첫 10,000 EXP 보물상자 열기"},
   {id:"first-pipi",    cat:"legend", metric:"pipi",      need:1,    name:"피피의 총애",     em:"🤖", grade:3, hidden:false,
    desc:"첫 참모 피피의 긴급 보급품 받기"},
   {id:"exp-50k",       cat:"legend", metric:"exp",       need:50000,name:"5만 EXP 제왕",   em:"👑", grade:6, hidden:true,
@@ -262,7 +262,7 @@ function bdgStats(){
     st.life10 = hpos(/^🌟\s*생활 루틴 10칸 달성 선물상자/);
     var sleepN = 0;
     hist.forEach(function(h){
-      if(h && Number(h.delta) > 0 && /^🌿\s*생활 루틴 · 🌙\s*자러가요.*\+200P/.test(String(h.label || ""))) sleepN++;
+      if(h && Number(h.delta) > 0 && /^🌿\s*생활 루틴 · 🌙\s*자러가요.*\+200\s*(?:P|EXP)/.test(String(h.label || ""))) sleepN++;
     });
     st.sleepEarly = sleepN;
 
@@ -275,7 +275,7 @@ function bdgStats(){
     try{
       if(Array.isArray(S.walletGifts) && S.walletGifts.some(function(g){ return !!(g && typeof chestKindOf === "function" && chestKindOf(g.m) === "treasure"); })) treas = 1;
     }catch(e){}
-    if(!treas && hist.some(function(h){ return h && /P 보물상자/.test(String(h.label || "")); })) treas = 1;
+    if(!treas && hist.some(function(h){ return h && /(?:P|EXP) 보물상자/.test(String(h.label || "")); })) treas = 1;
     if(!treas && pts >= CHEST_TREASURE_UNIT) treas = 1;
     st.treasure = treas;
     st.pipi = (typeof pipiItems === "function" && pipiItems().length > 0) ? 1 : 0;

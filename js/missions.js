@@ -76,14 +76,14 @@ var RQ_TABS = [
   {k:"req",  t:"📜 공적 보고서"}
 ];function rqTab(){ var k = RQ.tab; return (k === "mom" || k === "req") ? k : "all"; }function rqWantSumUI(){
   var sum = $("#rqWantSum");
-  if(sum) sum.innerHTML = RQ.want > 0 ? ('오늘 공적 보상 <b>+' + fmtP(RQ.want) + 'P</b>') : '보상 없이 그냥 보고해도 돼!';
+  if(sum) sum.innerHTML = RQ.want > 0 ? ('오늘 공적 보상 <b>+' + fmtP(RQ.want) + ' EXP</b>') : '보상 없이 그냥 보고해도 돼!';
 }function rqMomCard(h){
   var nw = isMomNew(h), d = Number(h.delta) || 0, minus = d < 0;
   var why = momGiveWhy(h), ms = Date.parse(h.at);
   return '<div class="rqcard mom' + (minus ? " minus" : "") + (nw ? " isnew" : "") + '">'
     + '<div class="rqrow"><span class="rqkind">' + esc(momKindLabel(h)) + '</span>'
     + '<span class="rqrowR">' + (nw ? '<span class="rqnewb">NEW</span>' : '') + '</span></div>'
-    + '<div class="rqmomp"><span class="rqpts' + (minus ? " minus" : "") + '">' + (minus ? "−" : "+") + fmtP(Math.abs(d)) + 'P</span>'
+    + '<div class="rqmomp"><span class="rqpts' + (minus ? " minus" : "") + '">' + (minus ? "−" : "+") + fmtP(Math.abs(d)) + ' EXP</span>'
     + '<span class="rqwhy">' + esc(why || (minus ? "여왕 폐하가 공적을 삭감하셨어요"
         : momKind(h) === "mission" ? "여왕 폐하가 미션 공적을 인정해 주셨어요!"
         : momKind(h) === "approve" ? "여왕 폐하가 공적 보고서를 받아 주셨어요!"
@@ -102,10 +102,10 @@ var RQ_TABS = [
     return '<div class="rqcard reqok' + (nw ? " isnew" : "") + '">'
       + '<div class="rqrow"><span class="rqkind">📜 공적 보고서 승인</span>'
       + '<span class="rqrowR">' + (nw ? '<span class="rqnewb">NEW</span>' : '') + '</span></div>'
-      + '<div class="rqmomp">' + (aw > 0 ? '<span class="rqpts">+' + fmtP(aw) + 'P</span>'
+      + '<div class="rqmomp">' + (aw > 0 ? '<span class="rqpts">+' + fmtP(aw) + ' EXP</span>'
                                           : '<span class="rqpts zero">승인!</span>')
       + '<span class="rqwhy">' + esc(r.memo) + '</span></div>'
-      + (want && want !== aw ? '<div class="rqmeta num">보고 ' + fmtP(want) + 'P</div>' : '')
+      + (want && want !== aw ? '<div class="rqmeta num">보고 ' + fmtP(want) + ' EXP</div>' : '')
       + oksay
       + '<div class="rqfoot"><span class="rqmeta">' + when + '</span>'
       + (nw ? '<button class="rqok" data-act="rqReqOk" data-id="' + esc(r.id) + '">💖 확인</button>'
@@ -120,14 +120,14 @@ var RQ_TABS = [
     + '<div class="rqrow"><span class="rqmeta">' + when + '</span>'
     + '<span class="rqrowR">' + (nw ? '<span class="rqnewb">NEW</span>' : '') + st + '</span></div>'
     + '<div class="rqmemo2">' + esc(r.memo) + '</div>'
-    + (r.want ? '<div class="rqmeta">보고 ' + r.want + 'P</div>' : '') + say
+    + (r.want ? '<div class="rqmeta">보고 ' + r.want + ' EXP</div>' : '') + say
     + (nw ? '<div class="rqokline"><button class="rqok" data-act="rqReqOk" data-id="' + esc(r.id) + '">💖 확인</button></div>' : '')
     + '</div>';
 }function rqHistRow(h){
   var nw = isMomGive(h) && !isApproveGive(h) && isMomNew(h), d = Number(h.delta) || 0, ms = Date.parse(h.at);
   return '<div class="histrow' + (nw ? " isnew" : "") + '">'
-    + '<b class="' + (d > 0 ? "plus" : "minus") + '">' + (d > 0 ? "+" : "−") + fmtP(Math.abs(d)) + 'P</b>'
-    + '<span class="lb">' + esc(h.label) + (nw ? ' <span class="rqnewb">NEW</span>' : '') + '</span>'
+    + '<b class="' + (d > 0 ? "plus" : "minus") + '">' + (d > 0 ? "+" : "−") + fmtP(Math.abs(d)) + ' EXP</b>'
+    + '<span class="lb">' + esc(expUnit(h.label)) + (nw ? ' <span class="rqnewb">NEW</span>' : '') + '</span>'
     + '<span class="when">' + (isNaN(ms) ? "" : whenStr(ms)) + '</span></div>';
 }/* ── 아이 화면에서만 지우기(숨기기) — 서버에도 함께 적어 두어 다른 폰에서도 똑같이 숨깁니다 (v3.4.5) ──
    왼쪽으로 밀면 빨간 🗑️ 지우기가 나오고, 누르면 아이 화면 목록에서 빠져요.
@@ -178,7 +178,7 @@ function kidSeenMergeLocal(){
   return '<div class="rqcard pipi' + (it.nw ? " isnew" : "") + '">'
     + '<div class="rqrow"><span class="rqkind">🤖 참모 피피의 긴급 보급품</span>'
     + '<span class="rqrowR">' + (it.nw ? '<span class="rqnewb">NEW</span>' : '') + '</span></div>'
-    + '<div class="rqmomp"><span class="rqpts">+' + fmtP(d) + 'P</span>'
+    + '<div class="rqmomp"><span class="rqpts">+' + fmtP(d) + ' EXP</span>'
     + '<span class="rqwhy">' + esc(it.why || "참모 피피가 긴급 보급품을 보냈어요!") + '</span></div>'
     + '<div class="rqfoot"><span class="rqmeta">' + (isNaN(ms) ? "" : whenStr(ms)) + '</span>'
     + (it.nw ? '<button class="rqok giftbtn" data-act="chestOpenPipi" data-key="' + esc(it.key) + '">🎁 열기!</button>'
@@ -189,13 +189,13 @@ function kidSeenMergeLocal(){
 }function rqChestCard(g){
   var m = Number(g.m) || 0, kind = chestKindOf(m), amt = Number(g.amount) || walletGiftAmount(m);
   var ms = Date.parse(g.at || "");
-  var ttl = kind === "treasure" ? "🪙 " + fmtP(m) + "P 보물상자" : "🎁 " + fmtP(m) + "P 선물상자";
+  var ttl = kind === "treasure" ? "🪙 " + fmtP(m) + " EXP 보물상자" : "🎁 " + fmtP(m) + " EXP 선물상자";
   return '<div class="rqcard chest' + (kind === "treasure" ? " treasure" : "") + ' isnew" data-chest="' + esc(g.id) + '">'
     + '<div class="rqrow"><span class="rqkind">' + ttl + '</span>'
     + '<span class="rqrowR"><span class="rqnewb">NEW</span></span></div>'
     + '<div class="chestrow"><img class="chestmini" src="' + (kind === "treasure" ? "box_treasure.webp" : "box_gift.webp") + '" alt="">'
-    + '<div class="rqmomp"><span class="rqpts">+' + fmtP(amt) + 'P</span>'
-    + '<span class="rqwhy">' + (kind === "treasure" ? "10,000P 달성! 보물상자를 열어 봐!" : "1,000P 달성! 선물상자를 열어 봐!") + '</span></div></div>'
+    + '<div class="rqmomp"><span class="rqpts">+' + fmtP(amt) + ' EXP</span>'
+    + '<span class="rqwhy">' + (kind === "treasure" ? "10,000 EXP 달성! 보물상자를 열어 봐!" : "1,000 EXP 달성! 선물상자를 열어 봐!") + '</span></div></div>'
     + '<div class="rqfoot"><span class="rqmeta">' + (isNaN(ms) ? "" : whenStr(ms)) + '</span>'
     + '<button class="rqok giftbtn" data-act="chestOpenCard" data-id="' + esc(g.id) + '">🎁 열기!</button></div></div>';
 }function rqChestList(){
@@ -254,8 +254,8 @@ function rqKidVisible(r){ return !!r && !r.auto && !isPipiReq(r) && (r.status !=
   if(chips && !typingCustom){
     /* v3.6.21 — [ P 입력칸 ][+10P][+20P][+30P][+50P] 한 줄. ‘그냥 보내기’·‘직접’ 칩은 없앴다
        (P 칸이 비면 0P로 그냥 보내기, 숫자를 쓰면 그 포인트로 신청). */
-    var opts = [{v:10,t:"+10P"},{v:20,t:"+20P"},{v:30,t:"+30P"},{v:50,t:"+50P"}];
-    chips.innerHTML = '<input id="rqCustom" type="number" min="1" max="999" step="1" inputmode="numeric" placeholder="P" aria-label="포인트 직접 입력" value="' + (RQ.want > 0 ? RQ.want : "") + '">'
+    var opts = [{v:10,t:"+10 EXP"},{v:20,t:"+20 EXP"},{v:30,t:"+30 EXP"},{v:50,t:"+50 EXP"}];
+    chips.innerHTML = '<input id="rqCustom" type="number" min="1" max="999" step="1" inputmode="numeric" placeholder="EXP" aria-label="포인트 직접 입력" value="' + (RQ.want > 0 ? RQ.want : "") + '">'
       + opts.map(function(o){
       var c = (RQ.parts && RQ.parts[o.v]) || 0;
       return '<button class="rqchip' + (c ? " on" : "") + '" data-act="rqWant" data-v="' + o.v + '">' + o.t + (c > 1 ? '<i class="pn">×' + c + '</i>' : '') + '</button>';
@@ -546,11 +546,11 @@ var CHEST_BONUS = {
   allclear: {key:"questAllClearDate", pts:QUEST_ALL_CLEAR_PTS,
              banner:"보상이 도착했어요!", title:"👑 오늘의 퀘스트 올클리어!", sub:"하루치 미션을 모두 끝냈어! 열어 볼까?",
              obanner:"선물상자를 열었어!", otitle:"🎁 퀘스트 올클리어 보너스!", osub:"오늘 미션 전부 완료! 정말 멋져 🎉",
-             label:"👑 오늘의 퀘스트 올클리어 선물상자 +" + QUEST_ALL_CLEAR_PTS + "P"},
+             label:"👑 오늘의 퀘스트 올클리어 선물상자 +" + QUEST_ALL_CLEAR_PTS + " EXP"},
   life10:   {key:"life10Date", pts:LIFE10_PTS,
              banner:"보상이 도착했어요!", title:"🌟 생활 루틴 10칸 달성!", sub:"오늘 생활 루틴 10번 채웠어! 열어 볼까?",
              obanner:"선물상자를 열었어!", otitle:"🎁 생활 루틴 10칸 보너스!", osub:"꾸준히 잘 지켰어! 최고야 🎉",
-             label:"🌟 생활 루틴 10칸 달성 선물상자 +" + LIFE10_PTS + "P"}
+             label:"🌟 생활 루틴 10칸 달성 선물상자 +" + LIFE10_PTS + " EXP"}
 };function chestBonusEnqueue(kind, day){
   var info = CHEST_BONUS[kind]; if(!info) return false;
   day = String(day || todayStr());
@@ -630,7 +630,7 @@ function lifeTenTotal(){
   pop.setAttribute("aria-hidden", "false");
   var banner = $("#chestBanner"), title = $("#chestTitle"), sub = $("#chestSub"), pts = $("#chestPts"), msg = $("#chestMsg"), btn = $("#chestBtn");
   if(banner) banner.textContent = binfo ? binfo.banner : (isTreasure ? "보물상자가 도착했어요!" : (isPipi ? "피피 칭찬이 도착했어요!" : "보상이 도착했어요!"));
-  if(title) title.textContent = binfo ? binfo.title : (isTreasure ? "🪙 10,000P 보물상자가 도착했어!" : (isPipi ? "🌟 피피가 칭찬 선물을 보냈어!" : "🎁 선물상자가 도착했어!"));
+  if(title) title.textContent = binfo ? binfo.title : (isTreasure ? "🪙 10,000 EXP 보물상자가 도착했어!" : (isPipi ? "🌟 피피가 칭찬 선물을 보냈어!" : "🎁 선물상자가 도착했어!"));
   if(sub) sub.textContent = binfo ? binfo.sub : "상자를 톡 눌러서 열어 볼까?";
   if(pts){ pts.hidden = true; pts.textContent = ""; }
   var up0 = $("#chestUp"); if(up0){ up0.hidden = true; up0.textContent = ""; up0.className = "chest-up"; }
@@ -679,7 +679,7 @@ function lifeTenTotal(){
       walletMirror();
       gain = amt;
       var nm = isTreasure ? "보물상자" : "선물상자";
-      addPoints(amt, (isTreasure ? "🪙 " : "🎁 ") + fmtP(g.m) + "P " + nm + " 열기 +" + fmtP(amt) + "P");
+      addPoints(amt, (isTreasure ? "🪙 " : "🎁 ") + fmtP(g.m) + " EXP " + nm + " 열기 +" + fmtP(amt) + " EXP");
       try{ syncPush(); }catch(e){}
     }
   }else if(it.t === "pipi"){
@@ -714,13 +714,13 @@ function lifeTenTotal(){
   }else if(isTreasure){
     if(banner) banner.textContent = "보물상자를 열었어!";
     if(title) title.textContent = "🪙 보물상자를 열었어!";
-    if(sub) sub.textContent = fmtP(it.m) + "P 달성! 정말 대단해 🎉";
+    if(sub) sub.textContent = fmtP(it.m) + " EXP 달성! 정말 대단해 🎉";
   }else{
     if(banner) banner.textContent = "선물상자를 열었어!";
     if(title) title.textContent = "🎁 선물상자를 열었어!";
-    if(sub) sub.textContent = fmtP(it.m) + "P 모았어! 축하해 🎉";
+    if(sub) sub.textContent = fmtP(it.m) + " EXP 모았어! 축하해 🎉";
   }
-  if(pts){ pts.hidden = false; pts.textContent = "+" + fmtP(showAmt) + "P"; }
+  if(pts){ pts.hidden = false; pts.textContent = "+" + fmtP(showAmt) + " EXP"; }
   /* ⚔️ v3.6.49 — 선물상자(1,000P) 열면 '레벨업 & 무기 +1강 강화!' · 보물상자(10,000P) 열면 '무기 진화!' 연출 */
   var up = $("#chestUp");
   if(up){
@@ -735,8 +735,8 @@ function lifeTenTotal(){
   if(btn) btn.textContent = "확인";
   try{ tpSndWin(); }catch(e){}
   setTimeout(function(){ try{ chime(true); }catch(e){} }, 160);
-  burst(30, isPipi ? ["💜","🌟","✨","🎉","💖"] : ["🪙","✨","⭐","🎉","💎"]);
-  setTimeout(function(){ burst(24, isPipi ? ["💜","⭐","🎉","✨"] : ["🪙","💛","✨","💫"]); }, 300);
+  burst(30, isPipi ? ["💜","🌟","✨","🎉","💖"] : ["⚡","✨","⭐","🎉","✨"]);
+  setTimeout(function(){ burst(24, isPipi ? ["💜","⭐","🎉","✨"] : ["⚡","💛","✨","💫"]); }, 300);
   try{ if(navigator.vibrate) navigator.vibrate([40,60,40,60,140]); }catch(e){}
   if(gain > 0) flyPoints(gain, {x: innerWidth/2, y: innerHeight*0.42});
   renderGauge(); renderHome(); updatePtsBadge();
@@ -830,17 +830,17 @@ function checkWalletMilestones(quiet){
   var big = Number(g.amount) >= 500;
   var ms = Date.parse(g.at || "");
   return '<div class="rqcard gift' + (big ? " big" : "") + (done ? " done" : "") + '" data-gift="' + esc(g.id) + '">'
-    + '<div class="rqrow"><span class="rqkind">' + (big ? ("🎉 " + fmtP(g.m) + "P 축하 선물") : "🎁 축하 선물") + '</span>'
+    + '<div class="rqrow"><span class="rqkind">' + (big ? ("🎉 " + fmtP(g.m) + " EXP 축하 선물") : "🎁 축하 선물") + '</span>'
     + '<span class="rqrowR">' + (done
         ? '<span class="rqst ok">수령 완료 ✓</span>'
           + '<button class="rqgdel" data-act="walletDismiss" data-id="' + esc(g.id) + '"'
           + ' aria-label="이 선물 카드 지우기" title="지우기">✕</button>'
         : '<span class="rqnewb">NEW</span>') + '</span></div>'
-    + '<div class="rqmomp"><span class="rqpts">+' + fmtP(g.amount) + 'P</span>'
-    + '<span class="rqwhy">' + esc(fmtP(g.m)) + 'P 모았어! 축하해 🎉</span></div>'
+    + '<div class="rqmomp"><span class="rqpts">+' + fmtP(g.amount) + ' EXP</span>'
+    + '<span class="rqwhy">' + esc(expUnit(fmtP(g.m) + ' EXP')) + ' 모았어! 축하해 🎉</span></div>'
     + '<div class="rqfoot"><span class="rqmeta">' + (isNaN(ms) ? "" : whenStr(ms)) + '</span>'
     + (done ? '<span class="rqok gray">지갑에 넣었어 ✓</span>'
-            : '<button class="rqok giftbtn" data-act="walletClaim" data-id="' + esc(g.id) + '">🎁 지갑에 넣기 (+' + fmtP(g.amount) + 'P)</button>')
+            : '<button class="rqok giftbtn" data-act="walletClaim" data-id="' + esc(g.id) + '">🎁 지갑에 넣기 (+' + fmtP(g.amount) + ' EXP)</button>')
     + '</div></div>';
 }/* 💌 편지함 맨 위 '축하 선물' 칸 — 아직 안 받은 선물을 먼저, 받은 선물은 최근 2개만 남깁니다 */
 function renderGiftBox(){
@@ -1015,7 +1015,7 @@ function updateHeaderSub(){
   const clearedAll = S.missions.filter(misCleared).length;
   const wc = walletCompleted();
   /* v3.6.21 — ‘1만P N회 달성’은 그대로 두고, 나머지는 다정한 응원 문구를 섞어 보여 줍니다 */
-  $("#brandsub").textContent = wc >= 1 ? (fmtP(walletStep()) + "P " + wc + "회 달성! 🎉")
+  $("#brandsub").textContent = wc >= 1 ? (fmtP(walletStep()) + " EXP " + wc + "회 달성! 🎉")
     : (!S.missions.length ? pickByDay(ENCOURAGE.none, "none")
     : (clearedAll ? ((clearedToday ? "오늘 " + clearedToday + "개 클리어! "
                                   : "미션 " + clearedAll + "개 클리어! ") + pickByDay(ENCOURAGE.done, "done"))
@@ -1045,7 +1045,7 @@ var MIS_COLORS = ["purple","blue","orange","teal","pink","yellow"];function miss
    · 파랑(blue)            → 🗡️ 학교 퀘스트  (v3.6.37 — 류류님 확정: 쌍검 대신 단검)
    · 분홍(pink)            → 🐦‍🔥 원정대 출동
    · 500P 이상 / 보라·노랑 → 👑 보스 퀘스트
-   · 그 외(주황 등 기본 색) → 💎 일반 퀘스트
+   · 그 외(주황 등 기본 색) → ⭐ 일반 퀘스트
    v3.6.41 — 왼쪽 큰 메달에 이미 같은 아이콘이 크게 들어가므로 **배지 글자에는 이모지를 뺍니다**(류류님 `#68503`).
    아이콘은 `icon`(메달), 글자는 `badge`(알약) — 이 표 하나만 바꾸면 함께 바뀝니다. */
 var QKIND = {
@@ -1053,7 +1053,7 @@ var QKIND = {
   school: {key:"school", badge:"학교 퀘스트",   icon:"🗡️"},
   attend: {key:"attend", badge:"원정대 출동",   icon:"🐦‍🔥"},
   boss:   {key:"boss",   badge:"보스 퀘스트",   icon:"👑"},
-  normal: {key:"normal", badge:"일반 퀘스트",   icon:"💎"}
+  normal: {key:"normal", badge:"일반 퀘스트",   icon:"⭐"}
 };var QKIND_BOSS_PTS = 500;function questKind(m){
   var pts = Number(m && m.pts) || 0;
   var col = missionColor(m);
@@ -1063,7 +1063,7 @@ var QKIND = {
   if(col === "pink") return QKIND.attend;
   if(col === "purple" || col === "yellow") return QKIND.boss;
   return QKIND.normal;
-}function qRewardCoin(pts){ return (Number(pts) || 0) >= 300 ? "💎" : "🪙"; }
+}function qRewardCoin(pts){ return "⚡"; }   /* 🌌 v3.6.56 — 보상 아이콘은 금액과 상관없이 ⚡ EXP 하나로 통일 */
 /* ══════════ 📚 v3.6.36 교재 3종(Reading Planet · Pathways · Lemonade War) — 평면 책 표지(루비 제외) ══════════
    v3.6.37 — 약어는 **괄호 없이** 써도 되게 단어 경계로 찾습니다(류류님: `rp 문제풀기`·`pw 온라인`).
    앞뒤가 영문자만 아니면 매칭(`rp단어외우기` 처럼 한글이 붙어도 OK) — `(rp)`·`(pw)`·`(lw)` 도 그대로.
@@ -1112,14 +1112,12 @@ function bookTitleInfo(title){
 }
 /* ⚔️ 오늘의 퀘스트 EXP 게이지 HUD — N/M 클리어 · 분할 EXP 바(퀘스트 1개 = 1칸) · 남은 퀘스트 수 */
 function renderQuestHud(mis){
-  const hud = $("#questHud"), tip = $("#questTip");
+  const hud = $("#questHud");   /* 🌌 v3.6.56 — 맨 아래 안내 줄(#questTip) 삭제 · 길게 눌러 취소는 그대로 */
   if(!mis || !mis.length){
     if(hud) hud.hidden = true;
-    if(tip) tip.hidden = true;
     return;
   }
   if(hud) hud.hidden = false;
-  if(tip) tip.hidden = false;
   const cleared = mis.filter(misCleared);
   const wait = mis.filter(misWaiting);
   const clearedN = cleared.length, waitN = wait.length;
@@ -1160,9 +1158,9 @@ function missionCardHTML(m, i, today){
     const isToday = misClearedToday(m, today);
     return '<article class="mcard qcard clear ' + kcls + '" data-id="' + esc(m.id) + '" data-mislong="1" data-cleared="' + (isToday ? 'today' : 'past') + '"'
       + ' title="0.5초 길게 누르면 완료를 취소할 수 있어"'
-      + ' aria-label="' + esc(m.title) + ' · ' + (isToday ? '오늘 클리어! +' : '클리어! +') + fmtP(pts) + 'P">'
+      + ' aria-label="' + esc(m.title) + ' · ' + (isToday ? '오늘 클리어! +' : '클리어! +') + fmtP(pts) + ' EXP">'
       + crest + '<div class="qbody">' + kindBadge + title
-      + '<span class="qgot"><span class="ci">✨</span>보상 획득! <b>' + coin + ' +' + fmtP(pts) + 'P</b></span>'
+      + '<span class="qgot"><span class="ci">✨</span>보상 획득! <b>' + coin + ' +' + fmtP(pts) + ' EXP</b></span>'
       + '</div>'
       + '<div class="qside"><div class="qstamp-wrap" aria-hidden="true">'
       + '<span class="qspark qsp1">✦</span><span class="qspark qsp2">✦</span>'
@@ -1173,10 +1171,10 @@ function missionCardHTML(m, i, today){
     /* 확인 대기 — 카드 색은 유지, ⏳ 엄마 확인 중 상태 + ↩️ 취소 버튼(누르면 완료 취소) */
     return '<article class="mcard qcard pend ' + kcls + '" data-id="' + esc(m.id) + '">'
       + crest + '<div class="qbody">' + kindBadge + title
-      + '<span class="qwait">⏳ 엄마 확인 중 · 확인하면 +' + fmtP(pts) + 'P</span>'
+      + '<span class="qwait">⏳ 엄마 확인 중 · 확인하면 +' + fmtP(pts) + ' EXP</span>'
       + '</div>'
       + '<div class="qside">'
-      + '<span class="qreward"><span class="ci">' + coin + '</span>+' + fmtP(pts) + 'P</span>'
+      + '<span class="qreward"><span class="ci">' + coin + '</span>+' + fmtP(pts) + ' EXP</span>'
       + '<button type="button" class="qgo" data-act="cancelMission" data-id="' + esc(m.id) + '"'
       + ' aria-pressed="true" aria-label="완료 취소: ' + esc(m.title) + '" title="누르면 완료 취소">↩️ 취소</button>'
       + '</div></article>';
@@ -1185,7 +1183,7 @@ function missionCardHTML(m, i, today){
   return '<article class="mcard qcard ' + kcls + '" data-id="' + esc(m.id) + '">'
     + crest + '<div class="qbody">' + kindBadge + title + '</div>'
     + '<div class="qside">'
-    + '<span class="qreward"><span class="ci">' + coin + '</span>+' + fmtP(pts) + 'P</span>'
+    + '<span class="qreward"><span class="ci">' + coin + '</span>+' + fmtP(pts) + ' EXP</span>'
     + '<button type="button" class="qgo" data-act="clearMission" data-id="' + esc(m.id) + '"'
     + ' aria-pressed="false" aria-label="미션 완료: ' + esc(m.title) + '" title="누르면 완료">완료!</button>'
     + '</div></article>';
@@ -1324,7 +1322,7 @@ function renderAffirm(){
   if(q) q.textContent = txt;
   if(btn){
     btn.hidden = read;
-    btn.setAttribute("aria-label", "오늘의 한 마디 읽음 확인" + (read ? "" : " (+" + AFFIRM_PTS + "P)"));
+    btn.setAttribute("aria-label", "오늘의 한 마디 읽음 확인" + (read ? "" : " (+" + AFFIRM_PTS + " EXP)"));
   }
   box.classList.toggle("read", read);
   var line = "오늘의 한 마디: " + txt + (read ? " (읽음)" : "");
@@ -1336,7 +1334,7 @@ function renderAffirm(){
       old.className = "afcard";
       old.innerHTML = '<span class="af-badge">💬 오늘의 한 마디</span>'
         + '<div class="af-quote">' + esc(txt) + '</div>'
-        + '<button class="af-btn" type="button" data-act="affirmRead">읽었어요 · +' + AFFIRM_PTS + 'P</button>';
+        + '<button class="af-btn" type="button" data-act="affirmRead">읽었어요 · +' + AFFIRM_PTS + ' EXP</button>';
     }
   }
 }function affirmTapRead(el){
@@ -1344,11 +1342,11 @@ function renderAffirm(){
   var txt = affirmText();
   S.afRead = {day: todayStr(), at: new Date().toISOString(), txt: txt};
   save();
-  addPoints(AFFIRM_PTS, "💬 오늘의 한 마디 · 읽었어요 +" + AFFIRM_PTS + "P");
+  addPoints(AFFIRM_PTS, "💬 오늘의 한 마디 · 읽었어요 +" + AFFIRM_PTS + " EXP");
   renderAffirm();
   chime(true);
   burst(12, ["💜", "✨", "💬"]);
-  toast("💬 마음에 담았어! +" + AFFIRM_PTS + "P", $("#lobbyBubble") || $("#affirmCard") || el);
+  toast("💬 마음에 담았어! +" + AFFIRM_PTS + " EXP", $("#lobbyBubble") || $("#affirmCard") || el);
 }
 /* ══ v3.6.21 🌿 매일 생활 루틴 타일 — 📋 오늘의 미션 맨 위(공부 미션보다 위)에 5×2 타일 10칸.
    🛡️ v3.6.42 — 누르면 **바로 완료 + 바로 포인트 지급**(엄마 확인 대기 없음). 칭찬포인트 타일도 포함입니다.
@@ -1439,22 +1437,23 @@ function todayBadgeKR(){
   return (d.getUTCMonth() + 1) + "/" + d.getUTCDate() + "(" + w + ")";
 }/* ══ v3.6.36 — 파스텔 3D RPG 아이템 슬롯 타일 (시안 work/quest_mockup/life_tiles_rpg.html)
    타일마다 다른 파스텔 바탕(bg1→bg2 · 같은 계열 테두리 bd · 4px 하단 보더 sd)을 인라인 변수로 준다. */
+/* 🌌 v3.6.56 — 오늘의 미션 다크 네온 RPG: 타일도 밤하늘 바탕 + 타일별 네온 테두리·은은한 발광(5번째 값 --glow) */
 var LIFE_TILE_COLORS = {
-  bag:    ["#fff3e9","#ffe6d2","#fbc79c","#efa774"],
-  hands:  ["#eff8ff","#ddefff","#a9d3f7","#7cb8e8"],
-  meal:   ["#fffae8","#fff1c4","#f3d678","#ddb74a"],
-  tidy:   ["#fff1f5","#ffe1ea","#f9bace","#eb98b4"],
-  praise: ["#fffce8","#fff4bf","#f5de6e","#e0c24a"],
-  brush:  ["#f0fbf5","#d6f3e6","#9adcc2","#6fc09f"],
-  wash:   ["#eafbfd","#d4f3f8","#9bdde7","#6cc2d1"],
-  lotion: ["#f6f0ff","#eadfff","#c7aef6","#a98ce6"],
-  pajama: ["#f0f3ff","#dfe5ff","#b3c0f5","#93a3e0"],
-  sleep:  ["#4e3d9e","#221a52","#8f7bf0","#1b1244"]
+  bag:    ["#33200f","#1f1308","#ffb066","#6e3200","rgba(255,150,60,.34)"],
+  hands:  ["#13284a","#0b1730","#6cc6ff","#0a2a55","rgba(90,180,255,.34)"],
+  meal:   ["#3a2d10","#201807","#ffd76a","#6b4a00","rgba(255,200,80,.34)"],
+  tidy:   ["#3a1a2b","#22101a","#ff8fb8","#6e1a3c","rgba(255,110,160,.34)"],
+  praise: ["#39320f","#221c08","#ffe066","#6b5200","rgba(255,220,90,.34)"],
+  brush:  ["#0f2e27","#081c17","#5fe0b0","#0a4a38","rgba(70,230,170,.32)"],
+  wash:   ["#0e2c38","#081a22","#59d8ee","#0a3b4a","rgba(60,210,240,.32)"],
+  lotion: ["#291d44","#17102a","#b08cff","#3a1c78","rgba(160,120,255,.34)"],
+  pajama: ["#1a2450","#0f1532","#8fa4ff","#1a2866","rgba(110,140,255,.34)"],
+  sleep:  ["#4e3d9e","#221a52","#8f7bf0","#1b1244","rgba(140,120,255,.40)"]
 };function lifeTileHTML(t){
   const st = lifeStat(t.k);
   const isSleep = !!t.once;
-  const c = LIFE_TILE_COLORS[t.k] || ["#f6f4ff","#ece8ff","#d5cdf5","#b9b0e0"];
-  const vars = ' style="--bg1:' + c[0] + ';--bg2:' + c[1] + ';--bd:' + c[2] + ';--sd:' + c[3] + '"';
+  const c = LIFE_TILE_COLORS[t.k] || ["#1B2258","#10143A","#6E7CE0","#05071C","rgba(110,120,255,.30)"];
+  const vars = ' style="--bg1:' + c[0] + ';--bg2:' + c[1] + ';--bd:' + c[2] + ';--sd:' + c[3] + ';--glow:' + (c[4] || 'rgba(110,120,255,.30)') + '"';
   let cls = "lifetile" + (isSleep ? " sleep" : "");
   let badge = "", badgeCls = "lt-badge lt-sr", coin = "", stat = "", deco = "", cnt = "";
   const cntHTML = st.okN ? '<span class="lt-cnt" aria-hidden="true">' + st.okN + '회</span>' : '';
@@ -1464,23 +1463,23 @@ var LIFE_TILE_COLORS = {
   if(isSleep){
     /* 🌙 — 누른 시각마다 포인트가 달라서 금색 리본에 상태를 바로 쓴다(타일 높이를 다른 칸과 같게 78px 로 유지).
        기본 ‘9시 200P!’ → 누른 뒤 ‘확인 중’ → 승인 뒤 ‘21:10 +100P’ → 포인트 없으면 ‘포인트 없음’ */
-    let rib = "9시 200P!";
+    let rib = "9시 200 EXP!";
     if(st.pendN){ cls += " pend"; badge = "⏳" + st.pendN; badgeCls = "lt-wait lt-badge"; rib = "확인 중"; }
     else if(st.okN){ cls += " done"; badge = "오늘 " + st.okN + "번"; deco = doneDeco; cnt = cntHTML;
-      rib = ((st.lastOk.lifeHM || "") + (st.okPts ? " +" + st.okPts + "P" : "")).trim() || "완료!"; }
+      rib = ((st.lastOk.lifeHM || "") + (st.okPts ? " +" + st.okPts + " EXP" : "")).trim() || "완료!"; }
     else if(!sleepPtsNow()){ cls += " late"; rib = "포인트 없음"; }
     coin = '<span class="lt-coin lt-pts"><span class="ci" aria-hidden="true">🌙</span>' + esc(rib) + '</span>';
   }else{
     /* 🍚 v3.6.37 — 밥은 50·100·150P 중 고르니 코인 배지를 ‘50~150’ 으로 (".lt-coin.lt-wide" 로 폭에 맞춤) */
     const isAsk = !!t.ask && !isSleep;
-    coin = '<span class="lt-coin lt-pts' + (isAsk ? ' lt-wide' : '') + '"><span class="ci" aria-hidden="true">🪙</span>'
-      + esc(isAsk && t.ptsMin ? (t.ptsMin + "~" + t.pts) : t.pts) + '</span>';
+    coin = '<span class="lt-coin lt-pts' + (isAsk ? ' lt-wide' : '') + '"><span class="ci" aria-hidden="true">⚡</span>'
+      + esc(isAsk && t.ptsMin ? (t.ptsMin + "~" + t.pts) : t.pts) + ' EXP</span>';
     if(st.pendN){ cls += " pend"; badge = "⏳" + st.pendN; badgeCls = "lt-wait lt-badge"; }
     else if(st.okN){ cls += " done"; badge = "오늘 " + st.okN + "번"; deco = doneDeco; cnt = cntHTML; }
   }
-  const ariaTxt = isSleep ? " — 누르면 바로 오늘 자러가요 완료 · 누른 시각만큼 포인트"
-    : (t.ask && t.ptsMin ? " — 누르면 “밥 얼마나 먹었어?” 가 떠요 · " + t.ptsMin + "·" + (t.ptsMin + 50) + "·" + t.pts + "P 중 고르는 만큼 바로 지급"
-                          : " — 누르면 바로 " + t.pts + "P");
+  const ariaTxt = isSleep ? " — 누르면 바로 오늘 자러가요 완료 · 누른 시각만큼 EXP"
+    : (t.ask && t.ptsMin ? " — 누르면 “밥 얼마나 먹었어?” 가 떠요 · " + t.ptsMin + "·" + (t.ptsMin + 50) + "·" + t.pts + " EXP 중 고르는 만큼 바로 지급"
+                          : " — 누르면 바로 " + t.pts + " EXP");
   return '<button class="' + cls + '"' + vars + ' data-act="lifeTap" data-k="' + t.k + '"'
     + ' aria-label="' + esc(t.name + ariaTxt + (st.okN ? " · 오늘 " + st.okN + "회 완료" : "")) + '"'
     + ' title="">'
@@ -1545,15 +1544,15 @@ function lifeAdd(k, el, pts){
   if(S.pointRequests.length > 200) S.pointRequests.length = 200;
   let fly = null;
   try{ const fr = (lifeTileEl(k) || el || {}).getBoundingClientRect ? (lifeTileEl(k) || el).getBoundingClientRect() : null; if(fr) fly = {x:fr.left + fr.width / 2, y:fr.top + fr.height / 2}; }catch(e){}
-  if(pts > 0) addPoints(pts, "🌿 생활 루틴 · " + t.emoji + " " + (mid ? mid.name : t.name) + (t.once ? " " + hm : "") + " +" + pts + "P", {id:"lifeh" + rid, fly:fly});
+  if(pts > 0) addPoints(pts, "🌿 생활 루틴 · " + t.emoji + " " + (mid ? mid.name : t.name) + (t.once ? " " + hm : "") + " +" + pts + " EXP", {id:"lifeh" + rid, fly:fly});
   save();
   renderMissions();
   if(VIEW === "request") renderRequestPane();
-  chime(true); burst(12, [t.emoji, "✨", "🪙"]);
+  chime(true); burst(12, [t.emoji, "✨", "⚡"]);
   /* v3.6.21 — 착딱한 안내 대신 그 항목에 맞는 따뜻한 칭찬 말(타일마다 3~4가지 중 랜덤)
      v3.6.25 — 그 칸 **바로 아래**에 띄워 저학년 아이가 놓치지 않게
      🍚 v3.6.44 (#69251) — 밥은 고른 문구 그대로 안내 */
-  toast(mid ? (t.emoji + " " + mid.name + " +" + pts + "P 바로 받았어! 🎉") : lifeCheer(t), lifeTileEl(k) || el);
+  toast(mid ? (t.emoji + " " + mid.name + " +" + pts + " EXP 바로 받았어! 🎉") : lifeCheer(t), lifeTileEl(k) || el);
   if(SYNC.timer){ clearTimeout(SYNC.timer); SYNC.timer = null; }
   syncPush();
   life10Check(beforeN);     /* 🌟 v3.6.47 — 오늘 생활 루틴 10칸을 채운 직후 한 번만 상자 도착 (v3.6.51 — 이미 10칸을 넘긴 상태의 추가 클릭으로는 안 뜸) */
@@ -1570,10 +1569,10 @@ var MEAL_PICKS = [
     + '<div class="ms-list">'
     + MEAL_PICKS.map(function(p){
         return '<button class="ms-opt" type="button" data-act="lifeMealPick" data-v="' + p.pts + '"'
-          + ' aria-label="' + esc(p.name + ' · ' + p.pts + 'P') + '">'
+          + ' aria-label="' + esc(p.name + ' · ' + p.pts + ' EXP') + '">'
           + '<span class="ms-emo" aria-hidden="true">' + p.emo + '</span>'
           + '<span class="ms-txt"><b>' + esc(p.name) + '</b><i>' + esc(p.sub) + '</i></span>'
-          + '<span class="ms-pill"><span class="ci" aria-hidden="true">🪙</span>' + p.pts + 'P</span>'
+          + '<span class="ms-pill"><span class="ci" aria-hidden="true">⚡</span>' + p.pts + ' EXP</span>'
           + '</button>';
       }).join("")
     + '</div>'
@@ -1611,7 +1610,7 @@ function lifeCancelLast(k){
     /* 🛡️ v3.6.42 — 바로 받은 포인트를 그대로 회수 */
     const got = Math.max(0, Math.round(Number(victim.award != null ? victim.award : victim.want) || 0));
     if(got > 0) addPoints(-got, "↩️ 생활 루틴 취소 · " + t.emoji + " " + t.name, {id:"lifex" + String(victim.id || hid())});
-    msg = "↩️ " + t.name + " 완료 취소" + (got > 0 ? " · −" + fmtP(got) + "P" : "");
+    msg = "↩️ " + t.name + " 완료 취소" + (got > 0 ? " · −" + fmtP(got) + " EXP" : "");
   }else{
     S.pointRequests = (S.pointRequests || []).filter(r => r !== victim);
     msg = "↩️ " + t.name + " 1건 취소됐어!";
@@ -1678,7 +1677,7 @@ function misUndoDone(id){
   try{ if(navigator.vibrate) navigator.vibrate(18); }catch(e){}
   let anchorEl = null;
   try{ anchorEl = document.querySelector('#missionList [data-id="' + String(id).replace(/["\\]/g, '') + '"]'); }catch(e){}
-  toast("↩️ " + title + " 완료 취소" + (pts > 0 ? " · −" + fmtP(pts) + "P" : ""), anchorEl);
+  toast("↩️ " + title + " 완료 취소" + (pts > 0 ? " · −" + fmtP(pts) + " EXP" : ""), anchorEl);
   if(SYNC.timer){ clearTimeout(SYNC.timer); SYNC.timer = null; }
   syncPush();
 }var MIS_LP = {timer:null, id:"", x0:0, y0:0};function misLPClear(){ if(MIS_LP.timer){ clearTimeout(MIS_LP.timer); MIS_LP.timer = null; } MIS_LP.id = ""; }function misLPTarget(e){

@@ -3398,3 +3398,171 @@ body.mail-mode #pane-request .swdel{background:linear-gradient(135deg,#c0392b,#7
 @media (prefers-reduced-motion: reduce){
   .lb-armhint{animation:none}
 }
+
+/* ═══════════════════════════════════════════════════════════════════
+   🌌 v3.6.56 (2026-12-19) — 오늘의 미션 다크 네온 RPG 리테마 · 하단 안내 삭제
+   · 💎→⚡ EXP 통일(ptsBadge 포함) · 무기고 ▶ 단상 왼쪽 위 (#71947 #71952 #71966 #71971)
+   ① 오늘의 미션 화면을 홈 로비와 같은 밤하늘(#0B1033~#161F5A) 네온 RPG 톤으로 통일
+   ② 우측 상단 포인트 배지 = ⚡ N EXP (골드-네이비)
+   ③ 무기고 ▶ 단상 왼쪽 위(미러) — 380 이하 −92 · 600+ −104 (JS lobbyArmFit 이 --armdx 보정)
+   ═══════════════════════════════════════════════════════════════════ */
+
+/* ── ② ⚡ N EXP 포인트 배지 (모든 화면 공통 · 홈은 lobby-mode 에서 숨김) ── */
+.ptsbadge{padding:5px 11px 5px 9px;border-radius:99px;background:linear-gradient(180deg,#3A2A12 0%,#1E1408 100%);color:#FFE07A;font-size:13px;font-weight:900;
+  line-height:1;letter-spacing:-.2px;box-shadow:0 2.5px 0 #04051A,0 0 10px rgba(255,200,70,.42),inset 0 1px 0 rgba(255,240,190,.3);border:1.5px solid #FFD24A}
+.ptsbadge .e{font-size:12px;line-height:1;text-shadow:0 0 8px rgba(255,200,70,.8)}
+.ptsbadge b{font-variant-numeric:tabular-nums;color:#FFE07A;font-size:14px;text-shadow:0 0 9px rgba(255,200,70,.7)}
+.ptsbadge i{font-style:normal;font-size:9.5px;font-weight:900;color:#FFD24A;letter-spacing:.3px;margin-left:1px}
+
+/* ── ① 오늘의 미션 — 밤하늘 배경 + 별 + 네온 ── */
+body.missions-mode{
+  background-color:#0B1033;
+  background-image:
+    radial-gradient(1.4px 1.4px at 22px 30px, rgba(220,232,255,.90) 50%, transparent 55%),
+    radial-gradient(1.1px 1.1px at 84px 78px, rgba(159,194,255,.80) 50%, transparent 55%),
+    radial-gradient(1.6px 1.4px at 40px 42px, rgba(255,255,255,.90) 50%, transparent 55%),
+    radial-gradient(1.2px 1.2px at 52px 20px, rgba(203,214,255,.80) 50%, transparent 55%),
+    radial-gradient(60% 32% at 28% 0%, rgba(124,84,255,.42) 0%, rgba(124,84,255,0) 70%),
+    radial-gradient(46% 24% at 98% 20%, rgba(40,200,255,.26) 0%, rgba(40,200,255,0) 72%),
+    radial-gradient(46% 22% at 0% 62%, rgba(255,70,170,.16) 0%, rgba(255,70,170,0) 72%),
+    radial-gradient(64% 22% at 50% 102%, rgba(60,255,170,.20) 0%, rgba(60,255,170,0) 72%),
+    linear-gradient(180deg,#070A1E 0%,#0B1033 32%,#161F5A 72%,#0A0C26 100%);
+  background-size:220px 210px, 240px 230px, 300px 270px, 260px 250px, auto, auto, auto, auto, auto;
+  background-repeat:repeat, repeat, repeat, repeat, no-repeat, no-repeat, no-repeat, no-repeat, no-repeat;
+  background-attachment:fixed;
+  color:#F3F0FF;
+}
+body.missions-mode .hdr{background:linear-gradient(180deg,rgba(8,10,36,.97) 55%,rgba(10,12,42,.86) 100%);
+  border-bottom:1px solid rgba(120,160,255,.22);box-shadow:0 6px 18px rgba(0,0,0,.35)}
+body.missions-mode .backbtn{background:linear-gradient(180deg,#252B6A,#12153E);border:1.5px solid #7F86D8;color:#9FF0FF;
+  box-shadow:0 2px 0 #04051A,0 0 10px rgba(90,140,255,.35)}
+body.missions-mode .brandlogo{border:1.5px solid #FFD24A;box-shadow:0 0 12px rgba(255,190,70,.55)}
+body.missions-mode .brandname{color:#F5F2FF;text-shadow:0 0 10px rgba(140,160,255,.45)}
+body.missions-mode .brandsub{color:#A9B8FF}
+body.missions-mode .pane-head.mishead h2{color:#FFF3C4;text-shadow:0 0 12px rgba(255,200,90,.45)}
+body.missions-mode .pane-sub{color:#A9B8FF}
+body.missions-mode .mdatebadge{background:linear-gradient(180deg,#FFE066 0%,#FFB31E 100%);color:#3A2000;border:1.5px solid #FFF3C4;
+  box-shadow:0 2px 0 #5E3600,0 0 12px rgba(255,190,60,.55)}
+body.missions-mode .empty{background:rgba(18,22,66,.78);border:2px dashed rgba(120,140,255,.45);color:#BCC6F0}
+
+/* 데일리 버프 · 생활 루틴 — 남색~보라 바(금 테두리)는 그대로, 밤하늘 톤으로 조금 더 깊게 */
+body.missions-mode .lifebar{
+  background:
+    repeating-linear-gradient(115deg,transparent 0 18px,rgba(255,255,255,.05) 18px 19.5px),
+    radial-gradient(100px 70px at 100% 0%,rgba(255,214,106,.30) 0%,rgba(255,214,106,0) 72%),
+    linear-gradient(120deg,#111642 0%,#1B2A6B 58%,#2B3C9E 100%);
+  border:1.5px solid #FFD24A;
+  box-shadow:0 2px 0 #04051A,0 0 14px rgba(255,190,60,.28),inset 0 1px 0 rgba(255,255,255,.18);
+}
+body.missions-mode .lb-star{box-shadow:0 1px 0 #c98a00,0 0 10px rgba(255,200,80,.65),inset 0 1px 0 rgba(255,255,255,.9)}
+
+/* 생활 루틴 10칸 타일 — 다크 글래스 + 타일별 네온 테두리(--bd)·하단(--sd)·발광(--glow) */
+body.missions-mode .lifetile{color:#EAF0FF;
+  box-shadow:0 4px 0 var(--sd,#05061A),0 6px 12px rgba(0,0,0,.35),0 0 12px var(--glow,rgba(120,140,255,.20)),inset 0 2px 0 rgba(255,255,255,.14)}
+body.missions-mode .lifetile:before{background:linear-gradient(180deg,rgba(255,255,255,.16),rgba(255,255,255,0))}
+body.missions-mode .lifetile:active{transform:translateY(3px);box-shadow:0 1px 0 var(--sd,#05061A),inset 0 2px 0 rgba(255,255,255,.12)}
+body.missions-mode .lt-slot{background:radial-gradient(circle at 34% 24%,#2A3470 0%,#161C4A 52%,#0C1030 100%);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.22),inset 0 -2px 4px rgba(0,0,0,.45),0 0 8px var(--glow,rgba(120,150,255,.25))}
+body.missions-mode .lt-em{filter:drop-shadow(0 2px 3px rgba(0,0,0,.55))}
+body.missions-mode .lt-name{color:#F2F5FF;text-shadow:0 1px 2px rgba(0,0,0,.5)}
+body.missions-mode .lt-stat{color:#BCC6F0}
+body.missions-mode .lt-coin{color:#FFE07A;background:linear-gradient(180deg,#3A2A12 0%,#1E1408 100%);border:1px solid #FFD24A;
+  box-shadow:0 1.5px 0 #04051A,0 0 8px rgba(255,190,60,.35),inset 0 1px 0 rgba(255,240,190,.28);
+  font-size:8.5px;letter-spacing:-.45px;padding:0 4px 0 3px}
+body.missions-mode .lt-coin .ci{filter:none;font-size:8px}
+body.missions-mode .lt-coin.lt-wide{font-size:7.8px;letter-spacing:-.55px;padding:0 3px 0 2px}
+body.missions-mode .lt-coin.lt-wide .ci{font-size:7.8px}
+body.missions-mode .lt-coin:after{color:#FFE07A}
+body.missions-mode .lifetile.done{background:linear-gradient(178deg,#332b12 0%,#1f1908 100%);
+  box-shadow:0 2px 0 #c98a00,0 0 14px rgba(255,196,60,.35),inset 0 2px 0 rgba(255,255,255,.16),inset 0 0 16px rgba(255,214,106,.22)}
+body.missions-mode .lifetile.done .lt-slot{background:radial-gradient(circle at 34% 24%,#4a3c18 0%,#2a210c 52%,#171205 100%);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.22),inset 0 -2px 4px rgba(0,0,0,.45),0 0 8px rgba(255,196,60,.35)}
+body.missions-mode .lifetile.done .lt-coin{background:linear-gradient(180deg,#4a3712 0%,#2a1c07 100%);
+  box-shadow:0 0 0 1px rgba(255,224,120,.35),0 1.5px 0 #04051A,inset 0 1px 0 rgba(255,240,190,.3),0 0 10px rgba(255,196,60,.55)}
+body.missions-mode .lifetile.pend{background:linear-gradient(178deg,#123028 0%,#0c1f1a 100%);
+  box-shadow:0 4px 0 #c98a00,0 0 12px rgba(255,200,90,.28),inset 0 2px 0 rgba(255,255,255,.14)}
+body.missions-mode .lifetile.pend .lt-slot{background:radial-gradient(circle at 34% 24%,#1d4a3e 0%,#0f2a24 55%,#081712 100%)}
+body.missions-mode .lifetile.pend .lt-stat{color:#FFD98A}
+body.missions-mode .lifetile.sleep .lt-coin{max-width:64px;font-size:7.6px;letter-spacing:-.5px;padding:0 3px;color:#FFE07A;
+  background:linear-gradient(180deg,#3A2A12 0%,#1E1408 100%);border:1px solid #FFD24A;
+  box-shadow:0 1.5px 0 #04051A,0 0 8px rgba(255,190,60,.35),inset 0 1px 0 rgba(255,240,190,.28)}
+body.missions-mode .lifetile.sleep .lt-coin .ci{font-size:8px;margin-right:.5px}
+
+/* ⚔️ 오늘의 퀘스트 EXP 게이지 HUD — 밤하늘 네온 + ⚡ EXP */
+body.missions-mode .qhud{
+  background:
+    repeating-linear-gradient(115deg,transparent 0 26px,rgba(255,255,255,.035) 26px 28px),
+    radial-gradient(120px 100px at 100% 0%,rgba(60,220,255,.22) 0%,rgba(60,220,255,0) 70%),
+    radial-gradient(140px 90px at 0% 100%,rgba(255,214,106,.18) 0%,rgba(255,214,106,0) 70%),
+    linear-gradient(135deg,#0B1033 0%,#161F5A 52%,#2B3A8E 100%);
+  border:2px solid #FFD24A;
+  box-shadow:0 5px 0 #04051A,0 0 18px rgba(80,120,255,.35),inset 0 1px 0 rgba(255,255,255,.18);
+}
+body.missions-mode .qhud-bot .e{font-size:12px;line-height:1;margin-right:1px;color:#FFE07A;text-shadow:0 0 8px rgba(255,200,70,.6)}
+body.missions-mode .qhud-bot b{color:#FFE07A}
+
+/* 퀘스트 카드 — 밤하늘 카드 + 종류별 네온 테두리(--ac) + 골드 EXP 보상 칩 + 3D 완료! 버튼 */
+body.missions-mode .mcard.qcard{--ac:#FFB05C;--ac-d:#3A1E00;--glow:rgba(255,160,60,.30);
+  background:linear-gradient(180deg,#182155 0%,#0F1440 100%);border:2px solid var(--ac);color:#F3F0FF;
+  box-shadow:0 5px 0 #05071C,0 0 16px var(--glow),inset 0 1px 0 rgba(255,255,255,.12)}
+body.missions-mode .mcard.qcard.k-en{--ac:#2BE8B0;--ac-d:#0A5A48;--glow:rgba(40,230,180,.28)}
+body.missions-mode .mcard.qcard.k-school{--ac:#5AA8FF;--ac-d:#123A8A;--glow:rgba(90,160,255,.32)}
+body.missions-mode .mcard.qcard.k-attend{--ac:#FF6FA8;--ac-d:#7A1440;--glow:rgba(255,110,170,.30)}
+body.missions-mode .mcard.qcard.k-boss{--ac:#FFD24A;--ac-d:#7A4A00;--glow:rgba(255,200,70,.32)}
+body.missions-mode .mcard.qcard.k-normal{--ac:#FF9A5C;--ac-d:#7A3400;--glow:rgba(255,140,80,.30)}
+body.missions-mode .mcard.qcard .qtitle{color:#F6F3FF;text-shadow:0 1px 2px rgba(0,0,0,.45)}
+body.missions-mode .mcard.qcard .qtitle .qbook-in{filter:drop-shadow(0 1px 2px rgba(0,0,0,.55))}
+body.missions-mode .mcard.qcard .qcrest{box-shadow:0 3px 0 #05071C,inset 0 2px 0 rgba(255,255,255,.4)}
+body.missions-mode .mcard.qcard .qkind{box-shadow:0 1.5px 0 rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.3)}
+body.missions-mode .mcard.qcard .qreward{font-size:11px;letter-spacing:-.3px;padding:4px 7px 4px 6px;color:#FFE07A;
+  background:linear-gradient(180deg,#3A2A12 0%,#1E1408 100%);border:1.5px solid #FFD24A;
+  box-shadow:0 2px 0 #04051A,0 0 8px rgba(255,200,70,.30),inset 0 1px 0 rgba(255,240,190,.26)}
+body.missions-mode .mcard.qcard .qreward .ci{font-size:12px}
+body.missions-mode .mcard.qcard .qgo{box-shadow:0 4px 0 var(--btn-d),0 7px 12px rgba(0,0,0,.45),inset 0 1.5px 0 rgba(255,255,255,.4)}
+body.missions-mode .mcard.qcard .qgo:active{box-shadow:0 1px 0 var(--btn-d),inset 0 1.5px 0 rgba(255,255,255,.4)}
+body.missions-mode .mcard.qcard.pend{background:linear-gradient(180deg,#1E1B4A 0%,#151238 100%)}
+body.missions-mode .mcard.qcard .qwait{color:#FFE0A0;background:rgba(255,200,80,.12);border:1.5px solid rgba(255,210,90,.5);box-shadow:0 1.5px 0 rgba(0,0,0,.3)}
+body.missions-mode .mcard.qcard.pend .qgo{background:linear-gradient(180deg,#3A2A12 0%,#241708 100%);color:#FFE07A;
+  box-shadow:0 4px 0 #0a0600,0 0 10px rgba(255,190,60,.25),inset 0 1.5px 0 rgba(255,240,190,.25);text-shadow:none}
+body.missions-mode .mcard.qcard.clear{--ac:#4A5180;--ac-d:#1E2240;background:linear-gradient(180deg,#1A1F42 0%,#111530 100%);
+  box-shadow:0 5px 0 #0A0D22,0 0 10px rgba(80,90,140,.18),inset 0 1px 0 rgba(255,255,255,.07)}
+body.missions-mode .mcard.qcard.clear .qcrest{filter:grayscale(.9) brightness(.85);opacity:.88;box-shadow:0 3px 0 #0A0D22}
+body.missions-mode .mcard.qcard.clear .qkind{background:linear-gradient(180deg,#3D436A 0%,#2A2F52 100%);color:#C9CFE8;text-shadow:none;box-shadow:none}
+body.missions-mode .mcard.qcard.clear .qtitle{color:#AAB1D0;text-shadow:none}
+body.missions-mode .mcard.qcard.clear .qtitle .qbook-in{filter:grayscale(.9) opacity(.7)}
+body.missions-mode .mcard.qcard .qgot{color:#FFE07A;background:rgba(255,210,90,.12);border:1.5px solid rgba(255,210,90,.55);
+  box-shadow:0 1.5px 0 rgba(0,0,0,.35),0 0 10px rgba(255,196,70,.25)}
+body.missions-mode .mcard.qcard .qgot b{color:#FFE07A}
+body.missions-mode .mcard.qcard.clear .qstamp{color:#FF6B96;border-color:#FF6B96;background:rgba(20,16,48,.72);
+  box-shadow:inset 0 0 0 2px rgba(20,16,48,.9),inset 0 0 0 4px rgba(255,107,150,.32),0 0 14px rgba(255,80,130,.4);text-shadow:none}
+body.missions-mode .mcard.qcard.clear .qsp1{color:#FFD24A;text-shadow:0 0 8px rgba(255,200,70,.9)}
+body.missions-mode .mcard.qcard.clear .qsp2{color:#FF8FB8;text-shadow:0 0 8px rgba(255,120,170,.8)}
+@media (max-width:380px){
+  body.missions-mode .mcard.qcard .qreward{font-size:10px;padding:3px 6px 3px 5px}
+  body.missions-mode .mcard.qcard .qreward .ci{font-size:11px}
+  body.missions-mode .mcard.qcard .qgot{font-size:10px;padding:2px 6px 2.5px}
+  body.missions-mode .lifetile.sleep .lt-coin{max-width:58px;font-size:7.1px;letter-spacing:-.55px;padding:0 2px}
+  body.missions-mode .lifetile.sleep .lt-coin .ci{font-size:7.5px;margin-right:.3px}
+}
+@media (min-width:600px){
+  body.missions-mode .mcard.qcard .qreward{font-size:13px;padding:5px 9px 5px 8px}
+  body.missions-mode .mcard.qcard .qreward .ci{font-size:14px}
+  body.missions-mode .lt-coin{font-size:11px;letter-spacing:-.3px;padding:0 7px 0 5px}
+  body.missions-mode .lt-coin .ci{font-size:11px}
+  body.missions-mode .lt-coin.lt-wide{font-size:10px;letter-spacing:-.5px;padding:0 6px 0 4px}
+  body.missions-mode .lifetile.sleep .lt-coin{max-width:96px;font-size:10.5px;padding:0 5px}
+}
+
+/* ── ③ 무기고 ▶ — 단상 왼쪽 위로 (v3.6.55 오른쪽 위의 거울상) ── */
+.lb-armhint{left:calc(var(--stgx) - 98px - var(--armdx, 0px))}
+.lb-spk.s3{left:calc(var(--stgx) - 56px);bottom:124px}
+@media (max-width:380px){
+  .lb-armhint{left:calc(var(--stgx) - 92px - var(--armdx, 0px))}
+  .lb-spk.s3{left:calc(var(--stgx) - 54px);bottom:118px}
+}
+@media (min-width:600px){
+  .lb-armhint{left:calc(var(--stgx) - 104px - var(--armdx, 0px))}
+}
+
+/* 말풍선 확인 버튼의 ⚡+10 EXP 글씨 = 작게 한 줄 */
+.lb-bubble .bb-ok span{font-size:7.5px;letter-spacing:-.2px;white-space:nowrap}

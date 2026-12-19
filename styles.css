@@ -3900,18 +3900,93 @@ body.missions-mode .mcard.qcard.clear .qsp2{color:#FF8FB8;text-shadow:0 0 8px rg
 }
 @keyframes chestFlash{0%{opacity:0;transform:scale(.22)}22%{opacity:1;transform:scale(1)}100%{opacity:0;transform:scale(1.8)}}
 @keyframes chestRingWave{0%{opacity:0;transform:scale(.3)}22%{opacity:.95}100%{opacity:0;transform:scale(3.3)}}
-/* ⚡ EXP · 💎 수정 배지 — 상자 입구 중심(--bx·--by)에서 위로 솟구쳤다가 팡! 하고 제자리로 */
-.chest-pts.pop,.chest-cry.pop{animation:chestRewardBurst .82s cubic-bezier(.22,.75,.3,1) both}
-.chest-cry.pop{animation-delay:.09s}
-@keyframes chestRewardBurst{
-  0%{transform:translate(var(--bx,0px), var(--by,0px)) scale(.16) rotate(-12deg);opacity:0}
-  9%{opacity:1}
-  24%{transform:translate(calc(var(--bx,0px) * 1.04), calc(var(--by,0px) - var(--rise,26px) * 1.45)) scale(1.04) rotate(7deg);opacity:1}
-  44%{transform:translate(calc(var(--bx,0px) * .92), calc(var(--by,0px) - var(--rise,26px) * 2.05)) scale(1.38) rotate(-4deg);opacity:1}
-  64%{transform:translate(calc(var(--bx,0px) * .52), calc(var(--by,0px) * .52 - var(--rise,26px) * 1.05)) scale(1.22) rotate(2deg);opacity:1}
-  82%{transform:translate(0px,-8px) scale(.96) rotate(0deg);opacity:1}
-  91%{transform:translate(0px,3px) scale(1.05) rotate(0deg);opacity:1}
-  100%{transform:translate(0,0) scale(1) rotate(0deg);opacity:1}
+/* ⚡ EXP · 💎 수정 결과 칩 — v3.6.63 부터는 아래 제자리에서 pop-in (chestRewardBurst 제거) */
+.chest-rewards{position:relative;z-index:2;margin-top:10px;width:100%;height:38px;display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:nowrap}
+.chest-pts,.chest-cry{position:relative;z-index:1;display:inline-flex;align-items:center;justify-content:center;gap:3px;margin:0;border-radius:12px;line-height:1;white-space:nowrap;
+  font-variant-numeric:tabular-nums;font-weight:900;letter-spacing:-.2px;
+  box-shadow:0 4px 12px rgba(0,0,0,.42),inset 0 1px 0 rgba(255,255,255,.14)}
+.chest-pts{height:38px;padding:0 13px;font-size:21px;color:#FFE27A;background:linear-gradient(180deg,#3b2d12 0%,#1d1508 100%);border:1.5px solid rgba(255,208,80,.85);text-shadow:0 1px 0 rgba(0,0,0,.55)}
+.chest-cry{height:34px;padding:0 12px;font-size:17px;color:#EADBFF;background:linear-gradient(180deg,#33206b 0%,#1a103f 100%);border:1.5px solid rgba(190,152,255,.9);text-shadow:0 1px 0 rgba(0,0,0,.55)}
+.chest-pts[hidden],.chest-cry[hidden]{display:none}
+.chest-pts.pop,.chest-cry.pop{animation:chestChipPop .46s cubic-bezier(.2,1.25,.35,1) both}
+.chest-cry.pop{animation-delay:.07s}
+@keyframes chestChipPop{0%{transform:scale(.8);opacity:0}58%{transform:scale(1.03);opacity:1}100%{transform:scale(1);opacity:1}}
+@media (min-width:600px){
+  .chest-rewards{height:44px;gap:10px}
+  .chest-pts{height:44px;padding:0 16px;font-size:25px}
+  .chest-cry{height:40px;padding:0 14px;font-size:20px}
+}
+@media (min-width:1000px){
+  .chest-pts{font-size:27px;padding:0 18px}
+  .chest-cry{font-size:22px}
+}
+
+/* ═══════════════════════════════════════════════════════════════════
+   🎁 v3.6.63 (2026-12-19) — 정말 멋진 RPG 영웅 상자 + 상자 입구에서 💎·⚡ 뿅! + 깔끔한 숫자 칩
+   ① .chest-card: 다크 딥네이비/골드 RPG 테마 (treasure · pipi 도 같은 톤)
+   ② #chestRewards: ⚡ +N EXP · 💎 +1 칩 가로 나란히 · 아래 제자리에서 pop-in (scale .8→1.03→1, opacity 0→1)
+   ③ #chestBurst: 투명한 빛줄기(.chbeam) + ✦✧ 별가루(.chp.sd) + 상자 입구에서 포물선으로 뿅! 솟는
+      SVG 💎 수정(.char.gem ← 왼쪽 위) · 황금 ⚡ 번개(.char.bolt → 오른쪽 위, 일반 상자는 한가운데)
+   ④ 전부 pointer-events:none · prefers-reduced-motion 존중
+   ═══════════════════════════════════════════════════════════════════ */
+
+/* ① 다크 딥네이비/골드 RPG 카드 테마 */
+.chest-card{background:radial-gradient(130% 85% at 50% 0%, #2b3a78 0%, #171d4a 44%, #0b0d25 100%);border:3px solid #d9a441;
+  box-shadow:0 24px 60px rgba(0,0,0,.62),0 0 0 1px rgba(255,224,130,.35),inset 0 0 0 2px rgba(255,224,130,.28),inset 0 -22px 44px rgba(0,0,0,.5),inset 0 26px 44px rgba(90,130,255,.16)}
+.chest-card.treasure{background:radial-gradient(130% 85% at 50% 0%, #4a3a18 0%, #1e1a3e 46%, #0b0920 100%);border-color:#f0b93a;
+  box-shadow:0 24px 60px rgba(0,0,0,.62),0 0 0 1px rgba(255,224,130,.4),inset 0 0 0 2px rgba(255,224,130,.32),inset 0 -22px 44px rgba(0,0,0,.5),inset 0 26px 50px rgba(255,190,70,.16)}
+.chest-card.pipi{background:radial-gradient(130% 85% at 50% 0%, #3c2a76 0%, #1d1550 46%, #0b0824 100%);border-color:#b58cff;
+  box-shadow:0 24px 60px rgba(0,0,0,.62),0 0 0 1px rgba(214,190,255,.35),inset 0 0 0 2px rgba(214,190,255,.28),inset 0 -22px 44px rgba(0,0,0,.5),inset 0 26px 44px rgba(160,110,255,.2)}
+.chest-ribbon{background:linear-gradient(180deg,#46340f 0%,#2a1e08 58%,#1c1405 100%);color:#FFE7A0;border:1.5px solid rgba(255,208,90,.6);
+  box-shadow:0 4px 0 #5d3f0c,0 10px 20px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,230,150,.35);text-shadow:0 1px 0 rgba(0,0,0,.5)}
+.chest-ribbon .rb{background:linear-gradient(180deg,#b07b1e,#6a4710)}
+.chest-card.pipi .chest-ribbon{background:linear-gradient(180deg,#3d2a70 0%,#241850 58%,#170f3a 100%);color:#EBD9FF;border-color:rgba(200,166,255,.62);
+  box-shadow:0 4px 0 #4a2e96,0 10px 20px rgba(0,0,0,.45),inset 0 1px 0 rgba(230,210,255,.3)}
+.chest-card.pipi .chest-ribbon .rb{background:linear-gradient(180deg,#7b52c8,#4a2e96)}
+.chest-x{background:rgba(10,13,36,.72);border:2px solid rgba(255,214,110,.5);color:#FFE27A}
+.chest-card.pipi .chest-x{border-color:rgba(200,166,255,.55);color:#EBD9FF}
+.chest-rays{background:repeating-conic-gradient(from 0deg,rgba(255,214,100,.5) 0deg 8deg,rgba(255,214,100,0) 8deg 19deg)}
+.chest-card.pipi .chest-rays{background:repeating-conic-gradient(from 0deg,rgba(196,160,255,.5) 0deg 8deg,rgba(196,160,255,0) 8deg 19deg)}
+.chest-card.opened .chest-rays{opacity:.85}
+.chest-img{filter:drop-shadow(0 14px 16px rgba(0,0,0,.55)) drop-shadow(0 0 16px rgba(255,205,90,.26))}
+.chest-card.pipi .chest-img{filter:drop-shadow(0 14px 16px rgba(0,0,0,.55)) drop-shadow(0 0 16px rgba(180,140,255,.32))}
+.chest-card:not(.opened) .chest-img-closed{animation:chestGlowRPG 1.5s ease-in-out infinite}
+@keyframes chestGlowRPG{0%,100%{filter:drop-shadow(0 14px 16px rgba(0,0,0,.55)) drop-shadow(0 0 4px rgba(255,205,90,.18))}50%{filter:drop-shadow(0 14px 16px rgba(0,0,0,.55)) drop-shadow(0 0 24px rgba(255,214,90,.75))}}
+.chest-title{color:#FFE7A0;text-shadow:0 2px 0 rgba(0,0,0,.55),0 0 14px rgba(255,200,80,.3)}
+.chest-card.pipi .chest-title{color:#EDDCFF;text-shadow:0 2px 0 rgba(0,0,0,.55),0 0 14px rgba(180,130,255,.35)}
+.chest-sub{color:#D5DDFF}
+.chest-card.pipi .chest-sub{color:#D9CBFF}
+.chest-msg{background:rgba(10,14,40,.72);border:1.5px solid rgba(255,214,110,.34);color:#FFE9B8}
+.chest-card.pipi .chest-msg{background:rgba(20,13,54,.78);border-color:rgba(196,160,255,.42);color:#EBDCFF}
+.chest-btn{background:linear-gradient(180deg,#ffe98a 0%,#ffcb3d 52%,#e8950c 100%);color:#3a1c00;border:2.5px solid #fff3c0;
+  box-shadow:0 6px 0 #8a4d05,0 12px 22px rgba(0,0,0,.46),0 0 22px rgba(255,190,40,.34),inset 0 2px 0 rgba(255,255,255,.7)}
+.chest-card.pipi .chest-btn{background:linear-gradient(180deg,#f3e6ff 0%,#c9a4ff 50%,#8a5cf0 100%);color:#24104f;border-color:#fbf5ff;
+  box-shadow:0 6px 0 #4b248f,0 12px 22px rgba(0,0,0,.46),0 0 22px rgba(170,120,255,.4),inset 0 2px 0 rgba(255,255,255,.6)}
+
+/* ③ 상자 입구에서 뿅! — 빛줄기 · 별가루 · SVG 💎 수정 · ⚡ 번개 */
+.chest-burst .chbeam{position:absolute;left:calc(var(--w,18px) / -2);top:calc(var(--h,110px) * -1);width:var(--w,18px);height:var(--h,110px);
+  transform-origin:50% 100%;border-radius:50% 50% 0 0;pointer-events:none;opacity:0;filter:blur(1.4px);
+  background:linear-gradient(to top,rgba(255,236,160,0) 0%,rgba(255,232,140,.42) 20%,rgba(255,246,200,.86) 58%,rgba(255,255,255,0) 100%);
+  animation:chestBeam var(--dur,.72s) ease-out var(--dl,0s) both}
+.chest-burst .chbeam.violet{background:linear-gradient(to top,rgba(170,120,255,0) 0%,rgba(178,130,255,.44) 20%,rgba(226,200,255,.88) 58%,rgba(255,255,255,0) 100%)}
+@keyframes chestBeam{0%{transform:rotate(var(--ra,0deg)) scaleY(.12);opacity:0}24%{opacity:.95}60%{opacity:.68}100%{transform:rotate(var(--ra,0deg)) scaleY(1);opacity:0}}
+.chest-burst .chp.sd{display:grid;place-items:center;border-radius:0;background:none;box-shadow:none;line-height:1;font-style:normal;font-weight:900;
+  font-size:var(--sz,12px);color:var(--pc,#ffe27a);text-shadow:0 0 8px var(--pc,#ffe27a)}
+.chest-burst .char{position:absolute;left:0;top:0;width:0;height:0;pointer-events:none;
+  animation:chestArcX var(--dur,.98s) cubic-bezier(.12,.72,.28,1) var(--dl,0s) both}
+@keyframes chestArcX{0%{transform:translateX(0)}100%{transform:translateX(var(--ax,0px))}}
+.chest-burst .chi{position:absolute;left:calc(var(--s,46px) / -2);top:calc(var(--s,46px) / -2);width:var(--s,46px);height:var(--s,46px);display:block;pointer-events:none;
+  filter:drop-shadow(0 0 10px var(--glow,rgba(255,206,70,.95))) drop-shadow(0 3px 4px rgba(0,0,0,.45));
+  animation:chestArcY var(--dur,.98s) cubic-bezier(.15,.72,.3,1) var(--dl,0s) both}
+.chest-burst .chi svg{display:block;width:100%;height:100%;overflow:visible}
+@keyframes chestArcY{
+  0%{transform:translate(0,10px) scale(.18) rotate(-8deg);opacity:0}
+  10%{opacity:1}
+  30%{transform:translate(0,calc(var(--ay,-106px) * .52)) scale(1.16) rotate(5deg);opacity:1}
+  52%{transform:translate(0,calc(var(--ay,-106px) * .96)) scale(1.08) rotate(-2deg);opacity:1}
+  74%{transform:translate(0,var(--ay,-106px)) scale(1.02) rotate(2deg);opacity:1}
+  86%{transform:translate(0,calc(var(--ay,-106px) - 4px)) scale(1.06) rotate(-1deg);opacity:1}
+  100%{transform:translate(0,calc(var(--ay,-106px) - 12px)) scale(.84);opacity:0}
 }
 @media (prefers-reduced-motion: reduce){
   .chest-burst{display:none}

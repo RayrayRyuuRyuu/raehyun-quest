@@ -2622,12 +2622,13 @@ body.tm .lobby{padding-top:calc(6px + var(--tmh))}
 .lb-spk.s3{left:244px;top:262px;font-size:11px}
 .lb-hero[data-egrp="2"] .lb-spk{animation:lbSpark 1.5s ease-in-out infinite}
 @keyframes lbSpark{0%,100%{opacity:.5;transform:scale(.85)}50%{opacity:1;transform:scale(1.2)}}
-/* 💬 v3.6.53 — 말풍선: 흐름 안(무대 위) + 우주/RPG 다크 네온·골드 배너 (흰 삼각형 꼬리 삭제) */
-.lb-bubble{position:relative;left:auto;top:auto;z-index:5;flex:0 0 auto;align-self:flex-start;display:flex;align-items:center;gap:5px;white-space:nowrap;max-width:calc(100% - 92px);
-  margin:0 0 clamp(10px, 1.9vh, 14px) 2px;padding:8px 11px 9px 11px;border-radius:16px;color:#F3F0FF;
-  background:linear-gradient(180deg,rgba(48,36,116,.94) 0%,rgba(22,16,60,.96) 60%,rgba(13,10,40,.97) 100%);
-  border:1.5px solid rgba(255,210,90,.78);
-  box-shadow:0 3px 0 #05061A, 0 0 18px rgba(130,100,255,.42), inset 0 1px 0 rgba(220,210,255,.3), inset 0 -7px 12px rgba(6,5,26,.45)}
+/* 💬 v3.6.54 #71786·#71803 — 흰 바탕 말풍선 복구(흰 삼각형 꼬리 없음) · 무대 위 흐름 안에서 무기(무대 가운데) 위에 나란히
+   · align-self:center 로 무대(.lb-hero) 가운데 정렬 후, 우측 퀵메뉴 폭의 절반(84/2=42px)만큼 왼쪽으로 옮겨 무기 중심선과 맞춘다 */
+.lb-bubble{position:relative;left:auto;top:auto;z-index:5;flex:0 0 auto;align-self:center;transform:translateX(-42px);display:flex;align-items:center;gap:5px;white-space:nowrap;max-width:calc(100% - 92px);
+  margin:0 0 clamp(9px, 1.6vh, 12px) 0;padding:8px 13px 9px 11px;border-radius:16px;color:#1B1646;
+  background:#FFFFFF;
+  border:2.5px solid #1B1646;
+  box-shadow:0 4px 0 #1B1646, 0 0 20px rgba(160,190,255,.45)}
 .lb-bubble::after{content:none}
 .lb-bubble .bb-e{font-size:13px;line-height:1;flex:0 0 auto}
 .lb-bubble b{font-size:13px;font-weight:900;letter-spacing:-.3px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -2898,17 +2899,17 @@ body.tm .lobby{padding-top:calc(6px + var(--tmh))}
 /* 💬 v3.6.49 #71017 — 오늘의 한 마디 말풍선 (쪼매난 확인 버튼 포함) */
 .lb-bubble{align-items:center;gap:6px;padding:7px 9px 8px 10px;white-space:normal;max-width:calc(100% - 92px)}
 .lb-bubble .bb-body{display:flex;flex-direction:column;min-width:0;text-align:left;line-height:1.15}
-.lb-bubble .bb-kick{font-size:8.5px;font-weight:900;color:#FFD24A;letter-spacing:-.1px;line-height:1.1;text-shadow:0 0 8px rgba(255,200,70,.55)}
-.lb-bubble .bb-quote{font-size:12px;font-weight:900;letter-spacing:-.3px;color:#FFF6E6;line-height:1.22;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;word-break:keep-all;margin-top:1px;text-shadow:0 1px 0 rgba(0,0,0,.5)}
+.lb-bubble .bb-kick{font-size:8.5px;font-weight:900;color:#6d4bff;letter-spacing:-.1px;line-height:1.1}
+.lb-bubble .bb-quote{font-size:12px;font-weight:900;letter-spacing:-.3px;color:#1B1646;line-height:1.22;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;word-break:keep-all;margin-top:1px}
 .lb-bubble .bb-ok{flex:0 0 auto;align-self:center;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.05;
-  padding:4px 7px 5px;border-radius:9px;background:linear-gradient(180deg,#FFE066 0%,#FF9A1E 100%);color:#3F2100;font-size:10px;font-weight:900;letter-spacing:-.2px;
-  border:1.5px solid #FFF3C4;box-shadow:0 2px 0 #5E3600, 0 0 10px rgba(255,190,60,.5)}
-.lb-bubble .bb-ok span{font-size:7px;color:#7A3600;font-weight:900;margin-top:1px}
-.lb-bubble .bb-ok:active{transform:translateY(2px);box-shadow:0 0 0 #5E3600}
+  padding:4px 7px 5px;border-radius:9px;background:linear-gradient(180deg,#8a6bff 0%,#5a36e0 100%);color:#fff;font-size:10px;font-weight:900;letter-spacing:-.2px;
+  border:1.5px solid #c9bcff;box-shadow:0 2px 0 #2a1670, 0 0 10px rgba(140,110,255,.5)}
+.lb-bubble .bb-ok span{font-size:7px;color:#ffe9a8;font-weight:900;margin-top:1px}
+.lb-bubble .bb-ok:active{transform:translateY(2px);box-shadow:0 0 0 #2a1670}
 .lb-bubble .bb-ok[hidden]{display:none !important}
-.lb-bubble.read{border-color:rgba(170,160,255,.55);box-shadow:0 3px 0 #05061A, 0 0 14px rgba(110,90,230,.32), inset 0 1px 0 rgba(210,200,255,.2)}
+.lb-bubble.read{background:#f6f3ff}
 @media (max-width:380px){
-  .lb-bubble{max-width:calc(100% - 82px);padding:6px 8px 7px 8px;gap:5px}
+  .lb-bubble{max-width:calc(100% - 82px);padding:6px 8px 7px 8px;gap:5px;transform:translateX(-37px)}
   .lb-bubble .bb-quote{font-size:11px}
   .lb-bubble .bb-ok{font-size:9px;padding:3px 6px 4px}
 }
@@ -2935,13 +2936,13 @@ body.tm .lobby{padding-top:calc(6px + var(--tmh))}
 .lb-seg i.wt{background:linear-gradient(180deg,#FFF3C0,#DDAE4A);opacity:.62;animation:none}
 @keyframes lbSegGlow{0%,100%{filter:brightness(1)}50%{filter:brightness(1.22)}}
 .lb-play.allclear .lb-seg i{background:linear-gradient(180deg,#FFFFFF 0%,#9BFFE6 42%,#35C8FF 100%);box-shadow:0 0 9px rgba(110,230,255,.95), inset 0 1px 0 rgba(255,255,255,.8)}
-/* 📐 v3.6.53 — 세로 가운데 정렬: .lb-top 아래 남는 높이를 위·아래 같은 여백으로 나눈다 (아래 #lobbyFuture 는 나중 기능 자리)
-   · 390×844: 위 = gap 6 + margin 58 = 64 · 아래 = gap 6 + future 20 + gap 6 + 🔐 26 + pad 6 = 64
-   · 무대(.lb-hero) 높이는 예전과 같게 유지된다(372@844 · 443@915 · 370@800). 아래 여백은 #lobbyFuture 가 맡는다. */
-.lb-hero{margin-top:58px}
+/* 📐 v3.6.54 #71815 — 하단 고정형 로비: 🔐 잠금 아이콘을 흐름에서 빼고 #lobbyFuture 를 줄여 PLAY! 버튼이 화면 아래(하단 ~32px)까지 내려온다.
+   · 위 = gap 6 + margin 28 = 34 · 아래 = gap 6 + future 20 + pad 6 = 32 (390×844 기준) → 남는 높이는 전부 무대(.lb-hero)로
+   · 🔐 는 absolute left 4 / bottom 2 (높이 26 → 상단 H-28) → PLAY! bottom(H-32) 바로 아래에 놓인다 */
+.lb-hero{margin-top:28px}
 .lb-future{flex:0 0 20px;min-height:0}
 .lb-cap{display:none}
-.lb-acct{bottom:10px}
+.lobby>.lb-acct{position:absolute;left:4px;right:auto;bottom:2px;z-index:7}
 @media (max-width:380px){
   .lb-play{height:118px;padding:0 9px 5px 9px;gap:7px}
   .lb-playem{width:54px;height:54px}
@@ -2953,18 +2954,19 @@ body.tm .lobby{padding-top:calc(6px + var(--tmh))}
   .lb-playscore .cnt{font-size:17px}
   .lb-seg{gap:2.5px;padding:3px}
   .lb-seg i{width:10px;height:7px}
-  .lb-hero{margin-top:50px}
-  .lb-future{flex-basis:16px;min-height:0}
+  .lb-hero{margin-top:28px}
+  .lb-future{flex-basis:18px;min-height:0}
 }
 @media (min-width:600px){
   .lb-play{height:138px}
   .lb-playmain{font-size:50px}
-  .lb-hero{margin-top:61px}
+  .lb-hero{margin-top:28px}
   .lb-future{flex-basis:23px}
 }
 
 /* 🎮 v3.6.49 #71076 — 우측 퀵메뉴는 편지함·뱃지 2개만 · 무기 그림/명패 탭 = ⚔️ 무기고 */
-.lb-quick{top:48px;gap:12px}
+/* 💬 v3.6.54 #71803 — 흰 말풍선(흐름 안·높이 49~59px + margin 12) 바로 아래에서 전령함/뱃지 카드가 시작하도록 top 48→76 (작은 화면 44→72) */
+.lb-quick{top:76px;gap:12px}
 .lb-qb{width:84px;height:88px;border-radius:18px}
 .lb-qb .qi{font-size:29px}
 .lb-qb b{font-size:13.5px;margin-top:3px}
@@ -2982,7 +2984,7 @@ body.tm .lobby{padding-top:calc(6px + var(--tmh))}
 .lb-armhint:active{transform:translateX(-50%) scale(.94)}
 @keyframes lbHintPulse{0%,100%{box-shadow:0 1px 0 rgba(5,6,26,.9), 0 0 8px rgba(255,190,60,.22)}50%{box-shadow:0 1px 0 rgba(5,6,26,.9), 0 0 16px rgba(255,200,90,.6)}}
 @media (max-width:380px){
-  .lb-quick{top:44px;gap:9px}
+  .lb-quick{top:72px;gap:9px}
   .lb-qb{width:74px;height:78px;border-radius:16px}
   .lb-qb .qi{font-size:24px}
   .lb-qb b{font-size:12px}
@@ -3016,7 +3018,9 @@ body.tm .lobby{padding-top:calc(6px + var(--tmh))}
 .lb-halo{left:var(--stgx)}
 .lb-orbit{left:calc(var(--stgx) - 160px)}
 .lb-aura{left:var(--stgx)}
-.lb-weapon{left:var(--stgx);bottom:85px;height:min(31vh, calc(100% - 93px))}
+/* 🗡️ v3.6.54 #71765 — 무기 크기 확대: 31vh 상한 제거 · 명패(bottom 20) 바로 위 bottom 66 · 무대 높이에 꽉 차게(위쪽은 10px만 남김)
+   · 무대(.lb-show)는 말풍선 아래 흐름 → 무기 top = show top + 10px → 말풍선 bottom 과 항상 10px + 말풍선 margin(≥9px) 이상 떨어짐(둥둥 -5px 포함도 ≥14px) */
+.lb-weapon{left:var(--stgx);bottom:66px;height:min(340px, calc(100% - 76px))}
 .lb-podium{left:var(--stgx);margin-left:-136px;bottom:34px}
 .lb-wtag{left:var(--stgx);bottom:47px}
 .lb-armhint{left:var(--stgx);bottom:7px}
@@ -3024,14 +3028,14 @@ body.tm .lobby{padding-top:calc(6px + var(--tmh))}
 .lb-spk.s3{left:calc(var(--stgx) + 70px);top:auto;bottom:104px}
 @media (max-width:380px){
   .lb-hero{--stgx:calc((100% - 74px) / 2)}
-  .lb-weapon{height:min(31vh, calc(100% - 94px));bottom:86px}
+  .lb-weapon{height:min(340px, calc(100% - 76px));bottom:66px}
   .lb-podium{margin-left:-124px;width:248px}
   .lb-spk.s2{left:calc(var(--stgx) + 54px)}
   .lb-spk.s3{left:calc(var(--stgx) + 60px)}
 }
 @media (min-width:600px){
   .lb-hero{--stgx:calc((100% - 90px) / 2)}
-  .lb-bubble{max-width:calc(100% - 98px)}
+  .lb-bubble{max-width:calc(100% - 98px);transform:translateX(-45px)}
 }
 
 /* ③ 우측 퀵메뉴: 📜 전령함(서신 · 보급품) · 🏅 용사의 뱃지(N/100) */

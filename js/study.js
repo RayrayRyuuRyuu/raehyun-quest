@@ -314,9 +314,15 @@ function openStudy(view){
     + '<h3>' + esc(title) + '</h3><p>' + sub + '</p>'
     + (act ? '<button class="btn ' + (cls || "primary") + ' wide" data-act="' + act + '">' + label + '</button>' : '')
     + '</div></div>';
-}/* 💎 v3.6.64 — 이번 바퀴 완주로 💎 수정 +1개를 받은 세트면 완주 화면에도 한 줄 (완주 순간에만 지급 · 재열람은 표시만) */
+}/* 💎 v3.6.64 — 이번 바퀴 완주로 💎 수정을 받은 세트면 완주 화면에도 한 줄 (완주 순간에만 지급 · 재열람은 표시만)
+   💎 v3.6.75 — 요일 이벤트(+3개)면 받은 개수를 그대로 보여 줍니다 */
 function stdoneCry(kind, key, round){
-  return crystalRoundDone(kind, key, round) ? '<br><span class="stdonecry">💎 수정 +1개 받았어! 내역에 남았어</span>' : '';
+  var n = (typeof crystalRoundCryN === "function") ? crystalRoundCryN(kind, key, round) : (crystalRoundDone(kind, key, round) ? 1 : 0);
+  return n ? '<br><span class="stdonecry">💎 수정 +' + n + '개 받았어! 내역에 남았어</span>' : '';
+}
+/* 💎 v3.6.75 — 오늘 요일 이벤트 대상 과목이면 학습 화면 머리에 작은 💎 ×3 칩 */
+function stWeekEventChip(kind){
+  try{ return (typeof weekEventKindNow === "function" && weekEventKindNow() === kind) ? '<span class="stevchip">💎 ×3</span>' : ''; }catch(e){ return ''; }
 }/* 한 장씩 큐 — 패스는 맨 뒤로, 순서 섞기는 다시 섞기 */
 function studyQueue(book, poolList, isDone, key){
   const remaining = poolList.filter(function(w){ return !isDone(w); });
@@ -450,7 +456,7 @@ function renderStudyPath(){
   if(SW.on) swStart(sc.key);                   /* v3.6.12 — 켜 둔 스탑워치면 Pathways 카드가 열릴 때부터 흐름 */
   const isRev = revealed.has(w.id);
   body.innerHTML = '<div class="stcard">'
-    + '<div class="sthint">' + esc(pathScopeShort(sc)) + ' · ' + st.round + '바퀴째</div>'
+    + '<div class="sthint">' + esc(pathScopeShort(sc)) + ' · ' + st.round + '바퀴째' + stWeekEventChip("pw") + '</div>'
     + '<div class="stwordline">'
     +   (w.p ? '<span class="stpos">' + esc(w.p) + '</span>' : '')
     +   '<div class="rpansrow"><div class="stword">' + esc(w.w) + '</div>'
@@ -625,7 +631,7 @@ function stResetBtn(book){
     + (vmiss ? "다시 말해 보기" : "말로 맞히기") + ' <b>+' + rpSayPts(w.id) + ' EXP</b></button>';
   body.innerHTML = '<div class="stcard">'
     /* v3.6.5 — 기회 무제한(남은 기회 없음) + 이번 단어 포인트 칩은 늘 보이게 (v3.6.16 — 힌트·감점 없이 +20P) */
-    + '<div class="rpquiz-hint">Reading Planet · 단어 쓰기'
+    + '<div class="rpquiz-hint">' + stWeekEventChip("rp") + 'Reading Planet · 단어 쓰기'
     +   (isRev ? '' : '<span class="rppts">+' + rpPts() + ' EXP</span>') + '</div>'
     + (isRev
         /* v3.6.4 — 정답 확인: 정답 단어 크게 맨 위 · 뜻 작게 바로 아래 (칸 없이) */
@@ -3193,11 +3199,11 @@ function srCtor(){ return window.SpeechRecognition || window.webkitSpeechRecogni
   renderHome();
   const st = roundStat();
   if(st.all){
-    /* 💎 v3.6.64 — Pathways 한 세트 완주마다 💎 수정 +1개 (바퀴마다 새 키 · 같은 바퀴는 한 번만) */
+    /* 💎 v3.6.64 — Pathways 한 세트 완주마다 💎 수정 지급 (v3.6.75 — 월·수·금 이벤트 날 +3개 · 바퀴마다 새 키 · 같은 바퀴는 한 번만) */
     const cryGot = crystalGiftAward(crystalStudyKey("pw", st.key, st.round), "🎉 " + pathSetName(st.sc) + " 한 바퀴 완주");
     swFinishRound(st.key);
     const bA = setBonusAward("pathways|" + st.key, pathSetName(st.sc), cryGot);      /* v3.6.14 — 세트 한 바퀴 완주 +30P */
-    if(cryGot && !bA){ toast("🎉 " + pathSetName(st.sc) + " 완주! 💎 수정 +1개 받았어!"); burst(18, ["💎","✨","⭐","🎉"]); }
+    if(cryGot && !bA){ toast("🎉 " + pathSetName(st.sc) + " 완주! 💎 수정 +" + crystalAwardN(cryGot) + "개 받았어!"); burst(18, ["💎","✨","⭐","🎉"]); }
   }
 }
 /* ══════════════ 🎤 Reading Planet: 뜻을 보고 단어를 "말로" 맞히기 (+5P) — v3.1.3 ══════════════
@@ -3407,11 +3413,11 @@ function rpVoiceSame(heard, target){
   renderStudy(); renderHome();
   const stt = rpRoundStat();
   if(stt.all){
-    /* 💎 v3.6.64 — Reading Planet 한 유닛 완주마다 💎 수정 +1개 (바퀴마다 새 키 · 같은 바퀴는 한 번만) */
+    /* 💎 v3.6.64 — Reading Planet 한 유닛 완주마다 💎 수정 지급 (v3.6.75 — 화·목 이벤트 날 +3개 · 바퀴마다 새 키 · 같은 바퀴는 한 번만) */
     const cryGot = crystalGiftAward(crystalStudyKey("rp", stt.sc.key, stt.round), "🎉 " + rpSetName(stt.sc) + " 한 바퀴 완주");
     setTimeout(function(){ burst(26, ["🎉","🎤","⭐","✨"]); enSndGood(); }, 500);
     const bA = setBonusAward("rp|" + stt.sc.key, rpSetName(stt.sc), cryGot);       /* v3.6.14 — 유닛 완주 +30P */
-    if(cryGot && !bA){ toast("🎉 " + rpSetName(stt.sc) + " 완주! 💎 수정 +1개 받았어!"); burst(18, ["💎","✨","⭐","🎉"]); }
+    if(cryGot && !bA){ toast("🎉 " + rpSetName(stt.sc) + " 완주! 💎 수정 +" + crystalAwardN(cryGot) + "개 받았어!"); burst(18, ["💎","✨","⭐","🎉"]); }
   }
   const tok = ++ST.q;
   setTimeout(function(){ if(ST.q === tok){ ST.pin = null; rpVoiceReset(); renderStudy(); } }, 1600);
@@ -3445,11 +3451,11 @@ const RPH = {};                                     /* 힌트를 본 단어 (id 
     renderWordPane("reading_planet"); renderHome();
     const stt = rpRoundStat();
     if(stt.all){
-      /* 💎 v3.6.64 — Reading Planet 한 유닛 완주마다 💎 수정 +1개 (바퀴마다 새 키 · 같은 바퀴는 한 번만) */
+      /* 💎 v3.6.64 — Reading Planet 한 유닛 완주마다 💎 수정 지급 (v3.6.75 — 화·목 이벤트 날 +3개 · 바퀴마다 새 키 · 같은 바퀴는 한 번만) */
       const cryGot = crystalGiftAward(crystalStudyKey("rp", stt.sc.key, stt.round), "🎉 " + rpSetName(stt.sc) + " 한 바퀴 완주");
       setTimeout(function(){ burst(26, ["🎉","✍️","⭐","✨"]); enSndGood(); }, 500);
       const bA = setBonusAward("rp|" + stt.sc.key, rpSetName(stt.sc), cryGot);   /* v3.6.14 — 유닛 완주 +30P */
-      if(cryGot && !bA){ toast("🎉 " + rpSetName(stt.sc) + " 완주! 💎 수정 +1개 받았어!"); burst(18, ["💎","✨","⭐","🎉"]); }
+      if(cryGot && !bA){ toast("🎉 " + rpSetName(stt.sc) + " 완주! 💎 수정 +" + crystalAwardN(cryGot) + "개 받았어!"); burst(18, ["💎","✨","⭐","🎉"]); }
     }
     const tok = ++ST.q;
     setTimeout(function(){ if(ST.q === tok){ ST.pin = null; renderWordPane("reading_planet"); } }, 1500);

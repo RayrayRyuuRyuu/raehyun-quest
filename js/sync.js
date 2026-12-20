@@ -1094,6 +1094,8 @@ function sbToken(){
   el.textContent = text || "";
 }function clearGateMsg(){ var el = $("#gateMsg"); if(el){ el.hidden = true; el.textContent = ""; } }/* 로그인 전 — 앱 화면·이름·포인트를 가리고 게이트만 보여 줍니다 */
 function showGate(msg, kind){
+  /* 💎 v3.6.75 — 로그인이 풀려 게이트가 뜨면 요일 이벤트 팝업은 먼저 닫음 */
+  try{ var _wev = document.getElementById("weekEvPop"); if(_wev && !_wev.hidden && typeof weekEventPopClose === "function") weekEventPopClose(); }catch(e){}
   var g = $("#authGate"), a = $("#app"), pb = $("#ptsBadge");
   if(g) g.hidden = false;
   if(a) a.hidden = true;

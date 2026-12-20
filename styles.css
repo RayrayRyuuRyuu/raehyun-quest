@@ -4062,11 +4062,11 @@ body.missions-mode .mcard.qcard.clear .qsp2{color:#FF8FB8;text-shadow:0 0 8px rg
    ═══════════════════════════════════════════════════════════════════ */
 
 /* ① 로비 배경 테마 4종 */
-.lobby{background:#05061A;--bgimg:url("assets/bg/bg_altar.webp?v=3.6.74")}
-.lobby[data-bg="altar"]{--bgimg:url("assets/bg/bg_altar.webp?v=3.6.74")}
-.lobby[data-bg="storm"]{--bgimg:url("assets/bg/bg_storm.webp?v=3.6.74")}
-.lobby[data-bg="lava"]{--bgimg:url("assets/bg/bg_lava.webp?v=3.6.74")}
-.lobby[data-bg="gold"]{--bgimg:url("assets/bg/bg_gold.webp?v=3.6.74")}
+.lobby{background:#05061A;--bgimg:url("assets/bg/bg_altar.webp?v=3.6.75")}
+.lobby[data-bg="altar"]{--bgimg:url("assets/bg/bg_altar.webp?v=3.6.75")}
+.lobby[data-bg="storm"]{--bgimg:url("assets/bg/bg_storm.webp?v=3.6.75")}
+.lobby[data-bg="lava"]{--bgimg:url("assets/bg/bg_lava.webp?v=3.6.75")}
+.lobby[data-bg="gold"]{--bgimg:url("assets/bg/bg_gold.webp?v=3.6.75")}
 .lobby::before{content:"";position:absolute;inset:0;z-index:0;pointer-events:none;
   background-color:#05061A;background-image:var(--bgimg);background-repeat:no-repeat;
   background-size:cover;background-position:center bottom}
@@ -4507,4 +4507,121 @@ body.missions-mode .mcard.qcard.clear .qsp2{color:#FF8FB8;text-shadow:0 0 8px rg
 @media (prefers-reduced-motion: reduce){
   .bdgcele-card,.bdgcele-card.swap,.bdgcele-rays,.bdgcele-glow,.bdgcele-crest,.bdgcele-spk,
   .bdg.bdg-new24,.bdg.bdg-new24::after,.bdg-flag.new24,.bdg-detail.bdg-new24,.lb-qb.badge.glow24,.lb-qb.badge.glow24::after{animation:none !important}
+}
+
+/* ═══════════════════════════════════════════════════════════════════
+   💎 v3.6.75 (2026-12-21) — 요일별 💎 수정 ×3 이벤트
+   ① 로비 던전 독 이벤트 배지(.lb-ev3 · .lb-dt.evday)
+   ② 오늘의 미션 이벤트 띠(.evstrip) ③ 학습 화면 이벤트 칩(.stevchip)
+   ④ 평일 첫 화면 이벤트 팝업(#weekEvPop)
+   ═══════════════════════════════════════════════════════════════════ */
+.lb-dt.evday{border-color:#FFE066;
+  box-shadow:0 3.5px 0 var(--sh), 0 0 16px rgba(255,205,70,.78), inset 0 0 16px rgba(255,210,90,.22);
+  animation:lbEvPulse 1.9s ease-in-out infinite}
+.lb-ev3{position:absolute;left:3px;top:2px;z-index:4;display:inline-flex;align-items:center;justify-content:center;
+  padding:2.5px 6px 3px;border-radius:8px;line-height:1;white-space:nowrap;overflow:hidden;
+  font-size:10px;font-weight:900;letter-spacing:-.2px;color:#3F2100;
+  background:linear-gradient(180deg,#FFF6B8 0%,#FFE066 48%,#FFB31E 100%);
+  border:1.2px solid #FFFBE6;
+  box-shadow:0 1.5px 0 #5E3600, 0 0 10px rgba(255,210,90,.95);
+  animation:lbEvShine 1.5s ease-in-out infinite}
+.lb-ev3[hidden]{display:none !important}
+.lb-ev3::after{content:"";position:absolute;inset:0;pointer-events:none;
+  background:linear-gradient(115deg, rgba(255,255,255,0) 28%, rgba(255,255,255,.85) 50%, rgba(255,255,255,0) 72%);
+  background-size:250% 100%;animation:bdgShimmer 1.8s linear infinite;opacity:.55}
+.evstrip{display:flex;align-items:center;gap:8px;width:100%;margin:0 0 8px;padding:9px 11px;border-radius:14px;text-align:left;
+  color:#FFF6D8;background:
+    repeating-linear-gradient(115deg,transparent 0 20px,rgba(255,255,255,.04) 20px 21.5px),
+    radial-gradient(120px 70px at 100% 0%,rgba(255,214,106,.26) 0%,rgba(255,214,106,0) 72%),
+    linear-gradient(120deg,#3A2176 0%,#2B2A8A 55%,#102B5C 100%);
+  border:1.5px solid #FFD24A;box-shadow:0 3px 0 #140B32, 0 0 14px rgba(255,200,70,.28), inset 0 1px 0 rgba(255,255,255,.18);
+  animation:evStripGlow 2.2s ease-in-out infinite}
+.evstrip[hidden]{display:none !important}
+.evstrip:active{transform:translateY(2px)}
+.evstrip-ic{flex:0 0 auto;font-size:18px;line-height:1;filter:drop-shadow(0 0 6px rgba(255,210,90,.9))}
+.evstrip-tx{flex:1 1 auto;min-width:0;font-size:12px;font-weight:800;letter-spacing:-.2px;line-height:1.3;word-break:keep-all;color:#E4DEFF}
+.evstrip-tx b{color:#FFF3C4;font-weight:900}
+.evstrip-tx em{font-style:normal;color:#FFE066;font-weight:900}
+.evstrip-go{flex:0 0 auto;font-size:11px;font-weight:900;color:#3F2100;white-space:nowrap;
+  background:linear-gradient(180deg,#FFE066,#FFB31E);border:1px solid #FFF3C4;border-radius:99px;padding:4px 9px;box-shadow:0 1.5px 0 #5E3600}
+.stevchip{display:inline-flex;align-items:center;justify-content:center;margin-left:6px;padding:2px 7px 2.5px;border-radius:99px;vertical-align:middle;
+  font-size:10.5px;font-weight:900;letter-spacing:-.2px;color:#3F2100;line-height:1;
+  background:linear-gradient(180deg,#FFF6B8,#FFD24A 55%,#FFB31E);border:1px solid #FFFBE6;
+  box-shadow:0 1px 0 #5E3600, 0 0 8px rgba(255,210,90,.7)}
+.rpquiz-hint .stevchip{position:absolute;left:0;top:-3px;margin-left:0}
+.weekev{position:fixed;inset:0;z-index:149;display:flex;align-items:center;justify-content:center;padding:calc(14px + env(safe-area-inset-top)) 12px calc(14px + env(safe-area-inset-bottom))}
+.weekev[hidden]{display:none !important}
+.weekev-dim{position:absolute;inset:0;background:rgba(3,4,16,.86);backdrop-filter:blur(5px);-webkit-backdrop-filter:blur(5px)}
+.weekev-card{position:relative;width:min(92vw,380px);max-height:94dvh;overflow:hidden;padding:24px 18px 16px;border-radius:24px;text-align:center;
+  background:radial-gradient(120% 70% at 50% 0%, #3B2B8A 0%, #1B1D5A 45%, #0C0D2E 100%);
+  border:2px solid #FFD24A;color:#F3F0FF;
+  box-shadow:0 24px 60px rgba(0,0,0,.7), 0 0 34px rgba(255,200,70,.45), inset 0 2px 0 rgba(255,240,190,.35);
+  animation:bdgCelePop .34s cubic-bezier(.2,1.4,.4,1)}
+.weekev-card.rp{background:radial-gradient(120% 70% at 50% 0%, #11485E 0%, #102A55 45%, #0A0D2A 100%);
+  border-color:#6BFFD6;box-shadow:0 24px 60px rgba(0,0,0,.7), 0 0 34px rgba(60,240,200,.38), inset 0 2px 0 rgba(210,255,245,.28)}
+.weekev-rays{position:absolute;left:50%;top:-34%;width:170%;aspect-ratio:1/1;transform:translateX(-50%);pointer-events:none;opacity:.45;
+  background:repeating-conic-gradient(from 0deg, rgba(255,220,120,.34) 0 9deg, rgba(255,220,120,0) 9deg 24deg);
+  -webkit-mask-image:radial-gradient(closest-side, rgba(0,0,0,1) 0%, rgba(0,0,0,.55) 42%, rgba(0,0,0,0) 72%);
+  mask-image:radial-gradient(closest-side, rgba(0,0,0,1) 0%, rgba(0,0,0,.55) 42%, rgba(0,0,0,0) 72%);
+  animation:bdgCeleRays 14s linear infinite}
+.weekev-x{position:absolute;top:10px;right:10px;z-index:4;width:34px;height:34px;border-radius:99px;background:rgba(35,39,95,.9);
+  border:1.5px solid #7F86D8;color:#E4DEFF;font-size:14px;font-weight:900;box-shadow:0 2px 0 #05061A}
+.weekev-x:active{transform:scale(.94)}
+.weekev-kick{position:relative;z-index:2;font-size:10px;font-weight:900;letter-spacing:2px;color:#FFD24A;text-shadow:0 0 10px rgba(255,200,70,.65)}
+.weekev-gem{position:relative;z-index:2;display:flex;align-items:flex-end;justify-content:center;gap:3px;margin:12px auto 2px;
+  font-size:56px;line-height:1;filter:drop-shadow(0 0 18px rgba(140,200,255,.85)) drop-shadow(0 6px 8px rgba(0,0,0,.55));
+  animation:bdgCeleFloat 2.4s ease-in-out infinite}
+.weekev-gem b{font-size:28px;font-weight:900;letter-spacing:-1px;color:#FFF3C4;margin-bottom:5px;
+  text-shadow:0 0 12px rgba(255,210,90,.9), 0 2px 0 #5E3600}
+.weekev-title{position:relative;z-index:2;margin:4px 0 0;font-size:22px;font-weight:900;letter-spacing:-.5px;line-height:1.2;
+  color:#FFF3C4;text-shadow:0 0 14px rgba(255,200,90,.6), 0 2px 0 rgba(60,30,0,.55);word-break:keep-all}
+.weekev-sub{position:relative;z-index:2;margin-top:7px;font-size:15px;font-weight:800;color:#E4DEFF;letter-spacing:-.2px}
+.weekev-sub b{font-size:19px;font-weight:900;color:#FFE066;text-shadow:0 0 10px rgba(255,210,90,.7)}
+.weekev-days{position:relative;z-index:2;display:inline-flex;align-items:center;justify-content:center;margin-top:11px;padding:4px 11px;border-radius:99px;
+  font-size:10.5px;font-weight:800;color:#CFC6F4;background:rgba(12,13,46,.65);border:1px solid rgba(140,150,255,.45);white-space:nowrap}
+.weekev-btns{position:relative;z-index:2;display:flex;flex-direction:column;gap:8px;margin-top:16px}
+.weekev-go{min-height:52px;border-radius:16px;font-size:16px;font-weight:900;letter-spacing:-.3px;color:#3F2100;
+  background:linear-gradient(180deg,#FFE066,#FFB31E);border:2px solid #FFF3C4;
+  box-shadow:0 4px 0 #5E3600, 0 0 16px rgba(255,200,70,.55)}
+.weekev-skip{min-height:46px;border-radius:15px;font-size:13.5px;font-weight:800;letter-spacing:-.2px;color:#D8D4FF;
+  background:#23275F;border:1.5px solid #7F86D8;box-shadow:0 3px 0 #05061A}
+.weekev-go:active,.weekev-skip:active{transform:translateY(2px)}
+.weekev-spk{position:absolute;z-index:3;pointer-events:none;font-style:normal;line-height:1;font-size:15px;opacity:0;animation:bdgCeleSpk 2.2s ease-out infinite}
+.weekev-spk.s1{left:11%;top:20%;animation-delay:.05s}
+.weekev-spk.s2{right:10%;top:24%;font-size:13px;animation-delay:.5s}
+.weekev-spk.s3{left:15%;bottom:35%;font-size:12px;animation-delay:.95s}
+.weekev-spk.s4{right:13%;bottom:37%;font-size:16px;animation-delay:1.35s}
+.weekev-spk.s5{left:46%;top:9%;font-size:12px;animation-delay:.75s}
+@media (max-width:380px){
+  .weekev-card{padding:22px 14px 14px}
+  .weekev-gem{font-size:48px}
+  .weekev-gem b{font-size:24px}
+  .weekev-title{font-size:19.5px}
+  .weekev-sub{font-size:14px}
+  .weekev-days{font-size:9.5px;padding:4px 9px}
+  .evstrip{padding:8px 9px;gap:6px}
+  .evstrip-tx{font-size:11px}
+  .evstrip-go{font-size:10px;padding:3px 7px}
+}
+@media (min-width:600px){
+  .weekev-card{width:min(80vw,420px);padding:28px 22px 20px}
+  .weekev-gem{font-size:66px}
+  .weekev-gem b{font-size:32px}
+  .weekev-title{font-size:25px}
+  .weekev-sub{font-size:17px}
+  .weekev-btns{flex-direction:row;justify-content:center}
+  .weekev-go,.weekev-skip{flex:1 1 150px}
+  .evstrip{padding:11px 14px;border-radius:16px;margin-bottom:11px}
+  .evstrip-ic{font-size:22px}
+  .evstrip-tx{font-size:14px}
+  .evstrip-go{font-size:12.5px;padding:5px 11px}
+  .stevchip{font-size:12px;padding:2px 9px 3px}
+}
+@keyframes lbEvPulse{0%,100%{box-shadow:0 3.5px 0 var(--sh), 0 0 12px rgba(255,205,70,.55), inset 0 0 14px rgba(255,210,90,.18)}
+  50%{box-shadow:0 3.5px 0 var(--sh), 0 0 22px rgba(255,215,90,1), inset 0 0 20px rgba(255,220,120,.34)}}
+@keyframes lbEvShine{0%,100%{filter:brightness(1)}50%{filter:brightness(1.16)}}
+@keyframes evStripGlow{0%,100%{box-shadow:0 3px 0 #140B32, 0 0 10px rgba(255,200,70,.2), inset 0 1px 0 rgba(255,255,255,.18)}
+  50%{box-shadow:0 3px 0 #140B32, 0 0 20px rgba(255,205,70,.5), inset 0 1px 0 rgba(255,255,255,.26)}}
+@media (prefers-reduced-motion: reduce){
+  .lb-dt.evday,.lb-ev3,.lb-ev3::after,.evstrip,.weekev-card,.weekev-rays,.weekev-gem,.weekev-spk{animation:none !important}
 }

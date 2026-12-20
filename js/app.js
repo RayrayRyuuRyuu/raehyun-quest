@@ -447,6 +447,9 @@ function showView(view, push){
   if(view === "request") renderRequestPane();
   updateBadge();
   updateHeaderSub();
+  if(view === "home" && BOOTED){               /* 💎 v3.6.75 — 로비에 들어오면 오늘의 요일 이벤트 팝업 */
+    try{ setTimeout(function(){ if(typeof weekEventPopMaybe === "function") weekEventPopMaybe(); }, 90); }catch(e){}
+  }
 }function go(view){ showView(view, true); }/* 팝업 닫기 — 기록에 팝업 상태가 쌓여 있으면 함께 정리한다(뒤로가기와 같은 길) */
 function modalBackOr(fn){
   /* v3.6.19 — 예전에는 history.back() 만 하고 popstate 에서 닫아, 팝업을 열고 닫을 때마다
@@ -480,6 +483,7 @@ function backHome(){
 }/* 열려 있는 팝업이 있으면 뒤로가기로 닫는다 */
 function closeTopOverlay(){
   if($("#sheet") && !$("#sheet").hidden){ closeSheet(); return true; }
+  if($("#weekEvPop") && !$("#weekEvPop").hidden){ weekEventPopClose(); return true; }   /* 💎 v3.6.75 요일 이벤트 팝업 */
   if($("#badgeCelebPop") && !$("#badgeCelebPop").hidden){ badgeCelebClose(); return true; }   /* 🎉 v3.6.73 새 뱃지 축하 팝업 */
   if($("#badgeCert") && !$("#badgeCert").hidden){ closeBadgeCert(); return true; }   /* 🖨️ v3.6.50 상장 */
   if($("#badgePop") && !$("#badgePop").hidden){ closeBadges(); return true; }   /* 🏅 v3.6.50 뱃지 도감 */
@@ -613,8 +617,8 @@ const SET_BONUS_PTS = 30;function bonusDay(){
   if(!S.setBonus || typeof S.setBonus !== "object") S.setBonus = {};
   S.setBonus[key] = {day:bonusDay(), at:new Date().toISOString()};
   addPoints(SET_BONUS_PTS, "🎉 " + name + " 완료 보너스 +" + SET_BONUS_PTS + " EXP");
-  /* 💎 v3.6.64 — 이번 완주로 수정 +1개를 함께 받았으면 축하 배너 부제에도 보여 줍니다 */
-  bigCelebrate("🎉 " + name + " 완료!", "축하 보너스 +" + SET_BONUS_PTS + " EXP" + (cry ? " · 💎 수정 +1개" : "") + " · 포인트 내역에 남았어", null, false, "en");
+  /* 💎 v3.6.64 — 이번 완주로 받은 수정 개수를 축하 배너 부제에도 보여 줍니다 (v3.6.75 — 요일 이벤트 +3개) */
+  bigCelebrate("🎉 " + name + " 완료!", "축하 보너스 +" + SET_BONUS_PTS + " EXP" + (cry ? " · 💎 수정 +" + crystalAwardN(cry) + "개" : "") + " · 포인트 내역에 남았어", null, false, "en");
   burst(22, ["🎉","🎊","⭐","✨"]);
   praisePop(praiseNext("big"), name + " 완주!");   /* 🌟 v3.6.17 — 세트 완주 칭찬 팝업 */
   return SET_BONUS_PTS;
@@ -1057,7 +1061,7 @@ function buyLobbyBg(id){
    · 그림이 없는 star(기본 별빛 궤도)는 기존 CSS 궤도(.fx-glow / .fx-ring r1~r3 / .fx-orb o1~o6) 그대로 */
 function fxLayerInnerHTML(fx){
   if(fx && fx.file){
-    var fsrc = "assets/fx/" + fx.file + "?v=" + (window.__questVersion || "3.6.74");
+    var fsrc = "assets/fx/" + fx.file + "?v=" + (window.__questVersion || "3.6.75");
     return '<span class="fx-halo"></span>'
       + '<span class="fx-ringimg"><img src="' + esc(fsrc) + '" alt="" draggable="false"></span>'
       + '<span class="fx-spark s1"></span><span class="fx-spark s2"></span><span class="fx-spark s3"></span><span class="fx-spark s4"></span>';
@@ -1118,16 +1122,124 @@ function crystalRoundDone(kind, scopeKey, round){
   var tail = ":" + crystalStudyKey(kind, scopeKey, round);
   return crystalGiftKeys().some(function(k){ return String(k).slice(-tail.length) === tail; });
 }
+/* 💎 v3.6.75 — 그 바퀴의 수정 키 개수(기본 + 이벤트 :ev2 · :ev3) — 완주 화면에 "+3개" 를 정확히 보여 줄 때 씁니다 */
+function crystalRoundCryN(kind, scopeKey, round){
+  var tail = ":" + crystalStudyKey(kind, scopeKey, round);
+  return crystalGiftKeys().filter(function(k){
+    k = String(k);
+    return k.slice(-tail.length) === tail || k.indexOf(tail + ":ev") >= 0;
+  }).length;
+}
+function crystalAwardN(v){
+  if(v === true) return 1;
+  var n = Math.round(Number(v) || 0);
+  return n > 0 ? n : 0;
+}
+/* ══════════ 💎 v3.6.75 — 요일별 💎 수정 ×3 이벤트 ══════════
+   · 월·수·금(getDay 1·3·5): Pathways 완주 → 💎 수정 +3개
+   · 화·목(2·4): Reading Planet 완주 → 💎 수정 +3개
+   · 주말(0·6): 기존과 동일 +1개 (타자·한자·상자 보상도 늘 1개 그대로)
+   · 저장은 기존 S.crystalGifts 배열에 기본 키(YYYY-MM-DD:...) + 이벤트 보너스 키(:ev2·:ev3)를 함께 넣어
+     배열 길이로 세는 crystalCount() · 서버 hanjaRound.cg 합집합 동기화가 구조 변경 없이 그대로 동작합니다. */
+function weekEventKindNow(d){
+  d = (d instanceof Date) ? d : new Date();
+  var w = d.getDay();
+  if(w === 1 || w === 3 || w === 5) return "pw";
+  if(w === 2 || w === 4) return "rp";
+  return "";
+}
+function weekEventSubject(kind){ return kind === "pw" ? "Pathways" : (kind === "rp" ? "Reading Planet" : ""); }
+function weekEventAwardN(kind){
+  kind = String(kind || "");
+  var ev = weekEventKindNow();
+  if(!ev) return 1;
+  if(kind.indexOf("pw:") === 0 && ev === "pw") return 3;
+  if(kind.indexOf("rp:") === 0 && ev === "rp") return 3;
+  return 1;
+}
 function crystalGiftAward(kind, label){
-  if(!crystalGiftAdd(todayStr(), kind)) return false;
+  var day = todayStr();
+  var baseKey = day + ":" + String(kind || "");
+  if(crystalGiftKeys().indexOf(baseKey) >= 0) return false;   /* 같은 완주는 한 번만 */
+  var n = weekEventAwardN(kind);
+  crystalGiftAdd(day, kind);
+  for(var ei = 2; ei <= n; ei++) crystalGiftAdd(day, String(kind || "") + ":ev" + ei);
   try{
-    S.history.unshift({id:hid(), at:new Date().toISOString(), delta:0, cry:1,
-                       label:String(label || "퀘스트 완료") + " · 💎 수정 +1개"});
+    S.history.unshift({id:hid(), at:new Date().toISOString(), delta:0, cry:n,
+                       label:String(label || "퀘스트 완료") + " · 💎 수정 +" + n + "개"});
     if(S.history.length > 400) S.history.length = 400;
   }catch(e){}
   save();
   try{ renderHome(); updatePtsBadge(); }catch(e){}
+  return n;
+}
+/* 🎉 v3.6.75 — 평일 첫 화면 요일 이벤트 팝업 · 로비 던전 독/오늘의 미션 이벤트 표시 */
+var WEEK_EV_SKIP_KEY = "rq_week_event_skip";
+var WEEK_EV_SHOWN = false;
+var weekEventPopKind = "";
+function weekEventLocalDay(d){
+  d = (d instanceof Date) ? d : new Date();
+  return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
+}
+function weekEventSkippedToday(){
+  try{ return localStorage.getItem(tkey(WEEK_EV_SKIP_KEY)) === weekEventLocalDay(); }catch(e){ return false; }
+}
+function weekEventMarkSkippedToday(){ try{ localStorage.setItem(tkey(WEEK_EV_SKIP_KEY), weekEventLocalDay()); }catch(e){} }
+function weekEventPopFill(kind){
+  var isPw = kind === "pw";
+  var card = $("#weekEvCard"), title = $("#weekEvTitle"), sub = $("#weekEvSub");
+  if(card){ card.classList.toggle("pw", isPw); card.classList.toggle("rp", !isPw); }
+  if(title) title.textContent = "🎉 오늘은 " + (isPw ? "Pathways" : "Reading Planet") + " 날!";
+  if(sub) sub.innerHTML = "완주하면 💎 수정 <b>3개</b>!";
+}
+function weekEventPopOpen(kind){
+  var pop = $("#weekEvPop"); if(!pop) return false;
+  weekEventPopKind = kind;
+  weekEventPopFill(kind);
+  pop.hidden = false; pop.setAttribute("aria-hidden", "false");
+  document.body.style.overflow = "hidden";
+  WEEK_EV_SHOWN = true;
+  try{ pushModal(); }catch(e){}
   return true;
+}
+function weekEventPopMaybe(){
+  if(WEEK_EV_SHOWN) return false;
+  if(!S) return false;
+  if(VIEW !== "home") return false;
+  var app = $("#app"); if(!app || app.hidden || document.body.classList.contains("gated")) return false;
+  var kind = weekEventKindNow(); if(!kind) return false;        /* 주말은 이벤트·팝업 없음 */
+  if(weekEventSkippedToday()) return false;
+  if(overlayOpen()) return false;                              /* 뱃지 축하 팝업 등이 먼저 닫힌 뒤에 */
+  return weekEventPopOpen(kind);
+}
+function weekEventPopClose(){
+  var pop = $("#weekEvPop"); if(!pop || pop.hidden) return;
+  pop.hidden = true; pop.setAttribute("aria-hidden", "true");
+  weekEventPopKind = "";
+  var open = false;
+  try{ open = overlayOpen(); }catch(e){}
+  document.body.style.overflow = open ? "hidden" : "";
+  try{ modalConsume(); }catch(e){}
+}
+function renderWeekEventUI(){
+  var ev = weekEventKindNow();
+  var pb = document.querySelector(".lb-dt.path"), rb = document.querySelector(".lb-dt.rp");
+  var pe = $("#pathEv"), re = $("#rpEv");
+  if(pb) pb.classList.toggle("evday", ev === "pw");
+  if(rb) rb.classList.toggle("evday", ev === "rp");
+  if(pe) pe.hidden = (ev !== "pw");
+  if(re) re.hidden = (ev !== "rp");
+  var st = $("#missionEvStrip");
+  if(st){
+    if(!ev){ st.hidden = true; st.innerHTML = ""; }
+    else {
+      var isPw = ev === "pw";
+      st.hidden = false;
+      st.innerHTML = '<span class="evstrip-ic" aria-hidden="true">💎</span>'
+        + '<span class="evstrip-tx"><b>오늘은 ' + (isPw ? "Pathways" : "Reading Planet") + ' 날!</b> 완주하면 💎 수정 <em>3개</em></span>'
+        + '<span class="evstrip-go">도전 ▸</span>';
+    }
+  }
 }
 function auraOf(id){ return WEAPON_AURAS.filter(function(a){ return a.id === id; })[0] || WEAPON_AURAS[0]; }
 function activeAura(){ var a = auraOf(S && S.crystalAura); return crystalCount() >= a.need ? a : WEAPON_AURAS[0]; }
@@ -1197,7 +1309,7 @@ function renderLobbyHud(sp){
   var img = $("#lobbyWeapon");
   if(img){
     var wKey = eqFus ? eqFus.id : String(eqTier);
-    var src = "assets/weapons/" + w.file + "?v=" + (window.__questVersion || "3.6.74");   /* ⚔️ v3.6.59 — 무기 일러스트 교체분이 캐시에 묶이지 않게 버전 쿼리 */
+    var src = "assets/weapons/" + w.file + "?v=" + (window.__questVersion || "3.6.75");   /* ⚔️ v3.6.59 — 무기 일러스트 교체분이 캐시에 묶이지 않게 버전 쿼리 */
     if(img.getAttribute("data-w") !== wKey){ img.setAttribute("src", src); img.setAttribute("data-w", wKey); }
     img.alt = w.name;
   }
@@ -1465,6 +1577,7 @@ function hasNewUnit(book){
 }function renderHome(){
   /* 🎉 v3.6.73 — 홈을 그릴 때마다 새로 해금된 뱃지가 있는지 확인(저장을 거치지 않은 변화까지) */
   try{ if(typeof badgeCheckUnlocks === "function") badgeCheckUnlocks(); }catch(e){}
+  try{ renderWeekEventUI(); }catch(e){}      /* 💎 v3.6.75 — 오늘 요일 이벤트 배지 */
   const path = bookWords("pathways");
   const rp = bookWords("reading_planet");
   const ps = pathRoundPeek(), rs = rpRoundPeek();
@@ -1585,7 +1698,7 @@ function armoryCardHTML(w, i, lv, eqTier, cry){
             : '<button class="arm-btn" type="button" data-act="armoryEquip" data-tier="' + i + '" aria-label="' + esc(w.name) + ' 장착하기">장착하기</button>')
       : '<span class="arm-lock">' + lockTxt + '</span>');
   return '<div class="arm-w' + (unlocked ? " on" : " lock") + (used ? " used" : "") + (on ? " equipped" : "") + '" data-tier="' + i + '" data-unlocked="' + (unlocked ? "1" : "0") + '" data-used="' + (used ? "1" : "0") + '">'
-    + '<div class="arm-imgwrap"><img src="assets/weapons/' + w.file + '?v=' + (window.__questVersion || "3.6.74") + '" alt="' + esc(w.name) + '"></div>'
+    + '<div class="arm-imgwrap"><img src="assets/weapons/' + w.file + '?v=' + (window.__questVersion || "3.6.75") + '" alt="' + esc(w.name) + '"></div>'
     + '<div class="arm-name">' + esc(w.name) + '</div>'
     + '<div class="arm-lv">' + lvTxt + '</div>'
     + foot
@@ -1633,7 +1746,7 @@ function closeArmory(){
 /* ══════════ 🖼️ v3.6.65 — 💎 상점 모달 (로비 배경 4종 미리보기 · 구매 · 장착) + ✨ v3.6.66 회전 이펙트 8종 ══════════ */
 function shopItemHTML(b, avail, eq){
   var own = ownedBg(b.id), on = own && eq === b.id;
-  var thumb = 'assets/bg/' + b.file + '?v=' + (window.__questVersion || "3.6.74");
+  var thumb = 'assets/bg/' + b.file + '?v=' + (window.__questVersion || "3.6.75");
   var foot;
   if(on) foot = '<span class="shop-btn on" aria-current="true">장착 중</span>';
   else if(own) foot = '<button class="shop-btn equip" type="button" data-act="shopEquip" data-bg="' + b.id + '" aria-label="' + esc(b.name) + ' 장착하기">장착하기</button>';
@@ -1690,7 +1803,7 @@ function closeShop(){
 }
 /* ══════════ ⚔️ v3.6.67 — 무기 합성 모달 (해금한 무기 2개 + 💎 수정 10개 → 합성 무기) ══════════ */
 function fusionMatHTML(w, unlocked, used){
-  var src = 'assets/weapons/' + w.file + '?v=' + (window.__questVersion || "3.6.74");
+  var src = 'assets/weapons/' + w.file + '?v=' + (window.__questVersion || "3.6.75");
   var locked = !unlocked && !used;   /* 소모된 재료는 🔒 대신 '사용됨' 표시 */
   return '<span class="fus-mat' + (locked ? " lock" : "") + (used ? " used" : "") + '"><img src="' + src + '" alt=""><i>' + (locked ? "🔒 " : "") + esc(w.name) + '</i>' + (used ? '<em class="fus-mat-used">사용됨</em>' : '') + '</span>';
 }
@@ -1708,7 +1821,7 @@ function fusionCardHTML(f, lv, avail, eqFus){
   var blockedByUse = !own && usedNames.length > 0;
   var craftable = lvOk && !aUsed && !bUsed;
   var unlocked = own || craftable;
-  var img = 'assets/weapons/' + f.file + '?v=' + (window.__questVersion || "3.6.74");
+  var img = 'assets/weapons/' + f.file + '?v=' + (window.__questVersion || "3.6.75");
   var foot;
   /* 만든 합성 무기는 영구 보유 — 지금 레벨과 관계없이 언제든 장착/재장착(무료) · ♻️ 분해로 재료 무기 2개 되돌리기 */
   if(own){
@@ -1879,6 +1992,7 @@ var MODAL_PUSH = 0;      /* ♻️ v3.6.69 — 우리가 쌓아 둔 팝업 칸 �
       || !!($("#fusionPop") && !$("#fusionPop").hidden)
       || !!($("#badgePop") && !$("#badgePop").hidden)
       || !!($("#badgeCert") && !$("#badgeCert").hidden)
+      || !!($("#weekEvPop") && !$("#weekEvPop").hidden)
       || !!($("#badgeCelebPop") && !$("#badgeCelebPop").hidden);
 }function modalFlush(){
   /* 예약된 '칸 되돌리기'를 취소하고 그 칸을 지금 화면의 칸으로 넘겨받는다 */
@@ -1948,8 +2062,8 @@ function modalConsume(){
     /* 💎 v3.6.64 — 수정만 받은 줄(delta 0 · cry N): "−0 EXP" 대신 "💎 +N개" 칩으로 */
     const dnum = Math.round(Number(h.delta) || 0);
     const cryN = Math.max(0, Math.round(Number(h.cry) || 0));
-    /* 서버 사본에 cry 값이 빠져도 라벨(💎 수정 +1개)만으로 수정 줄을 알아봅니다 */
-    const cryOnly = !dnum && (cryN > 0 || String(h.label || "").indexOf("💎 수정 +1개") >= 0);
+    /* 서버 사본에 cry 값이 빠져도 라벨(💎 수정 +N개)만으로 수정 줄을 알아봅니다 */
+    const cryOnly = !dnum && (cryN > 0 || /💎 수정 \+\d+개/.test(String(h.label || "")));
     return '<div class="histrow' + (nw ? " isnew" : "") + (cryOnly ? " cryrow" : "") + '"><b class="' + ((dnum>0 || cryOnly)?"plus":"minus") + '">'
       + (cryOnly ? ('💎 +' + (cryN || 1) + '개') : ((dnum>0?"+":"−") + fmtP(Math.abs(dnum)) + ' EXP')) + '</b>'
       + '<span class="lb">' + esc(expUnit(h.label)) + '</span>' + (nw ? '<span class="rqnewb">NEW</span>' : '')
@@ -2006,6 +2120,15 @@ async function handleAct(act, el){
     case "rqAllOk": rqAllConfirm(); break;
     case "rqHide": swHide(el.closest(".swrow")); break;
     case "rqFold": rqComposeToggle(); break;                    /* ✏️ v3.6.45 작성 칸 접기/펼치기 */
+    /* 💎 v3.6.75 — 요일 이벤트 팝업 */
+    case "weekEvClose": weekEventPopClose(); break;
+    case "weekEvSkip": weekEventMarkSkippedToday(); weekEventPopClose(); break;
+    case "weekEvGo": {
+      var evk = weekEventPopKind || weekEventKindNow();
+      if($("#weekEvPop") && !$("#weekEvPop").hidden) weekEventPopClose();
+      if(evk) go(evk === "pw" ? "path" : "rp");
+      break;
+    }
     case "chestOpen": chestTap(); break;                        /* 🎁 v3.6.45 상자 열기 / [확인!] 닫기 */
     case "chestClose": chestClose(); break;
     case "chestOpenCard": chestOpenFromCard("chest", el.dataset.id); break;
@@ -2269,10 +2392,10 @@ async function handleAct(act, el){
         roundMark(w.id);
         const stK = roundStat();
         if(stK.all){
-          /* 💎 v3.6.64 — 처치로 한 세트를 다 채운 순간에도 💎 수정 +1개 */
+          /* 💎 v3.6.64 — 처치로 한 세트를 다 채운 순간에도 💎 수정 지급 (v3.6.75 — 요일 이벤트 +3개) */
           const cryK = crystalGiftAward(crystalStudyKey("pw", stK.key, stK.round), "🎉 " + pathSetName(stK.sc) + " 한 바퀴 완주");
           const bK = setBonusAward("pathways|" + stK.key, pathSetName(stK.sc), cryK);   /* v3.6.14 */
-          if(cryK && !bK) toast("🎉 " + pathSetName(stK.sc) + " 완주! 💎 수정 +1개 받았어!");
+          if(cryK && !bK) toast("🎉 " + pathSetName(stK.sc) + " 완주! 💎 수정 +" + crystalAwardN(cryK) + "개 받았어!");
         }
       }
       save();
@@ -2583,6 +2706,7 @@ document.addEventListener("compositionupdate", function(e){
 (function(){ const pr = $("#praise"); if(pr) pr.addEventListener("click", praiseClose); })();$("#sheet").addEventListener("click", (e)=>{ if(e.target.dataset.close) closeSheet(); });document.addEventListener("keydown", (e)=>{
   if(e.key !== "Escape") return;
   if($("#sheet") && !$("#sheet").hidden) modalBackOr(closeSheet);   /* ♻️ v3.6.69 — 확인 시트가 다른 모달 위에 떠 있으면 시트부터 닫는다 */
+  else if($("#weekEvPop") && !$("#weekEvPop").hidden) modalBackOr(weekEventPopClose);   /* 💎 v3.6.75 요일 이벤트 팝업 */
   else if($("#badgeCelebPop") && !$("#badgeCelebPop").hidden) modalBackOr(badgeCelebClose);   /* 🎉 v3.6.73 새 뱃지 축하 팝업 */
   else if($("#quiz") && !$("#quiz").hidden) modalBackOr(closeQuiz);
   else if(!$("#speak").hidden) modalBackOr(closeSpeak);
@@ -2636,7 +2760,7 @@ showView(bootView, false);
 navSeedHome(bootView);
 swPaint();
 syncBoot();
-window.__questVersion = "3.6.74";
+window.__questVersion = "3.6.75";
 /* 🧪 테스트 모드 — 상단 바를 띄우고, 첫 진입이면 서버 사본으로 한 번 채웁니다(읽기 1회·쓰기 0회) */
 if(TEST_MODE){
   document.body.classList.add("tm");

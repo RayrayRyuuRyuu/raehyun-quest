@@ -512,6 +512,14 @@ function badgeCelebFlush(){
 function badgeCelebShow(){
   var pop = document.getElementById("badgeCelebPop");
   if(!pop) return;
+  /* 💎 v3.6.75 — 요일 이벤트 팝업이 먼저 떠 있으면 뱃지 축하가 겹치지 않게 잠시 닫아 두고, 뱃지 축하를 닫을 때 다시 띄웁니다 */
+  try{
+    var wev = document.getElementById("weekEvPop");
+    if(wev && !wev.hidden && typeof weekEventPopClose === "function"){
+      weekEventPopClose();
+      if(typeof WEEK_EV_SHOWN !== "undefined") WEEK_EV_SHOWN = false;
+    }
+  }catch(e){}
   pop.hidden = false; pop.setAttribute("aria-hidden", "false");
   document.body.style.overflow = "hidden";
   badgeCelebRender();
@@ -550,7 +558,7 @@ function badgeCelebNext(){
   try{ if(typeof burst === "function") burst(14, ["✨","⭐","🌟","🎉"]); }catch(e){}
   try{ if(typeof chime === "function") chime(true); }catch(e){}
 }
-function badgeCelebClose(){
+function badgeCelebClose(skipWeekEv){
   var pop = document.getElementById("badgeCelebPop");
   BDG_CELE_Q = []; BDG_CELE_LIST = []; BDG_CELE_IDX = 0;
   if(!pop || pop.hidden) return;
@@ -564,10 +572,12 @@ function badgeCelebClose(){
     && (!$("#badgeCert") || $("#badgeCert").hidden)) ? "" : "hidden";
   try{ modalConsume(); }catch(e){}
   try{ renderHome(); }catch(e){}
+  /* 💎 v3.6.75 — 뱃지 축하가 닫힌 뒤 오늘의 요일 이벤트 팝업을 이어서 (이미 봤거나 오늘 다시 보지 않기면 안 뜸) */
+  if(!skipWeekEv){ try{ if(typeof weekEventPopMaybe === "function") weekEventPopMaybe(); }catch(e){} }
 }
 function badgeCelebBook(){
   var id = BDG_CELE_LIST[BDG_CELE_IDX] || "";
-  badgeCelebClose();
+  badgeCelebClose(true);
   if(id){ BDG.sel = id; BDG.filter = "all"; }
   try{ openBadges(); }catch(e){}
 }
@@ -615,9 +625,11 @@ function closeBadges(){
   if(cert && !cert.hidden){ cert.hidden = true; cert.setAttribute("aria-hidden", "true"); }
   BDG.open = false;
   document.body.style.overflow = ($("#quiz").hidden && $("#speak").hidden && $("#typer").hidden && $("#sheet").hidden && $("#armoryPop").hidden
-    && (!$("#badgeCelebPop") || $("#badgeCelebPop").hidden)) ? "" : "hidden";
+    && (!$("#badgeCelebPop") || $("#badgeCelebPop").hidden)
+    && (!$("#weekEvPop") || $("#weekEvPop").hidden)) ? "" : "hidden";
   modalConsume();
   renderHome();
+  try{ if(typeof weekEventPopMaybe === "function") weekEventPopMaybe(); }catch(e){}   /* 💎 v3.6.75 — 뱃지 도감을 덮으며 닫았으면 이벤트 팝업 이어서 */
 }
 function setBadgeFilter(k){
   BDG.filter = String(k || "all");

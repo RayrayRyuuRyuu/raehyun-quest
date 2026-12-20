@@ -812,17 +812,19 @@ const LOBBY_BGS = [
   {id:"lava",  name:"용암 화산 던전",   icon:"🔥", price:20, file:"bg_lava.webp",  desc:"불길이 솟는 용암 던전"},
   {id:"gold",  name:"황금 신화의 전당", icon:"👑", price:35, file:"bg_gold.webp",  desc:"황금빛 신들의 전당"}
 ];
-/* ✨ v3.6.66 — 💎 상점 회전 이펙트 8종 (가격 = 수정 소모량, 기본 star 는 무료 · 기본 해금)
-   · 로비 무기 주변의 빙글빙글 도는 궤도/마법진 레이어(.lb-fx)를 이 id 로 바꿔 끼웁니다(새 그림 없이 CSS 애니메이션).
+/* ✨ v3.6.66 → v3.6.70 — 💎 상점 회전 이펙트 8종 (가격 = 수정 소모량, 기본 star 는 무료 · 기본 해금)
+   · 로비 무기 주변의 빙글빙글 도는 궤도/마법진 레이어(.lb-fx)를 이 id 로 바꿔 끼웁니다.
    · 구매한 이펙트는 S.ownedFx 에 쌓이고, 상점 소모량 crystalSpent() = 보유 배경 가격 합 + 보유 이펙트 가격 합.
-   · parts = 궤도를 도는 입자 글자 6개(순서대로 .fx-orb o1~o6). 색·모양·회전은 styles.css 의 .lb-fx.fd-<id> 가 정합니다. */
+   · v3.6.70: star 를 뺀 7종은 마법진 일러스트(file = assets/fx/ 파일명 · 512×512 RGBA WebP)를 천천히 회전시켜 보여 줍니다.
+     그림이 없는 star(기본 별빛 궤도)는 기존 CSS 궤도 마크업(.fx-glow/.fx-ring/.fx-orb · parts 입자 글자 6개) 그대로.
+     색·회전 속도·발광은 styles.css 의 .lb-fx.fd-<id> 가 정합니다. */
 const LOBBY_FX = [
   {id:"star",    name:"별빛 궤도",       icon:"✨", price:0,  desc:"반짝이는 기본 궤도",         parts:["✦","✧","✦","✧","✦","✧"]},
-  {id:"fire",    name:"불꽃 소용돌이",   icon:"🔥", price:3,  desc:"활활 타오르는 불꽃 회오리",   parts:["🔥","🔥","✦","🔥","✦","✦"]},
-  {id:"ice",     name:"얼음 결정 궤도",  icon:"❄️", price:4,  desc:"눈송이 얼음 결정이 빙글빙글", parts:["❄","❅","✦","❄","❅","✧"]},
-  {id:"bolt",    name:"번개 룬 링",      icon:"⚡", price:5,  desc:"지지직 번쩍이는 번개 마법진", parts:["⚡","✦","⚡","✦","⚡","✦"]},
-  {id:"moon",    name:"달빛 마법진",     icon:"🌙", price:6,  desc:"은은한 달빛 룬 마법진",       parts:["🌙","✦","🌙","✧","✦","⭐"]},
-  {id:"rainbow", name:"무지개 소용돌이", icon:"🌈", price:7,  desc:"일곱 빛깔 무지개 회오리",     parts:["🌈","✨","⭐","✨","🌈","✦"]},
-  {id:"royal",   name:"황금 룬 마법진",  icon:"👑", price:8,  desc:"황금빛 별 마법진",           parts:["👑","✦","✦","💎","✦","✦"]},
-  {id:"galaxy",  name:"은하 소용돌이",   icon:"🌌", price:10, desc:"우주를 닮은 은하 회오리",     parts:["✦","✧","⭐","✦","✧","⭐"]}
+  {id:"fire",    name:"불꽃 소용돌이",   icon:"🔥", price:3,  desc:"활활 타오르는 불꽃 회오리",   file:"fx_fire.webp"},
+  {id:"ice",     name:"얼음 결정 궤도",  icon:"❄️", price:4,  desc:"눈송이 얼음 결정이 빙글빙글", file:"fx_ice.webp"},
+  {id:"bolt",    name:"번개 룬 링",      icon:"⚡", price:5,  desc:"지지직 번쩍이는 번개 마법진", file:"fx_bolt.webp"},
+  {id:"moon",    name:"달빛 마법진",     icon:"🌙", price:6,  desc:"은은한 달빛 룬 마법진",       file:"fx_moon.webp"},
+  {id:"rainbow", name:"무지개 소용돌이", icon:"🌈", price:7,  desc:"일곱 빛깔 무지개 회오리",     file:"fx_rainbow.webp"},
+  {id:"royal",   name:"황금 룬 마법진",  icon:"👑", price:8,  desc:"황금빛 별 마법진",           file:"fx_royal.webp"},
+  {id:"galaxy",  name:"은하 소용돌이",   icon:"🌌", price:10, desc:"우주를 닮은 은하 회오리",     file:"fx_galaxy.webp"}
 ];

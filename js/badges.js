@@ -514,8 +514,7 @@ function closeBadgeCert(){
   var pop = document.getElementById("badgeCert");
   if(!pop || pop.hidden) return;
   pop.hidden = true; pop.setAttribute("aria-hidden", "true");
-  if(!BDG.open) modalConsume();
-  else { /* 도감 위로 돌아옴 — 도감은 그대로 열려 있음 */ }
+  modalConsume();   /* ♻️ v3.6.69 — 겹친 팝업마다 기록 칸을 하나씩 정리(도감 위에 뜬 상장이면 상장 칸만 되돌림) */
 }
 function printBadgeCert(){
   try{ window.print(); }catch(e){}

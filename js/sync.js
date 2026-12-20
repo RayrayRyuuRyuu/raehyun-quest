@@ -247,11 +247,16 @@ function isRoundScope(v){ return !!v && typeof v === "object" && !!v.done && typ
       var _lfx = (_ls && typeof _ls.eqFx === "string") ? _ls.eqFx : "";
       var _sfx = (_ss && typeof _ss.eqFx === "string") ? _ss.eqFx : "";
       var _eqfx = (_lfx && _lfx !== "star" && _fxs.indexOf(_lfx) >= 0) ? _lfx : ((_sfx && _fxs.indexOf(_sfx) >= 0) ? _sfx : "star");
-      var _fus = unionIdsArr(_ss && _ss.fus, _ls && _ls.fus, 100).filter(_okFus);
+      /* ♻️ v3.6.69 — 합성 무기는 fusLog(최신 변경 우선)로 병합 · fus 배열은 호환용으로 계속 미러 · fusSpent 는 더 큰 값(한 번 쓴 수정은 줄지 않음) */
+      var _fusM = mergeFusState([_ss, _ls]);
+      var _fus = _fusM.owned;
+      var _fusFloor = 0;
+      _fus.forEach(function(id){ var _ff = WEAPON_FUSIONS.filter(function(q){ return q.id === id; })[0]; _fusFloor += Number(_ff && _ff.price) || 0; });
+      var _fusSpent = Math.max(Number(_ss && _ss.fusSpent) || 0, Number(_ls && _ls.fusSpent) || 0, _fusFloor);
       var _lfus = (_ls && typeof _ls.eqFus === "string") ? _ls.eqFus : "";
       var _sfus = (_ss && typeof _ss.eqFus === "string") ? _ss.eqFus : "";
       var _eqfus = (_lfus && _fus.indexOf(_lfus) >= 0) ? _lfus : ((_sfus && _fus.indexOf(_sfus) >= 0) ? _sfus : "");
-      o.shop = {bgs: _bgs, eqBg: _eq, fxs: _fxs, eqFx: _eqfx, fus: _fus, eqFus: _eqfus};
+      o.shop = {bgs: _bgs, eqBg: _eq, fxs: _fxs, eqFx: _eqfx, fus: _fus, eqFus: _eqfus, fusSpent: _fusSpent, fusLog: _fusM.log};
     }
   }
   return o;
@@ -276,6 +281,39 @@ function unionIdsArr(a, b, cap){
   (Array.isArray(b) ? b : []).forEach(put);
   if(cap && out.length > cap) out = out.slice(out.length - cap);
   return out;
+}/* ♻️ v3.6.69 — 합성 무기 상태 병합(fusLog 우선 · fus 배열은 옛 데이터 호환)
+   · 합성 무기별 로그 {id:{o:0|1, t:ms}} — id 별로 t(마지막 변경 시각)가 더 큰 쪽이 이깁니다(분해 o:0 이 되살아나지 않음)
+   · fusLog 가 없는 옛 사본/옛 저장값은 fus 배열(또는 ownedFusions)을 보유(o:1, t:0)로 인정 — 어떤 로그든(t>0) 덮어씁니다
+   · sides: [{fus?, ownedFusions?, fusLog?}, ...] → {log:{id:{o,t}}, owned:[id...]} (아는 id 만 · WEAPON_FUSIONS 순서) */
+function mergeFusState(sides){
+  var log = {};
+  var known = function(x){ return (typeof WEAPON_FUSIONS !== "undefined") && WEAPON_FUSIONS.some(function(f){ return f.id === x; }); };
+  function put(id, o, t){
+    id = String(id == null ? "" : id);
+    if(!known(id)) return;
+    o = o ? 1 : 0;
+    t = Number(t); if(!isFinite(t) || t < 0) t = 0; else t = Math.floor(t);
+    var cur = log[id];
+    if(!cur || t > cur.t || (t === cur.t && o > cur.o)) log[id] = {o: o, t: t};
+  }
+  (Array.isArray(sides) ? sides : []).forEach(function(sh){
+    if(!sh || typeof sh !== "object") return;
+    var lg = (sh.fusLog && typeof sh.fusLog === "object" && !Array.isArray(sh.fusLog)) ? sh.fusLog : null;
+    if(lg){
+      Object.keys(lg).forEach(function(id){
+        var v = lg[id];
+        if(v && typeof v === "object") put(id, v.o, v.t);
+        else put(id, v, 0);
+      });
+    }
+    if(Array.isArray(sh.fus)) sh.fus.forEach(function(id){ put(id, 1, 0); });
+    if(Array.isArray(sh.ownedFusions)) sh.ownedFusions.forEach(function(id){ put(id, 1, 0); });
+  });
+  var owned = [];
+  if(typeof WEAPON_FUSIONS !== "undefined"){
+    WEAPON_FUSIONS.forEach(function(f){ if(log[f.id] && log[f.id].o === 1) owned.push(f.id); });
+  }
+  return {log: log, owned: owned};
 }/* v3.6.29 — 새 한자 진도(nh) 병합: 글자별 true 는 합집합, 읽은 횟수·완주·잠금은 큰 값 */
 function mergeNhObj(a, b){
   if(!a || typeof a !== "object") return (b && typeof b === "object") ? b : a;
@@ -599,6 +637,8 @@ function pushPayload(){
   });
 }function syncRefreshUI(){
   renderGauge(); renderHome();
+  /* ♻️ v3.6.69 — 다른 기기에서 합성/분해를 이어받았을 때 열려 있는 무기고·합성·상점 모달도 바로 갱신 */
+  try{ if(typeof renderArmory==='function') renderArmory(); if(typeof renderFusion==='function') renderFusion(); if(typeof renderShop==='function') renderShop(); }catch(e){}
   if(VIEW === "path") renderWordPane("pathways");
   if(VIEW === "rp") renderWordPane("reading_planet");
   if(VIEW === "hanja") renderHanja();

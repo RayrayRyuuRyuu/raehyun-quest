@@ -580,7 +580,7 @@ main{padding:10px 12px 0}
 .pinrow input{flex:1;padding:11px;border-radius:12px;border:1.5px solid var(--line);background:#fbfaff;font-weight:800;letter-spacing:5px;text-align:center}
 
 /* ── 시트 ─────────────────────────── */
-.sheet-wrap{position:fixed;inset:0;z-index:96;display:flex;flex-direction:column;justify-content:flex-end}
+.sheet-wrap{position:fixed;inset:0;z-index:160;display:flex;flex-direction:column;justify-content:flex-end}  /* ♻️ v3.6.69 — 합성 모달(#fusionPop z140) 위에 확인 시트가 뜨도록 최상위로 */
 .sheet-bg{position:absolute;inset:0;background:rgba(24,16,60,.5);backdrop-filter:blur(2px)}
 .sheet{position:relative;background:#fff;border-radius:26px 26px 0 0;max-height:88dvh;display:flex;flex-direction:column;animation:up .28s cubic-bezier(.2,1,.3,1);padding-bottom:env(safe-area-inset-bottom)}
 @keyframes up{from{transform:translateY(40px);opacity:.6}to{transform:none;opacity:1}}
@@ -2828,6 +2828,13 @@ body.tm .lobby{padding-top:calc(6px + var(--tmh))}
 .arm-btn.on{background:linear-gradient(180deg,#FFE066 0%,#FFB31E 100%);color:#3F2100;border-color:#FFF3C4;box-shadow:0 2.5px 0 #5E3600}
 .arm-lock{margin-top:4px;width:100%;padding:6px 3px;border-radius:9px;font-size:9px;font-weight:900;color:#AEB4E6;
   background:#14163C;border:1.5px solid #393F7C;white-space:nowrap}
+/* ♻️ v3.6.69 — 합성에 쓰여 사라진(소모된) 기본 무기 카드 — 흐린 상태 표시(누를 수 없음) */
+.arm-w.used{background:linear-gradient(180deg,#15173B 0%,#0B0C24 100%);border-color:#433D72;box-shadow:none}
+.arm-w.used .arm-imgwrap img{filter:grayscale(.75) brightness(.62) opacity(.55)}
+.arm-w.used .arm-name{color:#9AA0CE}
+.arm-w.used .arm-lv{color:#6A70A8}
+.arm-used{margin-top:4px;width:100%;padding:6px 3px;border-radius:9px;font-size:9px;font-weight:900;color:#FFD9B0;
+  background:linear-gradient(180deg,#3A2748 0%,#241630 100%);border:1.5px solid #7F5C7A;white-space:nowrap}
 .arm-tip{font-size:9.5px;font-weight:800;color:#B9B4E8;text-align:center;margin-top:10px;letter-spacing:-.2px}
 .arm-tip b{color:#FFE082}
 
@@ -4031,11 +4038,11 @@ body.missions-mode .mcard.qcard.clear .qsp2{color:#FF8FB8;text-shadow:0 0 8px rg
    ═══════════════════════════════════════════════════════════════════ */
 
 /* ① 로비 배경 테마 4종 */
-.lobby{background:#05061A;--bgimg:url("assets/bg/bg_altar.webp?v=3.6.68")}
-.lobby[data-bg="altar"]{--bgimg:url("assets/bg/bg_altar.webp?v=3.6.68")}
-.lobby[data-bg="storm"]{--bgimg:url("assets/bg/bg_storm.webp?v=3.6.68")}
-.lobby[data-bg="lava"]{--bgimg:url("assets/bg/bg_lava.webp?v=3.6.68")}
-.lobby[data-bg="gold"]{--bgimg:url("assets/bg/bg_gold.webp?v=3.6.68")}
+.lobby{background:#05061A;--bgimg:url("assets/bg/bg_altar.webp?v=3.6.69")}
+.lobby[data-bg="altar"]{--bgimg:url("assets/bg/bg_altar.webp?v=3.6.69")}
+.lobby[data-bg="storm"]{--bgimg:url("assets/bg/bg_storm.webp?v=3.6.69")}
+.lobby[data-bg="lava"]{--bgimg:url("assets/bg/bg_lava.webp?v=3.6.69")}
+.lobby[data-bg="gold"]{--bgimg:url("assets/bg/bg_gold.webp?v=3.6.69")}
 .lobby::before{content:"";position:absolute;inset:0;z-index:0;pointer-events:none;
   background-color:#05061A;background-image:var(--bgimg);background-repeat:no-repeat;
   background-size:cover;background-position:center bottom}
@@ -4382,6 +4389,15 @@ body.missions-mode .mcard.qcard.clear .qsp2{color:#FF8FB8;text-shadow:0 0 8px rg
 .fus-btn.buy.lack{filter:saturate(.55) brightness(.82)}
 .fus-btn.on{background:linear-gradient(180deg,#FFE066 0%,#FFB31E 100%);color:#3F2100;border-color:#FFF3C4;box-shadow:0 2.5px 0 #5E3600}
 .fus-btn.lock{background:#14163C;border-color:#393F7C;color:#AEB4E6;font-size:10px}
+/* ♻️ v3.6.69 — 합성 소모+분해: 보유 카드의 장착/분해 버튼 줄 · 소모된 재료 칩 · 사용됨으로 잠긴 레시피 */
+.fus-acts{display:flex;align-items:stretch;gap:5px;margin-top:3px}
+.fus-acts .fus-btn{margin-top:0;flex:1 1 auto;min-width:0;width:auto}
+.fus-btn.dis{flex:0 0 auto;padding:7px 9px;background:linear-gradient(180deg,#4A3B6E 0%,#2A1F4A 100%);border-color:#B59BFF;color:#FFE6CC;box-shadow:0 2.5px 0 #120A2A;font-size:11px;white-space:nowrap}
+.fus-btn.lock.used{background:#261733;border-color:#7A5672;color:#FFD9B0;line-height:1.25}
+.fus-mat.used{background:rgba(42,26,22,.78);border-color:#7A5C46;opacity:.72}
+.fus-mat.used img{filter:grayscale(.7) brightness(.7);opacity:.65}
+.fus-mat.used i{flex:1 1 auto;min-width:0;color:#D6BEA4;text-decoration:line-through;text-decoration-color:rgba(255,190,140,.6)}
+.fus-mat .fus-mat-used{flex:0 0 auto;font-style:normal;font-size:7px;font-weight:900;color:#FFD9B0;background:#4A2C1A;border:1px solid #8A6444;border-radius:5px;padding:0 3px;line-height:1.55;margin-left:auto}
 .fus-btn:active{transform:translateY(2px)}
 .fus-btn.lock:active,.fus-btn.on:active{transform:none}
 .fus-item.shake{animation:shopShake .36s ease}

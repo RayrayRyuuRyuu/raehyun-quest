@@ -1017,7 +1017,7 @@ function renderLobbyHud(sp){
   var img = $("#lobbyWeapon");
   if(img){
     var wKey = eqFus ? eqFus.id : String(eqTier);
-    var src = "assets/weapons/" + w.file + "?v=" + (window.__questVersion || "3.6.67");   /* ⚔️ v3.6.59 — 무기 일러스트 교체분이 캐시에 묶이지 않게 버전 쿼리 */
+    var src = "assets/weapons/" + w.file + "?v=" + (window.__questVersion || "3.6.68");   /* ⚔️ v3.6.59 — 무기 일러스트 교체분이 캐시에 묶이지 않게 버전 쿼리 */
     if(img.getAttribute("data-w") !== wKey){ img.setAttribute("src", src); img.setAttribute("data-w", wKey); }
     img.alt = w.name;
   }
@@ -1400,7 +1400,7 @@ function armoryCardHTML(w, i, lv, eqTier, cry){
           : '<button class="arm-btn" type="button" data-act="armoryEquip" data-tier="' + i + '" aria-label="' + esc(w.name) + ' 장착하기">장착하기</button>')
     : '<span class="arm-lock">' + lockTxt + '</span>';
   return '<div class="arm-w' + (unlocked ? " on" : " lock") + (on ? " equipped" : "") + '" data-tier="' + i + '" data-unlocked="' + (unlocked ? "1" : "0") + '">'
-    + '<div class="arm-imgwrap"><img src="assets/weapons/' + w.file + '?v=' + (window.__questVersion || "3.6.67") + '" alt="' + esc(w.name) + '"></div>'
+    + '<div class="arm-imgwrap"><img src="assets/weapons/' + w.file + '?v=' + (window.__questVersion || "3.6.68") + '" alt="' + esc(w.name) + '"></div>'
     + '<div class="arm-name">' + esc(w.name) + '</div>'
     + '<div class="arm-lv">' + lvTxt + '</div>'
     + foot
@@ -1448,7 +1448,7 @@ function closeArmory(){
 /* ══════════ 🖼️ v3.6.65 — 💎 상점 모달 (로비 배경 4종 미리보기 · 구매 · 장착) + ✨ v3.6.66 회전 이펙트 8종 ══════════ */
 function shopItemHTML(b, avail, eq){
   var own = ownedBg(b.id), on = own && eq === b.id;
-  var thumb = 'assets/bg/' + b.file + '?v=' + (window.__questVersion || "3.6.67");
+  var thumb = 'assets/bg/' + b.file + '?v=' + (window.__questVersion || "3.6.68");
   var foot;
   if(on) foot = '<span class="shop-btn on" aria-current="true">장착 중</span>';
   else if(own) foot = '<button class="shop-btn equip" type="button" data-act="shopEquip" data-bg="' + b.id + '" aria-label="' + esc(b.name) + ' 장착하기">장착하기</button>';
@@ -1505,7 +1505,7 @@ function closeShop(){
 }
 /* ══════════ ⚔️ v3.6.67 — 무기 합성 모달 (해금한 무기 2개 + 💎 수정 10개 → 합성 무기) ══════════ */
 function fusionMatHTML(w, unlocked){
-  var src = 'assets/weapons/' + w.file + '?v=' + (window.__questVersion || "3.6.67");
+  var src = 'assets/weapons/' + w.file + '?v=' + (window.__questVersion || "3.6.68");
   return '<span class="fus-mat' + (unlocked ? "" : " lock") + '"><img src="' + src + '" alt=""><i>' + (unlocked ? "" : "🔒 ") + esc(w.name) + '</i></span>';
 }
 function fusionCardHTML(f, lv, avail, eqFus){
@@ -1514,7 +1514,7 @@ function fusionCardHTML(f, lv, avail, eqFus){
   var own = ownedFusion(f.id), on = own && eqFus === f.id;
   var aW = WEAPONS[f.a] || WEAPONS[0], bW = WEAPONS[f.b] || WEAPONS[0];
   var aUnl = lv >= f.a * WEAPON_EVO_LV, bUnl = lv >= f.b * WEAPON_EVO_LV;
-  var img = 'assets/weapons/' + f.file + '?v=' + (window.__questVersion || "3.6.67");
+  var img = 'assets/weapons/' + f.file + '?v=' + (window.__questVersion || "3.6.68");
   var foot;
   /* 만든 합성 무기는 영구 보유 — 지금 레벨과 관계없이 언제든 장착/재장착(무료) */
   if(on) foot = '<span class="fus-btn on" aria-current="true">장착 중</span>';
@@ -2354,7 +2354,7 @@ showView(bootView, false);
 navSeedHome(bootView);
 swPaint();
 syncBoot();
-window.__questVersion = "3.6.67";
+window.__questVersion = "3.6.68";
 /* 🧪 테스트 모드 — 상단 바를 띄우고, 첫 진입이면 서버 사본으로 한 번 채웁니다(읽기 1회·쓰기 0회) */
 if(TEST_MODE){
   document.body.classList.add("tm");

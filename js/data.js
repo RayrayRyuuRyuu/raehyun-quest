@@ -779,6 +779,24 @@ const WEAPONS = [
   {idx:8, file:"w09.webp", name:"천상의 성창",   from:40, to:44,  color:"#ffe9a3", body:[0.431, 0.566]},
   {idx:9, file:"w10.webp", name:"★ 전설의 창 ★", from:45, to:50,  color:"#b9a2ff", body:[0.302, 0.703]}
 ];
+/* ⚔️ v3.6.67 — 무기 합성 6종 (해금한 무기 2개 + 💎 수정 10개 → 더 멋진 합성 무기)
+   · a·b = 재료가 되는 기존 WEAPONS 의 0-based idx · 최소 레벨 = max(a,b) * WEAPON_EVO_LV (두 재료 무기를 모두 해금)
+   · 만든 합성 무기는 S.ownedFusions 에 쌓여 영구 보유 · S.equippedFusion 으로 언제든 무료 재장착
+   · file = assets/weapons/f1~f6.webp (높이 480 RGBA · body = 몸통 좌우 비율 [L,R] · color = 로비 무기 빛깔) */
+const WEAPON_FUSIONS = [
+  {id:"f1", file:"f1.webp", name:"룬 화염창",      icon:"🔥", a:4, b:5, price:10, color:"#ff7a3d", body:[0.438, 0.543],
+   desc:"흑요석 창날에 주황 용암맥과 푸른 룬 문양, 청록 수정 코어와 금빛 용린 가드가 빛나는 불꽃의 창"},
+  {id:"f2", file:"f2.webp", name:"룬 강철 할버드",  icon:"💠", a:3, b:4, price:10, color:"#6fb4ff", body:[0.464, 0.533],
+   desc:"초승달 강철 도끼날과 긴 창끝, 은빛 날개 가드·사파이어·빛나는 푸른 룬 문양의 할버드"},
+  {id:"f3", file:"f3.webp", name:"뇌염 폭풍창",     icon:"🌋", a:5, b:6, price:10, color:"#ffa43d", body:[0.381, 0.574],
+   desc:"흑요석 마그마 창날에 황금 번개 가드·사파이어 코어, 번개 아크와 화염 소용돌이가 휘감는 창"},
+  {id:"f4", file:"f4.webp", name:"뇌룡창",          icon:"🐉", a:6, b:7, price:10, color:"#4fe0a8", body:[0.444, 0.553],
+   desc:"에메랄드 용 비늘 창날과 펼쳐진 용 날개·용머리 장식, 금빛 번개 가드를 갖춘 뇌룡창"},
+  {id:"f5", file:"f5.webp", name:"천룡성창",        icon:"🪽", a:7, b:8, price:10, color:"#ffe3a0", body:[0.405, 0.588],
+   desc:"순백·황금 천사 날개와 빛나는 후광에 에메랄드 용 날개가 어우러진 신성한 성창"},
+  {id:"f6", file:"f6.webp", name:"신화의 창",       icon:"👑", a:8, b:9, price:10, color:"#c2a6ff", body:[0.406, 0.590],
+   desc:"순백 수정 창날에 황금 천사 날개·후광, 은하수 궤도 고리와 성운 사파이어 코어가 감도는 최종 합성 무기"}
+];
 const WEAPON_AURAS = [
   {id:"basic",    name:"기본 오라",      icon:"✨", need:0,  color:"#8fd8ff", color2:"#b59bff"},
   {id:"sapphire", name:"사파이어 오라",  icon:"💎", need:10, color:"#3fa8ff", color2:"#6ff0ff"},

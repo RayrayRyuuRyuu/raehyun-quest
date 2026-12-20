@@ -4031,11 +4031,11 @@ body.missions-mode .mcard.qcard.clear .qsp2{color:#FF8FB8;text-shadow:0 0 8px rg
    ═══════════════════════════════════════════════════════════════════ */
 
 /* ① 로비 배경 테마 4종 */
-.lobby{background:#05061A;--bgimg:url("assets/bg/bg_altar.webp?v=3.6.66")}
-.lobby[data-bg="altar"]{--bgimg:url("assets/bg/bg_altar.webp?v=3.6.66")}
-.lobby[data-bg="storm"]{--bgimg:url("assets/bg/bg_storm.webp?v=3.6.66")}
-.lobby[data-bg="lava"]{--bgimg:url("assets/bg/bg_lava.webp?v=3.6.66")}
-.lobby[data-bg="gold"]{--bgimg:url("assets/bg/bg_gold.webp?v=3.6.66")}
+.lobby{background:#05061A;--bgimg:url("assets/bg/bg_altar.webp?v=3.6.67")}
+.lobby[data-bg="altar"]{--bgimg:url("assets/bg/bg_altar.webp?v=3.6.67")}
+.lobby[data-bg="storm"]{--bgimg:url("assets/bg/bg_storm.webp?v=3.6.67")}
+.lobby[data-bg="lava"]{--bgimg:url("assets/bg/bg_lava.webp?v=3.6.67")}
+.lobby[data-bg="gold"]{--bgimg:url("assets/bg/bg_gold.webp?v=3.6.67")}
 .lobby::before{content:"";position:absolute;inset:0;z-index:0;pointer-events:none;
   background-color:#05061A;background-image:var(--bgimg);background-repeat:no-repeat;
   background-size:cover;background-position:center bottom}
@@ -4309,3 +4309,108 @@ body.missions-mode .mcard.qcard.clear .qsp2{color:#FF8FB8;text-shadow:0 0 8px rg
 @media (prefers-reduced-motion: reduce){
   .lb-fx .fx-glow,.lb-fx .fx-ring,.lb-fx .fx-orb,.lb-fx .fx-orb i{animation:none !important}
 }
+
+/* ═══════════════════════════════════════════════════════════════════
+   ⚔️ v3.6.67 (2026-12-20) — 무기 합성 모달 (#fusionPop) + 무기고 ⚔️ 무기 합성 버튼
+   · 무기고(.arm-card) .arm-sub 아래 .arm-fusbtn → #fusionPop(z140 · 상점 139 · 무기고 138 위)
+   · 합성 카드 .fus-item: 왼쪽 .fus-stage(합성 무기 전체 색 미리보기 · --fcol 빛무리) + 오른쪽 .fus-body
+     (이름 · 소개 · 재료 2종 .fus-mat(작은 무기 그림 + 이름 · 잠긴 재료 🔒) · 💎 수정 10개 · 상태 버튼)
+   · 상태 버튼 .fus-btn: on(골드) / equip(파랑) / buy(보라 · .lack) / lock(비활성)
+   · 폰 1열 · ≥600px 2열(760px) · ≥1000px 3열(980px)
+   ═══════════════════════════════════════════════════════════════════ */
+
+/* ── 무기고 안 ⚔️ 무기 합성 버튼 ── */
+.arm-fusbtn{display:flex;align-items:center;gap:8px;width:100%;min-height:44px;margin:0 0 9px;padding:7px 10px;border-radius:13px;text-align:left;color:#FFF3C4;
+  background:linear-gradient(180deg,#5B34E0 0%,#2B1B86 60%,#1B1258 100%);border:1.5px solid #D9C2FF;
+  box-shadow:0 3px 0 #0A0628, 0 0 14px rgba(150,110,255,.35), inset 0 1px 0 rgba(255,240,210,.25)}
+.arm-fusbtn:active{transform:translateY(2px)}
+.arm-fusbtn .af-ic{font-size:19px;line-height:1;flex:0 0 auto}
+.arm-fusbtn .af-tx{display:flex;flex-direction:column;min-width:0;line-height:1.15}
+.arm-fusbtn .af-tx b{font-size:13px;font-weight:900;letter-spacing:-.25px}
+.arm-fusbtn .af-tx i{font-style:normal;font-size:9.5px;font-weight:800;color:#CDBFFF;margin-top:1px}
+.arm-fusbtn .af-go{margin-left:auto;font-size:15px;font-weight:900;color:#FFE082}
+
+/* ── ⚔️ 무기 합성 모달 ── */
+.fuspop{position:fixed;inset:0;z-index:140;display:flex;align-items:center;justify-content:center;padding:12px}
+.fuspop[hidden]{display:none}
+.fus-dim{position:absolute;inset:0;background:rgba(3,4,16,.8);backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px)}
+.fus-card{position:relative;width:min(96vw,430px);max-height:92dvh;overflow-y:auto;-webkit-overflow-scrolling:touch;
+  border-radius:22px;padding:13px 12px 12px;
+  background:linear-gradient(180deg,#1B1D5A 0%,#0E1036 55%,#090A24 100%);
+  border:2px solid #7A6CFF;box-shadow:0 22px 60px rgba(0,0,0,.7), 0 0 30px rgba(100,90,255,.35), inset 0 2px 0 rgba(190,205,255,.22);color:#F3F0FF}
+.fus-head{display:flex;align-items:center;gap:8px}
+.fus-head h3{margin:0;font-size:19px;font-weight:900;letter-spacing:-.4px;color:#FFF3C4;text-shadow:0 0 12px rgba(255,200,90,.45)}
+.fus-x{margin-left:auto;width:31px;height:31px;border-radius:10px;background:#23275F;border:1.5px solid #7F86D8;color:#E4DEFF;font-size:14px;font-weight:900;box-shadow:0 2px 0 #05061A}
+.fus-x:active{transform:scale(.94)}
+.fus-wallet{margin:8px 0 8px}
+.fus-lead{font-size:10.5px;font-weight:900;color:#FFE082;line-height:1.35;letter-spacing:-.2px;margin:0 0 9px;padding:7px 9px;border-radius:11px;
+  background:rgba(255,224,130,.08);border:1.5px dashed rgba(255,224,130,.5)}
+.fus-grid{display:grid;grid-template-columns:1fr;gap:8px}
+.fus-item{display:flex;align-items:stretch;gap:9px;padding:8px;border-radius:16px;
+  background:linear-gradient(180deg,#20245E 0%,#101236 100%);border:1.5px solid #4E59B4;box-shadow:inset 0 1px 0 rgba(180,200,255,.16)}
+.fus-item.owned{border-color:#7FA6FF}
+.fus-item.equipped{border-color:#FFD24A;box-shadow:0 0 14px rgba(255,200,70,.45), inset 0 1px 0 rgba(255,240,190,.2)}
+.fus-item.lock{background:linear-gradient(180deg,#181B4A 0%,#0C0E2C 100%);border-color:#3A4180}
+.fus-stage{position:relative;flex:0 0 auto;width:80px;min-height:112px;border-radius:12px;display:flex;align-items:flex-end;justify-content:center;overflow:hidden;
+  background:#0B0C28;border:1.5px solid #7A6CFF;box-shadow:inset 0 0 14px rgba(0,0,0,.55), 0 2px 0 #05061A}
+.fus-stage::before{content:"";position:absolute;inset:0;background:radial-gradient(circle at 50% 58%, var(--fcol,#7A6CFF) 0%, rgba(11,12,40,0) 70%);opacity:.42}
+.fus-item.equipped .fus-stage{border-color:#FFD24A}
+.fus-item.lock .fus-stage{border-color:#4A5199}
+.fus-stage img{position:relative;z-index:1;max-height:106px;max-width:100%;width:auto;height:auto;object-fit:contain;margin-bottom:2px;
+  filter:drop-shadow(0 0 7px var(--fcol,#9fc3ff)) drop-shadow(0 5px 5px rgba(0,0,0,.5))}
+.fus-item.lock .fus-stage img{filter:saturate(.65) brightness(.78);opacity:.72}
+.fus-stage .fus-eq,.fus-stage .fus-own{position:absolute;left:0;right:0;bottom:0;z-index:2;padding:2px 0 3px;text-align:center;font-size:7.5px;font-weight:900;letter-spacing:-.1px;color:#3F2100;background:linear-gradient(180deg,#FFE066,#FFB31E)}
+.fus-stage .fus-own{color:#EAF2FF;background:linear-gradient(180deg,#4FA8FF,#2A6BE0)}
+.fus-body{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:2px;line-height:1.2}
+.fus-name{font-size:14px;font-weight:900;letter-spacing:-.3px;color:#FFF3E0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fus-name .si{font-size:14px;margin-right:2px}
+.fus-item.lock .fus-name{color:#A9AFE0}
+.fus-desc{font-size:9.5px;font-weight:800;color:#A9B8FF;letter-spacing:-.15px;line-height:1.28;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;word-break:keep-all}
+.fus-item.lock .fus-desc{color:#8C93C8}
+.fus-mats{display:flex;align-items:center;gap:4px;margin-top:2px;min-width:0}
+.fus-mat{flex:1 1 0;min-width:0;display:flex;align-items:center;gap:3px;padding:2px 4px 2px 2px;border-radius:8px;
+  background:rgba(10,12,44,.72);border:1px solid #4E59B4}
+.fus-mat img{flex:0 0 auto;width:16px;height:22px;object-fit:contain}
+.fus-mat i{font-style:normal;font-size:8.5px;font-weight:900;color:#DCE6FF;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;letter-spacing:-.2px}
+.fus-mat.lock{opacity:.62;border-color:#363C74}
+.fus-mat.lock i{color:#9AA0CE}
+.fus-plus{flex:0 0 auto;font-size:11px;font-weight:900;color:#FFE082}
+.fus-price{font-size:9.5px;font-weight:900;color:#E3D6FF;margin-top:1px}
+.fus-btn{display:flex;align-items:center;justify-content:center;width:100%;min-height:40px;margin-top:3px;padding:7px 4px;border-radius:10px;font-size:12px;font-weight:900;letter-spacing:-.2px;color:#fff;border:1.5px solid transparent;text-align:center}
+.fus-btn.equip{background:linear-gradient(180deg,#4FA8FF 0%,#2A6BE0 100%);border-color:#B5DCFF;box-shadow:0 2.5px 0 #0A1E56}
+.fus-btn.buy{background:linear-gradient(180deg,#9B6BFF 0%,#5B34E0 100%);border-color:#E0D2FF;box-shadow:0 2.5px 0 #2A127E}
+.fus-btn.buy.lack{filter:saturate(.55) brightness(.82)}
+.fus-btn.on{background:linear-gradient(180deg,#FFE066 0%,#FFB31E 100%);color:#3F2100;border-color:#FFF3C4;box-shadow:0 2.5px 0 #5E3600}
+.fus-btn.lock{background:#14163C;border-color:#393F7C;color:#AEB4E6;font-size:10px}
+.fus-btn:active{transform:translateY(2px)}
+.fus-btn.lock:active,.fus-btn.on:active{transform:none}
+.fus-item.shake{animation:shopShake .36s ease}
+.fus-tip{font-size:9px;font-weight:800;color:#B9B4E8;text-align:center;margin-top:9px;line-height:1.35;letter-spacing:-.2px}
+.fus-tip b{color:#FFE082}
+@media (max-width:380px){
+  .fus-item{gap:7px;padding:7px}
+  .fus-stage{width:72px;min-height:104px}
+  .fus-stage img{max-height:98px}
+  .fus-name{font-size:13px}
+  .fus-mat i{font-size:8px}
+}
+@media (min-width:600px){
+  .fus-card{width:min(94vw,760px);padding:16px 15px 14px}
+  .fus-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+  .fus-stage{width:92px;min-height:126px}
+  .fus-stage img{max-height:120px}
+  .fus-name{font-size:15.5px}
+  .fus-desc{font-size:10.5px}
+  .fus-mat img{width:20px;height:28px}
+  .fus-mat i{font-size:9.5px}
+  .fus-price{font-size:10.5px}
+  .fus-btn{min-height:44px;font-size:13.5px}
+  .fus-btn.lock{font-size:11.5px}
+  .fus-lead{font-size:11.5px}
+  .fus-tip{font-size:10px}
+}
+@media (min-width:1000px){
+  .fus-card{width:min(92vw,980px)}
+  .fus-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+@media (prefers-reduced-motion: reduce){ .fus-item.shake{animation:none} }

@@ -137,7 +137,10 @@ function mkWord(src, book){
     equippedBg: "altar",
     /* ✨ v3.6.66 — 💎 상점 회전 이펙트: 산 이펙트 목록(기본 star 는 항상 포함) · 지금 장착한 이펙트 */
     ownedFx: ["star"],
-    equippedFx: "star"
+    equippedFx: "star",
+    /* ⚔️ v3.6.67 — 무기 합성: 만든 합성 무기 목록(f1~f6) · 지금 장착한 합성 무기(id 또는 null) */
+    ownedFusions: [],
+    equippedFusion: null
   };
 }function hid(){ return "h" + Date.now().toString(36) + Math.random().toString(36).slice(2,7); }function migrate(st){
   st.v = 3;
@@ -189,6 +192,14 @@ function mkWord(src, book){
     return out;
   })(st.ownedFx);
   if(typeof st.equippedFx !== "string" || st.ownedFx.indexOf(st.equippedFx) < 0) st.equippedFx = "star";
+  /* ⚔️ v3.6.67 — 무기 합성: 만든 합성 무기 목록(아는 id 만) · 장착 합성 무기(보유한 것만, 아니면 null) */
+  if(!Array.isArray(st.ownedFusions)) st.ownedFusions = [];
+  st.ownedFusions = (function(a){
+    var out = [];
+    a.forEach(function(x){ x = String(x == null ? "" : x); if(out.indexOf(x) < 0 && WEAPON_FUSIONS.some(function(f){ return f.id === x; })) out.push(x); });
+    return out;
+  })(st.ownedFusions);
+  if(typeof st.equippedFusion !== "string" || st.ownedFusions.indexOf(st.equippedFusion) < 0) st.equippedFusion = null;
   if(!st.afRead || typeof st.afRead !== "object") st.afRead = {day:"", at:"", txt:""};   /* 💬 v3.6.25 */
   if(!st.goal || typeof st.goal !== "object") st.goal = {title:"🏝️ 오키나와 포인트", target:300};
   /* 🔧 v3.6.48 — 엄마가 다이어리 단어장에서 지운 묶음·단어 톰스톤(goal.delUnits · goal.delWords)을 정리해 두고,
@@ -331,8 +342,9 @@ function mirrorExtras(){
     /* 💎 v3.6.57 — 상자 보너스 수정 기록도 hanjaRound 에 실어 다른 폰에서 이어받습니다 */
     S.hanjaRound.cg = crystalGiftKeys().slice(-4000);
     /* 🖼️ v3.6.65 — 상점에서 산 로비 배경 목록·장착 배경도 hanjaRound 에 실어 다른 폰·태블릿에서 이어받습니다
-       ✨ v3.6.66 — 회전 이펙트 목록(fxs)·장착 이펙트(eqFx)도 함께 미러링 */
-    S.hanjaRound.shop = {bgs: ownedBgList().slice(), eqBg: equippedBgId(), fxs: ownedFxList().slice(), eqFx: equippedFxId()};
+       ✨ v3.6.66 — 회전 이펙트 목록(fxs)·장착 이펙트(eqFx)도 함께 미러링
+       ⚔️ v3.6.67 — 합성 무기 목록(fus)·장착 합성 무기(eqFus)도 함께 미러링 */
+    S.hanjaRound.shop = {bgs: ownedBgList().slice(), eqBg: equippedBgId(), fxs: ownedFxList().slice(), eqFx: equippedFxId(), fus: ownedFusionList().slice(), eqFus: equippedFusionId() || ""};
   }catch(e){}
 }function save(){
   /* v3.5 — 🌱 새 한자 진도는 S.newHanja 에 저장하고, 서버가 그대로 받아 주는 hanjaRound 에도 같은 값을 실어 둡니다.
@@ -413,6 +425,7 @@ function closeTopOverlay(){
   if($("#sheet") && !$("#sheet").hidden){ closeSheet(); return true; }
   if($("#badgeCert") && !$("#badgeCert").hidden){ closeBadgeCert(); return true; }   /* 🖨️ v3.6.50 상장 */
   if($("#badgePop") && !$("#badgePop").hidden){ closeBadges(); return true; }   /* 🏅 v3.6.50 뱃지 도감 */
+  if($("#fusionPop") && !$("#fusionPop").hidden){ closeFusion(); return true; }   /* ⚔️ v3.6.67 무기 합성 (무기고 위에 뜸) */
   if($("#shopPop") && !$("#shopPop").hidden){ closeShop(); return true; }   /* 🖼️ v3.6.65 상점 */
   if($("#armoryPop") && !$("#armoryPop").hidden){ closeArmory(); return true; }   /* ⚔️ v3.6.49 무기고 */
   if($("#quiz") && !$("#quiz").hidden){ closeQuiz(); return true; }
@@ -766,7 +779,31 @@ function equippedFxId(){
 }
 function bgSpentCrystals(){ var n = 0; ownedBgList().forEach(function(id){ n += Number(lobbyBgOf(id).price) || 0; }); return n; }
 function fxSpentCrystals(){ var n = 0; ownedFxList().forEach(function(id){ n += Number(lobbyFxOf(id).price) || 0; }); return n; }
-function crystalSpent(){ return bgSpentCrystals() + fxSpentCrystals(); }
+/* ⚔️ v3.6.67 — 무기 합성: 보유 합성 무기 목록(f1~f6, 아는 id 만) · 장착 합성 무기 · 소모 수정 합 */
+function weaponFusionOf(id){ id = String(id == null ? "" : id); return WEAPON_FUSIONS.filter(function(f){ return f.id === id; })[0] || null; }
+function ownedFusionList(){
+  if(!S) return [];
+  if(!Array.isArray(S.ownedFusions)) S.ownedFusions = [];
+  var out = [];
+  S.ownedFusions.forEach(function(x){ x = String(x == null ? "" : x); if(out.indexOf(x) < 0 && weaponFusionOf(x)) out.push(x); });
+  S.ownedFusions = out;
+  return out;
+}
+function ownedFusion(id){ return ownedFusionList().indexOf(String(id || "")) >= 0; }
+function equippedFusionId(){
+  var id = (S && typeof S.equippedFusion === "string") ? S.equippedFusion : null;
+  if(!id || ownedFusionList().indexOf(id) < 0) return null;
+  return id;
+}
+function fusionMinLv(f){ return Math.max(f.a, f.b) * WEAPON_EVO_LV; }
+function fusionSpentCrystals(){ var n = 0; ownedFusionList().forEach(function(id){ var f = weaponFusionOf(id); n += Number(f && f.price) || 0; }); return n; }
+/* 화면 표시용 — 합성 무기를 장착 중이면 합성 무기, 아니면 기존 단계 무기 */
+function equippedWeaponObj(lv){
+  var fid = equippedFusionId();
+  if(fid){ var f = weaponFusionOf(fid); if(f) return f; }
+  return WEAPONS[equippedWeaponTier(lv)] || WEAPONS[0];
+}
+function crystalSpent(){ return bgSpentCrystals() + fxSpentCrystals() + fusionSpentCrystals(); }
 function availableCrystals(){ return Math.max(0, crystalCount() - crystalSpent()); }
 /* 서버 사본의 상점(배경 · 회전 이펙트 · 정식 키 또는 hanjaRound.shop)을 합칩니다 — 산 것은 합집합(절대 사라지지 않음),
    장착값은 이 폰이 기본(배경 altar · 이펙트 star)일 때만 서버 값을 이어받습니다(이 폰에서 고른 값이 우선 · 다음 push 로 서버에 반영).
@@ -803,8 +840,22 @@ function shopAdoptServer(st){
   var curF = (typeof S.equippedFx === "string") ? S.equippedFx : "";
   if((!curF || curF === "star" || f.indexOf(curF) < 0) && srvFx && f.indexOf(srvFx) >= 0) S.equippedFx = srvFx;
   if(f.indexOf(S.equippedFx) < 0) S.equippedFx = "star";
+  /* ③ ⚔️ v3.6.67 무기 합성 — 만든 합성 무기는 합집합 · 장착 합성 무기는 이 폰이 비어 있을 때만 서버 값 채택 */
+  var addFu = [];
+  if(st && Array.isArray(st.ownedFusions)) addFu = addFu.concat(st.ownedFusions);
+  if(shopSrv && Array.isArray(shopSrv.fus)) addFu = addFu.concat(shopSrv.fus);
+  if(shopLoc && Array.isArray(shopLoc.fus)) addFu = addFu.concat(shopLoc.fus);
+  var fu = ownedFusionList();
+  addFu.forEach(function(x){ x = String(x == null ? "" : x); if(fu.indexOf(x) < 0 && weaponFusionOf(x)) fu.push(x); });
+  S.ownedFusions = fu;
+  var srvFus = "";
+  if(st && typeof st.equippedFusion === "string" && st.equippedFusion) srvFus = st.equippedFusion;
+  if(!srvFus && shopSrv && typeof shopSrv.eqFus === "string") srvFus = shopSrv.eqFus;
+  var curFu = (typeof S.equippedFusion === "string") ? S.equippedFusion : "";
+  if((!curFu || fu.indexOf(curFu) < 0) && srvFus && fu.indexOf(srvFus) >= 0) S.equippedFusion = srvFus;
+  if(fu.indexOf(S.equippedFusion) < 0) S.equippedFusion = null;
   if(!S.hanjaRound || typeof S.hanjaRound !== "object") S.hanjaRound = {round:1, done:{}};
-  S.hanjaRound.shop = {bgs: a.slice(), eqBg: S.equippedBg, fxs: f.slice(), eqFx: S.equippedFx};
+  S.hanjaRound.shop = {bgs: a.slice(), eqBg: S.equippedBg, fxs: f.slice(), eqFx: S.equippedFx, fus: fu.slice(), eqFus: S.equippedFusion || ""};
 }
 function equipLobbyBg(id){
   id = String(id || "");
@@ -925,7 +976,9 @@ function renderLobbyHud(sp){
   var curTier = weaponTierForLv(lv);
   var eqTier = equippedWeaponTier(lv);
   var enh = weaponEnhForLv(lv);
-  var w = WEAPONS[eqTier] || WEAPONS[0];
+  var eqFusId = equippedFusionId();   /* ⚔️ v3.6.67 — 합성 무기를 장착 중이면 그 무기가 로비 주인공 */
+  var eqFus = eqFusId ? weaponFusionOf(eqFusId) : null;
+  var w = eqFus || WEAPONS[eqTier] || WEAPONS[0];
   var aura = activeAura();
   var cycle = (typeof WEAPON_EVO_EXP !== "undefined" ? WEAPON_EVO_EXP : 5000);   /* ⚔️ v3.6.60 — 5,000 EXP마다 무기 진화 */
   var cur = pts % cycle;
@@ -963,8 +1016,9 @@ function renderLobbyHud(sp){
   var track = $("#expTrack"); if(track) track.setAttribute("aria-label", "⚡ EXP " + fmtP(cur) + " / " + fmtP(cycle) + " EXP");
   var img = $("#lobbyWeapon");
   if(img){
-    var src = "assets/weapons/" + w.file + "?v=" + (window.__questVersion || "3.6.66");   /* ⚔️ v3.6.59 — 무기 일러스트 교체분이 캐시에 묶이지 않게 버전 쿼리 */
-    if(img.getAttribute("data-w") !== String(eqTier)){ img.setAttribute("src", src); img.setAttribute("data-w", String(eqTier)); }
+    var wKey = eqFus ? eqFus.id : String(eqTier);
+    var src = "assets/weapons/" + w.file + "?v=" + (window.__questVersion || "3.6.67");   /* ⚔️ v3.6.59 — 무기 일러스트 교체분이 캐시에 묶이지 않게 버전 쿼리 */
+    if(img.getAttribute("data-w") !== wKey){ img.setAttribute("src", src); img.setAttribute("data-w", wKey); }
     img.alt = w.name;
   }
   var hero = $("#lobbyHero");
@@ -972,7 +1026,7 @@ function renderLobbyHud(sp){
     hero.dataset.enh = String(enh);
     hero.dataset.egrp = String(enh <= 1 ? 0 : (enh <= 3 ? 1 : 2));   /* ⚔️ v3.6.60 — +0~+4강 기준(0~1 / 2~3 / 4) */
     hero.dataset.aura = aura.id;
-    hero.dataset.tier = String(eqTier);
+    hero.dataset.tier = eqFus ? eqFus.id : String(eqTier);
     hero.style.setProperty("--wcol", w.color);
     hero.style.setProperty("--acol", aura.color);
     /* ✨ v3.6.60 — 움직이는 오라·마법진·파티클이 쓰는 오라 2색(rgba) */
@@ -985,7 +1039,7 @@ function renderLobbyHud(sp){
   var tag = $("#lobbyWtag");
   if(tag) tag.textContent = "Lv." + lv + " " + w.name + " +" + enh + "강";
   lobbyArmFit();   /* 🌌 v3.6.56 — 왼쪽 위로 옮긴 무기고 ▶ 배지가 넓은 무기(예: w09) 몸통을 가리지 않게 왼쪽으로 더 밀고 --armdx 로 넘겨준다 */
-  return {pts:pts, lv:lv, tier:eqTier, curTier:curTier, enh:enh, weapon:w, aura:aura, crystals:cr, cur:cur, percent:p, giftPct:giftPct};
+  return {pts:pts, lv:lv, tier:(eqFus ? eqFus.id : eqTier), curTier:curTier, enh:enh, weapon:w, aura:aura, crystals:cr, cur:cur, percent:p, giftPct:giftPct};
 }
 /* 🌌 v3.6.56 #71952 — 무기고 ▶ 를 단상 왼쪽 위로: 배지 오른쪽 끝이 무기 왼쪽 끝보다 4px 이상 왼쪽에 오도록
    실제 사각형으로 --armdx(기본 0)를 계산한다(380 이하 −92 · 600+ −104 오프셋도 그대로 맞음).
@@ -1008,8 +1062,10 @@ function lobbyArmFit(){
         var sc = Math.min(wr.width / nw, wr.height / nh);
         dw = nw * sc; dx = wr.left + (wr.width - dw) / 2;
       }
-      var tier = Number(img.getAttribute("data-w"));
-      var wd = (typeof WEAPONS !== "undefined" && isFinite(tier) && tier >= 0) ? WEAPONS[tier] : null;
+      var wdKey = String(img.getAttribute("data-w") || "");
+      var wd = null;
+      if(typeof WEAPON_FUSIONS !== "undefined" && wdKey) wd = WEAPON_FUSIONS.filter(function(f){ return f.id === wdKey; })[0] || null;   /* ⚔️ v3.6.67 합성 무기 몸통 */
+      if(!wd){ var tier = Number(wdKey); wd = (typeof WEAPONS !== "undefined" && isFinite(tier) && tier >= 0) ? WEAPONS[tier] : null; }
       var bl = (wd && wd.body && isFinite(wd.body[0])) ? wd.body[0] : 0;   /* 몸통 왼쪽 비율(투명 여백 제외) */
       var bodyL = dx + dw * bl;
       var push = Math.ceil((ar.right + 4) - bodyL);
@@ -1344,7 +1400,7 @@ function armoryCardHTML(w, i, lv, eqTier, cry){
           : '<button class="arm-btn" type="button" data-act="armoryEquip" data-tier="' + i + '" aria-label="' + esc(w.name) + ' 장착하기">장착하기</button>')
     : '<span class="arm-lock">' + lockTxt + '</span>';
   return '<div class="arm-w' + (unlocked ? " on" : " lock") + (on ? " equipped" : "") + '" data-tier="' + i + '" data-unlocked="' + (unlocked ? "1" : "0") + '">'
-    + '<div class="arm-imgwrap"><img src="assets/weapons/' + w.file + '?v=' + (window.__questVersion || "3.6.66") + '" alt="' + esc(w.name) + '"></div>'
+    + '<div class="arm-imgwrap"><img src="assets/weapons/' + w.file + '?v=' + (window.__questVersion || "3.6.67") + '" alt="' + esc(w.name) + '"></div>'
     + '<div class="arm-name">' + esc(w.name) + '</div>'
     + '<div class="arm-lv">' + lvTxt + '</div>'
     + foot
@@ -1363,10 +1419,12 @@ function renderArmory(){
   var grid = $("#armGrid"); if(!grid) return;
   var pts = walletPoints(), lv = weaponLvFor(pts), eq = equippedWeaponTier(lv), cry = crystalCount();
   var avail = availableCrystals();   /* 🖼️ v3.6.65 — 무기고 표시도 잔여 수정 · 오라 해금 판정(armoryAuraHTML)은 누적 수정 유지 */
-  var w = WEAPONS[eq] || WEAPONS[0], enh = weaponEnhForLv(lv);
+  var eqFusId = equippedFusionId(), eqFus = eqFusId ? weaponFusionOf(eqFusId) : null;   /* ⚔️ v3.6.67 합성 무기 장착 중이면 기본 무기 카드엔 '장착 중' 없음 */
+  var w = eqFus || WEAPONS[eq] || WEAPONS[0], enh = weaponEnhForLv(lv);
   var sub = $("#armSub");
-  if(sub) sub.textContent = "Lv." + lv + " · " + w.name + " +" + enh + "강 · 💎 보유 수정 " + avail + "개";
-  grid.innerHTML = WEAPONS.map(function(x, i){ return armoryCardHTML(x, i, lv, eq, avail); }).join("");
+  if(sub) sub.textContent = "Lv." + lv + " · " + (eqFus ? (eqFus.icon + " " + eqFus.name) : w.name) + " +" + enh + "강 · 💎 보유 수정 " + avail + "개";
+  grid.innerHTML = WEAPONS.map(function(x, i){ return armoryCardHTML(x, i, lv, eqFus ? -1 : eq, avail); }).join("");
+  var fcnt = $("#armFusCnt"); if(fcnt) fcnt.textContent = ownedFusionList().length + "/" + WEAPON_FUSIONS.length;
   var auras = $("#armAuras");
   if(auras){
     var curA = activeAura().id;
@@ -1383,14 +1441,14 @@ function openArmory(){
 function closeArmory(){
   var pop = $("#armoryPop"); if(!pop || pop.hidden) return;
   pop.hidden = true; pop.setAttribute("aria-hidden", "true");
-  document.body.style.overflow = ($("#quiz").hidden && $("#speak").hidden && $("#typer").hidden && $("#sheet").hidden && $("#armoryPop").hidden && $("#shopPop").hidden && $("#badgePop").hidden) ? "" : "hidden";
+  document.body.style.overflow = ($("#quiz").hidden && $("#speak").hidden && $("#typer").hidden && $("#sheet").hidden && $("#armoryPop").hidden && $("#shopPop").hidden && $("#fusionPop").hidden && $("#badgePop").hidden) ? "" : "hidden";
   modalConsume();
   renderHome();
 }
 /* ══════════ 🖼️ v3.6.65 — 💎 상점 모달 (로비 배경 4종 미리보기 · 구매 · 장착) + ✨ v3.6.66 회전 이펙트 8종 ══════════ */
 function shopItemHTML(b, avail, eq){
   var own = ownedBg(b.id), on = own && eq === b.id;
-  var thumb = 'assets/bg/' + b.file + '?v=' + (window.__questVersion || "3.6.66");
+  var thumb = 'assets/bg/' + b.file + '?v=' + (window.__questVersion || "3.6.67");
   var foot;
   if(on) foot = '<span class="shop-btn on" aria-current="true">장착 중</span>';
   else if(own) foot = '<button class="shop-btn equip" type="button" data-act="shopEquip" data-bg="' + b.id + '" aria-label="' + esc(b.name) + ' 장착하기">장착하기</button>';
@@ -1425,7 +1483,7 @@ function renderShop(){
   var grid = $("#shopGrid"); if(!grid || !S) return;
   var avail = availableCrystals(), total = crystalCount(), spent = crystalSpent();
   var c = $("#shopCrys"); if(c) c.textContent = fmtP(avail);
-  var cs = $("#shopCrysSub"); if(cs) cs.textContent = "사용 가능한 수정 · 누적 " + fmtP(total) + "개 · 배경 " + fmtP(bgSpentCrystals()) + " · 이펙트 " + fmtP(fxSpentCrystals());
+  var cs = $("#shopCrysSub"); if(cs) cs.textContent = "사용 가능한 수정 · 누적 " + fmtP(total) + "개 · 배경 " + fmtP(bgSpentCrystals()) + " · 이펙트 " + fmtP(fxSpentCrystals()) + " · 합성 " + fmtP(fusionSpentCrystals());
   var eq = equippedBgId();
   grid.innerHTML = LOBBY_BGS.map(function(b){ return shopItemHTML(b, avail, eq); }).join("");
   var fxg = $("#fxGrid");
@@ -1441,9 +1499,92 @@ function openShop(){
 function closeShop(){
   var pop = $("#shopPop"); if(!pop || pop.hidden) return;
   pop.hidden = true; pop.setAttribute("aria-hidden", "true");
-  document.body.style.overflow = ($("#quiz").hidden && $("#speak").hidden && $("#typer").hidden && $("#sheet").hidden && $("#armoryPop").hidden && $("#shopPop").hidden && $("#badgePop").hidden) ? "" : "hidden";
+  document.body.style.overflow = ($("#quiz").hidden && $("#speak").hidden && $("#typer").hidden && $("#sheet").hidden && $("#armoryPop").hidden && $("#shopPop").hidden && $("#fusionPop").hidden && $("#badgePop").hidden) ? "" : "hidden";
   modalConsume();
   renderHome();
+}
+/* ══════════ ⚔️ v3.6.67 — 무기 합성 모달 (해금한 무기 2개 + 💎 수정 10개 → 합성 무기) ══════════ */
+function fusionMatHTML(w, unlocked){
+  var src = 'assets/weapons/' + w.file + '?v=' + (window.__questVersion || "3.6.67");
+  return '<span class="fus-mat' + (unlocked ? "" : " lock") + '"><img src="' + src + '" alt=""><i>' + (unlocked ? "" : "🔒 ") + esc(w.name) + '</i></span>';
+}
+function fusionCardHTML(f, lv, avail, eqFus){
+  var minLv = fusionMinLv(f);
+  var unlocked = lv >= minLv;
+  var own = ownedFusion(f.id), on = own && eqFus === f.id;
+  var aW = WEAPONS[f.a] || WEAPONS[0], bW = WEAPONS[f.b] || WEAPONS[0];
+  var aUnl = lv >= f.a * WEAPON_EVO_LV, bUnl = lv >= f.b * WEAPON_EVO_LV;
+  var img = 'assets/weapons/' + f.file + '?v=' + (window.__questVersion || "3.6.67");
+  var foot;
+  /* 만든 합성 무기는 영구 보유 — 지금 레벨과 관계없이 언제든 장착/재장착(무료) */
+  if(on) foot = '<span class="fus-btn on" aria-current="true">장착 중</span>';
+  else if(own) foot = '<button class="fus-btn equip" type="button" data-act="fusionEquip" data-fus="' + f.id + '" aria-label="' + esc(f.name) + ' 장착하기">장착하기</button>';
+  else if(!unlocked) foot = '<span class="fus-btn lock" aria-disabled="true">🔒 Lv.' + minLv + ' 해금 후 합성</span>';
+  else foot = '<button class="fus-btn buy' + (avail < f.price ? " lack" : "") + '" type="button" data-act="fusionBuy" data-fus="' + f.id + '" aria-label="' + esc(f.name) + ' 수정 ' + f.price + '개로 합성">💎 ' + f.price + '개로 합성</button>';
+  var tag = on ? '<span class="fus-eq">장착 중</span>' : (own ? '<span class="fus-own">보유</span>' : '');
+  return '<div class="fus-item' + (on ? " equipped" : "") + (own ? " owned" : "") + (unlocked ? "" : " lock") + '" data-fus="' + f.id + '" data-owned="' + (own ? "1" : "0") + '" data-unlocked="' + (unlocked ? "1" : "0") + '">'
+    + '<div class="fus-stage" style="--fcol:' + f.color + '">' + tag + '<img src="' + img + '" alt="' + esc(f.name) + '"></div>'
+    + '<div class="fus-body">'
+    +   '<b class="fus-name"><span class="si">' + f.icon + '</span>' + esc(f.name) + '</b>'
+    +   '<span class="fus-desc">' + esc(f.desc) + '</span>'
+    +   '<div class="fus-mats">' + fusionMatHTML(aW, aUnl) + '<span class="fus-plus">+</span>' + fusionMatHTML(bW, bUnl) + '</div>'
+    +   '<span class="fus-price">💎 수정 ' + f.price + '개</span>'
+    +   foot
+    + '</div></div>';
+}
+function renderFusion(){
+  var grid = $("#fusGrid"); if(!grid || !S) return;
+  var lv = weaponLvFor(walletPoints()), avail = availableCrystals(), total = crystalCount();
+  var c = $("#fusCrys"); if(c) c.textContent = fmtP(avail);
+  var cs = $("#fusCrysSub"); if(cs) cs.textContent = "사용 가능한 수정 · 누적 " + fmtP(total) + "개 · 배경 " + fmtP(bgSpentCrystals()) + " · 이펙트 " + fmtP(fxSpentCrystals()) + " · 합성 " + fmtP(fusionSpentCrystals());
+  var eq = equippedFusionId();
+  grid.innerHTML = WEAPON_FUSIONS.map(function(f){ return fusionCardHTML(f, lv, avail, eq); }).join("");
+}
+function openFusion(){
+  renderFusion();
+  var pop = $("#fusionPop"); if(!pop) return;
+  pop.hidden = false; pop.setAttribute("aria-hidden", "false");
+  document.body.style.overflow = "hidden";
+  pushModal();
+}
+function closeFusion(){
+  var pop = $("#fusionPop"); if(!pop || pop.hidden) return;
+  pop.hidden = true; pop.setAttribute("aria-hidden", "true");
+  document.body.style.overflow = ($("#quiz").hidden && $("#speak").hidden && $("#typer").hidden && $("#sheet").hidden && $("#armoryPop").hidden && $("#shopPop").hidden && $("#fusionPop").hidden && $("#badgePop").hidden) ? "" : "hidden";
+  modalConsume();
+  try{ renderArmory(); renderHome(); renderGauge(); }catch(e){}
+}
+function equipFusion(id){
+  id = String(id || "");
+  if(!ownedFusion(id)) return false;
+  var f = weaponFusionOf(id);
+  S.equippedFusion = id;
+  save();
+  try{ renderFusion(); renderArmory(); renderShop(); renderHome(); renderGauge(); }catch(e){}
+  toast("⚔️ " + f.icon + " " + f.name + " 장착!");
+  return true;
+}
+function craftFusion(id){
+  id = String(id || "");
+  var f = weaponFusionOf(id);
+  if(!f) return false;
+  if(ownedFusion(id)) return equipFusion(id);            /* 이미 만든 합성 무기는 다시 사지 않고 무료 장착 */
+  var lv = weaponLvFor(walletPoints());
+  if(lv < fusionMinLv(f)) return false;                   /* 아직 잠긴 레시피 — 두 재료 무기 해금 필요 */
+  var avail = availableCrystals();
+  if(avail < f.price){
+    toast("💎 수정이 부족해! " + f.icon + " " + f.name + " · 수정 " + f.price + "개 필요 (지금 " + avail + "개)");
+    try{ var it = document.querySelector('.fus-item[data-fus="' + id + '"]'); if(it){ it.classList.remove("shake"); void it.offsetWidth; it.classList.add("shake"); } }catch(e){}
+    return false;
+  }
+  var a = ownedFusionList().slice();
+  if(a.indexOf(id) < 0) a.push(id);
+  S.ownedFusions = a;
+  S.equippedFusion = id;                                 /* 합성 완료 → 바로 장착 */
+  save();
+  try{ renderFusion(); renderArmory(); renderShop(); renderHome(); renderGauge(); burst(14, ["💎","✨","🎉","⚔️","🌟"]); }catch(e){}
+  toast("🎉 " + f.icon + " " + f.name + " 합성 완료! 바로 장착했어!");
+  return true;
 }
 function equipWeapon(tier){
   tier = Math.round(Number(tier));
@@ -1451,8 +1592,10 @@ function equipWeapon(tier){
   var lv = weaponLvFor(walletPoints());
   if(lv < tier * WEAPON_EVO_LV) return;             /* 아직 잠긴 무기 (⚔️ v3.6.60: 5레벨마다 해금) */
   S.equippedWeapon = tier;
+  S.equippedFusion = null;                          /* ⚔️ v3.6.67 — 기본 무기를 장착하면 합성 무기 장착 해제 */
   save();
   renderArmory(); renderGauge(); renderHome();
+  try{ renderFusion(); }catch(e){}
   toast("⚔️ " + WEAPONS[tier].name + " 장착!");
 }
 function setWeaponAura(id){
@@ -1476,6 +1619,7 @@ var MODAL_PUSH = 0;      /* 우리가 쌓아 둔 팝업 칸 수 (0 또는 1) */v
       || !!($("#typer")  && !$("#typer").hidden)
       || !!($("#armoryPop") && !$("#armoryPop").hidden)
       || !!($("#shopPop") && !$("#shopPop").hidden)
+      || !!($("#fusionPop") && !$("#fusionPop").hidden)
       || !!($("#badgePop") && !$("#badgePop").hidden)
       || !!($("#badgeCert") && !$("#badgeCert").hidden);
 }function modalFlush(){
@@ -1597,6 +1741,10 @@ async function handleAct(act, el){
     case "armoryClose": closeArmory(); break;
     case "shopOpen": openShop(); break;
     case "shopClose": closeShop(); break;
+    case "fusionOpen": openFusion(); break;
+    case "fusionClose": closeFusion(); break;
+    case "fusionBuy": craftFusion(el.dataset.fus); break;
+    case "fusionEquip": equipFusion(el.dataset.fus); break;
     case "shopBuy": buyLobbyBg(el.dataset.bg); break;
     case "shopEquip": equipLobbyBg(el.dataset.bg); break;
     case "shopFxBuy": buyLobbyFx(el.dataset.fx); break;
@@ -2159,6 +2307,7 @@ document.addEventListener("compositionupdate", function(e){
   else if(!$("#typer").hidden) modalBackOr(closeTyping);
   else if($("#badgeCert") && !$("#badgeCert").hidden) modalBackOr(closeBadgeCert);
   else if($("#badgePop") && !$("#badgePop").hidden) modalBackOr(closeBadges);
+  else if($("#fusionPop") && !$("#fusionPop").hidden) modalBackOr(closeFusion);
   else if($("#shopPop") && !$("#shopPop").hidden) modalBackOr(closeShop);
   else if($("#armoryPop") && !$("#armoryPop").hidden) modalBackOr(closeArmory);
   else if(!$("#sheet").hidden) modalBackOr(closeSheet);
@@ -2205,7 +2354,7 @@ showView(bootView, false);
 navSeedHome(bootView);
 swPaint();
 syncBoot();
-window.__questVersion = "3.6.66";
+window.__questVersion = "3.6.67";
 /* 🧪 테스트 모드 — 상단 바를 띄우고, 첫 진입이면 서버 사본으로 한 번 채웁니다(읽기 1회·쓰기 0회) */
 if(TEST_MODE){
   document.body.classList.add("tm");

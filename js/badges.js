@@ -397,7 +397,7 @@ function renderBadges(){
   var st = bdgStats();
   var list = bdgList(st);
   var gotN = list.filter(function(x){ return x.got; }).length;
-  var pts = walletPoints(), lv = weaponLvFor(pts), eq = equippedWeaponTier(lv), w = WEAPONS[eq] || WEAPONS[0], enh = weaponEnhForLv(lv);
+  var pts = walletPoints(), lv = weaponLvFor(pts), eq = equippedWeaponTier(lv), w = (typeof equippedWeaponObj === "function") ? equippedWeaponObj(lv) : (WEAPONS[eq] || WEAPONS[0]), enh = weaponEnhForLv(lv);
   var sub = document.getElementById("bdgSub");
   if(sub) sub.innerHTML = '해금 <b>' + gotN + '</b> / ' + list.length + ' · Lv.' + lv + ' ' + esc(w ? w.name : "") + ' +' + enh + '강 · ⚡ ' + fmtP(pts) + ' EXP';
   var fl = document.getElementById("bdgFilters");
@@ -460,7 +460,7 @@ function bdgWaxSealSVG(){
 
 function bdgCertHTML(){
   var st = bdgStats();
-  var pts = walletPoints(), lv = weaponLvFor(pts), eq = equippedWeaponTier(lv), w = WEAPONS[eq] || WEAPONS[0], enh = weaponEnhForLv(lv);
+  var pts = walletPoints(), lv = weaponLvFor(pts), eq = equippedWeaponTier(lv), w = (typeof equippedWeaponObj === "function") ? equippedWeaponObj(lv) : (WEAPONS[eq] || WEAPONS[0]), enh = weaponEnhForLv(lv);
   var list = bdgList(st);
   var got = list.filter(function(x){ return x.got; });
   var gotN = got.length;

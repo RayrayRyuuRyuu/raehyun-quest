@@ -314,6 +314,9 @@ function openStudy(view){
     + '<h3>' + esc(title) + '</h3><p>' + sub + '</p>'
     + (act ? '<button class="btn ' + (cls || "primary") + ' wide" data-act="' + act + '">' + label + '</button>' : '')
     + '</div></div>';
+}/* 💎 v3.6.64 — 이번 바퀴 완주로 💎 수정 +1개를 받은 세트면 완주 화면에도 한 줄 (완주 순간에만 지급 · 재열람은 표시만) */
+function stdoneCry(kind, key, round){
+  return crystalRoundDone(kind, key, round) ? '<br><span class="stdonecry">💎 수정 +1개 받았어! 내역에 남았어</span>' : '';
 }/* 한 장씩 큐 — 패스는 맨 뒤로, 순서 섞기는 다시 섞기 */
 function studyQueue(book, poolList, isDone, key){
   const remaining = poolList.filter(function(w){ return !isDone(w); });
@@ -428,7 +431,7 @@ function renderStudyPath(){
   }
   if(st.all || !st.total){
     body.innerHTML = stDoneCard("🎉", pathScopeShort(sc) + " 한 바퀴 완주!",
-      st.total + "단어를 다 통과했어! 엄마한테 자랑해 봐 💪" + swRoundLine(sc), "pathNextRound", "🔄 " + pathScopeShort(sc) + " 다시 시작");
+      st.total + "단어를 다 통과했어! 엄마한테 자랑해 봐 💪" + swRoundLine(sc) + stdoneCry("pw", sc.key, st.round), "pathNextRound", "🔄 " + pathScopeShort(sc) + " 다시 시작");
     tools.innerHTML = "";
     swStop();                                  /* v3.6.12 — 완주 화면에서는 멈춤 */
     return;
@@ -437,7 +440,7 @@ function renderStudyPath(){
   const cur = q.ids.length ? sc.list.find(function(w){ return w.id === q.ids[0]; }) : null;
   if(!cur){
     body.innerHTML = stDoneCard("🎉", pathScopeShort(sc) + " 한 바퀴 완주!",
-      st.total + "단어를 다 통과했어!" + swRoundLine(sc), "pathNextRound", "🔄 다시 시작");
+      st.total + "단어를 다 통과했어!" + swRoundLine(sc) + stdoneCry("pw", sc.key, st.round), "pathNextRound", "🔄 다시 시작");
     tools.innerHTML = "";
     swStop();                                  /* v3.6.12 — 완주 화면에서는 멈춤 */
     return;
@@ -591,7 +594,7 @@ function stResetBtn(book){
   }
   if(st.all || !st.total){
     body.innerHTML = stDoneCard("🎉", sc.label + " 한 바퀴 완주!",
-      st.total + "단어를 다 썼어! 엄마한테 자랑해 봐 💪", "rpNextRound", "🔄 " + sc.label + " 다시 시작", "green");
+      st.total + "단어를 다 썼어! 엄마한테 자랑해 봐 💪" + stdoneCry("rp", sc.key, st.round), "rpNextRound", "🔄 " + sc.label + " 다시 시작", "green");
     tools.innerHTML = "";
     return;
   }
@@ -604,7 +607,7 @@ function stResetBtn(book){
   }
   if(!cur){
     body.innerHTML = stDoneCard("🎉", sc.label + " 한 바퀴 완주!",
-      st.total + "단어를 다 썼어!", "rpNextRound", "🔄 다시 시작", "green");
+      st.total + "단어를 다 썼어!" + stdoneCry("rp", sc.key, st.round), "rpNextRound", "🔄 다시 시작", "green");
     tools.innerHTML = "";
     return;
   }
@@ -700,7 +703,7 @@ function rpRevealBtn(w){
 }var TP = {mode:"ko", set:[], i:0, ok:0, miss:0, skips:0, combo:0, maxCombo:0, chars:0,
           t0:0, locked:false, composing:false, started:false, done:false, tick:null,
           fb:"", fbOk:false, gain:0, cpm:0, secs:0, pendingSubmit:false,
-          lastKeySnd:0, keyPitch:1, muteUntil:0, inLen:0, bonus:0};   /* v3.6.40 타자음 디바운스·피치 기록 · v3.6.45 완주 보너스 */
+          lastKeySnd:0, keyPitch:1, muteUntil:0, inLen:0, bonus:0, cry:0};   /* v3.6.40 타자음 디바운스·피치 기록 · v3.6.45 완주 보너스 · v3.6.64 완주 수정 */
 function tpModeObj(k){ return TYPE_MODE[k] || TYPE_MODE.ko; }function tpItem(){ return TP.set[TP.i] || {w:"", hint:""}; }function tpPool(mode){
   if(mode === "en") return TYPE_EN.map(function(w){ return {w:w, hint:""}; });
   return TYPE_KO.map(function(x){ return {w:x.w, hint:(x.h ? x.h + " · " : "") + x.m}; });
@@ -810,7 +813,7 @@ function tpStart(mode){
   TP.i = 0; TP.ok = 0; TP.miss = 0; TP.skips = 0; TP.combo = 0; TP.maxCombo = 0;
   TP.locked = false; TP.composing = false;
   TP.started = true; TP.done = false;
-  TP.fb = ""; TP.fbOk = false; TP.gain = 0; TP.bonus = 0; TP.pendingSubmit = false;
+  TP.fb = ""; TP.fbOk = false; TP.gain = 0; TP.bonus = 0; TP.pendingSubmit = false; TP.cry = 0;
   TP.inLen = 0; TP.lastKeySnd = 0; TP.muteUntil = 0;
   try{ tptroHide(); }catch(e){}
   save();
@@ -957,7 +960,7 @@ var TPTRO_TIMER = null;function tptroHide(){
   if(TPTRO_TIMER){ clearTimeout(TPTRO_TIMER); TPTRO_TIMER = null; }
   var old = document.getElementById("tpTrophy");
   if(old && old.parentNode) old.parentNode.removeChild(old);
-}function tptroShow(perfect){
+}function tptroShow(perfect, cry){
   try{ tptroHide(); }catch(e){}
   var el = document.createElement("div");
   el.id = "tpTrophy";
@@ -971,6 +974,7 @@ var TPTRO_TIMER = null;function tptroHide(){
         ? "한 문제도 안 빠지고 다 맞혔어! 정말 대단해!"
         : "건너뛴 문제가 있어. 다 맞히면 🏆 +" + TYPE_SET_BONUS + " EXP!") + '</div>'
     + '<div class="tptro-pts' + (perfect ? "" : " off") + '">+' + TYPE_SET_BONUS + ' EXP</div>'
+    + (cry ? '<div class="tptro-cry">💎 수정 +1개</div>' : '')
     + '</div>';
   document.body.appendChild(el);
   if(perfect){
@@ -1001,11 +1005,14 @@ var TPTRO_TIMER = null;function tptroHide(){
     TP.gain = (Number(TP.gain) || 0) + TYPE_SET_BONUS;
     addPoints(TYPE_SET_BONUS, "⌨️ 타자 연습 " + (TP.mode === "en" ? "영어" : "한국어") + " 10문제 완주 축하 +" + TYPE_SET_BONUS + " EXP");
   }
+  /* 💎 v3.6.64 — 타자 도전 한 세트(10문제) 완주할 때마다 💎 수정 +1개 (하루 제한 없음 · 판마다 새 키) */
+  var cryGot = crystalGiftAward("ty:" + (TP.mode === "en" ? "en" : "ko") + ":" + Date.now().toString(36) + "-" + Math.random().toString(36).slice(2, 5), "⌨️ 타자 도전 10문제 완주");
+  TP.cry = cryGot ? 1 : 0;
   save();
   tpSndWin();
   renderStudyTyping();
   renderHome();
-  tptroShow(perfect);
+  tptroShow(perfect, cryGot);
 }function tpModeChange(mode){
   if(mode !== "ko" && mode !== "en") return;
   if(TP.started && !TP.done && TP.i > 0 && mode !== TP.mode){
@@ -1036,7 +1043,7 @@ function tpPillsHTML(){
     +   '<li><b>🇰🇷 한국어</b> · 한자어 단어를 자모 수만큼 <b>1자모 +1 EXP</b> (도서 4 · 학교 5 · 관찰 7 EXP)</li>'
     +   '<li><b>🇺🇸 영어</b> · 글자 수만큼 <b>1글자 +1 EXP</b> (apple 5 · imagination 11 EXP)</li>'
     +   '<li>맞힌 <b>단어마다 바로</b> 들어가 · <b>하루 제한 없음</b></li>'
-    +   '<li>10문제를 <b>다 맞히고 완주</b>하면 <b>🏆 +' + TYPE_SET_BONUS + ' EXP</b> 축하 보너스!</li>'
+    +   '<li>10문제를 <b>다 맞히고 완주</b>하면 <b>🏆 +' + TYPE_SET_BONUS + ' EXP</b> 축하 보너스 · <b>💎 수정 +1개</b>!</li>'
     +   '<li>틀려도 <b>기회는 무제한</b>! 천천히 해도 돼</li>'
     + '</ul>'
     + (todaySets ? '<div class="tp-stat">오늘 ' + todaySets + '세트 완료</div>' : '')
@@ -1080,10 +1087,11 @@ function tpPillsHTML(){
     + '<div class="tp-sub">' + M.emoji + " " + esc(M.name) + ' · 정답 ' + TP.ok + ' / ' + TYPE_SET_N
     +   (TP.skips ? " (건너뜀 " + TP.skips + ")" : "") + '</div>'
     + (TP.bonus ? '<div class="tp-bonus tp-setbonus">🏆 10문제 완주 축하 보너스 +' + TP.bonus + ' EXP!</div>' : '')
+    + (TP.cry ? '<div class="tp-bonus tp-crybonus">💎 수정 +1개 받았어! 내역에 남았어</div>' : '')
     + (gain
         ? '<div class="tp-bonus">이번 세트 +' + gain + ' EXP 받았어! 포인트 내역에 남았어 ⚡</div>'
         : '<div class="tp-bonus tp-bonus-off">이번 세트에는 받은 포인트가 없어. 다음엔 맞혀 보자! 💪</div>')
-    + '<div class="tp-ruleline">1자모 · 1글자 = +1 EXP · 10문제 완주 보너스 +' + TYPE_SET_BONUS + ' EXP</div>'
+    + '<div class="tp-ruleline">1자모 · 1글자 = +1 EXP · 10문제 완주 보너스 +' + TYPE_SET_BONUS + ' EXP · 💎 수정 +1개</div>'
     + '<button class="btn primary tp-start" data-act="tpRestart">🔁 새 세트 10문제</button>'
     + '</div>';
 }function renderStudyTyping(){
@@ -3185,8 +3193,11 @@ function srCtor(){ return window.SpeechRecognition || window.webkitSpeechRecogni
   renderHome();
   const st = roundStat();
   if(st.all){
+    /* 💎 v3.6.64 — Pathways 한 세트 완주마다 💎 수정 +1개 (바퀴마다 새 키 · 같은 바퀴는 한 번만) */
+    const cryGot = crystalGiftAward(crystalStudyKey("pw", st.key, st.round), "🎉 " + pathSetName(st.sc) + " 한 바퀴 완주");
     swFinishRound(st.key);
-    setBonusAward("pathways|" + st.key, pathSetName(st.sc));      /* v3.6.14 — 세트 한 바퀴 완주 +30P */
+    const bA = setBonusAward("pathways|" + st.key, pathSetName(st.sc), cryGot);      /* v3.6.14 — 세트 한 바퀴 완주 +30P */
+    if(cryGot && !bA){ toast("🎉 " + pathSetName(st.sc) + " 완주! 💎 수정 +1개 받았어!"); burst(18, ["💎","✨","⭐","🎉"]); }
   }
 }
 /* ══════════════ 🎤 Reading Planet: 뜻을 보고 단어를 "말로" 맞히기 (+5P) — v3.1.3 ══════════════
@@ -3396,8 +3407,11 @@ function rpVoiceSame(heard, target){
   renderStudy(); renderHome();
   const stt = rpRoundStat();
   if(stt.all){
+    /* 💎 v3.6.64 — Reading Planet 한 유닛 완주마다 💎 수정 +1개 (바퀴마다 새 키 · 같은 바퀴는 한 번만) */
+    const cryGot = crystalGiftAward(crystalStudyKey("rp", stt.sc.key, stt.round), "🎉 " + rpSetName(stt.sc) + " 한 바퀴 완주");
     setTimeout(function(){ burst(26, ["🎉","🎤","⭐","✨"]); enSndGood(); }, 500);
-    setBonusAward("rp|" + stt.sc.key, rpSetName(stt.sc));       /* v3.6.14 — 유닛 완주 +30P */
+    const bA = setBonusAward("rp|" + stt.sc.key, rpSetName(stt.sc), cryGot);       /* v3.6.14 — 유닛 완주 +30P */
+    if(cryGot && !bA){ toast("🎉 " + rpSetName(stt.sc) + " 완주! 💎 수정 +1개 받았어!"); burst(18, ["💎","✨","⭐","🎉"]); }
   }
   const tok = ++ST.q;
   setTimeout(function(){ if(ST.q === tok){ ST.pin = null; rpVoiceReset(); renderStudy(); } }, 1600);
@@ -3431,8 +3445,11 @@ const RPH = {};                                     /* 힌트를 본 단어 (id 
     renderWordPane("reading_planet"); renderHome();
     const stt = rpRoundStat();
     if(stt.all){
+      /* 💎 v3.6.64 — Reading Planet 한 유닛 완주마다 💎 수정 +1개 (바퀴마다 새 키 · 같은 바퀴는 한 번만) */
+      const cryGot = crystalGiftAward(crystalStudyKey("rp", stt.sc.key, stt.round), "🎉 " + rpSetName(stt.sc) + " 한 바퀴 완주");
       setTimeout(function(){ burst(26, ["🎉","✍️","⭐","✨"]); enSndGood(); }, 500);
-      setBonusAward("rp|" + stt.sc.key, rpSetName(stt.sc));   /* v3.6.14 — 유닛 완주 +30P */
+      const bA = setBonusAward("rp|" + stt.sc.key, rpSetName(stt.sc), cryGot);   /* v3.6.14 — 유닛 완주 +30P */
+      if(cryGot && !bA){ toast("🎉 " + rpSetName(stt.sc) + " 완주! 💎 수정 +1개 받았어!"); burst(18, ["💎","✨","⭐","🎉"]); }
     }
     const tok = ++ST.q;
     setTimeout(function(){ if(ST.q === tok){ ST.pin = null; renderWordPane("reading_planet"); } }, 1500);

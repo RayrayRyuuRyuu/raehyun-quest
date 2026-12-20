@@ -505,12 +505,13 @@ const SET_BONUS_PTS = 30;function bonusDay(){
 }function setBonusDone(key){
   const b = (S.setBonus && typeof S.setBonus === "object") ? S.setBonus[key] : null;
   return !!(b && b.day === bonusDay());
-}function setBonusAward(key, name){
+}function setBonusAward(key, name, cry){
   if(!key || !name || setBonusDone(key)) return 0;
   if(!S.setBonus || typeof S.setBonus !== "object") S.setBonus = {};
   S.setBonus[key] = {day:bonusDay(), at:new Date().toISOString()};
   addPoints(SET_BONUS_PTS, "🎉 " + name + " 완료 보너스 +" + SET_BONUS_PTS + " EXP");
-  bigCelebrate("🎉 " + name + " 완료!", "축하 보너스 +" + SET_BONUS_PTS + " EXP · 포인트 내역에 남았어", null, false, "en");
+  /* 💎 v3.6.64 — 이번 완주로 수정 +1개를 함께 받았으면 축하 배너 부제에도 보여 줍니다 */
+  bigCelebrate("🎉 " + name + " 완료!", "축하 보너스 +" + SET_BONUS_PTS + " EXP" + (cry ? " · 💎 수정 +1개" : "") + " · 포인트 내역에 남았어", null, false, "en");
   burst(22, ["🎉","🎊","⭐","✨"]);
   praisePop(praiseNext("big"), name + " 완주!");   /* 🌟 v3.6.17 — 세트 완주 칭찬 팝업 */
   return SET_BONUS_PTS;
@@ -702,6 +703,32 @@ function crystalGiftAdoptServer(st){
   if(a.length > 4000) S.crystalGifts = a.slice(-4000);
   try{ if(S.hanjaRound && typeof S.hanjaRound === "object") S.hanjaRound.cg = crystalGiftKeys().slice(-4000); }catch(e){}
 }
+/* ══════════ 💎 v3.6.64 — 메인화면 던전 독의 영어(Pathways·Reading Planet)·타자 도전 완료 시마다 💎 수정 +1개
+   · 류류님: "모든퀘스트 완료할때마다 (한자제외. 한자는 지금 그대로) 수정 1개씩 주고 ㅎ" → "메인화면에서 영어랑 타자"
+   · 한자 도전(새 한자 통과 +1)·올클리어·생활 10칸 상자(+1)는 그대로 두고, 아래 세 완주에 각각 +1 을 더합니다.
+     - Pathways: 한 세트(범위) 한 바퀴 완주 → 키 "YYYY-MM-DD:pw:<세트 키>:r<바퀴>"
+     - Reading Planet: 한 유닛 한 바퀴 완주 → 키 "YYYY-MM-DD:rp:<유닛 키>:r<바퀴>"
+     - 타자 도전: 10문제 한 세트 완주(tpFinish) → 키 "YYYY-MM-DD:ty:<언어>:<시각>"
+   · 키가 바퀴·판마다 달라 여러 세트/여러 판을 완주하면 그만큼 쌓이고, 같은 완주(화면 재열람·뒤로가기)는
+     두 번 세지 않습니다. S.crystalGifts · hanjaRound.cg 합집합으로 다른 폰·새 폰에도 이어집니다. */
+function crystalStudyKey(kind, scopeKey, round){
+  return String(kind || "st") + ":" + String(scopeKey || "ALL") + ":r" + Math.max(1, Math.round(Number(round) || 1));
+}
+function crystalRoundDone(kind, scopeKey, round){
+  var tail = ":" + crystalStudyKey(kind, scopeKey, round);
+  return crystalGiftKeys().some(function(k){ return String(k).slice(-tail.length) === tail; });
+}
+function crystalGiftAward(kind, label){
+  if(!crystalGiftAdd(todayStr(), kind)) return false;
+  try{
+    S.history.unshift({id:hid(), at:new Date().toISOString(), delta:0, cry:1,
+                       label:String(label || "퀘스트 완료") + " · 💎 수정 +1개"});
+    if(S.history.length > 400) S.history.length = 400;
+  }catch(e){}
+  save();
+  try{ renderHome(); updatePtsBadge(); }catch(e){}
+  return true;
+}
 function auraOf(id){ return WEAPON_AURAS.filter(function(a){ return a.id === id; })[0] || WEAPON_AURAS[0]; }
 function activeAura(){ var a = auraOf(S && S.crystalAura); return crystalCount() >= a.need ? a : WEAPON_AURAS[0]; }
 function equipAdoptLocal(){
@@ -752,7 +779,7 @@ function renderLobbyHud(sp){
   var track = $("#expTrack"); if(track) track.setAttribute("aria-label", "⚡ EXP " + fmtP(cur) + " / " + fmtP(cycle) + " EXP");
   var img = $("#lobbyWeapon");
   if(img){
-    var src = "assets/weapons/" + w.file + "?v=" + (window.__questVersion || "3.6.63");   /* ⚔️ v3.6.59 — 무기 일러스트 교체분이 캐시에 묶이지 않게 버전 쿼리 */
+    var src = "assets/weapons/" + w.file + "?v=" + (window.__questVersion || "3.6.64");   /* ⚔️ v3.6.59 — 무기 일러스트 교체분이 캐시에 묶이지 않게 버전 쿼리 */
     if(img.getAttribute("data-w") !== String(eqTier)){ img.setAttribute("src", src); img.setAttribute("data-w", String(eqTier)); }
     img.alt = w.name;
   }
@@ -1133,7 +1160,7 @@ function armoryCardHTML(w, i, lv, eqTier, cry){
           : '<button class="arm-btn" type="button" data-act="armoryEquip" data-tier="' + i + '" aria-label="' + esc(w.name) + ' 장착하기">장착하기</button>')
     : '<span class="arm-lock">' + lockTxt + '</span>';
   return '<div class="arm-w' + (unlocked ? " on" : " lock") + (on ? " equipped" : "") + '" data-tier="' + i + '" data-unlocked="' + (unlocked ? "1" : "0") + '">'
-    + '<div class="arm-imgwrap"><img src="assets/weapons/' + w.file + '?v=' + (window.__questVersion || "3.6.63") + '" alt="' + esc(w.name) + '"></div>'
+    + '<div class="arm-imgwrap"><img src="assets/weapons/' + w.file + '?v=' + (window.__questVersion || "3.6.64") + '" alt="' + esc(w.name) + '"></div>'
     + '<div class="arm-name">' + esc(w.name) + '</div>'
     + '<div class="arm-lv">' + lvTxt + '</div>'
     + foot
@@ -1256,7 +1283,13 @@ function modalConsume(){
     const d = new Date(h.at);
     const when = (d.getMonth()+1) + "/" + d.getDate() + " " + String(d.getHours()).padStart(2,"0") + ":" + String(d.getMinutes()).padStart(2,"0");
     const nw = isMomGive(h) && !isApproveGive(h) && isMomNew(h);
-    return '<div class="histrow' + (nw ? " isnew" : "") + '"><b class="' + (h.delta>0?"plus":"minus") + '">' + (h.delta>0?"+":"−") + fmtP(Math.abs(h.delta)) + ' EXP</b>'
+    /* 💎 v3.6.64 — 수정만 받은 줄(delta 0 · cry N): "−0 EXP" 대신 "💎 +N개" 칩으로 */
+    const dnum = Math.round(Number(h.delta) || 0);
+    const cryN = Math.max(0, Math.round(Number(h.cry) || 0));
+    /* 서버 사본에 cry 값이 빠져도 라벨(💎 수정 +1개)만으로 수정 줄을 알아봅니다 */
+    const cryOnly = !dnum && (cryN > 0 || String(h.label || "").indexOf("💎 수정 +1개") >= 0);
+    return '<div class="histrow' + (nw ? " isnew" : "") + (cryOnly ? " cryrow" : "") + '"><b class="' + ((dnum>0 || cryOnly)?"plus":"minus") + '">'
+      + (cryOnly ? ('💎 +' + (cryN || 1) + '개') : ((dnum>0?"+":"−") + fmtP(Math.abs(dnum)) + ' EXP')) + '</b>'
       + '<span class="lb">' + esc(expUnit(h.label)) + '</span>' + (nw ? '<span class="rqnewb">NEW</span>' : '')
       + '<span class="when">' + when + '</span></div>';
   }).join("") : '<div class="empty">아직 내역이 없어요. 미션을 클리어해 보세요!</div>';
@@ -1557,7 +1590,12 @@ async function handleAct(act, el){
       if(w.book === "pathways"){
         roundMark(w.id);
         const stK = roundStat();
-        if(stK.all) setBonusAward("pathways|" + stK.key, pathSetName(stK.sc));   /* v3.6.14 */
+        if(stK.all){
+          /* 💎 v3.6.64 — 처치로 한 세트를 다 채운 순간에도 💎 수정 +1개 */
+          const cryK = crystalGiftAward(crystalStudyKey("pw", stK.key, stK.round), "🎉 " + pathSetName(stK.sc) + " 한 바퀴 완주");
+          const bK = setBonusAward("pathways|" + stK.key, pathSetName(stK.sc), cryK);   /* v3.6.14 */
+          if(cryK && !bK) toast("🎉 " + pathSetName(stK.sc) + " 완주! 💎 수정 +1개 받았어!");
+        }
       }
       save();
       renderWordPane(w.book); renderHome();
@@ -1916,7 +1954,7 @@ showView(bootView, false);
 navSeedHome(bootView);
 swPaint();
 syncBoot();
-window.__questVersion = "3.6.63";
+window.__questVersion = "3.6.64";
 /* 🧪 테스트 모드 — 상단 바를 띄우고, 첫 진입이면 서버 사본으로 한 번 채웁니다(읽기 1회·쓰기 0회) */
 if(TEST_MODE){
   document.body.classList.add("tm");

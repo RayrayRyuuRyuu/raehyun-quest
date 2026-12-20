@@ -193,7 +193,7 @@ function kidSeenMergeLocal(){
   return '<div class="rqcard chest' + (kind === "treasure" ? " treasure" : "") + ' isnew" data-chest="' + esc(g.id) + '">'
     + '<div class="rqrow"><span class="rqkind">' + ttl + '</span>'
     + '<span class="rqrowR"><span class="rqnewb">NEW</span></span></div>'
-    + '<div class="chestrow"><img class="chestmini" src="' + (kind === "treasure" ? "box_treasure.webp" : ("box_gift.webp?v=" + (window.__questVersion || "3.6.71"))) + '" alt="">'
+    + '<div class="chestrow"><img class="chestmini" src="' + (kind === "treasure" ? "box_treasure.webp" : ("box_gift.webp?v=" + (window.__questVersion || "3.6.72"))) + '" alt="">'
     + '<div class="rqmomp"><span class="rqpts">+' + fmtP(amt) + ' EXP</span>'
     + '<span class="rqwhy">' + (kind === "treasure" ? "10,000 EXP 달성! 보물상자를 열어 봐!" : "1,000 EXP 달성! 선물상자를 열어 봐!") + '</span></div></div>'
     + '<div class="rqfoot"><span class="rqmeta">' + (isNaN(ms) ? "" : whenStr(ms)) + '</span>'
@@ -641,8 +641,8 @@ function lifeTenTotal(){
   if(msg){ msg.hidden = true; msg.textContent = ""; }
   if(btn) btn.textContent = "열기!";
   var ic = $("#chestImgClosed"), io = $("#chestImgOpen");
-  if(ic) ic.src = isTreasure ? "box_treasure.webp" : ("box_gift.webp?v=" + (window.__questVersion || "3.6.71"));
-  if(io) io.src = isTreasure ? "box_treasure_open.webp" : ("box_gift_open.webp?v=" + (window.__questVersion || "3.6.71"));
+  if(ic) ic.src = isTreasure ? "box_treasure.webp" : ("box_gift.webp?v=" + (window.__questVersion || "3.6.72"));
+  if(io) io.src = isTreasure ? "box_treasure_open.webp" : ("box_gift_open.webp?v=" + (window.__questVersion || "3.6.72"));
   var stage = $("#chestStage");
   if(stage) stage.setAttribute("aria-label", (isTreasure ? "보물상자" : (isPipi ? "피피 칭찬 선물상자" : "선물상자")) + " 열기");
 }/* 🎁 v3.6.63 — 상자 입구에서 💎 수정(SVG)·⚡ 번개(SVG)가 뿅! 솟아오르는 연출 + 아래 결과 칩 pop-in
@@ -1631,7 +1631,7 @@ var LIFE_TILE_COLORS = {
     else if(!sleepPtsNow()){ cls += " late"; rib = "포인트 없음"; }
     coin = '<span class="lt-coin lt-pts"><span class="ci" aria-hidden="true">🌙</span>' + esc(rib) + '</span>';
   }else{
-    /* 🍚 v3.6.37 — 밥은 50·100·150P 중 고르니 코인 배지를 ‘50~150’ 으로 (".lt-coin.lt-wide" 로 폭에 맞춤) */
+    /* 🍚 v3.6.72 — 밥은 항목 체크(하나에 +50 EXP · 최대 3개)라 코인 배지를 ‘50~150’ 으로 (".lt-coin.lt-wide" 로 폭에 맞춤) */
     const isAsk = !!t.ask && !isSleep;
     coin = '<span class="lt-coin lt-pts' + (isAsk ? ' lt-wide' : '') + '"><span class="ci" aria-hidden="true">⚡</span>'
       + esc(isAsk && t.ptsMin ? (t.ptsMin + "~" + t.pts) : t.pts) + ' EXP</span>';
@@ -1639,7 +1639,7 @@ var LIFE_TILE_COLORS = {
     else if(st.okN){ cls += " done"; badge = "오늘 " + st.okN + "번"; deco = doneDeco; cnt = cntHTML; }
   }
   const ariaTxt = isSleep ? " — 누르면 바로 오늘 자러가요 완료 · 누른 시각만큼 EXP"
-    : (t.ask && t.ptsMin ? " — 누르면 “밥 얼마나 먹었어?” 가 떠요 · " + t.ptsMin + "·" + (t.ptsMin + 50) + "·" + t.pts + " EXP 중 고르는 만큼 바로 지급"
+    : (t.ask && t.ptsMin ? " — 누르면 “밥 얼마나 먹었어?” 가 떠요 · 체크한 항목마다 +50 EXP (최대 " + t.pts + " EXP) 바로 지급"
                           : " — 누르면 바로 " + t.pts + " EXP");
   return '<button class="' + cls + '"' + vars + ' data-act="lifeTap" data-k="' + t.k + '"'
     + ' aria-label="' + esc(t.name + ariaTxt + (st.okN ? " · 오늘 " + st.okN + "회 완료" : "")) + '"'
@@ -1679,7 +1679,7 @@ var LIFE_TILE_COLORS = {
     toast(st.pendN ? "🌙 옛 확인 대기 중이야 — 엄마가 확인하면 포인트가 들어와!" : "🌙 오늘은 이미 자러가요를 눌렀어! (길게 누르면 취소)", lifeTileEl(k) || el);
     return;
   }
-  /* 🍚 v3.6.37 — 밥은 바로 150P 가 아니라 50·100·150P 중 고르는 시트를 먼저 띄운다 */
+  /* 🍚 v3.6.72 — 밥은 바로 지급하지 않고 체크박스 시트(항목마다 +50 EXP)를 먼저 띄운다 */
   if(t.ask && !t.once){ openMealPick(); return; }
   lifeAdd(k, el, t.once ? sleepPtsNow() : t.pts);
 }/* 🛡️ v3.6.42 — 생활 루틴 누르면 **바로 완료 + 바로 포인트 지급**.
@@ -1694,8 +1694,9 @@ function lifeAdd(k, el, pts){
   const day = todayStr();
   const rid = "L" + now.toString(36) + uid();
   const iso = new Date(now).toISOString();
-  /* 🍚 v3.6.44 (#69251) — 밥은 고른 문구(잘 먹었어요. · 골고루 잘 먹었어요. · 골고루 다 먹었어요.)를 내역·토스트에도 남깁니다 */
+  /* 🍚 v3.6.72 — 밥은 체크한 항목 이름(골고루 먹었어요 · 다 먹었어요 …)을 내역에 남기고, 토스트는 받은 EXP를 크게 보여 줍니다 */
   const mid = (k === "meal") ? mealPickOf(pts) : null;
+  if(k === "meal") MEAL_LAST = null;
   const rec = {id:rid, at:iso, ts:now,
                memo:(t.emoji + " " + (mid ? mid.name : t.name) + (t.once ? " · " + hm : "")).slice(0, 60),
                want:pts, award:pts, status:"ok", auto:true, decidedAt:iso, life:k, lifeDate:day, lifeHM:hm,
@@ -1713,39 +1714,74 @@ function lifeAdd(k, el, pts){
   /* v3.6.21 — 착딱한 안내 대신 그 항목에 맞는 따뜻한 칭찬 말(타일마다 3~4가지 중 랜덤)
      v3.6.25 — 그 칸 **바로 아래**에 띄워 저학년 아이가 놓치지 않게
      🍚 v3.6.44 (#69251) — 밥은 고른 문구 그대로 안내 */
-  toast(mid ? (t.emoji + " " + mid.name + " +" + pts + " EXP 바로 받았어! 🎉") : lifeCheer(t), lifeTileEl(k) || el);
+  toast(mid ? (t.emoji + " " + t.name + " +" + pts + " EXP 바로 받았어! 🎉") : lifeCheer(t), lifeTileEl(k) || el);
   if(SYNC.timer){ clearTimeout(SYNC.timer); SYNC.timer = null; }
   syncPush();
   life10Check(beforeN);     /* 🌟 v3.6.47 — 오늘 생활 루틴 10칸을 채운 직후 한 번만 상자 도착 (v3.6.51 — 이미 10칸을 넘긴 상태의 추가 클릭으로는 안 뜸) */
 }
-/* ══ 🍚 v3.6.37 — 밥 얼마나 먹었어? 50 · 100 · 150P 고르기 시트
-   타일을 누르면 바로 150P 가 아니라 이 시트가 먼저 뜨고, 고른 포인트로 pointRequests 에 대기 1건이 올라간다. */
+/* ══ 🍚 v3.6.72 — 밥 얼마나 먹었어? 체크박스 시트 (항목마다 +50 EXP · 여러 개 체크 가능)
+   타일을 누르면 이 시트가 먼저 뜨고, 해당하는 항목을 모두 체크한 뒤
+   맨 아래 ‘⚡ +N EXP 받기’ 를 누르면 체크한 수 × 50 EXP 가 pointRequests 에 바로 완료 1건으로 올라간다. */
 var MEAL_PICKS = [
-  {pts:50,  emo:"🥣", name:"잘 먹었어요.",       sub:"조금 먹었어도 잘했어!"},
-  {pts:100, emo:"🍚", name:"골고루 잘 먹었어요.", sub:"반 그릇 정도 골고루"},
-  {pts:150, emo:"🍽️", name:"골고루 다 먹었어요.", sub:"한 그릇 뚝딱 다 먹었어!"}
-];function mealPickOf(pts){ return MEAL_PICKS.filter(function(p){ return p.pts === pts; })[0] || null; }function mealPickHTML(){
+  {id:"balanced", pts:50, emo:"🥣", name:"골고루 먹었어요",      sub:"채소·밥·반찬 골고루"},
+  {id:"all",      pts:50, emo:"🍽️", name:"다 먹었어요",          sub:"한 그릇 뚝딱!"},
+  {id:"new",      pts:50, emo:"✨", name:"새로운 것 시도했어요",  sub:"안 먹어 본 것도 도전!"}
+];
+var MEAL_SEL = {};     /* 이번 시트에서 체크한 항목 id */
+var MEAL_LAST = null;  /* confirm 직후 lifeAdd 가 내역·토스트에 쓸 이름표 */
+function mealPickOf(pts){
+  if(MEAL_LAST && MEAL_LAST.pts === pts && MEAL_LAST.names && MEAL_LAST.names.length){
+    return {pts:pts, emo:"🍚", name:MEAL_LAST.names.join(" · "), names:MEAL_LAST.names.slice()};
+  }
+  return null;
+}function mealPickCount(){ return MEAL_PICKS.reduce(function(n, p){ return n + (MEAL_SEL[p.id] ? 1 : 0); }, 0); }function mealPickSync(){
+  var rows = document.querySelectorAll("#sheetBody .ms-check");
+  for(var i = 0; i < rows.length; i++){
+    var on = !!MEAL_SEL[rows[i].getAttribute("data-v")];
+    rows[i].classList.toggle("on", on);
+    rows[i].setAttribute("aria-checked", on ? "true" : "false");
+  }
+  var n = mealPickCount(), pts = n * 50;
+  var btn = document.querySelector("#sheetBody .ms-confirm");
+  if(btn){
+    btn.disabled = (n === 0);
+    btn.textContent = n > 0 ? ("⚡ +" + pts + " EXP 받기") : "하나 이상 골라 줘!";
+  }
+}function mealPickHTML(){
   return '<div class="mealsheet">'
-    + '<div class="ms-lead"><span class="ms-sub">고른 만큼 바로 받아!</span></div>'
+    + '<div class="ms-lead"><span class="ms-sub">해당하는 것 모두 체크해! 하나에 +50 EXP</span></div>'
     + '<div class="ms-list">'
     + MEAL_PICKS.map(function(p){
-        return '<button class="ms-opt" type="button" data-act="lifeMealPick" data-v="' + p.pts + '"'
-          + ' aria-label="' + esc(p.name + ' · ' + p.pts + ' EXP') + '">'
+        return '<button class="ms-opt ms-check" type="button" data-act="lifeMealPick" data-v="' + p.id + '" role="checkbox" aria-checked="false"'
+          + ' aria-label="' + esc(p.name + ' · +' + p.pts + ' EXP') + '">'
+          + '<span class="ms-box" aria-hidden="true"><span class="ms-tick">✓</span></span>'
           + '<span class="ms-emo" aria-hidden="true">' + p.emo + '</span>'
           + '<span class="ms-txt"><b>' + esc(p.name) + '</b><i>' + esc(p.sub) + '</i></span>'
-          + '<span class="ms-pill"><span class="ci" aria-hidden="true">⚡</span>' + p.pts + ' EXP</span>'
+          + '<span class="ms-pill"><span class="ci" aria-hidden="true">⚡</span>+' + p.pts + ' EXP</span>'
           + '</button>';
       }).join("")
     + '</div>'
+    + '<div class="ms-actions">'
+    + '<button class="ms-confirm" type="button" data-act="lifeMealConfirm" disabled>하나 이상 골라 줘!</button>'
     + '<button class="ms-cancel" type="button" data-close="1">그만두기</button>'
+    + '</div>'
    + '</div>';
 }function openMealPick(){
+  MEAL_SEL = {}; MEAL_LAST = null;
   openSheet("🍚 밥 얼마나 먹었어?", mealPickHTML());
 }function lifeMealPick(v, el){
-  const pts = Math.max(0, Math.round(Number(v) || 0));
-  if(!pts) return;
+  var p = MEAL_PICKS.filter(function(x){ return x.id === v; })[0];
+  if(!p) return;
+  if(MEAL_SEL[p.id]) delete MEAL_SEL[p.id]; else MEAL_SEL[p.id] = true;
+  mealPickSync();
+}function lifeMealConfirm(el){
+  var sel = MEAL_PICKS.filter(function(p){ return !!MEAL_SEL[p.id]; });
+  if(!sel.length){ mealPickSync(); return; }
+  var totalPts = 50 * sel.length;
+  MEAL_LAST = {pts:totalPts, ids:sel.map(function(p){ return p.id; }), names:sel.map(function(p){ return p.name; })};
+  MEAL_SEL = {};
   closeSheet();
-  lifeAdd("meal", el, pts);
+  lifeAdd("meal", el, totalPts);
 }/* ══ 🌿 v3.6.21 — 생활 타일 0.5초 길게 누르기 = 그 항목의 오늘 완료 1건(가장 최근) 취소
    🛡️ v3.6.42 — 바로 완료한 건(status:'ok' · auto)은 받은 포인트도 그 자리에서 회수(addPoints(-award)).
    옛 확인 대기(status:'pending')는 예전처럼 지우고 무덤돌만 남깁니다.

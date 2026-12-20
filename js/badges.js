@@ -353,22 +353,24 @@ function bdgFilterChips(list, gotN){
 
 function bdgCellHTML(b){
   var g = BDG_GRADES[b.grade] || BDG_GRADES[1];
-  var cls = "bdg " + (b.got ? "got " : "lock ") + "cat-" + b.cat + " g" + b.grade + (BDG.sel === b.id ? " sel" : "");
+  var isNew = !!(b.got && badgeIsNew24(b.id));   /* 🎉 v3.6.73 — 24시간 안에 딴 뱃지는 반짝임 */
+  var cls = "bdg " + (b.got ? "got " : "lock ") + "cat-" + b.cat + " g" + b.grade + (BDG.sel === b.id ? " sel" : "") + (isNew ? " bdg-new24" : "");
   var style = b.got ? ' style="--c:' + g.ring + ';--gl:' + g.glow + '"' : "";
   var nm = (b.hidden && !b.got) ? "비밀의 뱃지" : b.name;
   var cond = b.got ? b.desc : (b.hidden ? "🤫 비밀 조건" : "🔒 " + b.desc);
   return '<button class="' + cls + '"' + style + ' type="button" data-act="badgeSel" data-id="' + esc(b.id) + '"'
-    + ' data-got="' + (b.got ? "1" : "0") + '" data-cat="' + b.cat + '" aria-label="' + esc(nm + " · " + (b.got ? "해금! " + b.desc : cond)) + '">'
+    + ' data-got="' + (b.got ? "1" : "0") + '" data-cat="' + b.cat + '" data-new24="' + (isNew ? "1" : "0") + '" aria-label="' + esc(nm + " · " + (b.got ? "해금! " + b.desc : cond) + (isNew ? " · 24시간 반짝임" : "")) + '">'
     + '<span class="bdg-crest">' + bdgCrestSVG(b, b.got) + '</span>'
     + '<span class="bdg-name">' + esc(nm) + '</span>'
     + '<span class="bdg-cond">' + esc(cond) + '</span>'
-    + (b.got ? '<span class="bdg-flag">해금!</span>' : '')
+    + (b.got ? (isNew ? '<span class="bdg-flag new24">✨ NEW</span>' : '<span class="bdg-flag">해금!</span>') : '')
     + '</button>';
 }
 
 function bdgDetailHTML(b){
   if(!b) return "";
   var g = BDG_GRADES[b.grade] || BDG_GRADES[1];
+  var isNew = !!(b.got && badgeIsNew24(b.id));   /* 🎉 v3.6.73 — 상세 칸에도 24시간 반짝임 */
   var need = Number(b.need) || 1, v = Math.min(b.val, need);
   var pctv = Math.min(100, Math.round((Number(b.val) || 0) / need * 100));
   var nm = (b.hidden && !b.got) ? "비밀의 뱃지" : b.name;
@@ -376,12 +378,12 @@ function bdgDetailHTML(b){
   var prog = (b.hidden && !b.got) ? "??? / ???"
     : (b.got ? "달성! " + fmtP(b.val) + " / " + fmtP(need) + (b.metric === "exp" || b.metric === "lv" ? "" : " · 해금!")
              : "진행 " + fmtP(b.val) + " / " + fmtP(need));
-  return '<span class="bdg-dcrest' + (b.got ? " got" : "") + '" style="--c:' + g.ring + ';--gl:' + g.glow + '">' + bdgCrestSVG(b, b.got) + '</span>'
+  return '<span class="bdg-dcrest' + (b.got ? " got" : "") + (isNew ? " bdg-new24" : "") + '" style="--c:' + g.ring + ';--gl:' + g.glow + '">' + bdgCrestSVG(b, b.got) + '</span>'
     + '<span class="bdg-dtx">'
     +   '<b class="bdg-dname">' + esc(nm) + ' <i class="bdg-dgrade g' + b.grade + '">' + g.label + ' · ' + BDG_CAT_LABEL[b.cat] + '</i></b>'
     +   '<i class="bdg-ddesc">' + esc(desc) + '</i>'
     +   '<span class="bdg-dbar"><span class="bdg-dfill" style="width:' + (b.got ? 100 : pctv) + '%;background:linear-gradient(90deg,' + g.c1 + ',' + g.c2 + ')"></span></span>'
-    +   '<em class="bdg-dprog">' + esc(prog) + '</em>'
+    +   '<em class="bdg-dprog">' + esc(prog) + (isNew ? ' <b class="bdg-dnew24">✨ NEW · 24시간 반짝임</b>' : '') + '</em>'
     + '</span>';
 }
 
@@ -391,9 +393,189 @@ function bdgFiltered(list){
   return list.filter(function(x){ return x.cat === BDG.filter; });
 }
 
+/* ══════════ 🎉 v3.6.73 — 새 뱃지 축하 팝업 + 24시간 반짝임 ══════════
+   류류님: "새로운 뱃지 따면 뱃지딴거 팝업으로 띄워주라 축하하면서" · "오늘 새로딴 뱃지는 24시간동안 빛나게 해줘"
+   · S.badgeEarnedAt = {뱃지id: 딴 시각(ms)} · 서버 미러 S.hanjaRound.bea (다른 폰·태블릿과 맞춤)
+   · v3.6.73 이전부터 갖고 있던 뱃지는 기록이 없음 → 기준 시각(BDG_LEGACY_TS = 1)으로 채워
+     팝업·반짝임 없이 지나갑니다. 24시간 안에 딴 뱃지만 .bdg-new24 반짝임 + 로비 NEW 배지!
+   · save()·renderHome()·renderBadges() 에서 badgeCheckUnlocks() 가 새로 해금된 뱃지를 찾아
+     시각을 적고 #badgeCelebPop 축하 팝업에 차례로 보여 줍니다. */
+var BDG_NEW24_MS = 24 * 3600 * 1000;
+var BDG_LEGACY_TS = 1;
+var BDG_QUIET = false;   /* 🎉 v3.6.73 — 서버 사본 병합(applyServer) 중에는 새 뱃지 팝업을 잠시 막음 */
+var BDG_CELE_Q = [], BDG_CELE_LIST = [], BDG_CELE_IDX = 0;
+var BDG_ID_MAP = null;
+
+function badgeIdKnown(id){ if(!BDG_ID_MAP){ BDG_ID_MAP = {}; BDG_DEFS.forEach(function(b){ BDG_ID_MAP[b.id] = b; }); } return !!BDG_ID_MAP[String(id || "")]; }
+function badgeDefOf(id){ badgeIdKnown(id); return BDG_ID_MAP[String(id || "")] || null; }
+function badgeEarnedBox(){
+  if(!S || typeof S !== "object") return {};
+  if(!S.badgeEarnedAt || typeof S.badgeEarnedAt !== "object" || Array.isArray(S.badgeEarnedAt)) S.badgeEarnedAt = {};
+  return S.badgeEarnedAt;
+}
+function badgeEarnedCopy(){
+  var out = {}, box = (S && S.badgeEarnedAt && typeof S.badgeEarnedAt === "object" && !Array.isArray(S.badgeEarnedAt)) ? S.badgeEarnedAt : {};
+  Object.keys(box).forEach(function(id){
+    var t = Number(box[id]);
+    if(badgeIdKnown(id) && isFinite(t) && t > 0) out[id] = Math.floor(t);
+  });
+  return out;
+}
+function badgeMergeEarned(a, b){
+  var out = {};
+  [a, b].forEach(function(src){
+    if(!src || typeof src !== "object" || Array.isArray(src)) return;
+    Object.keys(src).forEach(function(id){
+      if(!badgeIdKnown(id)) return;
+      var t = Number(src[id]);
+      if(!isFinite(t) || t <= 0) return;
+      t = Math.floor(t);
+      if(typeof out[id] === "undefined" || t < out[id]) out[id] = t;   /* 처음 딴 시각(가장 이른 값)이 이김 */
+    });
+  });
+  return out;
+}
+/* 서버 사본(정식 키·hanjaRound.bea)·이 폰 미러와 합치기 — 없는 뱃지의 시각은 서버 값을 이어받음 */
+function badgeAdoptServer(st){
+  if(!S) return;
+  var m = badgeMergeEarned(S.badgeEarnedAt, st && st.badgeEarnedAt);
+  m = badgeMergeEarned(m, st && st.hanjaRound && st.hanjaRound.bea);
+  m = badgeMergeEarned(m, S.hanjaRound && S.hanjaRound.bea);
+  S.badgeEarnedAt = m;
+}
+/* 기준 채우기 — 기록이 없는 '이미 갖고 있던' 뱃지는 옛 기준 시각으로. 새로 해금된 뱃지는 건드리지 않음 */
+function badgeBaseline(){
+  if(!S || typeof BDG_DEFS === "undefined") return 0;
+  var box = badgeEarnedBox(), st = null;
+  try{ st = bdgStats(); }catch(e){ return 0; }
+  var n = 0;
+  BDG_DEFS.forEach(function(b){
+    if(!bdgGot(b, st)) return;
+    var t = Number(box[b.id]);
+    if(!(isFinite(t) && t > 0)){ box[b.id] = BDG_LEGACY_TS; n++; }
+  });
+  return n;
+}
+function badgeIsNew24(id, box){
+  try{
+    box = box || (S && S.badgeEarnedAt);
+    if(!box || typeof box !== "object") return false;
+    var t = Number(box[id]);
+    if(!isFinite(t) || t <= 0) return false;
+    var d = Date.now() - t;
+    return d < BDG_NEW24_MS && d > -BDG_NEW24_MS;
+  }catch(e){ return false; }
+}
+function badgeHasNew24(){
+  if(!S || typeof BDG_DEFS === "undefined") return false;
+  try{
+    var box = badgeEarnedBox(), st = bdgStats();
+    for(var i = 0; i < BDG_DEFS.length; i++){
+      if(bdgGot(BDG_DEFS[i], st) && badgeIsNew24(BDG_DEFS[i].id, box)) return true;
+    }
+  }catch(e){}
+  return false;
+}
+/* 새로 해금된 뱃지 찾기 — 시각 기록이 없으면 방금 딴 것! 시각을 적고 축하 팝업 줄에 넣습니다 */
+function badgeCheckUnlocks(){
+  if(!S || typeof BDG_DEFS === "undefined") return [];
+  if(BDG_QUIET) return [];   /* 서버 사본 병합 중 — 끝에서 badgeBaseline 이 처리 */
+  var box = badgeEarnedBox(), st = null, fresh = [];
+  try{ st = bdgStats(); }catch(e){ return []; }
+  var now = Date.now();
+  BDG_DEFS.forEach(function(b){
+    if(!bdgGot(b, st)) return;
+    var t = Number(box[b.id]);
+    if(isFinite(t) && t > 0) return;
+    box[b.id] = now;
+    fresh.push(b.id);
+  });
+  if(fresh.length){
+    fresh.forEach(function(id){ if(BDG_CELE_Q.indexOf(id) < 0) BDG_CELE_Q.push(id); });
+    try{ badgeCelebFlush(); }catch(e){}
+  }
+  return fresh;
+}
+function badgeCelebFlush(){
+  if(!BDG_CELE_Q.length) return;
+  var pop = document.getElementById("badgeCelebPop");
+  if(pop && !pop.hidden){
+    BDG_CELE_Q.forEach(function(id){ if(BDG_CELE_LIST.indexOf(id) < 0) BDG_CELE_LIST.push(id); });
+    BDG_CELE_Q = [];
+    badgeCelebRender();
+    return;
+  }
+  BDG_CELE_LIST = BDG_CELE_Q.splice(0);
+  BDG_CELE_IDX = 0;
+  badgeCelebShow();
+}
+function badgeCelebShow(){
+  var pop = document.getElementById("badgeCelebPop");
+  if(!pop) return;
+  pop.hidden = false; pop.setAttribute("aria-hidden", "false");
+  document.body.style.overflow = "hidden";
+  badgeCelebRender();
+  try{ pushModal(); }catch(e){}
+  try{ if(typeof burst === "function") burst(24, ["🎉","✨","⭐","🏅","🌟"]); }catch(e){}
+  try{ if(typeof chime === "function") chime(true); }catch(e){}
+}
+function badgeCelebRender(){
+  var body = document.getElementById("bdgCelebBody");
+  if(!body) return;
+  var id = BDG_CELE_LIST[BDG_CELE_IDX] || "";
+  var b = badgeDefOf(id);
+  if(!b){ body.innerHTML = ""; return; }
+  var g = BDG_GRADES[b.grade] || BDG_GRADES[1];
+  body.innerHTML = '<div class="bdgcele-glow" aria-hidden="true" style="--c1:' + g.c1 + ';--c2:' + g.c2 + '"></div>'
+    + '<span class="bdgcele-crest" style="--c:' + g.ring + ';--gl:' + g.glow + '">' + bdgCrestSVG(b, true) + '</span>'
+    + '<span class="bdgcele-pill" style="--c1:' + g.c1 + ';--c2:' + g.c2 + '">' + esc(g.label) + ' · ' + esc(BDG_CAT_LABEL[b.cat] || "") + '</span>'
+    + '<b class="bdgcele-name" id="bdgCelebName">' + esc(b.em + " " + b.name) + '</b>'
+    + '<span class="bdgcele-desc">' + esc(b.desc || "") + '</span>';
+  var total = BDG_CELE_LIST.length;
+  var cnt = document.getElementById("bdgCelebCount");
+  if(cnt){ cnt.hidden = total <= 1; cnt.textContent = (BDG_CELE_IDX + 1) + " / " + total; }
+  var next = document.getElementById("bdgCelebNext");
+  if(next){ next.hidden = BDG_CELE_IDX >= total - 1; }
+  var ok = document.getElementById("bdgCelebOk");
+  if(ok){ ok.classList.toggle("primary", BDG_CELE_IDX >= total - 1); }
+  var book = document.getElementById("bdgCelebBook");
+  if(book){ book.dataset.id = b.id; }
+}
+function badgeCelebNext(){
+  if(BDG_CELE_IDX >= BDG_CELE_LIST.length - 1) return;
+  BDG_CELE_IDX += 1;
+  var card = document.querySelector("#badgeCelebPop .bdgcele-card");
+  if(card){ card.classList.remove("swap"); void card.offsetWidth; card.classList.add("swap"); }
+  badgeCelebRender();
+  try{ if(typeof burst === "function") burst(14, ["✨","⭐","🌟","🎉"]); }catch(e){}
+  try{ if(typeof chime === "function") chime(true); }catch(e){}
+}
+function badgeCelebClose(){
+  var pop = document.getElementById("badgeCelebPop");
+  BDG_CELE_Q = []; BDG_CELE_LIST = []; BDG_CELE_IDX = 0;
+  if(!pop || pop.hidden) return;
+  pop.hidden = true; pop.setAttribute("aria-hidden", "true");
+  document.body.style.overflow = (($("#quiz") && $("#quiz").hidden) && ($("#speak") && $("#speak").hidden) && ($("#typer") && $("#typer").hidden)
+    && (!$("#sheet") || $("#sheet").hidden)
+    && (!$("#armoryPop") || $("#armoryPop").hidden)
+    && (!$("#shopPop") || $("#shopPop").hidden)
+    && (!$("#fusionPop") || $("#fusionPop").hidden)
+    && (!$("#badgePop") || $("#badgePop").hidden)
+    && (!$("#badgeCert") || $("#badgeCert").hidden)) ? "" : "hidden";
+  try{ modalConsume(); }catch(e){}
+  try{ renderHome(); }catch(e){}
+}
+function badgeCelebBook(){
+  var id = BDG_CELE_LIST[BDG_CELE_IDX] || "";
+  badgeCelebClose();
+  if(id){ BDG.sel = id; BDG.filter = "all"; }
+  try{ openBadges(); }catch(e){}
+}
+
 function renderBadges(){
   var pop = document.getElementById("badgePop");
   if(!pop) return;
+  try{ if(typeof badgeCheckUnlocks === "function") badgeCheckUnlocks(); }catch(e){}   /* 🎉 v3.6.73 — 도감을 열 때도 새 뱃지 확인 */
   var st = bdgStats();
   var list = bdgList(st);
   var gotN = list.filter(function(x){ return x.got; }).length;
@@ -411,8 +593,8 @@ function renderBadges(){
   var det = document.getElementById("bdgDetail");
   if(det){
     var sel = BDG.sel ? list.filter(function(x){ return x.id === BDG.sel; })[0] : null;
-    if(sel){ det.hidden = false; det.innerHTML = bdgDetailHTML(sel); }
-    else { det.hidden = true; det.innerHTML = ""; }
+    if(sel){ det.hidden = false; det.classList.toggle("bdg-new24", !!(sel.got && badgeIsNew24(sel.id))); det.innerHTML = bdgDetailHTML(sel); }
+    else { det.hidden = true; det.classList.remove("bdg-new24"); det.innerHTML = ""; }
   }
 }
 
@@ -432,7 +614,8 @@ function closeBadges(){
   var cert = document.getElementById("badgeCert");
   if(cert && !cert.hidden){ cert.hidden = true; cert.setAttribute("aria-hidden", "true"); }
   BDG.open = false;
-  document.body.style.overflow = ($("#quiz").hidden && $("#speak").hidden && $("#typer").hidden && $("#sheet").hidden && $("#armoryPop").hidden) ? "" : "hidden";
+  document.body.style.overflow = ($("#quiz").hidden && $("#speak").hidden && $("#typer").hidden && $("#sheet").hidden && $("#armoryPop").hidden
+    && (!$("#badgeCelebPop") || $("#badgeCelebPop").hidden)) ? "" : "hidden";
   modalConsume();
   renderHome();
 }

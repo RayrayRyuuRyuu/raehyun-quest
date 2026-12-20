@@ -256,7 +256,22 @@ function isRoundScope(v){ return !!v && typeof v === "object" && !!v.done && typ
       var _lfus = (_ls && typeof _ls.eqFus === "string") ? _ls.eqFus : "";
       var _sfus = (_ss && typeof _ss.eqFus === "string") ? _ss.eqFus : "";
       var _eqfus = (_lfus && _fus.indexOf(_lfus) >= 0) ? _lfus : ((_sfus && _fus.indexOf(_sfus) >= 0) ? _sfus : "");
-      o.shop = {bgs: _bgs, eqBg: _eq, fxs: _fxs, eqFx: _eqfx, fus: _fus, eqFus: _eqfus, fusSpent: _fusSpent, fusLog: _fusM.log};
+      /* 💎 v3.6.73 — 회전 이펙트 실제 지불 수정(fxPaid): 보유 이펙트별로 작은 값(아이에게 유리) */
+      var _fxPaid = (typeof fxPaidMerge === "function") ? fxPaidMerge([_ss && _ss.fxPaid, _ls && _ls.fxPaid])
+                   : Object.assign({}, (_ss && _ss.fxPaid) || {}, (_ls && _ls.fxPaid) || {});
+      o.shop = {bgs: _bgs, eqBg: _eq, fxs: _fxs, eqFx: _eqfx, fus: _fus, eqFus: _eqfus, fusSpent: _fusSpent, fusLog: _fusM.log, fxPaid: _fxPaid};
+    }
+  }
+  /* 🎉 v3.6.73 — 뱃지 해금 시각(bea): 아는 뱃지만 · 둘 다 있으면 더 이른 시각(처음 딴 때)이 이깁니다 */
+  if((o.bea && typeof o.bea === "object") || (loc && loc.bea && typeof loc.bea === "object")){
+    if(typeof badgeMergeEarned === "function") o.bea = badgeMergeEarned(o.bea, loc && loc.bea);
+    else {
+      var _bm = {};
+      [o.bea, loc && loc.bea].forEach(function(src){
+        if(!src || typeof src !== "object") return;
+        Object.keys(src).forEach(function(k){ var t = Number(src[k]); if(isFinite(t) && t > 0 && (typeof _bm[k] === "undefined" || t < _bm[k])) _bm[k] = Math.floor(t); });
+      });
+      o.bea = _bm;
     }
   }
   return o;
@@ -422,6 +437,9 @@ function misAckBox(){
   try{ if(S.hanjaRound && typeof S.hanjaRound === "object") S.hanjaRound.rc = a; }catch(e){}
 }function applyServer(st){
   if(!st || typeof st !== "object") return;
+  /* 🎉 v3.6.73 — 서버 사본을 병합하는 동안에는 새 뱃지 팝업·기록을 막습니다 (아래 finally 에서 풀고, 끝에서 기준 시각·서버 bea 를 반영) */
+  try{ BDG_QUIET = true; }catch(e){}
+  try{
   var keepHist = keepLocalRecentHistory(st);
   if(st.goal) S.goal = Object.assign({title:"🏝️ 오키나와 포인트", target:300}, st.goal);
   if(typeof st.wordPts !== "undefined") S.wordPts = normWordPts(st.wordPts);
@@ -466,6 +484,7 @@ function misAckBox(){
   bonusDateAdoptServer(st);      /* 👑🌟 v3.6.47 — 보너스 선물상자 받은 날을 서버 사본과 합침 */
   crystalGiftAdoptServer(st);    /* 💎 v3.6.57 — 상자 보너스 수정 키(hanjaRound.cg)도 합집합으로 이어받음 */
   try{ if(typeof shopAdoptServer === "function") shopAdoptServer(st); }catch(e){}   /* 🖼️ v3.6.65 상점 로비 배경 합집합·장착 이어받기 */
+  try{ if(typeof badgeAdoptServer === "function") badgeAdoptServer(st); }catch(e){}   /* 🎉 v3.6.73 뱃지 해금 시각(hanjaRound.bea) 이어받기 */
   try{ if(st.hanjaRound && st.hanjaRound.eq) equipAdopt(st.hanjaRound.eq); }catch(e){}   /* ⚔️ v3.6.49 장착 무기·오라 */
   if(Array.isArray(st.words) && st.words.length){
     /* v3.6.10 — 단어 목록은 서버(엄마 다이어리)가 기준입니다. 엄마가 묶음을 지우면 이 기기에서도 사라져요.
@@ -551,10 +570,14 @@ function misAckBox(){
   if(st.newHanja && typeof st.newHanja === "object") nhMergeServer(st.newHanja);
   applyApprovedAppeals();               /* v3.6.15·v3.6.22 — 엄마가 승인한 항의는 그 문제를 통과로 */
   if(typeof S.points !== "number" || isNaN(S.points)) S.points = 0;
+  /* 🎉 v3.6.73 — 서버 사본에서 새로 해금된 것으로 보이는 뱃지도 기록이 없으면 '이미 갖고 있던 뱃지'로 기준 시각을 채웁니다 (팝업·반짝임 없음)
+     checkWalletMilestones(true) 가 renderHome() 을 부를 수 있어 그 전에 채웁니다 */
+  try{ if(typeof badgeBaseline === "function") badgeBaseline(); }catch(e){}
   checkWalletMilestones(true);          /* 👛 v3.6.17 — 서버에서 포인트가 올라왔으면 새 축하 선물 (v3.6.29 — 연쇄 저장 없이) */
   try{ localStorage.setItem(LS_KEY, JSON.stringify(S)); }catch(e){}
   kidSeenMergeLocal();
   updateSyncLine();
+  }finally{ try{ BDG_QUIET = false; }catch(e){} }
 }/* ⏳ 미션 완료는 엄마 확인 전까지 pendingAt 으로 남고, quest_kid_push 가 이 값을 서버에 저장합니다.
    엄마 확인(clearedAt)이 **같은 날(또는 그 뒤)** 로 내려오면 대기 상태는 끝난 것이므로 pendingAt 을 지웁니다.
    어제·옛날 clearedAt 만 있는 미션(오늘 다시 도전해 ⏳ 를 누른 경우)은 서버가 준 pendingAt 을 그대로 둡니다. */
@@ -637,8 +660,10 @@ function pushPayload(){
   });
 }function syncRefreshUI(){
   renderGauge(); renderHome();
-  /* ♻️ v3.6.69 — 다른 기기에서 합성/분해를 이어받았을 때 열려 있는 무기고·합성·상점 모달도 바로 갱신 */
-  try{ if(typeof renderArmory==='function') renderArmory(); if(typeof renderFusion==='function') renderFusion(); if(typeof renderShop==='function') renderShop(); }catch(e){}
+  /* ♻️ v3.6.69 — 다른 기기에서 합성/분해를 이어받았을 때 열려 있는 무기고·합성·상점 모달도 바로 갱신
+     🎉 v3.6.73 — 뱃지 도감도 열려 있으면 다시 그려 24시간 반짝임·해금을 맞춤 */
+  try{ if(typeof renderArmory==='function') renderArmory(); if(typeof renderFusion==='function') renderFusion(); if(typeof renderShop==='function') renderShop();
+       if(typeof renderBadges==='function' && document.getElementById('badgePop') && !document.getElementById('badgePop').hidden) renderBadges(); }catch(e){}
   if(VIEW === "path") renderWordPane("pathways");
   if(VIEW === "rp") renderWordPane("reading_planet");
   if(VIEW === "hanja") renderHanja();
@@ -691,6 +716,8 @@ function nhBootPull(){
     try{ bonusDateAdoptServer(st); }catch(e){}      /* 👑🌟 v3.6.47 — 보너스 선물상자 받은 날 */
     try{ crystalGiftAdoptServer(st); }catch(e){}    /* 💎 v3.6.57 — 상자 보너스 수정 키 */
     try{ if(typeof shopAdoptServer === "function") shopAdoptServer(st); }catch(e){}   /* 🖼️ v3.6.65 상점 로비 배경 합집합·장착 이어받기 */
+    try{ if(typeof badgeAdoptServer === "function") badgeAdoptServer(st); }catch(e){}   /* 🎉 v3.6.73 뱃지 해금 시각 */
+    try{ if(typeof badgeBaseline === "function") badgeBaseline(); }catch(e){}   /* 🎉 v3.6.73 기록 없는 옛 뱃지는 기준 시각으로 */
     try{ if(st.hanjaRound && st.hanjaRound.eq) equipAdopt(st.hanjaRound.eq); }catch(e){}   /* ⚔️ v3.6.49 장착 무기·오라 */
     /* 💬 v3.6.29 — 오늘의 한 마디 읽음(hanjaRound.af)도 부팅 때 이어받습니다(새 폰·저장소를 지운 폰) */
     try{
@@ -736,6 +763,7 @@ function nhBootPull(){
     if(typeof shr.eq !== "undefined") S.hanjaRound.eq = shr.eq;      /* ⚔️ v3.6.49 장착 무기·오라 */
     if(Array.isArray(shr.cg)) S.hanjaRound.cg = shr.cg.slice();       /* 💎 v3.6.57 상자 보너스 수정 키 */
     if(shr.shop && typeof shr.shop === "object") S.hanjaRound.shop = shr.shop;   /* 🖼️ v3.6.65 상점 로비 배경 */
+    if(shr.bea && typeof shr.bea === "object") S.hanjaRound.bea = shr.bea;   /* 🎉 v3.6.73 뱃지 해금 시각 */
   }
   /* ③ 복습 hp 기록 */
   if((!S.hp || !Object.keys(S.hp).length) && st.hp && Object.keys(st.hp).length) S.hp = st.hp;

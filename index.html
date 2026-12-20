@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- 래현 퀘스트 v3.6.72 (2026-12-20) — 🍚 밥 미션 체크박스 50 EXP×3 (골고루·다 먹었어요·새로운 것) + 시트 제목 대비 수정 -->
+<!-- 래현 퀘스트 v3.6.73 (2026-12-20) — 💎 수정 잔액 복구(실제 낸 가격 fxPaid) + 🎉 새 뱃지 축하 팝업 · 24시간 반짝임 -->
 <html lang="ko">
 <head>
 <meta charset="utf-8">
@@ -14,7 +14,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
-<link rel="stylesheet" href="styles.css?v=3.6.72">
+<link rel="stylesheet" href="styles.css?v=3.6.73">
 </head>
 <body>
 <!-- 🔒 로그인 게이트 (v3.6.31) — 로그인하기 전에는 퀘스트 화면·이름·포인트가 보이지 않습니다 -->
@@ -124,7 +124,7 @@
             <div class="lb-aura2" id="lobbyAuraFx" aria-hidden="true"><span class="ax-halo"></span><span class="ax-core"></span><span class="ax-ring r1"></span><span class="ax-ring r2"></span><span class="ax-ring r3"></span></div>
             <div class="lb-wglow" id="lobbyWglow" aria-hidden="true"></div>
             <div class="lb-motes" id="lobbyMotes" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
-            <img class="lb-weapon" id="lobbyWeapon" src="assets/weapons/w01.webp?v=3.6.72" alt="나무 막대" width="365" height="480" data-act="armoryOpen" role="button" tabindex="0" aria-label="무기고 열기">
+            <img class="lb-weapon" id="lobbyWeapon" src="assets/weapons/w01.webp?v=3.6.73" alt="나무 막대" width="365" height="480" data-act="armoryOpen" role="button" tabindex="0" aria-label="무기고 열기">
             <div class="lb-podium"></div>
             <button class="lb-wtag" id="lobbyWtag" type="button" data-act="armoryOpen" aria-label="무기고 열기">Lv.1 나무 막대 +1강</button>
             <button class="lb-armhint" id="lobbyArmHint" type="button" data-act="armoryOpen" aria-label="무기고 열기"><span>⚔️</span> 무기고 <i>▸</i></button>
@@ -168,6 +168,7 @@
                 <path d="M32 17.5 L43.5 21 V32 C43.5 40.5 38.5 46.3 32 50.3 C25.5 46.3 20.5 40.5 20.5 32 V21 Z" fill="none" stroke="#FFE9A8" stroke-width="1.2" opacity=".7"/>
                 <path d="M32 23 L35.1 29.3 L42 30.2 L36.9 35 L38.2 41.9 L32 38.7 L25.8 41.9 L27.1 35 L22 30.2 L28.9 29.3 Z" fill="#FFE9A8" stroke="#8A4A08" stroke-width="1" stroke-linejoin="round"/>
               </svg></span><b>용사의 뱃지</b><i id="badgeQuickSub">0/100</i>
+              <span class="lb-rqnew lb-bdgnew" id="bdgNew" hidden>NEW</span>
             </button>
           </aside>
         </section>
@@ -364,8 +365,8 @@
         <i class="chest-sp s2" aria-hidden="true">⭐</i>
         <i class="chest-sp s3" aria-hidden="true">✨</i>
         <i class="chest-sp s4" aria-hidden="true">🌟</i>
-        <img class="chest-img chest-img-closed" id="chestImgClosed" src="box_gift.webp?v=3.6.72" alt="">
-        <img class="chest-img chest-img-open" id="chestImgOpen" src="box_gift_open.webp?v=3.6.72" alt="">
+        <img class="chest-img chest-img-closed" id="chestImgClosed" src="box_gift.webp?v=3.6.73" alt="">
+        <img class="chest-img chest-img-open" id="chestImgOpen" src="box_gift_open.webp?v=3.6.73" alt="">
         <span class="chest-burst" id="chestBurst" aria-hidden="true"></span>
       </button>
       <div class="chest-title" id="chestTitle">🎁 선물상자가 도착했어!</div>
@@ -440,6 +441,28 @@
     <div class="bdg-grid" id="bdgGrid"></div>
   </div>
 </div>
+<!-- 🎉 v3.6.73 새 뱃지 축하 팝업 — 새 뱃지를 따면 축하하며 띄우고, 딴 뱃지는 24시간 동안 반짝입니다 -->
+<div id="badgeCelebPop" class="bdgcele" hidden role="dialog" aria-modal="true" aria-labelledby="bdgCelebTitle">
+  <div class="bdgcele-dim" data-act="badgeCelebClose"></div>
+  <div class="bdgcele-card" id="bdgCelebCard">
+    <button class="bdgcele-x" type="button" data-act="badgeCelebClose" aria-label="닫기">✕</button>
+    <div class="bdgcele-rays" aria-hidden="true"></div>
+    <i class="bdgcele-spk s1" aria-hidden="true">✨</i>
+    <i class="bdgcele-spk s2" aria-hidden="true">⭐</i>
+    <i class="bdgcele-spk s3" aria-hidden="true">✨</i>
+    <i class="bdgcele-spk s4" aria-hidden="true">🌟</i>
+    <i class="bdgcele-spk s5" aria-hidden="true">🎉</i>
+    <div class="bdgcele-kick">NEW BADGE · 용사의 뱃지</div>
+    <h3 id="bdgCelebTitle" class="bdgcele-title">🎉 새 뱃지 획득! 축하해!</h3>
+    <div class="bdgcele-count" id="bdgCelebCount" hidden>1 / 1</div>
+    <div class="bdgcele-body" id="bdgCelebBody"></div>
+    <div class="bdgcele-btns">
+      <button class="bdgcele-next" id="bdgCelebNext" type="button" data-act="badgeCelebNext" hidden>다음 뱃지 ▶</button>
+      <button class="bdgcele-ok" id="bdgCelebOk" type="button" data-act="badgeCelebClose">멋져요!</button>
+      <button class="bdgcele-book" id="bdgCelebBook" type="button" data-act="badgeCelebBook">도감 보기</button>
+    </div>
+  </div>
+</div>
 <!-- 🖨️ v3.6.50 용사의 상장 (A4 인쇄용) -->
 <div id="badgeCert" class="bdgcertpop" hidden role="dialog" aria-modal="true" aria-labelledby="bdgCertTitle">
   <div class="bdg-dim" data-act="badgeCertClose"></div>
@@ -455,11 +478,11 @@
 <input type="file" id="importFile" accept="application/json,.json" hidden>
 
 
-<script defer src="js/data.js?v=3.6.72"></script>
-<script defer src="js/sync.js?v=3.6.72"></script>
-<script defer src="js/study.js?v=3.6.72"></script>
-<script defer src="js/missions.js?v=3.6.72"></script>
-<script defer src="js/badges.js?v=3.6.72"></script>
-<script defer src="js/app.js?v=3.6.72"></script>
+<script defer src="js/data.js?v=3.6.73"></script>
+<script defer src="js/sync.js?v=3.6.73"></script>
+<script defer src="js/study.js?v=3.6.73"></script>
+<script defer src="js/missions.js?v=3.6.73"></script>
+<script defer src="js/badges.js?v=3.6.73"></script>
+<script defer src="js/app.js?v=3.6.73"></script>
 </body>
 </html>

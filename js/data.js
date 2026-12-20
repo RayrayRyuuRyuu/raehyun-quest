@@ -785,3 +785,12 @@ const WEAPON_AURAS = [
   {id:"ruby",     name:"루비 오라",      icon:"🔥", need:30, color:"#ff3d5e", color2:"#ff9a3d"},
   {id:"gold",     name:"골드 오라",      icon:"🌟", need:50, color:"#ffcf3d", color2:"#fff6c2"}
 ];
+/* 🖼️ v3.6.65 — 💎 상점 로비 배경 테마 4종 (가격 = 수정 소모량, 기본 altar 는 무료 · 기본 해금)
+   · 구매한 배경은 S.ownedBgs 에 쌓이고, 상점 소모량 crystalSpent() = 보유 배경 가격의 합 (중복 차감 없음)
+   · 구매 목록 자체가 소모 내역이라 서버 병합(합집합)만으로 어느 기기에서도 잔액이 똑같아집니다 */
+const LOBBY_BGS = [
+  {id:"altar", name:"별빛 고대 제단",   icon:"🌌", price:0,  file:"bg_altar.webp", desc:"별이 쏟아지는 고대 제단"},
+  {id:"storm", name:"번개 폭풍 성채",   icon:"⚡", price:10, file:"bg_storm.webp", desc:"번개가 내리치는 폭풍의 성채"},
+  {id:"lava",  name:"용암 화산 던전",   icon:"🔥", price:20, file:"bg_lava.webp",  desc:"불길이 솟는 용암 던전"},
+  {id:"gold",  name:"황금 신화의 전당", icon:"👑", price:35, file:"bg_gold.webp",  desc:"황금빛 신들의 전당"}
+];

@@ -131,7 +131,10 @@ function mkWord(src, book){
     equippedWeapon: null,
     crystalAura: "basic",
     /* 💎 v3.6.57 — 보너스 상자로 받은 수정(올클리어 +1 · 생활 10칸 +1) — "YYYY-MM-DD:종류" 키 모음 */
-    crystalGifts: []
+    crystalGifts: [],
+    /* 🖼️ v3.6.65 — 💎 상점 로비 배경: 산 배경 목록(기본 altar 는 항상 포함) · 지금 장착한 배경 */
+    ownedBgs: ["altar"],
+    equippedBg: "altar"
   };
 }function hid(){ return "h" + Date.now().toString(36) + Math.random().toString(36).slice(2,7); }function migrate(st){
   st.v = 3;
@@ -167,6 +170,14 @@ function mkWord(src, book){
   /* 💎 v3.6.57 — 보너스 상자 수정 키("YYYY-MM-DD:allclear|life10") — 옛 저장값에는 빈 목록 */
   if(!Array.isArray(st.crystalGifts)) st.crystalGifts = [];
   st.crystalGifts = kidUniq(st.crystalGifts).slice(-4000);
+  /* 🖼️ v3.6.65 — 상점 로비 배경: 산 배경 목록(항상 altar 포함 · 아는 id 만) · 장착 배경 */
+  if(!Array.isArray(st.ownedBgs)) st.ownedBgs = ["altar"];
+  st.ownedBgs = (function(a){
+    var out = ["altar"];
+    a.forEach(function(x){ x = String(x == null ? "" : x); if(out.indexOf(x) < 0 && LOBBY_BGS.some(function(b){ return b.id === x; })) out.push(x); });
+    return out;
+  })(st.ownedBgs);
+  if(typeof st.equippedBg !== "string" || st.ownedBgs.indexOf(st.equippedBg) < 0) st.equippedBg = "altar";
   if(!st.afRead || typeof st.afRead !== "object") st.afRead = {day:"", at:"", txt:""};   /* 💬 v3.6.25 */
   if(!st.goal || typeof st.goal !== "object") st.goal = {title:"🏝️ 오키나와 포인트", target:300};
   /* 🔧 v3.6.48 — 엄마가 다이어리 단어장에서 지운 묶음·단어 톰스톤(goal.delUnits · goal.delWords)을 정리해 두고,
@@ -272,6 +283,7 @@ function load(){
   /* 👛 v3.6.17 — 이 폰에 남아 있던 축하 선물 상태(서버에 미러링해 둔 hanjaRound.wg 포함)를 합칩니다 */
   if(S.hanjaRound && Array.isArray(S.hanjaRound.wg)) walletMergeServer(S.hanjaRound.wg);
   equipAdoptLocal();                   /* ⚔️ v3.6.49 — 서버 미러(hanjaRound.eq)에서 장착 무기·오라 이어받기 */
+  if(S.hanjaRound && S.hanjaRound.shop) shopAdoptServer({hanjaRound: S.hanjaRound});   /* 🖼️ v3.6.65 — 로컬 미러(hanjaRound.shop)에서 상점 배경 이어받기 */
 }/* 👛 v3.6.17 — 축하 선물 상태(S.walletGifts)를 서버가 그대로 저장하는 hanjaRound 에 미러링합니다.
    (quest_kid_push 는 hanjaRound 를 아이 값 그대로 저장하므로, DB 함수를 고치지 않아도
     다른 폰·새 폰에서 수령 기록이 살아납니다. newHanja → hanjaRound.nh 와 같은 방식) */
@@ -307,6 +319,8 @@ function mirrorExtras(){
     S.hanjaRound.eq = {w:(typeof S.equippedWeapon === "number" ? S.equippedWeapon : null), a:String(S.crystalAura || "basic")};
     /* 💎 v3.6.57 — 상자 보너스 수정 기록도 hanjaRound 에 실어 다른 폰에서 이어받습니다 */
     S.hanjaRound.cg = crystalGiftKeys().slice(-4000);
+    /* 🖼️ v3.6.65 — 상점에서 산 로비 배경 목록·장착 배경도 hanjaRound 에 실어 다른 폰·태블릿에서 이어받습니다 */
+    S.hanjaRound.shop = {bgs: ownedBgList().slice(), eqBg: equippedBgId()};
   }catch(e){}
 }function save(){
   /* v3.5 — 🌱 새 한자 진도는 S.newHanja 에 저장하고, 서버가 그대로 받아 주는 hanjaRound 에도 같은 값을 실어 둡니다.
@@ -387,6 +401,7 @@ function closeTopOverlay(){
   if($("#sheet") && !$("#sheet").hidden){ closeSheet(); return true; }
   if($("#badgeCert") && !$("#badgeCert").hidden){ closeBadgeCert(); return true; }   /* 🖨️ v3.6.50 상장 */
   if($("#badgePop") && !$("#badgePop").hidden){ closeBadges(); return true; }   /* 🏅 v3.6.50 뱃지 도감 */
+  if($("#shopPop") && !$("#shopPop").hidden){ closeShop(); return true; }   /* 🖼️ v3.6.65 상점 */
   if($("#armoryPop") && !$("#armoryPop").hidden){ closeArmory(); return true; }   /* ⚔️ v3.6.49 무기고 */
   if($("#quiz") && !$("#quiz").hidden){ closeQuiz(); return true; }
   if($("#speak") && !$("#speak").hidden){ closeSpeak(); return true; }
@@ -703,6 +718,81 @@ function crystalGiftAdoptServer(st){
   if(a.length > 4000) S.crystalGifts = a.slice(-4000);
   try{ if(S.hanjaRound && typeof S.hanjaRound === "object") S.hanjaRound.cg = crystalGiftKeys().slice(-4000); }catch(e){}
 }
+/* ══════════ 🖼️ v3.6.65 — 💎 상점 로비 배경 4종 · 사용 가능한 수정(잔여) ══════════
+   · crystalCount() = 지금까지 모은 누적 수정(한자 master + 보너스 상자 키) — 오라 해금(10/30/50)·뱃지 판정은 그대로 누적 기준!
+   · crystalSpent() = 상점에서 산 배경 가격의 합(보유 목록 기준 계산 → 중복 차감 없음 · 서버 합집합만으로 잔액 일치)
+   · availableCrystals() = crystalCount() - crystalSpent() → HUD 💎 · 무기고 · 상점의 "보유 수정" 표시 */
+function lobbyBgOf(id){ return LOBBY_BGS.filter(function(b){ return b.id === id; })[0] || LOBBY_BGS[0]; }
+function ownedBgList(){
+  if(!S) return ["altar"];
+  if(!Array.isArray(S.ownedBgs)) S.ownedBgs = ["altar"];
+  var out = ["altar"];
+  S.ownedBgs.forEach(function(x){ x = String(x == null ? "" : x); if(out.indexOf(x) < 0 && LOBBY_BGS.some(function(b){ return b.id === x; })) out.push(x); });
+  S.ownedBgs = out;
+  return out;
+}
+function ownedBg(id){ return ownedBgList().indexOf(String(id || "")) >= 0; }
+function equippedBgId(){
+  var id = (S && typeof S.equippedBg === "string") ? S.equippedBg : "altar";
+  if(ownedBgList().indexOf(id) < 0) id = "altar";
+  return id;
+}
+function crystalSpent(){
+  var n = 0;
+  ownedBgList().forEach(function(id){ n += Number(lobbyBgOf(id).price) || 0; });
+  return n;
+}
+function availableCrystals(){ return Math.max(0, crystalCount() - crystalSpent()); }
+/* 서버 사본의 상점 배경(정식 키 또는 hanjaRound.shop)을 합칩니다 — 산 배경은 합집합(절대 사라지지 않음),
+   장착 배경은 이 폰이 기본(altar)일 때만 서버 값을 이어받습니다(이 폰에서 고른 배경이 우선 · 다음 push 로 서버에 반영). */
+function shopAdoptServer(st){
+  if(!S) return;
+  var add = [];
+  if(st && Array.isArray(st.ownedBgs)) add = add.concat(st.ownedBgs);
+  if(st && st.hanjaRound && st.hanjaRound.shop && Array.isArray(st.hanjaRound.shop.bgs)) add = add.concat(st.hanjaRound.shop.bgs);
+  if(S.hanjaRound && S.hanjaRound.shop && Array.isArray(S.hanjaRound.shop.bgs)) add = add.concat(S.hanjaRound.shop.bgs);
+  var a = ownedBgList();
+  add.forEach(function(x){ x = String(x == null ? "" : x); if(a.indexOf(x) < 0 && LOBBY_BGS.some(function(b){ return b.id === x; })) a.push(x); });
+  S.ownedBgs = a;
+  var srvEq = "";
+  if(st && typeof st.equippedBg === "string" && st.equippedBg) srvEq = st.equippedBg;
+  if(!srvEq && st && st.hanjaRound && st.hanjaRound.shop && typeof st.hanjaRound.shop.eqBg === "string") srvEq = st.hanjaRound.shop.eqBg;
+  var cur = (typeof S.equippedBg === "string") ? S.equippedBg : "";
+  if((!cur || cur === "altar" || a.indexOf(cur) < 0) && srvEq && a.indexOf(srvEq) >= 0) S.equippedBg = srvEq;
+  if(a.indexOf(S.equippedBg) < 0) S.equippedBg = "altar";
+  if(!S.hanjaRound || typeof S.hanjaRound !== "object") S.hanjaRound = {round:1, done:{}};
+  S.hanjaRound.shop = {bgs: a.slice(), eqBg: S.equippedBg};
+}
+function equipLobbyBg(id){
+  id = String(id || "");
+  if(!ownedBg(id)) return false;
+  S.equippedBg = id;
+  save();
+  try{ renderShop(); renderHome(); renderGauge(); }catch(e){}
+  var b = lobbyBgOf(id);
+  toast(b.icon + " " + b.name + " 장착!");
+  return true;
+}
+function buyLobbyBg(id){
+  id = String(id || "");
+  var b = LOBBY_BGS.filter(function(x){ return x.id === id; })[0];
+  if(!b) return false;
+  if(ownedBg(id)) return equipLobbyBg(id);            /* 이미 산 배경은 다시 사지 않고 무료 장착 */
+  var avail = availableCrystals();
+  if(avail < b.price){
+    toast("💎 수정이 부족해! " + b.icon + " " + b.name + " · 수정 " + b.price + "개 필요 (지금 " + avail + "개)");
+    try{ var it = document.querySelector('.shop-item[data-bg="' + id + '"]'); if(it){ it.classList.remove("shake"); void it.offsetWidth; it.classList.add("shake"); } }catch(e){}
+    return false;
+  }
+  var a = ownedBgList().slice();
+  if(a.indexOf(id) < 0) a.push(id);
+  S.ownedBgs = a;
+  S.equippedBg = id;                                   /* 구매 완료 → 바로 장착 */
+  save();
+  try{ renderShop(); renderHome(); renderGauge(); burst(14, ["💎","✨","🎉","🌟"]); }catch(e){}
+  toast("🎉 " + b.icon + " " + b.name + " 구매 완료! 바로 장착했어!");
+  return true;
+}
 /* ══════════ 💎 v3.6.64 — 메인화면 던전 독의 영어(Pathways·Reading Planet)·타자 도전 완료 시마다 💎 수정 +1개
    · 류류님: "모든퀘스트 완료할때마다 (한자제외. 한자는 지금 그대로) 수정 1개씩 주고 ㅎ" → "메인화면에서 영어랑 타자"
    · 한자 도전(새 한자 통과 +1)·올클리어·생활 10칸 상자(+1)는 그대로 두고, 아래 세 완주에 각각 +1 을 더합니다.
@@ -758,9 +848,10 @@ function renderLobbyHud(sp){
   var p = Math.min(100, Math.round(cur / cycle * 1000) / 10);
   var lvEl = $("#lvBadge"); if(lvEl) lvEl.textContent = "Lv." + lv;
   countTo($("#hudPts"), pts);
-  var cr = crystalCount();
+  var cr = availableCrystals();   /* 🖼️ v3.6.65 — HUD 💎 는 상점에서 쓴 만큼을 뺀 사용 가능한 잔여 수정 */
   var crEl = $("#hudCrys"); if(crEl) crEl.textContent = fmtP(cr);
-  var crPill = $("#hudCrysPill"); if(crPill) crPill.setAttribute("aria-label", "수정 " + cr + "개");
+  var crPill = $("#hudCrysPill"); if(crPill) crPill.setAttribute("aria-label", "사용 가능한 수정 " + cr + "개");
+  var lobEl = $("#lobby"); if(lobEl){ var bgId = equippedBgId(); if(lobEl.getAttribute("data-bg") !== bgId) lobEl.setAttribute("data-bg", bgId); }   /* 🖼️ v3.6.65 — 로비 배경 테마 */
   var expPill = $("#hudExpPill"); if(expPill) expPill.setAttribute("aria-label", "총 경험치 " + fmtP(pts) + " EXP");
   /* 🏅 v3.6.50 — 우측 퀵 `용사의 뱃지` 부제 = 해금 N/100 */
   var bqs = $("#badgeQuickSub");
@@ -779,7 +870,7 @@ function renderLobbyHud(sp){
   var track = $("#expTrack"); if(track) track.setAttribute("aria-label", "⚡ EXP " + fmtP(cur) + " / " + fmtP(cycle) + " EXP");
   var img = $("#lobbyWeapon");
   if(img){
-    var src = "assets/weapons/" + w.file + "?v=" + (window.__questVersion || "3.6.64");   /* ⚔️ v3.6.59 — 무기 일러스트 교체분이 캐시에 묶이지 않게 버전 쿼리 */
+    var src = "assets/weapons/" + w.file + "?v=" + (window.__questVersion || "3.6.65");   /* ⚔️ v3.6.59 — 무기 일러스트 교체분이 캐시에 묶이지 않게 버전 쿼리 */
     if(img.getAttribute("data-w") !== String(eqTier)){ img.setAttribute("src", src); img.setAttribute("data-w", String(eqTier)); }
     img.alt = w.name;
   }
@@ -1160,7 +1251,7 @@ function armoryCardHTML(w, i, lv, eqTier, cry){
           : '<button class="arm-btn" type="button" data-act="armoryEquip" data-tier="' + i + '" aria-label="' + esc(w.name) + ' 장착하기">장착하기</button>')
     : '<span class="arm-lock">' + lockTxt + '</span>';
   return '<div class="arm-w' + (unlocked ? " on" : " lock") + (on ? " equipped" : "") + '" data-tier="' + i + '" data-unlocked="' + (unlocked ? "1" : "0") + '">'
-    + '<div class="arm-imgwrap"><img src="assets/weapons/' + w.file + '?v=' + (window.__questVersion || "3.6.64") + '" alt="' + esc(w.name) + '"></div>'
+    + '<div class="arm-imgwrap"><img src="assets/weapons/' + w.file + '?v=' + (window.__questVersion || "3.6.65") + '" alt="' + esc(w.name) + '"></div>'
     + '<div class="arm-name">' + esc(w.name) + '</div>'
     + '<div class="arm-lv">' + lvTxt + '</div>'
     + foot
@@ -1178,10 +1269,11 @@ function armoryAuraHTML(a, cry, cur){
 function renderArmory(){
   var grid = $("#armGrid"); if(!grid) return;
   var pts = walletPoints(), lv = weaponLvFor(pts), eq = equippedWeaponTier(lv), cry = crystalCount();
+  var avail = availableCrystals();   /* 🖼️ v3.6.65 — 무기고 표시도 잔여 수정 · 오라 해금 판정(armoryAuraHTML)은 누적 수정 유지 */
   var w = WEAPONS[eq] || WEAPONS[0], enh = weaponEnhForLv(lv);
   var sub = $("#armSub");
-  if(sub) sub.textContent = "Lv." + lv + " · " + w.name + " +" + enh + "강 · 💎 수정 " + cry + "개";
-  grid.innerHTML = WEAPONS.map(function(x, i){ return armoryCardHTML(x, i, lv, eq, cry); }).join("");
+  if(sub) sub.textContent = "Lv." + lv + " · " + w.name + " +" + enh + "강 · 💎 보유 수정 " + avail + "개";
+  grid.innerHTML = WEAPONS.map(function(x, i){ return armoryCardHTML(x, i, lv, eq, avail); }).join("");
   var auras = $("#armAuras");
   if(auras){
     var curA = activeAura().id;
@@ -1198,7 +1290,47 @@ function openArmory(){
 function closeArmory(){
   var pop = $("#armoryPop"); if(!pop || pop.hidden) return;
   pop.hidden = true; pop.setAttribute("aria-hidden", "true");
-  document.body.style.overflow = ($("#quiz").hidden && $("#speak").hidden && $("#typer").hidden && $("#sheet").hidden) ? "" : "hidden";
+  document.body.style.overflow = ($("#quiz").hidden && $("#speak").hidden && $("#typer").hidden && $("#sheet").hidden && $("#armoryPop").hidden && $("#shopPop").hidden && $("#badgePop").hidden) ? "" : "hidden";
+  modalConsume();
+  renderHome();
+}
+/* ══════════ 🖼️ v3.6.65 — 💎 상점 모달 (로비 배경 4종 미리보기 · 구매 · 장착) ══════════ */
+function shopItemHTML(b, avail, eq){
+  var own = ownedBg(b.id), on = own && eq === b.id;
+  var thumb = 'assets/bg/' + b.file + '?v=' + (window.__questVersion || "3.6.65");
+  var foot;
+  if(on) foot = '<span class="shop-btn on" aria-current="true">장착 중</span>';
+  else if(own) foot = '<button class="shop-btn equip" type="button" data-act="shopEquip" data-bg="' + b.id + '" aria-label="' + esc(b.name) + ' 장착하기">장착하기</button>';
+  else foot = '<button class="shop-btn buy' + (avail < b.price ? " lack" : "") + '" type="button" data-act="shopBuy" data-bg="' + b.id + '" aria-label="' + esc(b.name) + ' 수정 ' + b.price + '개로 구매">💎 ' + b.price + '개로 구매</button>';
+  var tag = on ? '<span class="shop-eq">장착 중</span>' : (own ? '<span class="shop-own">보유</span>' : '<span class="shop-lock">🔒</span>');
+  return '<div class="shop-item' + (on ? " equipped" : "") + (own ? " owned" : "") + '" data-bg="' + b.id + '" data-owned="' + (own ? "1" : "0") + '">'
+    + '<div class="shop-thumb" style="background-image:url(&quot;' + thumb + '&quot;)">' + tag + '</div>'
+    + '<div class="shop-info">'
+    +   '<b class="shop-name"><span class="si">' + b.icon + '</span>' + esc(b.name) + '</b>'
+    +   '<span class="shop-desc">' + esc(b.desc) + '</span>'
+    +   '<span class="shop-price">' + (b.price ? ("💎 수정 " + b.price + "개") : "무료 · 기본") + '</span>'
+    +   foot
+    + '</div></div>';
+}
+function renderShop(){
+  var grid = $("#shopGrid"); if(!grid || !S) return;
+  var avail = availableCrystals(), total = crystalCount(), spent = crystalSpent();
+  var c = $("#shopCrys"); if(c) c.textContent = fmtP(avail);
+  var cs = $("#shopCrysSub"); if(cs) cs.textContent = "사용 가능한 수정 · 누적 " + fmtP(total) + "개 · 배경에 사용 " + fmtP(spent) + "개";
+  var eq = equippedBgId();
+  grid.innerHTML = LOBBY_BGS.map(function(b){ return shopItemHTML(b, avail, eq); }).join("");
+}
+function openShop(){
+  renderShop();
+  var pop = $("#shopPop"); if(!pop) return;
+  pop.hidden = false; pop.setAttribute("aria-hidden", "false");
+  document.body.style.overflow = "hidden";
+  pushModal();
+}
+function closeShop(){
+  var pop = $("#shopPop"); if(!pop || pop.hidden) return;
+  pop.hidden = true; pop.setAttribute("aria-hidden", "true");
+  document.body.style.overflow = ($("#quiz").hidden && $("#speak").hidden && $("#typer").hidden && $("#sheet").hidden && $("#armoryPop").hidden && $("#shopPop").hidden && $("#badgePop").hidden) ? "" : "hidden";
   modalConsume();
   renderHome();
 }
@@ -1232,6 +1364,7 @@ var MODAL_PUSH = 0;      /* 우리가 쌓아 둔 팝업 칸 수 (0 또는 1) */v
       || !!($("#speak")  && !$("#speak").hidden)
       || !!($("#typer")  && !$("#typer").hidden)
       || !!($("#armoryPop") && !$("#armoryPop").hidden)
+      || !!($("#shopPop") && !$("#shopPop").hidden)
       || !!($("#badgePop") && !$("#badgePop").hidden)
       || !!($("#badgeCert") && !$("#badgeCert").hidden);
 }function modalFlush(){
@@ -1351,6 +1484,10 @@ async function handleAct(act, el){
     /* ⚔️ v3.6.49 — 무기고 · 뱃지 안내 */
     case "armoryOpen": openArmory(); break;
     case "armoryClose": closeArmory(); break;
+    case "shopOpen": openShop(); break;
+    case "shopClose": closeShop(); break;
+    case "shopBuy": buyLobbyBg(el.dataset.bg); break;
+    case "shopEquip": equipLobbyBg(el.dataset.bg); break;
     case "armoryEquip": equipWeapon(el.dataset.tier); break;
     case "armoryAura": setWeaponAura(el.dataset.aura); break;
     /* 🏅 v3.6.50 — 용사의 뱃지 100종 도감 · 🖨️ A4 상장 */
@@ -1909,6 +2046,7 @@ document.addEventListener("compositionupdate", function(e){
   else if(!$("#typer").hidden) modalBackOr(closeTyping);
   else if($("#badgeCert") && !$("#badgeCert").hidden) modalBackOr(closeBadgeCert);
   else if($("#badgePop") && !$("#badgePop").hidden) modalBackOr(closeBadges);
+  else if($("#shopPop") && !$("#shopPop").hidden) modalBackOr(closeShop);
   else if($("#armoryPop") && !$("#armoryPop").hidden) modalBackOr(closeArmory);
   else if(!$("#sheet").hidden) modalBackOr(closeSheet);
 });$("#importFile").addEventListener("change", (e)=>{
@@ -1954,7 +2092,7 @@ showView(bootView, false);
 navSeedHome(bootView);
 swPaint();
 syncBoot();
-window.__questVersion = "3.6.64";
+window.__questVersion = "3.6.65";
 /* 🧪 테스트 모드 — 상단 바를 띄우고, 첫 진입이면 서버 사본으로 한 번 채웁니다(읽기 1회·쓰기 0회) */
 if(TEST_MODE){
   document.body.classList.add("tm");

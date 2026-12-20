@@ -226,6 +226,21 @@ function isRoundScope(v){ return !!v && typeof v === "object" && !!v.done && typ
   }
   /* 💎 v3.6.57 — 상자 보너스 수정 키(cg)는 합집합 — 다른 폰에서 받은 키가 사라지지 않고, 같은 날 중복도 없습니다 */
   if(Array.isArray(o.cg) || Array.isArray(loc.cg)) o.cg = unionIdsArr(o.cg, loc.cg, 4000);
+  /* 🖼️ v3.6.65 — 상점 로비 배경(shop = {bgs, eqBg}): 산 배경은 합집합(다른 폰·태블릿에서 산 배경이 절대 사라지지 않음),
+     장착 배경은 이 폰이 기본(altar)이 아니면 이 폰 값을 유지하고, 기본이면 서버 값을 이어받습니다 */
+  {
+    var _ls = (loc.shop && typeof loc.shop === "object") ? loc.shop : null;
+    var _ss = (o.shop && typeof o.shop === "object") ? o.shop : null;
+    if(_ls || _ss){
+      var _okId = function(x){ return LOBBY_BGS.some(function(b){ return b.id === x; }); };
+      var _bgs = unionIdsArr(_ss && _ss.bgs, _ls && _ls.bgs, 100).filter(_okId);
+      if(_bgs.indexOf("altar") < 0) _bgs.unshift("altar");
+      var _leq = (_ls && typeof _ls.eqBg === "string") ? _ls.eqBg : "";
+      var _seq = (_ss && typeof _ss.eqBg === "string") ? _ss.eqBg : "";
+      var _eq = (_leq && _leq !== "altar" && _bgs.indexOf(_leq) >= 0) ? _leq : ((_seq && _bgs.indexOf(_seq) >= 0) ? _seq : "altar");
+      o.shop = {bgs: _bgs, eqBg: _eq};
+    }
+  }
   return o;
 }/* 👑🌟 v3.6.47 — 하루 한 번 보너스 선물상자(올클리어 +50P · 생활 루틴 10칸 +30P)를 받은 날을
    서버 사본과 맞춥니다. 라이브 quest_kid_push 화이트리스트에는 없는 키라서 hanjaRound.qa·l10 미러를 쓰고,
@@ -399,6 +414,7 @@ function misAckBox(){
   affirmAdoptServer();
   bonusDateAdoptServer(st);      /* 👑🌟 v3.6.47 — 보너스 선물상자 받은 날을 서버 사본과 합침 */
   crystalGiftAdoptServer(st);    /* 💎 v3.6.57 — 상자 보너스 수정 키(hanjaRound.cg)도 합집합으로 이어받음 */
+  try{ if(typeof shopAdoptServer === "function") shopAdoptServer(st); }catch(e){}   /* 🖼️ v3.6.65 상점 로비 배경 합집합·장착 이어받기 */
   try{ if(st.hanjaRound && st.hanjaRound.eq) equipAdopt(st.hanjaRound.eq); }catch(e){}   /* ⚔️ v3.6.49 장착 무기·오라 */
   if(Array.isArray(st.words) && st.words.length){
     /* v3.6.10 — 단어 목록은 서버(엄마 다이어리)가 기준입니다. 엄마가 묶음을 지우면 이 기기에서도 사라져요.
@@ -621,6 +637,7 @@ function nhBootPull(){
     try{ mergeReqCancelServer(st); affirmAdoptServer(); }catch(e){}
     try{ bonusDateAdoptServer(st); }catch(e){}      /* 👑🌟 v3.6.47 — 보너스 선물상자 받은 날 */
     try{ crystalGiftAdoptServer(st); }catch(e){}    /* 💎 v3.6.57 — 상자 보너스 수정 키 */
+    try{ if(typeof shopAdoptServer === "function") shopAdoptServer(st); }catch(e){}   /* 🖼️ v3.6.65 상점 로비 배경 합집합·장착 이어받기 */
     try{ if(st.hanjaRound && st.hanjaRound.eq) equipAdopt(st.hanjaRound.eq); }catch(e){}   /* ⚔️ v3.6.49 장착 무기·오라 */
     /* 💬 v3.6.29 — 오늘의 한 마디 읽음(hanjaRound.af)도 부팅 때 이어받습니다(새 폰·저장소를 지운 폰) */
     try{
@@ -665,6 +682,7 @@ function nhBootPull(){
     if(typeof shr.l10 !== "undefined") S.hanjaRound.l10 = shr.l10;   /* 🌟 v3.6.47 생활 루틴 10칸 상자 받은 날 */
     if(typeof shr.eq !== "undefined") S.hanjaRound.eq = shr.eq;      /* ⚔️ v3.6.49 장착 무기·오라 */
     if(Array.isArray(shr.cg)) S.hanjaRound.cg = shr.cg.slice();       /* 💎 v3.6.57 상자 보너스 수정 키 */
+    if(shr.shop && typeof shr.shop === "object") S.hanjaRound.shop = shr.shop;   /* 🖼️ v3.6.65 상점 로비 배경 */
   }
   /* ③ 복습 hp 기록 */
   if((!S.hp || !Object.keys(S.hp).length) && st.hp && Object.keys(st.hp).length) S.hp = st.hp;

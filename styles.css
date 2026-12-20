@@ -4017,3 +4017,113 @@ body.missions-mode .mcard.qcard.clear .qsp2{color:#FF8FB8;text-shadow:0 0 8px rg
 .histrow.cryrow .lb{white-space:normal;overflow:visible;text-overflow:clip;line-height:1.3;word-break:keep-all;overflow-wrap:anywhere}
 .histrow.cryrow .when{align-self:flex-start}
 @media (prefers-reduced-motion: reduce){.tptro-cry{animation:none}}
+
+/* ═══════════════════════════════════════════════════════════════════
+   🖼️ v3.6.65 (2026-12-20) — 💎 상점 (로비 배경 4종) · 로비 단상 왼쪽 위 💎 상점 ▶ 버튼
+   ① 로비 배경: 생성 시안 4종(assets/bg/bg_{altar,storm,lava,gold}.webp · 756×1344 WebP)을
+      cover · center bottom 으로 깔고, ::after 비네팅/어두운 그라데이션으로 상단 HUD·하단 독/PLAY 가독성 확보
+      · 기존 우주 그라데이션·행성(.lb-planet)·달(.lb-moon) 장식은 배경으로 대체 (별빛 반짝임 .lb-stars 는 제단에서만 은은하게)
+      · 무기 오라(.lb-aura2)·실루엣 글로우(.lb-wglow)·빛 입자(.lb-motes)·궤도(.lb-orbit)·단상·명패는 그대로 유지
+   ② 💎 상점 ▶ 버튼: ⚔️ 무기고 ▶ 바로 위 (같은 왼쪽 정렬 --armdx, bottom 120px = 무기고 88 + 높이 20 + 간격 12)
+      · 터치 영역 ::before 44px · 무기(실제 몸통)·명패·단상·말풍선과 겹침 0
+   ③ 상점 모달(#shopPop): 다크 RPG 테마 · 헤더 보유 수정(잔여) · 배경 카드 4종(미리보기 + 이름 + 가격/상태)
+      · 장착 중 / 장착하기(무료 재장착) / 💎 N개로 구매 · 부족 시 흔들림 + 안내 토스트
+   ═══════════════════════════════════════════════════════════════════ */
+
+/* ① 로비 배경 테마 4종 */
+.lobby{background:#05061A;--bgimg:url("assets/bg/bg_altar.webp?v=3.6.65")}
+.lobby[data-bg="altar"]{--bgimg:url("assets/bg/bg_altar.webp?v=3.6.65")}
+.lobby[data-bg="storm"]{--bgimg:url("assets/bg/bg_storm.webp?v=3.6.65")}
+.lobby[data-bg="lava"]{--bgimg:url("assets/bg/bg_lava.webp?v=3.6.65")}
+.lobby[data-bg="gold"]{--bgimg:url("assets/bg/bg_gold.webp?v=3.6.65")}
+.lobby::before{content:"";position:absolute;inset:0;z-index:0;pointer-events:none;
+  background-color:#05061A;background-image:var(--bgimg);background-repeat:no-repeat;
+  background-size:cover;background-position:center bottom}
+.lobby::after{content:"";position:absolute;inset:0;z-index:0;pointer-events:none;
+  background:
+    linear-gradient(180deg, rgba(5,6,26,.74) 0%, rgba(5,6,26,.32) 9%, rgba(5,6,26,0) 22%, rgba(5,6,26,0) 56%, rgba(5,6,26,.30) 72%, rgba(5,6,26,.64) 86%, rgba(5,6,26,.90) 100%),
+    radial-gradient(125% 82% at 50% 46%, rgba(5,6,26,0) 50%, rgba(5,6,26,.52) 100%)}
+.lobby .lb-planet,.lobby .lb-moon{display:none}
+.lobby .lb-stars{opacity:.42}
+.lobby:not([data-bg="altar"]) .lb-stars{display:none}
+
+/* ② 💎 상점 ▶ 버튼 — ⚔️ 무기고 ▶ 바로 위 */
+.lb-shop{position:absolute;left:calc(var(--stgx) - 98px - var(--armdx, 0px));bottom:120px;transform:translateX(-50%);z-index:6;
+  display:inline-flex;align-items:center;gap:3px;min-height:20px;padding:2px 8px 3px;border-radius:99px;white-space:nowrap;
+  font-size:9px;font-weight:900;letter-spacing:-.1px;line-height:1.25;color:#FFF4D6;
+  background:linear-gradient(180deg,#8A5BFF 0%,#5528D8 58%,#2E158F 100%);
+  border:1px solid #FFD98A;box-shadow:0 1px 0 rgba(5,6,26,.9), 0 0 12px rgba(160,110,255,.55);
+  text-shadow:0 0 8px rgba(255,210,130,.45);animation:lbShopPulse 2.6s ease-in-out infinite}
+.lb-shop span{font-size:10px;line-height:1}
+.lb-shop i{font-style:normal;font-size:8px;color:#FFE08A}
+.lb-shop::before{content:"";position:absolute;left:50%;top:50%;width:max(100%,88px);height:44px;transform:translate(-50%,-50%)}
+.lb-shop:active{transform:translateX(-50%) scale(.94)}
+@keyframes lbShopPulse{0%,100%{box-shadow:0 1px 0 rgba(5,6,26,.9), 0 0 8px rgba(160,110,255,.35)}50%{box-shadow:0 1px 0 rgba(5,6,26,.9), 0 0 16px rgba(200,160,255,.7)}}
+@media (max-width:380px){
+  .lb-shop{left:calc(var(--stgx) - 92px - var(--armdx, 0px));bottom:120px;font-size:8px;padding:2px 7px 2px}
+  .lb-shop span{font-size:9px}
+}
+@media (min-width:600px){
+  .lb-shop{left:calc(var(--stgx) - 170px - var(--armdx, 0px));bottom:166px;min-height:26px;padding:4px 12px 5px;font-size:12px;gap:4px;border-width:1.5px}
+  .lb-shop span{font-size:13px}
+  .lb-shop i{font-size:11px}
+  .lb-shop::before{width:max(100%,104px);height:44px}
+}
+@media (prefers-reduced-motion: reduce){ .lb-shop{animation:none} }
+
+/* ③ 💎 상점 모달 */
+.shoppop{position:fixed;inset:0;z-index:139;display:flex;align-items:center;justify-content:center;padding:12px}
+.shoppop[hidden]{display:none}
+.shop-dim{position:absolute;inset:0;background:rgba(3,4,16,.8);backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px)}
+.shop-card{position:relative;width:min(96vw,430px);max-height:92dvh;overflow-y:auto;-webkit-overflow-scrolling:touch;
+  border-radius:22px;padding:13px 12px 12px;
+  background:linear-gradient(180deg,#1B1D5A 0%,#0E1036 55%,#090A24 100%);
+  border:2px solid #7A6CFF;box-shadow:0 22px 60px rgba(0,0,0,.7), 0 0 30px rgba(100,90,255,.35), inset 0 2px 0 rgba(190,205,255,.22);color:#F3F0FF}
+.shop-head{display:flex;align-items:center;gap:8px}
+.shop-head h3{margin:0;font-size:19px;font-weight:900;letter-spacing:-.4px;color:#FFF3C4;text-shadow:0 0 12px rgba(255,200,90,.45)}
+.shop-x{margin-left:auto;width:31px;height:31px;border-radius:10px;background:#23275F;border:1.5px solid #7F86D8;color:#E4DEFF;font-size:14px;font-weight:900;box-shadow:0 2px 0 #05061A}
+.shop-x:active{transform:scale(.94)}
+.shop-wallet{display:flex;align-items:baseline;gap:8px;margin:8px 0 9px;padding:7px 10px;border-radius:13px;
+  background:linear-gradient(180deg,#2A1E6A 0%,#151041 100%);border:1.5px solid #B69CFF;box-shadow:0 2.5px 0 #05061A, 0 0 12px rgba(170,130,255,.3)}
+.shop-wallet .sw-big{font-size:18px;font-weight:900;color:#EADBFF;white-space:nowrap}
+.shop-wallet .sw-big b{font-size:22px;color:#FFF3C4;font-variant-numeric:tabular-nums}
+.shop-wallet .sw-sub{font-size:9.5px;font-weight:800;color:#B9B4E8;letter-spacing:-.2px;line-height:1.25}
+.shop-sub{font-size:11.5px;font-weight:900;color:#FFE082;margin:0 0 6px}
+.shop-grid{display:grid;grid-template-columns:1fr;gap:7px}
+.shop-item{display:flex;align-items:center;gap:10px;padding:7px 8px;border-radius:15px;
+  background:linear-gradient(180deg,#20245E 0%,#101236 100%);border:1.5px solid #4E59B4;box-shadow:inset 0 1px 0 rgba(180,200,255,.16)}
+.shop-item.owned{border-color:#7FA6FF}
+.shop-item.equipped{border-color:#FFD24A;box-shadow:0 0 14px rgba(255,200,70,.45), inset 0 1px 0 rgba(255,240,190,.2)}
+.shop-thumb{position:relative;flex:0 0 auto;width:54px;height:86px;border-radius:10px;background-color:#0B0C28;background-size:cover;background-position:center bottom;background-repeat:no-repeat;
+  border:1.5px solid #7A6CFF;box-shadow:inset 0 0 12px rgba(0,0,0,.55), 0 2px 0 #05061A;overflow:hidden}
+.shop-item.equipped .shop-thumb{border-color:#FFD24A}
+.shop-thumb .shop-lock{position:absolute;right:2px;top:2px;font-size:11px;line-height:1;padding:2px 3px;border-radius:6px;background:rgba(5,6,26,.72)}
+.shop-thumb .shop-own,.shop-thumb .shop-eq{position:absolute;left:0;right:0;bottom:0;padding:2px 0 3px;text-align:center;font-size:7.5px;font-weight:900;letter-spacing:-.1px;color:#3F2100;background:linear-gradient(180deg,#FFE066,#FFB31E)}
+.shop-thumb .shop-own{color:#EAF2FF;background:linear-gradient(180deg,#4FA8FF,#2A6BE0)}
+.shop-info{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:1px;line-height:1.2}
+.shop-name{font-size:14px;font-weight:900;letter-spacing:-.3px;color:#FFF3E0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.shop-name .si{font-size:14px;margin-right:2px}
+.shop-desc{font-size:10px;font-weight:800;color:#A9B8FF;letter-spacing:-.15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.shop-price{font-size:10px;font-weight:900;color:#E3D6FF}
+.shop-info .shop-btn{align-self:stretch;margin-top:4px}
+.shop-btn{width:100%;min-height:40px;padding:7px 4px;border-radius:10px;font-size:12px;font-weight:900;letter-spacing:-.2px;color:#fff;border:1.5px solid transparent;text-align:center}
+.shop-btn.equip{background:linear-gradient(180deg,#4FA8FF 0%,#2A6BE0 100%);border-color:#B5DCFF;box-shadow:0 2.5px 0 #0A1E56}
+.shop-btn.buy{background:linear-gradient(180deg,#9B6BFF 0%,#5B34E0 100%);border-color:#E0D2FF;box-shadow:0 2.5px 0 #2A127E}
+.shop-btn.buy.lack{filter:saturate(.55) brightness(.82)}
+.shop-btn.on{display:flex;align-items:center;justify-content:center;background:linear-gradient(180deg,#FFE066 0%,#FFB31E 100%);color:#3F2100;border-color:#FFF3C4;box-shadow:0 2.5px 0 #5E3600}
+.shop-btn:active{transform:translateY(2px)}
+.shop-tip{font-size:9px;font-weight:800;color:#B9B4E8;text-align:center;margin-top:9px;line-height:1.35;letter-spacing:-.2px}
+.shop-tip b{color:#FFE082}
+.shop-item.shake{animation:shopShake .36s ease}
+@keyframes shopShake{0%,100%{transform:translateX(0)}25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
+@media (min-width:600px){
+  .shop-card{width:min(92vw,540px);padding:16px 15px 14px}
+  .shop-grid{grid-template-columns:1fr 1fr}
+  .shop-item{align-items:stretch}
+  .shop-thumb{width:64px;height:102px}
+  .shop-name{font-size:15.5px}
+  .shop-desc{font-size:11px}
+  .shop-btn{min-height:44px;font-size:13.5px}
+  .shop-tip{font-size:10px}
+}
+@media (prefers-reduced-motion: reduce){ .shop-item.shake{animation:none} }

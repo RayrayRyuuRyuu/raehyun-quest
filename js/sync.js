@@ -227,18 +227,25 @@ function isRoundScope(v){ return !!v && typeof v === "object" && !!v.done && typ
   /* 💎 v3.6.57 — 상자 보너스 수정 키(cg)는 합집합 — 다른 폰에서 받은 키가 사라지지 않고, 같은 날 중복도 없습니다 */
   if(Array.isArray(o.cg) || Array.isArray(loc.cg)) o.cg = unionIdsArr(o.cg, loc.cg, 4000);
   /* 🖼️ v3.6.65 — 상점 로비 배경(shop = {bgs, eqBg}): 산 배경은 합집합(다른 폰·태블릿에서 산 배경이 절대 사라지지 않음),
-     장착 배경은 이 폰이 기본(altar)이 아니면 이 폰 값을 유지하고, 기본이면 서버 값을 이어받습니다 */
+     장착 배경은 이 폰이 기본(altar)이 아니면 이 폰 값을 유지하고, 기본이면 서버 값을 이어받습니다
+     ✨ v3.6.66 — 회전 이펙트(fxs·eqFx)도 같은 규칙: 산 이펙트는 합집합(기본 star 포함), 장착 이펙트는 이 폰이 기본(star)이 아니면 유지 */
   {
     var _ls = (loc.shop && typeof loc.shop === "object") ? loc.shop : null;
     var _ss = (o.shop && typeof o.shop === "object") ? o.shop : null;
     if(_ls || _ss){
       var _okId = function(x){ return LOBBY_BGS.some(function(b){ return b.id === x; }); };
+      var _okFx = function(x){ return (typeof LOBBY_FX !== "undefined") && LOBBY_FX.some(function(f){ return f.id === x; }); };
       var _bgs = unionIdsArr(_ss && _ss.bgs, _ls && _ls.bgs, 100).filter(_okId);
       if(_bgs.indexOf("altar") < 0) _bgs.unshift("altar");
       var _leq = (_ls && typeof _ls.eqBg === "string") ? _ls.eqBg : "";
       var _seq = (_ss && typeof _ss.eqBg === "string") ? _ss.eqBg : "";
       var _eq = (_leq && _leq !== "altar" && _bgs.indexOf(_leq) >= 0) ? _leq : ((_seq && _bgs.indexOf(_seq) >= 0) ? _seq : "altar");
-      o.shop = {bgs: _bgs, eqBg: _eq};
+      var _fxs = unionIdsArr(_ss && _ss.fxs, _ls && _ls.fxs, 100).filter(_okFx);
+      if(_fxs.indexOf("star") < 0) _fxs.unshift("star");
+      var _lfx = (_ls && typeof _ls.eqFx === "string") ? _ls.eqFx : "";
+      var _sfx = (_ss && typeof _ss.eqFx === "string") ? _ss.eqFx : "";
+      var _eqfx = (_lfx && _lfx !== "star" && _fxs.indexOf(_lfx) >= 0) ? _lfx : ((_sfx && _fxs.indexOf(_sfx) >= 0) ? _sfx : "star");
+      o.shop = {bgs: _bgs, eqBg: _eq, fxs: _fxs, eqFx: _eqfx};
     }
   }
   return o;

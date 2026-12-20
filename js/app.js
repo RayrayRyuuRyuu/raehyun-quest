@@ -134,7 +134,10 @@ function mkWord(src, book){
     crystalGifts: [],
     /* 🖼️ v3.6.65 — 💎 상점 로비 배경: 산 배경 목록(기본 altar 는 항상 포함) · 지금 장착한 배경 */
     ownedBgs: ["altar"],
-    equippedBg: "altar"
+    equippedBg: "altar",
+    /* ✨ v3.6.66 — 💎 상점 회전 이펙트: 산 이펙트 목록(기본 star 는 항상 포함) · 지금 장착한 이펙트 */
+    ownedFx: ["star"],
+    equippedFx: "star"
   };
 }function hid(){ return "h" + Date.now().toString(36) + Math.random().toString(36).slice(2,7); }function migrate(st){
   st.v = 3;
@@ -178,6 +181,14 @@ function mkWord(src, book){
     return out;
   })(st.ownedBgs);
   if(typeof st.equippedBg !== "string" || st.ownedBgs.indexOf(st.equippedBg) < 0) st.equippedBg = "altar";
+  /* ✨ v3.6.66 — 상점 회전 이펙트: 산 이펙트 목록(항상 star 포함 · 아는 id 만) · 장착 이펙트 */
+  if(!Array.isArray(st.ownedFx)) st.ownedFx = ["star"];
+  st.ownedFx = (function(a){
+    var out = ["star"];
+    a.forEach(function(x){ x = String(x == null ? "" : x); if(out.indexOf(x) < 0 && LOBBY_FX.some(function(f){ return f.id === x; })) out.push(x); });
+    return out;
+  })(st.ownedFx);
+  if(typeof st.equippedFx !== "string" || st.ownedFx.indexOf(st.equippedFx) < 0) st.equippedFx = "star";
   if(!st.afRead || typeof st.afRead !== "object") st.afRead = {day:"", at:"", txt:""};   /* 💬 v3.6.25 */
   if(!st.goal || typeof st.goal !== "object") st.goal = {title:"🏝️ 오키나와 포인트", target:300};
   /* 🔧 v3.6.48 — 엄마가 다이어리 단어장에서 지운 묶음·단어 톰스톤(goal.delUnits · goal.delWords)을 정리해 두고,
@@ -319,8 +330,9 @@ function mirrorExtras(){
     S.hanjaRound.eq = {w:(typeof S.equippedWeapon === "number" ? S.equippedWeapon : null), a:String(S.crystalAura || "basic")};
     /* 💎 v3.6.57 — 상자 보너스 수정 기록도 hanjaRound 에 실어 다른 폰에서 이어받습니다 */
     S.hanjaRound.cg = crystalGiftKeys().slice(-4000);
-    /* 🖼️ v3.6.65 — 상점에서 산 로비 배경 목록·장착 배경도 hanjaRound 에 실어 다른 폰·태블릿에서 이어받습니다 */
-    S.hanjaRound.shop = {bgs: ownedBgList().slice(), eqBg: equippedBgId()};
+    /* 🖼️ v3.6.65 — 상점에서 산 로비 배경 목록·장착 배경도 hanjaRound 에 실어 다른 폰·태블릿에서 이어받습니다
+       ✨ v3.6.66 — 회전 이펙트 목록(fxs)·장착 이펙트(eqFx)도 함께 미러링 */
+    S.hanjaRound.shop = {bgs: ownedBgList().slice(), eqBg: equippedBgId(), fxs: ownedFxList().slice(), eqFx: equippedFxId()};
   }catch(e){}
 }function save(){
   /* v3.5 — 🌱 새 한자 진도는 S.newHanja 에 저장하고, 서버가 그대로 받아 주는 hanjaRound 에도 같은 값을 실어 둡니다.
@@ -718,11 +730,12 @@ function crystalGiftAdoptServer(st){
   if(a.length > 4000) S.crystalGifts = a.slice(-4000);
   try{ if(S.hanjaRound && typeof S.hanjaRound === "object") S.hanjaRound.cg = crystalGiftKeys().slice(-4000); }catch(e){}
 }
-/* ══════════ 🖼️ v3.6.65 — 💎 상점 로비 배경 4종 · 사용 가능한 수정(잔여) ══════════
+/* ══════════ 🖼️ v3.6.65 — 💎 상점 로비 배경 4종 · ✨ v3.6.66 회전 이펙트 8종 · 사용 가능한 수정(잔여) ══════════
    · crystalCount() = 지금까지 모은 누적 수정(한자 master + 보너스 상자 키) — 오라 해금(10/30/50)·뱃지 판정은 그대로 누적 기준!
-   · crystalSpent() = 상점에서 산 배경 가격의 합(보유 목록 기준 계산 → 중복 차감 없음 · 서버 합집합만으로 잔액 일치)
+   · crystalSpent() = 상점에서 산 배경 가격 합 + 회전 이펙트 가격 합(보유 목록 기준 계산 → 중복 차감 없음 · 서버 합집합만으로 잔액 일치)
    · availableCrystals() = crystalCount() - crystalSpent() → HUD 💎 · 무기고 · 상점의 "보유 수정" 표시 */
 function lobbyBgOf(id){ return LOBBY_BGS.filter(function(b){ return b.id === id; })[0] || LOBBY_BGS[0]; }
+function lobbyFxOf(id){ return LOBBY_FX.filter(function(f){ return f.id === id; })[0] || LOBBY_FX[0]; }
 function ownedBgList(){
   if(!S) return ["altar"];
   if(!Array.isArray(S.ownedBgs)) S.ownedBgs = ["altar"];
@@ -737,31 +750,61 @@ function equippedBgId(){
   if(ownedBgList().indexOf(id) < 0) id = "altar";
   return id;
 }
-function crystalSpent(){
-  var n = 0;
-  ownedBgList().forEach(function(id){ n += Number(lobbyBgOf(id).price) || 0; });
-  return n;
+function ownedFxList(){
+  if(!S) return ["star"];
+  if(!Array.isArray(S.ownedFx)) S.ownedFx = ["star"];
+  var out = ["star"];
+  S.ownedFx.forEach(function(x){ x = String(x == null ? "" : x); if(out.indexOf(x) < 0 && LOBBY_FX.some(function(f){ return f.id === x; })) out.push(x); });
+  S.ownedFx = out;
+  return out;
 }
+function ownedFx(id){ return ownedFxList().indexOf(String(id || "")) >= 0; }
+function equippedFxId(){
+  var id = (S && typeof S.equippedFx === "string") ? S.equippedFx : "star";
+  if(ownedFxList().indexOf(id) < 0) id = "star";
+  return id;
+}
+function bgSpentCrystals(){ var n = 0; ownedBgList().forEach(function(id){ n += Number(lobbyBgOf(id).price) || 0; }); return n; }
+function fxSpentCrystals(){ var n = 0; ownedFxList().forEach(function(id){ n += Number(lobbyFxOf(id).price) || 0; }); return n; }
+function crystalSpent(){ return bgSpentCrystals() + fxSpentCrystals(); }
 function availableCrystals(){ return Math.max(0, crystalCount() - crystalSpent()); }
-/* 서버 사본의 상점 배경(정식 키 또는 hanjaRound.shop)을 합칩니다 — 산 배경은 합집합(절대 사라지지 않음),
-   장착 배경은 이 폰이 기본(altar)일 때만 서버 값을 이어받습니다(이 폰에서 고른 배경이 우선 · 다음 push 로 서버에 반영). */
+/* 서버 사본의 상점(배경 · 회전 이펙트 · 정식 키 또는 hanjaRound.shop)을 합칩니다 — 산 것은 합집합(절대 사라지지 않음),
+   장착값은 이 폰이 기본(배경 altar · 이펙트 star)일 때만 서버 값을 이어받습니다(이 폰에서 고른 값이 우선 · 다음 push 로 서버에 반영).
+   ✨ v3.6.66 — 서버 사본에 fxs·eqFx 가 없는 기존 데이터(v3.6.65 이전)도 그대로 동작합니다. */
 function shopAdoptServer(st){
   if(!S) return;
-  var add = [];
-  if(st && Array.isArray(st.ownedBgs)) add = add.concat(st.ownedBgs);
-  if(st && st.hanjaRound && st.hanjaRound.shop && Array.isArray(st.hanjaRound.shop.bgs)) add = add.concat(st.hanjaRound.shop.bgs);
-  if(S.hanjaRound && S.hanjaRound.shop && Array.isArray(S.hanjaRound.shop.bgs)) add = add.concat(S.hanjaRound.shop.bgs);
+  var shopSrv = (st && st.hanjaRound && st.hanjaRound.shop && typeof st.hanjaRound.shop === "object") ? st.hanjaRound.shop : null;
+  var shopLoc = (S.hanjaRound && S.hanjaRound.shop && typeof S.hanjaRound.shop === "object") ? S.hanjaRound.shop : null;
+  /* ① 로비 배경 — 산 배경 합집합 */
+  var addB = [];
+  if(st && Array.isArray(st.ownedBgs)) addB = addB.concat(st.ownedBgs);
+  if(shopSrv && Array.isArray(shopSrv.bgs)) addB = addB.concat(shopSrv.bgs);
+  if(shopLoc && Array.isArray(shopLoc.bgs)) addB = addB.concat(shopLoc.bgs);
   var a = ownedBgList();
-  add.forEach(function(x){ x = String(x == null ? "" : x); if(a.indexOf(x) < 0 && LOBBY_BGS.some(function(b){ return b.id === x; })) a.push(x); });
+  addB.forEach(function(x){ x = String(x == null ? "" : x); if(a.indexOf(x) < 0 && LOBBY_BGS.some(function(b){ return b.id === x; })) a.push(x); });
   S.ownedBgs = a;
   var srvEq = "";
   if(st && typeof st.equippedBg === "string" && st.equippedBg) srvEq = st.equippedBg;
-  if(!srvEq && st && st.hanjaRound && st.hanjaRound.shop && typeof st.hanjaRound.shop.eqBg === "string") srvEq = st.hanjaRound.shop.eqBg;
+  if(!srvEq && shopSrv && typeof shopSrv.eqBg === "string") srvEq = shopSrv.eqBg;
   var cur = (typeof S.equippedBg === "string") ? S.equippedBg : "";
   if((!cur || cur === "altar" || a.indexOf(cur) < 0) && srvEq && a.indexOf(srvEq) >= 0) S.equippedBg = srvEq;
   if(a.indexOf(S.equippedBg) < 0) S.equippedBg = "altar";
+  /* ② ✨ v3.6.66 회전 이펙트 — 산 이펙트 합집합 · 장착 이펙트는 이 폰이 기본(star)일 때만 서버 값 이어받기 */
+  var addF = [];
+  if(st && Array.isArray(st.ownedFx)) addF = addF.concat(st.ownedFx);
+  if(shopSrv && Array.isArray(shopSrv.fxs)) addF = addF.concat(shopSrv.fxs);
+  if(shopLoc && Array.isArray(shopLoc.fxs)) addF = addF.concat(shopLoc.fxs);
+  var f = ownedFxList();
+  addF.forEach(function(x){ x = String(x == null ? "" : x); if(f.indexOf(x) < 0 && LOBBY_FX.some(function(q){ return q.id === x; })) f.push(x); });
+  S.ownedFx = f;
+  var srvFx = "";
+  if(st && typeof st.equippedFx === "string" && st.equippedFx) srvFx = st.equippedFx;
+  if(!srvFx && shopSrv && typeof shopSrv.eqFx === "string") srvFx = shopSrv.eqFx;
+  var curF = (typeof S.equippedFx === "string") ? S.equippedFx : "";
+  if((!curF || curF === "star" || f.indexOf(curF) < 0) && srvFx && f.indexOf(srvFx) >= 0) S.equippedFx = srvFx;
+  if(f.indexOf(S.equippedFx) < 0) S.equippedFx = "star";
   if(!S.hanjaRound || typeof S.hanjaRound !== "object") S.hanjaRound = {round:1, done:{}};
-  S.hanjaRound.shop = {bgs: a.slice(), eqBg: S.equippedBg};
+  S.hanjaRound.shop = {bgs: a.slice(), eqBg: S.equippedBg, fxs: f.slice(), eqFx: S.equippedFx};
 }
 function equipLobbyBg(id){
   id = String(id || "");
@@ -791,6 +834,47 @@ function buyLobbyBg(id){
   save();
   try{ renderShop(); renderHome(); renderGauge(); burst(14, ["💎","✨","🎉","🌟"]); }catch(e){}
   toast("🎉 " + b.icon + " " + b.name + " 구매 완료! 바로 장착했어!");
+  return true;
+}
+/* ✨ v3.6.66 — 회전 이펙트 레이어(.lb-fx) · 상점 썸네일 미리보기(.fx-mini) 공용 마크업 */
+function fxLayerInnerHTML(fx){
+  var parts = (fx && Array.isArray(fx.parts) && fx.parts.length) ? fx.parts : ["✦","✧","✦","✧","✦","✧"];
+  var s = '<span class="fx-glow"></span><span class="fx-ring r1"></span><span class="fx-ring r2"></span><span class="fx-ring r3"></span>';
+  for(var i = 0; i < 6; i++) s += '<span class="fx-orb o' + (i + 1) + '"><i>' + esc(parts[i % parts.length]) + '</i></span>';
+  return s;
+}
+function fxLayerHTML(id, mini){
+  var fx = lobbyFxOf(id);
+  return '<div class="lb-fx fd-' + fx.id + (mini ? " fx-mini" : "") + '" aria-hidden="true">' + fxLayerInnerHTML(fx) + '</div>';
+}
+function equipLobbyFx(id){
+  id = String(id || "");
+  if(!ownedFx(id)) return false;
+  S.equippedFx = id;
+  save();
+  try{ renderShop(); renderHome(); renderGauge(); }catch(e){}
+  var f = lobbyFxOf(id);
+  toast(f.icon + " " + f.name + " 장착!");
+  return true;
+}
+function buyLobbyFx(id){
+  id = String(id || "");
+  var f = LOBBY_FX.filter(function(x){ return x.id === id; })[0];
+  if(!f) return false;
+  if(ownedFx(id)) return equipLobbyFx(id);            /* 이미 산 이펙트는 다시 사지 않고 무료 장착 */
+  var avail = availableCrystals();
+  if(avail < f.price){
+    toast("💎 수정이 부족해! " + f.icon + " " + f.name + " · 수정 " + f.price + "개 필요 (지금 " + avail + "개)");
+    try{ var it = document.querySelector('.shop-item.fx-item[data-fx="' + id + '"]'); if(it){ it.classList.remove("shake"); void it.offsetWidth; it.classList.add("shake"); } }catch(e){}
+    return false;
+  }
+  var a = ownedFxList().slice();
+  if(a.indexOf(id) < 0) a.push(id);
+  S.ownedFx = a;
+  S.equippedFx = id;                                   /* 구매 완료 → 바로 장착 */
+  save();
+  try{ renderShop(); renderHome(); renderGauge(); burst(14, ["💎","✨","🎉","🌟"]); }catch(e){}
+  toast("🎉 " + f.icon + " " + f.name + " 구매 완료! 바로 장착했어!");
   return true;
 }
 /* ══════════ 💎 v3.6.64 — 메인화면 던전 독의 영어(Pathways·Reading Planet)·타자 도전 완료 시마다 💎 수정 +1개
@@ -852,6 +936,15 @@ function renderLobbyHud(sp){
   var crEl = $("#hudCrys"); if(crEl) crEl.textContent = fmtP(cr);
   var crPill = $("#hudCrysPill"); if(crPill) crPill.setAttribute("aria-label", "사용 가능한 수정 " + cr + "개");
   var lobEl = $("#lobby"); if(lobEl){ var bgId = equippedBgId(); if(lobEl.getAttribute("data-bg") !== bgId) lobEl.setAttribute("data-bg", bgId); }   /* 🖼️ v3.6.65 — 로비 배경 테마 */
+  /* ✨ v3.6.66 — 회전 이펙트: #lobby[data-fx] 로 궤도/마법진 레이어를 바꿔 끼우고, 레이어 내용(.lb-fx.fd-<id>)도 맞춤 (star 는 기존 .lb-orbit 그대로) */
+  var fxId = equippedFxId();
+  if(lobEl && lobEl.getAttribute("data-fx") !== fxId) lobEl.setAttribute("data-fx", fxId);
+  var fxEl = $("#lobbyFx");
+  if(fxEl && fxEl.getAttribute("data-fx") !== fxId){
+    fxEl.setAttribute("data-fx", fxId);
+    fxEl.className = "lb-fx fd-" + fxId;
+    fxEl.innerHTML = fxLayerInnerHTML(lobbyFxOf(fxId));
+  }
   var expPill = $("#hudExpPill"); if(expPill) expPill.setAttribute("aria-label", "총 경험치 " + fmtP(pts) + " EXP");
   /* 🏅 v3.6.50 — 우측 퀵 `용사의 뱃지` 부제 = 해금 N/100 */
   var bqs = $("#badgeQuickSub");
@@ -870,7 +963,7 @@ function renderLobbyHud(sp){
   var track = $("#expTrack"); if(track) track.setAttribute("aria-label", "⚡ EXP " + fmtP(cur) + " / " + fmtP(cycle) + " EXP");
   var img = $("#lobbyWeapon");
   if(img){
-    var src = "assets/weapons/" + w.file + "?v=" + (window.__questVersion || "3.6.65");   /* ⚔️ v3.6.59 — 무기 일러스트 교체분이 캐시에 묶이지 않게 버전 쿼리 */
+    var src = "assets/weapons/" + w.file + "?v=" + (window.__questVersion || "3.6.66");   /* ⚔️ v3.6.59 — 무기 일러스트 교체분이 캐시에 묶이지 않게 버전 쿼리 */
     if(img.getAttribute("data-w") !== String(eqTier)){ img.setAttribute("src", src); img.setAttribute("data-w", String(eqTier)); }
     img.alt = w.name;
   }
@@ -1251,7 +1344,7 @@ function armoryCardHTML(w, i, lv, eqTier, cry){
           : '<button class="arm-btn" type="button" data-act="armoryEquip" data-tier="' + i + '" aria-label="' + esc(w.name) + ' 장착하기">장착하기</button>')
     : '<span class="arm-lock">' + lockTxt + '</span>';
   return '<div class="arm-w' + (unlocked ? " on" : " lock") + (on ? " equipped" : "") + '" data-tier="' + i + '" data-unlocked="' + (unlocked ? "1" : "0") + '">'
-    + '<div class="arm-imgwrap"><img src="assets/weapons/' + w.file + '?v=' + (window.__questVersion || "3.6.65") + '" alt="' + esc(w.name) + '"></div>'
+    + '<div class="arm-imgwrap"><img src="assets/weapons/' + w.file + '?v=' + (window.__questVersion || "3.6.66") + '" alt="' + esc(w.name) + '"></div>'
     + '<div class="arm-name">' + esc(w.name) + '</div>'
     + '<div class="arm-lv">' + lvTxt + '</div>'
     + foot
@@ -1294,10 +1387,10 @@ function closeArmory(){
   modalConsume();
   renderHome();
 }
-/* ══════════ 🖼️ v3.6.65 — 💎 상점 모달 (로비 배경 4종 미리보기 · 구매 · 장착) ══════════ */
+/* ══════════ 🖼️ v3.6.65 — 💎 상점 모달 (로비 배경 4종 미리보기 · 구매 · 장착) + ✨ v3.6.66 회전 이펙트 8종 ══════════ */
 function shopItemHTML(b, avail, eq){
   var own = ownedBg(b.id), on = own && eq === b.id;
-  var thumb = 'assets/bg/' + b.file + '?v=' + (window.__questVersion || "3.6.65");
+  var thumb = 'assets/bg/' + b.file + '?v=' + (window.__questVersion || "3.6.66");
   var foot;
   if(on) foot = '<span class="shop-btn on" aria-current="true">장착 중</span>';
   else if(own) foot = '<button class="shop-btn equip" type="button" data-act="shopEquip" data-bg="' + b.id + '" aria-label="' + esc(b.name) + ' 장착하기">장착하기</button>';
@@ -1312,13 +1405,31 @@ function shopItemHTML(b, avail, eq){
     +   foot
     + '</div></div>';
 }
+function shopFxItemHTML(f, avail, eq){
+  var own = ownedFx(f.id), on = own && eq === f.id;
+  var foot;
+  if(on) foot = '<span class="shop-btn on" aria-current="true">장착 중</span>';
+  else if(own) foot = '<button class="shop-btn equip" type="button" data-act="shopFxEquip" data-fx="' + f.id + '" aria-label="' + esc(f.name) + ' 장착하기">장착하기</button>';
+  else foot = '<button class="shop-btn buy' + (avail < f.price ? " lack" : "") + '" type="button" data-act="shopFxBuy" data-fx="' + f.id + '" aria-label="' + esc(f.name) + ' 수정 ' + f.price + '개로 구매">💎 ' + f.price + '개로 구매</button>';
+  var tag = on ? '<span class="shop-eq">장착 중</span>' : (own ? '<span class="shop-own">보유</span>' : '<span class="shop-lock">🔒</span>');
+  return '<div class="shop-item fx-item' + (on ? " equipped" : "") + (own ? " owned" : "") + '" data-fx="' + f.id + '" data-owned="' + (own ? "1" : "0") + '">'
+    + '<div class="shop-thumb fx-thumb">' + fxLayerHTML(f.id, true) + tag + '</div>'
+    + '<div class="shop-info">'
+    +   '<b class="shop-name"><span class="si">' + f.icon + '</span>' + esc(f.name) + '</b>'
+    +   '<span class="shop-desc">' + esc(f.desc) + '</span>'
+    +   '<span class="shop-price">' + (f.price ? ("💎 수정 " + f.price + "개") : "무료 · 기본") + '</span>'
+    +   foot
+    + '</div></div>';
+}
 function renderShop(){
   var grid = $("#shopGrid"); if(!grid || !S) return;
   var avail = availableCrystals(), total = crystalCount(), spent = crystalSpent();
   var c = $("#shopCrys"); if(c) c.textContent = fmtP(avail);
-  var cs = $("#shopCrysSub"); if(cs) cs.textContent = "사용 가능한 수정 · 누적 " + fmtP(total) + "개 · 배경에 사용 " + fmtP(spent) + "개";
+  var cs = $("#shopCrysSub"); if(cs) cs.textContent = "사용 가능한 수정 · 누적 " + fmtP(total) + "개 · 배경 " + fmtP(bgSpentCrystals()) + " · 이펙트 " + fmtP(fxSpentCrystals());
   var eq = equippedBgId();
   grid.innerHTML = LOBBY_BGS.map(function(b){ return shopItemHTML(b, avail, eq); }).join("");
+  var fxg = $("#fxGrid");
+  if(fxg){ var eqFx = equippedFxId(); fxg.innerHTML = LOBBY_FX.map(function(f){ return shopFxItemHTML(f, avail, eqFx); }).join(""); }
 }
 function openShop(){
   renderShop();
@@ -1488,6 +1599,8 @@ async function handleAct(act, el){
     case "shopClose": closeShop(); break;
     case "shopBuy": buyLobbyBg(el.dataset.bg); break;
     case "shopEquip": equipLobbyBg(el.dataset.bg); break;
+    case "shopFxBuy": buyLobbyFx(el.dataset.fx); break;
+    case "shopFxEquip": equipLobbyFx(el.dataset.fx); break;
     case "armoryEquip": equipWeapon(el.dataset.tier); break;
     case "armoryAura": setWeaponAura(el.dataset.aura); break;
     /* 🏅 v3.6.50 — 용사의 뱃지 100종 도감 · 🖨️ A4 상장 */
@@ -2092,7 +2205,7 @@ showView(bootView, false);
 navSeedHome(bootView);
 swPaint();
 syncBoot();
-window.__questVersion = "3.6.65";
+window.__questVersion = "3.6.66";
 /* 🧪 테스트 모드 — 상단 바를 띄우고, 첫 진입이면 서버 사본으로 한 번 채웁니다(읽기 1회·쓰기 0회) */
 if(TEST_MODE){
   document.body.classList.add("tm");

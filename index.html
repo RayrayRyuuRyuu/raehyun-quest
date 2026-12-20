@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- 래현 퀘스트 v3.6.65 (2026-12-20) — 🖼️ 로비 배경 4종(별빛 고대 제단·번개 폭풍 성채·용암 화산 던전·황금 신화의 전당) + 💎 상점 (구매·장착·서버 동기화) -->
+<!-- 래현 퀘스트 v3.6.66 (2026-12-20) — ✨ 회전 이펙트 상점 8종(별빛 궤도·불꽃·얼음·번개·달빛·무지개·황금·은하) + 📱 태블릿 무기고·상점 가로 확장 -->
 <html lang="ko">
 <head>
 <meta charset="utf-8">
@@ -14,7 +14,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
-<link rel="stylesheet" href="styles.css?v=3.6.65">
+<link rel="stylesheet" href="styles.css?v=3.6.66">
 </head>
 <body>
 <!-- 🔒 로그인 게이트 (v3.6.31) — 로그인하기 전에는 퀘스트 화면·이름·포인트가 보이지 않습니다 -->
@@ -58,7 +58,7 @@
   <main>
     <!-- ══ 홈 (v3.6.49 🎮 트로피 로드 모험 로비 — 시안 2번 work/home_lobby_brawl.html) ══ -->
     <section id="pane-home" class="pane">
-      <div class="lobby" id="lobby" data-bg="altar">
+      <div class="lobby" id="lobby" data-bg="altar" data-fx="star">
         <div class="lb-deco lb-stars" aria-hidden="true"></div>
         <div class="lb-deco lb-planet" aria-hidden="true"></div>
         <div class="lb-deco lb-moon" aria-hidden="true"></div>
@@ -106,6 +106,8 @@
               </g>
             </g>
           </svg>
+          <!-- ✨ v3.6.66 — 회전 이펙트 레이어(.lb-fx): 상점에서 장착한 이펙트에 따라 CSS 애니메이션 링·입자로 바뀝니다 (기본 star 는 위 .lb-orbit 그대로) -->
+          <div class="lb-fx fd-star" id="lobbyFx" aria-hidden="true"><span class="fx-glow"></span><span class="fx-ring r1"></span><span class="fx-ring r2"></span><span class="fx-ring r3"></span><span class="fx-orb o1"><i>✦</i></span><span class="fx-orb o2"><i>✧</i></span><span class="fx-orb o3"><i>✦</i></span><span class="fx-orb o4"><i>✧</i></span><span class="fx-orb o5"><i>✦</i></span><span class="fx-orb o6"><i>✧</i></span></div>
           <span class="lb-spk s1" aria-hidden="true">✦</span><span class="lb-spk s2" aria-hidden="true">✧</span><span class="lb-spk s3" aria-hidden="true">✦</span>
           <div class="lb-aura" id="lobbyAura" aria-hidden="true"></div>
           <!-- 💬 v3.6.54 — 흰 말풍선은 무대 위 흐름 안(무대 가운데 정렬·무기 위), 무기는 그 아래 .lb-show 안에서 시작 -->
@@ -122,7 +124,7 @@
             <div class="lb-aura2" id="lobbyAuraFx" aria-hidden="true"><span class="ax-halo"></span><span class="ax-core"></span><span class="ax-ring r1"></span><span class="ax-ring r2"></span><span class="ax-ring r3"></span></div>
             <div class="lb-wglow" id="lobbyWglow" aria-hidden="true"></div>
             <div class="lb-motes" id="lobbyMotes" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
-            <img class="lb-weapon" id="lobbyWeapon" src="assets/weapons/w01.webp?v=3.6.65" alt="나무 막대" width="365" height="480" data-act="armoryOpen" role="button" tabindex="0" aria-label="무기고 열기">
+            <img class="lb-weapon" id="lobbyWeapon" src="assets/weapons/w01.webp?v=3.6.66" alt="나무 막대" width="365" height="480" data-act="armoryOpen" role="button" tabindex="0" aria-label="무기고 열기">
             <div class="lb-podium"></div>
             <button class="lb-wtag" id="lobbyWtag" type="button" data-act="armoryOpen" aria-label="무기고 열기">Lv.1 나무 막대 +1강</button>
             <button class="lb-armhint" id="lobbyArmHint" type="button" data-act="armoryOpen" aria-label="무기고 열기"><span>⚔️</span> 무기고 <i>▸</i></button>
@@ -362,8 +364,8 @@
         <i class="chest-sp s2" aria-hidden="true">⭐</i>
         <i class="chest-sp s3" aria-hidden="true">✨</i>
         <i class="chest-sp s4" aria-hidden="true">🌟</i>
-        <img class="chest-img chest-img-closed" id="chestImgClosed" src="box_gift.webp?v=3.6.65" alt="">
-        <img class="chest-img chest-img-open" id="chestImgOpen" src="box_gift_open.webp?v=3.6.65" alt="">
+        <img class="chest-img chest-img-closed" id="chestImgClosed" src="box_gift.webp?v=3.6.66" alt="">
+        <img class="chest-img chest-img-open" id="chestImgOpen" src="box_gift_open.webp?v=3.6.66" alt="">
         <span class="chest-burst" id="chestBurst" aria-hidden="true"></span>
       </button>
       <div class="chest-title" id="chestTitle">🎁 선물상자가 도착했어!</div>
@@ -389,7 +391,7 @@
     <div class="arm-tip">🎁 선물상자 = <b>+1강 강화</b> · ⚔️ <b>5,000 EXP마다 무기 진화</b> · 1,000 EXP = Lv.1</div>
   </div>
 </div>
-<!-- 🖼️ v3.6.65 💎 상점 (로비 배경 4종 미리보기 · 구매 · 장착) -->
+<!-- 🖼️ v3.6.65 💎 상점 (로비 배경 4종 미리보기 · 구매 · 장착) + ✨ v3.6.66 회전 이펙트 8종 -->
 <div id="shopPop" class="shoppop" hidden role="dialog" aria-modal="true" aria-labelledby="shopTitle">
   <div class="shop-dim" data-act="shopClose"></div>
   <div class="shop-card">
@@ -400,7 +402,9 @@
     <div class="shop-wallet"><span class="sw-big">💎 <b id="shopCrys">0</b>개</span><span class="sw-sub" id="shopCrysSub">사용 가능한 수정</span></div>
     <div class="shop-sub">🖼️ 로비 배경</div>
     <div class="shop-grid" id="shopGrid"></div>
-    <div class="shop-tip">이미 산 배경은 언제든 <b>무료로 다시 장착</b>할 수 있어! · 💎 수정은 한자 도전 · 영어 · 타자 완주 · 보너스 상자로 모아</div>
+    <div class="shop-sub shop-sub-fx">✨ 회전 이펙트</div>
+    <div class="shop-grid fx-grid" id="fxGrid"></div>
+    <div class="shop-tip">이미 산 배경·회전 이펙트는 언제든 <b>무료로 다시 장착</b>할 수 있어! · 💎 수정은 한자 도전 · 영어 · 타자 완주 · 보너스 상자로 모아</div>
   </div>
 </div>
 <!-- 🏅 v3.6.50 용사의 뱃지 100종 도감 -->
@@ -435,11 +439,11 @@
 <input type="file" id="importFile" accept="application/json,.json" hidden>
 
 
-<script defer src="js/data.js?v=3.6.65"></script>
-<script defer src="js/sync.js?v=3.6.65"></script>
-<script defer src="js/study.js?v=3.6.65"></script>
-<script defer src="js/missions.js?v=3.6.65"></script>
-<script defer src="js/badges.js?v=3.6.65"></script>
-<script defer src="js/app.js?v=3.6.65"></script>
+<script defer src="js/data.js?v=3.6.66"></script>
+<script defer src="js/sync.js?v=3.6.66"></script>
+<script defer src="js/study.js?v=3.6.66"></script>
+<script defer src="js/missions.js?v=3.6.66"></script>
+<script defer src="js/badges.js?v=3.6.66"></script>
+<script defer src="js/app.js?v=3.6.66"></script>
 </body>
 </html>

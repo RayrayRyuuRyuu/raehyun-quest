@@ -1032,7 +1032,12 @@ function applyApprovedHanjaOne(r, kind, ch){
      함께 보냅니다(sbToken). DB 에서 auth.uid() 검증을 켜면 이 헤더가 있어야 통과합니다.
      그 전까지는 기존 p_token(Q_TOKEN) 인자도 그대로 두어 무중단으로 동작합니다.
 */
-var GATE_EMAIL = "yoo7251@gmail.com";var AUTH = {session:null, busy:false, refreshing:null, timer:null};function authSave(s){
+var GATE_EMAIL = "";var GATE_SAVED_ID_KEY = "rqSavedGateId";var AUTH = {session:null, busy:false, refreshing:null, timer:null};
+/* 🔒 v3.6.78 — ☑ 아이디 저장: 이 기기(브라우저) localStorage 에만 저장합니다. 기본은 저장 안 함 · 체크한 경우에만 로그인 성공 시 저장 */
+function gateSavedIdGet(){ try{ return String(localStorage.getItem(GATE_SAVED_ID_KEY) || "").trim(); }catch(e){ return ""; } }
+function gateSavedIdSet(v){ try{ var x = String(v == null ? "" : v).trim(); if(x) localStorage.setItem(GATE_SAVED_ID_KEY, x); else localStorage.removeItem(GATE_SAVED_ID_KEY); }catch(e){} }
+function gateApplySavedId(){ var em = $("#gateEmail"), cb = $("#gateSaveId"); var saved = gateSavedIdGet(); if(saved && em) em.value = saved; if(cb) cb.checked = !!saved; }
+function authSave(s){
   AUTH.session = s || null;
   try{ rqApplyAuthMode(); }catch(e){}
   try{
@@ -1128,7 +1133,7 @@ function showGate(msg, kind){
   document.body.classList.add("gated");
   document.title = "래현 퀘스트";
   if(msg) setGateMsg(msg, kind); else clearGateMsg();
-  var em = $("#gateEmail"); if(em && !em.value) em.value = GATE_EMAIL;
+  gateApplySavedId();
 }function enterApp(){
   var g = $("#authGate"), a = $("#app"), pb = $("#ptsBadge");
   if(g) g.hidden = true;
@@ -1146,6 +1151,7 @@ function showGate(msg, kind){
   var rawId = ($("#gateEmail").value || "").trim();
   var email = rawId || GATE_EMAIL;
   var pw = $("#gatePw").value || "";
+  if(!rawId){ setGateMsg("이메일(또는 아이디)을 입력해 주세요", "err"); $("#gateEmail").focus(); return; }
   /* 👀 v3.6.76 — 구경용 아이디: @ 없이 test 라고만 써도 구경 계정(test@raehyun.quest)으로 로그인 */
   if(rawId && rawId.indexOf("@") < 0){
     if(rawId.toLowerCase() === "test") email = GUEST_EMAIL;
@@ -1160,6 +1166,9 @@ function showGate(msg, kind){
   try{
     await authSignIn(email, pw);
     clearGateMsg();
+    /* 🔒 v3.6.78 — ☑ 아이디 저장: 체크했으면 입력한 아이디(이메일)를 이 기기에 저장, 해제했으면 저장된 아이디도 지움 */
+    var saveCb = $("#gateSaveId");
+    if(saveCb && saveCb.checked) gateSavedIdSet(rawId); else gateSavedIdSet("");
     $("#gatePw").value = "";
     enterApp();
     bootQuest();
@@ -1183,7 +1192,7 @@ function authKeepFresh(){
 }function rqAuthInit(){
   var f = $("#gateForm");
   if(f) f.addEventListener("submit", submitGate);
-  var em = $("#gateEmail"); if(em) em.value = GATE_EMAIL;
+  gateApplySavedId();
   var s = authLoad();
   if(s){                              /* 이 기기에 남은 세션 → 자동 로그인 */
     AUTH.session = s;
@@ -1196,7 +1205,7 @@ function authKeepFresh(){
   rqApplyAuthMode();
   showGate();
 }function openAccountSheet(){
-  var email = (AUTH.session && AUTH.session.user && AUTH.session.user.email) || GATE_EMAIL;
+  var email = (AUTH.session && AUTH.session.user && AUTH.session.user.email) || gateSavedIdGet() || GATE_EMAIL;
   var when = "";
   try{
     var exp = Number(AUTH.session && AUTH.session.expires_at) || 0;

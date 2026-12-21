@@ -1982,6 +1982,11 @@ body.gated #app,body.gated #ptsBadge{display:none !important}
 .gate .btn{width:100%;margin-top:16px}
 .gate .btn.primary{background:linear-gradient(135deg,#5b31f0,#8b5cff);box-shadow:0 8px 20px rgba(85,45,220,.34)}
 .gate .btn:disabled{opacity:.7}
+/* 🔒 v3.6.78 — ☑ 아이디 저장 체크박스 (비밀번호 칸 아래 · 로그인 버튼 위) */
+.gate .gate-save{margin-top:10px;display:flex;align-items:center}
+.gate .gate-save-lbl{display:inline-flex;align-items:center;gap:8px;margin:0;padding:6px 2px;min-height:34px;font-size:12.5px;font-weight:800;color:var(--ink2);cursor:pointer;-webkit-tap-highlight-color:transparent;user-select:none}
+.gate .gate-save-lbl input[type="checkbox"]{width:18px;height:18px;margin:0;padding:0;flex:0 0 auto;accent-color:#6a3ff0;cursor:pointer}
+.gate .gate-save-lbl:active{opacity:.75}
 .gate-msg{margin-top:12px;padding:10px 12px;border-radius:12px;font-size:12.5px;font-weight:700;line-height:1.45;
   background:#f2efff;color:#5a3fc0;border:1px solid #e3dcff}
 .gate-msg.err{background:#fdf2f2;color:#a83b3b;border-color:#f3dada}
@@ -4062,11 +4067,11 @@ body.missions-mode .mcard.qcard.clear .qsp2{color:#FF8FB8;text-shadow:0 0 8px rg
    ═══════════════════════════════════════════════════════════════════ */
 
 /* ① 로비 배경 테마 4종 */
-.lobby{background:#05061A;--bgimg:url("assets/bg/bg_altar.webp?v=3.6.77")}
-.lobby[data-bg="altar"]{--bgimg:url("assets/bg/bg_altar.webp?v=3.6.77")}
-.lobby[data-bg="storm"]{--bgimg:url("assets/bg/bg_storm.webp?v=3.6.77")}
-.lobby[data-bg="lava"]{--bgimg:url("assets/bg/bg_lava.webp?v=3.6.77")}
-.lobby[data-bg="gold"]{--bgimg:url("assets/bg/bg_gold.webp?v=3.6.77")}
+.lobby{background:#05061A;--bgimg:url("assets/bg/bg_altar.webp?v=3.6.78")}
+.lobby[data-bg="altar"]{--bgimg:url("assets/bg/bg_altar.webp?v=3.6.78")}
+.lobby[data-bg="storm"]{--bgimg:url("assets/bg/bg_storm.webp?v=3.6.78")}
+.lobby[data-bg="lava"]{--bgimg:url("assets/bg/bg_lava.webp?v=3.6.78")}
+.lobby[data-bg="gold"]{--bgimg:url("assets/bg/bg_gold.webp?v=3.6.78")}
 .lobby::before{content:"";position:absolute;inset:0;z-index:0;pointer-events:none;
   background-color:#05061A;background-image:var(--bgimg);background-repeat:no-repeat;
   background-size:cover;background-position:center bottom}
@@ -4639,4 +4644,8 @@ body.gm .tbar .tb-b.tb-out{background:#8fe3ff;color:#062a3d}
 
 /* ═══════════════════════════════════════════════════════════════════
    👀 v3.6.77 (2026-12-21) — 구경(테스트) 모드 전용: 상점 전체 보유 + 구경용 미션 3개 (JS 전용 · CSS 추가 없음 · ?v 캐시버스터만 갱신)
+   ═══════════════════════════════════════════════════════════════════ */
+
+/* ═══════════════════════════════════════════════════════════════════
+   🔒 v3.6.78 (2026-12-21) — 로그인 게이트: 기본 이메일 제거 · ☑ 아이디 저장 체크박스 · 브라우저 비밀번호 저장(name/autocomplete)
    ═══════════════════════════════════════════════════════════════════ */

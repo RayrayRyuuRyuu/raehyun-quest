@@ -193,7 +193,7 @@ function kidSeenMergeLocal(){
   return '<div class="rqcard chest' + (kind === "treasure" ? " treasure" : "") + ' isnew" data-chest="' + esc(g.id) + '">'
     + '<div class="rqrow"><span class="rqkind">' + ttl + '</span>'
     + '<span class="rqrowR"><span class="rqnewb">NEW</span></span></div>'
-    + '<div class="chestrow"><img class="chestmini" src="' + (kind === "treasure" ? ("box_treasure.webp?v=" + (window.__questVersion || "3.6.85")) : ("box_gift.webp?v=" + (window.__questVersion || "3.6.85"))) + '" alt="">'
+    + '<div class="chestrow"><img class="chestmini" src="' + (kind === "treasure" ? ("box_treasure.webp?v=" + (window.__questVersion || "3.6.86")) : ("box_gift.webp?v=" + (window.__questVersion || "3.6.86"))) + '" alt="">'
     + '<div class="rqmomp"><span class="rqpts">+' + fmtP(amt) + ' EXP</span>'
     + '<span class="rqwhy">' + (kind === "treasure" ? "10,000 EXP 달성! 보물상자를 열어 봐!" : "1,000 EXP 달성! 선물상자를 열어 봐!") + '</span></div></div>'
     + '<div class="rqfoot"><span class="rqmeta">' + (isNaN(ms) ? "" : whenStr(ms)) + '</span>'
@@ -641,8 +641,8 @@ function lifeTenTotal(){
   if(msg){ msg.hidden = true; msg.textContent = ""; }
   if(btn) btn.textContent = "열기!";
   var ic = $("#chestImgClosed"), io = $("#chestImgOpen");
-  if(ic) ic.src = isTreasure ? ("box_treasure.webp?v=" + (window.__questVersion || "3.6.85")) : ("box_gift.webp?v=" + (window.__questVersion || "3.6.85"));
-  if(io) io.src = isTreasure ? ("box_treasure_open.webp?v=" + (window.__questVersion || "3.6.85")) : ("box_gift_open.webp?v=" + (window.__questVersion || "3.6.85"));
+  if(ic) ic.src = isTreasure ? ("box_treasure.webp?v=" + (window.__questVersion || "3.6.86")) : ("box_gift.webp?v=" + (window.__questVersion || "3.6.86"));
+  if(io) io.src = isTreasure ? ("box_treasure_open.webp?v=" + (window.__questVersion || "3.6.86")) : ("box_gift_open.webp?v=" + (window.__questVersion || "3.6.86"));
   var stage = $("#chestStage");
   if(stage) stage.setAttribute("aria-label", (isTreasure ? "보물상자" : (isPipi ? "피피 칭찬 선물상자" : "선물상자")) + " 열기");
 }/* 🎁 v3.6.63 — 상자 입구에서 💎 수정(SVG)·⚡ 번개(SVG)가 뿅! 솟아오르는 연출 + 아래 결과 칩 pop-in
@@ -1490,7 +1490,7 @@ function renderAffirm(){
   if(q) q.textContent = txt;
   if(btn){
     btn.hidden = read;
-    btn.setAttribute("aria-label", "오늘의 한 마디 읽음 확인" + (read ? "" : " (+" + AFFIRM_PTS + " EXP)"));
+    btn.setAttribute("aria-label", "오늘의 한 마디 읽음 확인" + (read ? "" : " (" + AFFIRM_PTS + " EXP · 💎 +1)"));
   }
   box.classList.toggle("read", read);
   var line = "오늘의 한 마디: " + txt + (read ? " (읽음)" : "");
@@ -1506,19 +1506,22 @@ function renderAffirm(){
       old.className = "afcard";
       old.innerHTML = '<span class="af-badge">💬 오늘의 한 마디</span>'
         + '<div class="af-quote">' + esc(txt) + '</div>'
-        + '<button class="af-btn" type="button" data-act="affirmRead">읽었어요 · +' + AFFIRM_PTS + ' EXP</button>';
+        + '<button class="af-btn" type="button" data-act="affirmRead">읽었어요 · +' + AFFIRM_PTS + ' EXP · 💎 +1</button>';
     }
   }
 }function affirmTapRead(el){
   if(!affirmUnread()){ renderAffirm(); return; }
-  var txt = affirmText();
-  S.afRead = {day: todayStr(), at: new Date().toISOString(), txt: txt};
+  var txt = affirmText(), day = todayStr();
+  S.afRead = {day: day, at: new Date().toISOString(), txt: txt};
   save();
   addPoints(AFFIRM_PTS, "💬 오늘의 한 마디 · 읽었어요 +" + AFFIRM_PTS + " EXP");
+  /* 💎 v3.6.86 — 오늘의 한 마디 확인도 하루 1회 💎 수정 +1개 (krystalGiftAward 가 하루 1회 중복 방지) */
+  var cryGot = (typeof crystalGiftAward === "function") ? crystalGiftAward("af:" + day, "💬 오늘의 한 마디 확인") : false;
+  var cryN = (typeof crystalAwardN === "function") ? crystalAwardN(cryGot) : (cryGot ? 1 : 0);
   renderAffirm();
   chime(true);
   burst(12, ["💜", "✨", "💬"]);
-  toast("💬 마음에 담았어! +" + AFFIRM_PTS + " EXP", $("#lobbyBubble") || $("#affirmCard") || el);
+  toast("💬 마음에 담았어! +" + AFFIRM_PTS + " EXP" + (cryN ? " · 💎 +" + cryN : ""), $("#lobbyBubble") || $("#affirmCard") || el);
 }
 /* ══ v3.6.21 🌿 매일 생활 루틴 타일 — 📋 오늘의 미션 맨 위(공부 미션보다 위)에 5×2 타일 10칸.
    🛡️ v3.6.42 — 누르면 **바로 완료 + 바로 포인트 지급**(엄마 확인 대기 없음). 칭찬포인트 타일도 포함입니다.

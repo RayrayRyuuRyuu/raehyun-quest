@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- 래현 퀘스트 v3.6.85 (2026-12-22) — ✍️ Reading Planet 「B-1 슬림 조종석」 (글자 수 슬롯 · ⚔️ 공격!/🎙️ 음성 주문 · 🔮 힌트 마법 · ⚡ 노힌트 크리티컬) -->
+<!-- 래현 퀘스트 v3.6.86 (2026-12-22) — 🚀 타자 풀 아케이드 (한 줄 조종석 · 자동 발사 · 키보드 대응) · 🎤 RP 음성 0초 통과 · 💎×3 자동 팝업 OFF · 💬 오늘의 한 마디 💎+1 · 🌱 새 한자 수정 보상 규칙 -->
 <html lang="ko">
 <head>
 <meta charset="utf-8">
@@ -14,7 +14,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
-<link rel="stylesheet" href="styles.css?v=3.6.85">
+<link rel="stylesheet" href="styles.css?v=3.6.86">
 </head>
 <body>
 <!-- 🔒 로그인 게이트 (v3.6.31) — 로그인하기 전에는 퀘스트 화면·이름·포인트가 보이지 않습니다 -->
@@ -121,14 +121,14 @@
               <span class="bb-kick">오늘의 한 마디</span>
               <span class="bb-quote" id="affirmText">오늘도 멋진 하루를 보내자!</span>
             </span>
-            <button class="bb-ok" id="affirmBtn" type="button" data-act="affirmRead" aria-label="오늘의 한 마디 읽음 확인" title="오늘의 한 마디 읽음 확인">확인<span>⚡+10 EXP</span></button>
+            <button class="bb-ok" id="affirmBtn" type="button" data-act="affirmRead" aria-label="오늘의 한 마디 읽음 확인 (10 EXP · 💎 +1)" title="오늘의 한 마디 읽음 확인">확인<span>⚡+10 · 💎+1</span></button>
           </div>
           <div class="lb-show">
             <!-- ✨ v3.6.60 — 움직이는 무기 오라: 다층 발광 코어·회전 마법진·무기 실루엣 글로우·피어오르는 빛 입자 -->
             <div class="lb-aura2" id="lobbyAuraFx" aria-hidden="true"><span class="ax-halo"></span><span class="ax-core"></span><span class="ax-ring r1"></span><span class="ax-ring r2"></span><span class="ax-ring r3"></span></div>
             <div class="lb-wglow" id="lobbyWglow" aria-hidden="true"></div>
             <div class="lb-motes" id="lobbyMotes" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
-            <img class="lb-weapon" id="lobbyWeapon" src="assets/weapons/w01.webp?v=3.6.85" alt="나무 막대" width="365" height="480" data-act="armoryOpen" role="button" tabindex="0" aria-label="무기고 열기">
+            <img class="lb-weapon" id="lobbyWeapon" src="assets/weapons/w01.webp?v=3.6.86" alt="나무 막대" width="365" height="480" data-act="armoryOpen" role="button" tabindex="0" aria-label="무기고 열기">
             <div class="lb-podium"></div>
             <button class="lb-wtag" id="lobbyWtag" type="button" data-act="armoryOpen" aria-label="무기고 열기">Lv.1 나무 막대 +1강</button>
             <button class="lb-armhint" id="lobbyArmHint" type="button" data-act="armoryOpen" aria-label="무기고 열기"><span>⚔️</span> 무기고 <i>▸</i></button>
@@ -377,8 +377,8 @@
         <i class="chest-sp s2" aria-hidden="true">⭐</i>
         <i class="chest-sp s3" aria-hidden="true">✨</i>
         <i class="chest-sp s4" aria-hidden="true">🌟</i>
-        <img class="chest-img chest-img-closed" id="chestImgClosed" src="box_gift.webp?v=3.6.85" alt="">
-        <img class="chest-img chest-img-open" id="chestImgOpen" src="box_gift_open.webp?v=3.6.85" alt="">
+        <img class="chest-img chest-img-closed" id="chestImgClosed" src="box_gift.webp?v=3.6.86" alt="">
+        <img class="chest-img chest-img-open" id="chestImgOpen" src="box_gift_open.webp?v=3.6.86" alt="">
         <span class="chest-burst" id="chestBurst" aria-hidden="true"></span>
       </button>
       <div class="chest-title" id="chestTitle">🎁 선물상자가 도착했어!</div>
@@ -456,6 +456,26 @@
     <div class="bdg-grid" id="bdgGrid"></div>
   </div>
 </div>
+<!-- 🌱 v3.6.86 새 한자 수정 보상 규칙 안내 팝업 — 한자 도전에 처음 들어갈 때 (다시 보지 않기 시 영구 숨김) -->
+<div id="nhCryPop" class="nhcry" hidden role="dialog" aria-modal="true" aria-labelledby="nhCryTitle">
+  <div class="nhcry-dim" data-act="nhCryClose"></div>
+  <div class="nhcry-card">
+    <button class="nhcry-x" type="button" data-act="nhCryClose" aria-label="닫기">✕</button>
+    <div class="nhcry-gem" aria-hidden="true">💎</div>
+    <h3 id="nhCryTitle" class="nhcry-title">🌱 새 한자 수정 보상</h3>
+    <div class="nhcry-line">1회차 +5개 · 2~4회차 +3개 · 5회차 다이아몬드 +5개!</div>
+    <div class="nhcry-rules">
+      <div><b>1회차</b><span>💎 수정 <em>+5개</em></span></div>
+      <div><b>2~4회차</b><span>💎 수정 <em>+3개</em></span></div>
+      <div><b>5회차 이상</b><span>💎 다이아몬드 <em>+5개</em></span></div>
+    </div>
+    <p class="nhcry-sub">20문제 한 세트를 완주할 때마다 수정을 받아요!</p>
+    <div class="nhcry-btns">
+      <button class="nhcry-ok" type="button" data-act="nhCryClose">확인</button>
+      <button class="nhcry-off" type="button" data-act="nhCryOff">다시 보지 않기</button>
+    </div>
+  </div>
+</div>
 <!-- 💎 v3.6.75 · v3.6.79 첫 화면 요일 이벤트 팝업 — 오후 3시 기준 · 토·일은 둘 다 ×3 -->
 <div id="weekEvPop" class="weekev" hidden role="dialog" aria-modal="true" aria-labelledby="weekEvTitle">
   <div class="weekev-dim" data-act="weekEvClose"></div>
@@ -515,11 +535,11 @@
 <input type="file" id="importFile" accept="application/json,.json" hidden>
 
 
-<script defer src="js/data.js?v=3.6.85"></script>
-<script defer src="js/sync.js?v=3.6.85"></script>
-<script defer src="js/study.js?v=3.6.85"></script>
-<script defer src="js/missions.js?v=3.6.85"></script>
-<script defer src="js/badges.js?v=3.6.85"></script>
-<script defer src="js/app.js?v=3.6.85"></script>
+<script defer src="js/data.js?v=3.6.86"></script>
+<script defer src="js/sync.js?v=3.6.86"></script>
+<script defer src="js/study.js?v=3.6.86"></script>
+<script defer src="js/missions.js?v=3.6.86"></script>
+<script defer src="js/badges.js?v=3.6.86"></script>
+<script defer src="js/app.js?v=3.6.86"></script>
 </body>
 </html>

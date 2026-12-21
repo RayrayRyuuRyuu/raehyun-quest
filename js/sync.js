@@ -301,6 +301,8 @@ function isRoundScope(v){ return !!v && typeof v === "object" && !!v.done && typ
     var _lbsn = Number(loc.bsn) || 0, _sbsn = Number(o.bsn) || 0;
     o.bsn = _lbsn > _sbsn ? _lbsn : _sbsn;
   }
+  /* 🌱 v3.6.86 — 새 한자 수정 규칙 안내 '다시 보지 않기': 한 번 끄면 계속 유지 */
+  if(loc && loc.nhCryPopOff) o.nhCryPopOff = true;
   return o;
 }/* 👑🌟 v3.6.47 — 하루 한 번 보너스 선물상자(올클리어 +50P · 생활 루틴 10칸 +30P)를 받은 날을
    서버 사본과 맞춥니다. 라이브 quest_kid_push 화이트리스트에는 없는 키라서 hanjaRound.qa·l10 미러를 쓰고,
@@ -793,6 +795,7 @@ function nhBootPull(){
     if(shr.shop && typeof shr.shop === "object") S.hanjaRound.shop = shr.shop;   /* 🖼️ v3.6.65 상점 로비 배경 */
     if(shr.bea && typeof shr.bea === "object") S.hanjaRound.bea = shr.bea;   /* 🎉 v3.6.73 뱃지 해금 시각 */
     if(typeof shr.bsn !== "undefined") S.hanjaRound.bsn = Number(shr.bsn) || 0;   /* 🎉 v3.6.83 뱃지 NEW 확인 시각 */
+    if(hr.nhCryPopOff || shr.nhCryPopOff) S.hanjaRound.nhCryPopOff = true;   /* 🌱 v3.6.86 */
   }
   /* ③ 복습 hp 기록 */
   if((!S.hp || !Object.keys(S.hp).length) && st.hp && Object.keys(st.hp).length) S.hp = st.hp;

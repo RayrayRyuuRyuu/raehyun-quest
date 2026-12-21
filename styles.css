@@ -4062,11 +4062,11 @@ body.missions-mode .mcard.qcard.clear .qsp2{color:#FF8FB8;text-shadow:0 0 8px rg
    ═══════════════════════════════════════════════════════════════════ */
 
 /* ① 로비 배경 테마 4종 */
-.lobby{background:#05061A;--bgimg:url("assets/bg/bg_altar.webp?v=3.6.76")}
-.lobby[data-bg="altar"]{--bgimg:url("assets/bg/bg_altar.webp?v=3.6.76")}
-.lobby[data-bg="storm"]{--bgimg:url("assets/bg/bg_storm.webp?v=3.6.76")}
-.lobby[data-bg="lava"]{--bgimg:url("assets/bg/bg_lava.webp?v=3.6.76")}
-.lobby[data-bg="gold"]{--bgimg:url("assets/bg/bg_gold.webp?v=3.6.76")}
+.lobby{background:#05061A;--bgimg:url("assets/bg/bg_altar.webp?v=3.6.77")}
+.lobby[data-bg="altar"]{--bgimg:url("assets/bg/bg_altar.webp?v=3.6.77")}
+.lobby[data-bg="storm"]{--bgimg:url("assets/bg/bg_storm.webp?v=3.6.77")}
+.lobby[data-bg="lava"]{--bgimg:url("assets/bg/bg_lava.webp?v=3.6.77")}
+.lobby[data-bg="gold"]{--bgimg:url("assets/bg/bg_gold.webp?v=3.6.77")}
 .lobby::before{content:"";position:absolute;inset:0;z-index:0;pointer-events:none;
   background-color:#05061A;background-image:var(--bgimg);background-repeat:no-repeat;
   background-size:cover;background-position:center bottom}
@@ -4636,3 +4636,7 @@ body.gm .tbar{gap:5px;padding:env(safe-area-inset-top,0px) 8px 0;
 body.gm .tbar .tb-t{font-size:11px;letter-spacing:-.3px}
 body.gm .tbar .tb-b{padding:4px 8px;font-size:11px;white-space:nowrap}
 body.gm .tbar .tb-b.tb-out{background:#8fe3ff;color:#062a3d}
+
+/* ═══════════════════════════════════════════════════════════════════
+   👀 v3.6.77 (2026-12-21) — 구경(테스트) 모드 전용: 상점 전체 보유 + 구경용 미션 3개 (JS 전용 · CSS 추가 없음 · ?v 캐시버스터만 갱신)
+   ═══════════════════════════════════════════════════════════════════ */

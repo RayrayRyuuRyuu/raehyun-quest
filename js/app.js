@@ -300,6 +300,61 @@ function mkWord(src, book){
   tagDeck(st);
   return st;
 }
+/* ══════════ 👀 v3.6.77 — 구경(테스트) 모드 전용: 상점 전체 보유 + 구경용 미션 3개 ══════════
+   · GUEST_MODE(test@raehyun.quest)에서만 동작합니다(실제 엄마 계정 · ?test=1 테스트 모드와 무관 · 서버 쓰기 0건).
+   · 처음 구경 저장소를 채울 때(서버 사본을 받은 직후 · 🔄 초기화 뒤) 한 번만 세팅하고 S.guestFullDemo 표식을 남겨,
+     그 뒤에는 지인이 바꾼 장착·미션 완료 상태를 그대로 이어갑니다.
+   · 상점: 로비 배경 4종 · 회전 이펙트 8종 · 합성 무기 7종 전부 보유(fusLog o:1) · 장착 상태는 서버 사본(래현이 최근 장착) 그대로
+   · 미션: 류류님 확정 3가지 — 리딩플래닛 숙제(⚔️ 영어 teal) · 받아쓰기 4급(🗡️ 학교 blue) · 영어학원 가기(🐦‍🔥 원정대 pink) · 모두 100 EXP 미완료 */
+var GUEST_MISSIONS = [
+  {id:"gmis1", title:"리딩플래닛 숙제", pts:100, color:"teal"},
+  {id:"gmis2", title:"받아쓰기 4급",   pts:100, color:"blue"},
+  {id:"gmis3", title:"영어학원 가기",   pts:100, color:"pink"}
+];
+function guestMissionSeed(){
+  return GUEST_MISSIONS.map(function(m){
+    return {id:m.id, title:m.title, pts:m.pts, color:m.color,
+            openAt:null, cancelTs:null, clearedAt:null, pendingAt:null, pendingTs:null};
+  });
+}function guestFullSetup(st){
+  if(typeof GUEST_MODE === "undefined" || !GUEST_MODE || TEST_MODE) return false;
+  if(!st || typeof st !== "object" || st.guestFullDemo) return false;
+  /* ① 상점 전체 보유 — 배경 · 회전 이펙트 · 합성 무기 */
+  st.ownedBgs = LOBBY_BGS.map(function(b){ return b.id; });
+  st.ownedFx = LOBBY_FX.map(function(f){ return f.id; });
+  st.ownedFusions = WEAPON_FUSIONS.map(function(f){ return f.id; });
+  var now = Date.now(), floor = 0, log = {};
+  WEAPON_FUSIONS.forEach(function(f){
+    log[f.id] = {o:1, t:now};                 /* ♻️ mergeFusState 와 같은 형식 — 보유(o:1) */
+    floor += Number(f.price) || 0;
+  });
+  st.fusLog = log;
+  st.fusSpent = Math.max(Math.max(0, Math.round(Number(st.fusSpent) || 0)), floor);
+  if(typeof st.equippedBg !== "string" || st.ownedBgs.indexOf(st.equippedBg) < 0) st.equippedBg = "altar";
+  if(typeof st.equippedFx !== "string" || st.ownedFx.indexOf(st.equippedFx) < 0) st.equippedFx = "star";
+  if(typeof st.equippedFusion !== "string" || st.ownedFusions.indexOf(st.equippedFusion) < 0) st.equippedFusion = null;
+  if(!st.hanjaRound || typeof st.hanjaRound !== "object") st.hanjaRound = {round:1, done:{}};
+  var old = (st.hanjaRound.shop && typeof st.hanjaRound.shop === "object") ? st.hanjaRound.shop : {};
+  /* 서버 사본의 상점 미러에 있던 장착 상태(배경 · 이펙트 · 합성 무기)가 아직 안 채워졌으면 이어받습니다 */
+  if(st.equippedBg === "altar" && old.eqBg && old.eqBg !== "altar" && st.ownedBgs.indexOf(old.eqBg) >= 0) st.equippedBg = old.eqBg;
+  if(st.equippedFx === "star" && old.eqFx && old.eqFx !== "star" && st.ownedFx.indexOf(old.eqFx) >= 0) st.equippedFx = old.eqFx;
+  if(!st.equippedFusion && old.eqFus && st.ownedFusions.indexOf(old.eqFus) >= 0) st.equippedFusion = old.eqFus;
+  st.hanjaRound.shop = {bgs: st.ownedBgs.slice(), eqBg: st.equippedBg, fxs: st.ownedFx.slice(), eqFx: st.equippedFx,
+                        fus: st.ownedFusions.slice(), eqFus: st.equippedFusion || "", fusSpent: st.fusSpent,
+                        fusLog: (function(){ var o = {}; Object.keys(log).forEach(function(k){ o[k] = {o:1, t:now}; }); return o; })(),
+                        fxPaid: (old.fxPaid && typeof old.fxPaid === "object" && !Array.isArray(old.fxPaid)) ? old.fxPaid : {}};
+  /* ② 구경용 미션 3개 — 종류별(영어 · 학교 · 원정대) 하나씩 · 모두 미완료 100 EXP */
+  st.missions = guestMissionSeed();
+  if(!st.goal || typeof st.goal !== "object") st.goal = {};
+  var mc = {};
+  GUEST_MISSIONS.forEach(function(m){ mc[m.id] = m.color; });
+  st.goal.misColors = mc;
+  /* 구경용 미션 3개를 다 완료했을 때 👑 올클리어 선물상자까지 체험할 수 있게 오늘 받은 날짜를 비웁니다(구경 저장소에만) */
+  st.questAllClearDate = "";
+  st.life10Date = "";
+  st.guestFullDemo = 1;                      /* v3.6.77 구경 모드 세팅 완료 표식(서버로는 가지 않음) */
+  return true;
+}
 function load(){
   let raw = null;
   try{ raw = localStorage.getItem(LS_KEY); }catch(e){}
@@ -357,6 +412,11 @@ function load(){
   if(S.hanjaRound && Array.isArray(S.hanjaRound.wg)) walletMergeServer(S.hanjaRound.wg);
   equipAdoptLocal();                   /* ⚔️ v3.6.49 — 서버 미러(hanjaRound.eq)에서 장착 무기·오라 이어받기 */
   if(S.hanjaRound && S.hanjaRound.shop) shopAdoptServer({hanjaRound: S.hanjaRound});   /* 🖼️ v3.6.65 — 로컬 미러(hanjaRound.shop)에서 상점 배경 이어받기 */
+  /* 👀 v3.6.77 — 구경 모드: 상점 전체 보유 + 구경용 미션 3개로 채웁니다. 저장소에 이미 있던 사본(서버 사본 · 이전 구경 저장소)에만
+     바로 적어 두고, 저장소가 비어 첫 부팅 중일 때는 testInitFromServer 가 서버 사본을 받아 온 뒤의 load() 에서 적습니다. */
+  if((typeof GUEST_MODE !== "undefined" && GUEST_MODE && !TEST_MODE) && guestFullSetup(S) && raw){
+    try{ localStorage.setItem(LS_KEY, JSON.stringify(S)); }catch(e){}
+  }
 }/* 👛 v3.6.17 — 축하 선물 상태(S.walletGifts)를 서버가 그대로 저장하는 hanjaRound 에 미러링합니다.
    (quest_kid_push 는 hanjaRound 를 아이 값 그대로 저장하므로, DB 함수를 고치지 않아도
     다른 폰·새 폰에서 수령 기록이 살아납니다. newHanja → hanjaRound.nh 와 같은 방식) */
@@ -917,6 +977,9 @@ function equippedFusionId(){
 function fusionMinLv(f){ return Math.max(f.a, f.b) * WEAPON_EVO_LV; }
 /* ♻️ v3.6.69 — 합성에 쓰여 사라진(소모된) 기본 무기 단계 — 따로 저장하지 않고 보유 합성 무기의 재료(a·b)에서 파생 */
 function fusionUsedTiers(){
+  /* 👀 v3.6.77 — 구경 모드: 합성 무기 7종을 '전부 보유'로 채워 둔 선물 상태라 재료 무기를 소모하지 않은 것으로 봅니다.
+     (래현이 현재 장착 중인 기본 무기와 같은 모습 그대로 유지 · 무기고에서 모든 기본 무기·합성 무기를 바꿔 볼 수 있음) */
+  if(typeof GUEST_MODE !== "undefined" && GUEST_MODE) return [];
   var out = [];
   ownedFusionList().forEach(function(id){
     var f = weaponFusionOf(id);
@@ -1061,7 +1124,7 @@ function buyLobbyBg(id){
    · 그림이 없는 star(기본 별빛 궤도)는 기존 CSS 궤도(.fx-glow / .fx-ring r1~r3 / .fx-orb o1~o6) 그대로 */
 function fxLayerInnerHTML(fx){
   if(fx && fx.file){
-    var fsrc = "assets/fx/" + fx.file + "?v=" + (window.__questVersion || "3.6.76");
+    var fsrc = "assets/fx/" + fx.file + "?v=" + (window.__questVersion || "3.6.77");
     return '<span class="fx-halo"></span>'
       + '<span class="fx-ringimg"><img src="' + esc(fsrc) + '" alt="" draggable="false"></span>'
       + '<span class="fx-spark s1"></span><span class="fx-spark s2"></span><span class="fx-spark s3"></span><span class="fx-spark s4"></span>';
@@ -1309,7 +1372,7 @@ function renderLobbyHud(sp){
   var img = $("#lobbyWeapon");
   if(img){
     var wKey = eqFus ? eqFus.id : String(eqTier);
-    var src = "assets/weapons/" + w.file + "?v=" + (window.__questVersion || "3.6.76");   /* ⚔️ v3.6.59 — 무기 일러스트 교체분이 캐시에 묶이지 않게 버전 쿼리 */
+    var src = "assets/weapons/" + w.file + "?v=" + (window.__questVersion || "3.6.77");   /* ⚔️ v3.6.59 — 무기 일러스트 교체분이 캐시에 묶이지 않게 버전 쿼리 */
     if(img.getAttribute("data-w") !== wKey){ img.setAttribute("src", src); img.setAttribute("data-w", wKey); }
     img.alt = w.name;
   }
@@ -1698,7 +1761,7 @@ function armoryCardHTML(w, i, lv, eqTier, cry){
             : '<button class="arm-btn" type="button" data-act="armoryEquip" data-tier="' + i + '" aria-label="' + esc(w.name) + ' 장착하기">장착하기</button>')
       : '<span class="arm-lock">' + lockTxt + '</span>');
   return '<div class="arm-w' + (unlocked ? " on" : " lock") + (used ? " used" : "") + (on ? " equipped" : "") + '" data-tier="' + i + '" data-unlocked="' + (unlocked ? "1" : "0") + '" data-used="' + (used ? "1" : "0") + '">'
-    + '<div class="arm-imgwrap"><img src="assets/weapons/' + w.file + '?v=' + (window.__questVersion || "3.6.76") + '" alt="' + esc(w.name) + '"></div>'
+    + '<div class="arm-imgwrap"><img src="assets/weapons/' + w.file + '?v=' + (window.__questVersion || "3.6.77") + '" alt="' + esc(w.name) + '"></div>'
     + '<div class="arm-name">' + esc(w.name) + '</div>'
     + '<div class="arm-lv">' + lvTxt + '</div>'
     + foot
@@ -1746,7 +1809,7 @@ function closeArmory(){
 /* ══════════ 🖼️ v3.6.65 — 💎 상점 모달 (로비 배경 4종 미리보기 · 구매 · 장착) + ✨ v3.6.66 회전 이펙트 8종 ══════════ */
 function shopItemHTML(b, avail, eq){
   var own = ownedBg(b.id), on = own && eq === b.id;
-  var thumb = 'assets/bg/' + b.file + '?v=' + (window.__questVersion || "3.6.76");
+  var thumb = 'assets/bg/' + b.file + '?v=' + (window.__questVersion || "3.6.77");
   var foot;
   if(on) foot = '<span class="shop-btn on" aria-current="true">장착 중</span>';
   else if(own) foot = '<button class="shop-btn equip" type="button" data-act="shopEquip" data-bg="' + b.id + '" aria-label="' + esc(b.name) + ' 장착하기">장착하기</button>';
@@ -1803,7 +1866,7 @@ function closeShop(){
 }
 /* ══════════ ⚔️ v3.6.67 — 무기 합성 모달 (해금한 무기 2개 + 💎 수정 10개 → 합성 무기) ══════════ */
 function fusionMatHTML(w, unlocked, used){
-  var src = 'assets/weapons/' + w.file + '?v=' + (window.__questVersion || "3.6.76");
+  var src = 'assets/weapons/' + w.file + '?v=' + (window.__questVersion || "3.6.77");
   var locked = !unlocked && !used;   /* 소모된 재료는 🔒 대신 '사용됨' 표시 */
   return '<span class="fus-mat' + (locked ? " lock" : "") + (used ? " used" : "") + '"><img src="' + src + '" alt=""><i>' + (locked ? "🔒 " : "") + esc(w.name) + '</i>' + (used ? '<em class="fus-mat-used">사용됨</em>' : '') + '</span>';
 }
@@ -1821,7 +1884,7 @@ function fusionCardHTML(f, lv, avail, eqFus){
   var blockedByUse = !own && usedNames.length > 0;
   var craftable = lvOk && !aUsed && !bUsed;
   var unlocked = own || craftable;
-  var img = 'assets/weapons/' + f.file + '?v=' + (window.__questVersion || "3.6.76");
+  var img = 'assets/weapons/' + f.file + '?v=' + (window.__questVersion || "3.6.77");
   var foot;
   /* 만든 합성 무기는 영구 보유 — 지금 레벨과 관계없이 언제든 장착/재장착(무료) · ♻️ 분해로 재료 무기 2개 되돌리기 */
   if(own){
@@ -2760,8 +2823,8 @@ showView(bootView, false);
 navSeedHome(bootView);
 swPaint();
 syncBoot();
-window.__questVersion = "3.6.76";
-/* 🧪 테스트 모드 · 👀 v3.6.76 구경 모드 — 상단 바를 띄우고, 첫 진입이면 서버 사본으로 한 번 채웁니다(읽기 1회·쓰기 0회) */
+window.__questVersion = "3.6.77";
+/* 🧪 테스트 모드 · 👀 v3.6.76~77 구경 모드 — 상단 바를 띄우고, 첫 진입이면 서버 사본으로 한 번 채웁니다(읽기 1회·쓰기 0회) */
 if(TEST_MODE || GUEST_MODE){
   document.body.classList.add("tm");
   if(GUEST_MODE) document.body.classList.add("gm");

@@ -1390,7 +1390,7 @@ var NH_RESET8 = false;var NH_RESET8_CH = ["勇","用","運","音","飲","飮"];f
   return obj;
 }function nhLocalResetSet8(){
   try{
-    if(TEST_MODE) return false;                                  /* 🧪 테스트 모드에서는 건드리지 않음 */
+    if(TEST_MODE || GUEST_MODE) return false;                                  /* 🧪 테스트·👀 구경 모드에서는 건드리지 않음 */
     if(localStorage.getItem(tkey("rq_nh_reset8_v1")) === "1") return false;
     nhReset8Strip(newHanjaObj());                                /* 이 기기 S.newHanja */
     if(S.hanjaRound && S.hanjaRound.nh && typeof S.hanjaRound.nh === "object") nhReset8Strip(S.hanjaRound.nh);
@@ -1405,7 +1405,7 @@ var NH_RESET8 = false;var NH_RESET8_CH = ["勇","用","運","音","飲","飮"];f
     3.6.0 이후에 새로 쌓은 진도는 이 초기화가 건드리지 않아요 — 기기마다 한 번만) */
 var NH_RESET360 = false;      /* 이번 부팅에서 1회 초기화가 돌았는지 — 그 부팅에서는 서버의 옛 nh 를 합치지 않습니다 */function nhLocalReset360(){
   try{
-    if(TEST_MODE) return false;      /* 🧪 테스트 모드 — 기기 1회 초기화 로직은 돌리지 않습니다 */
+    if(TEST_MODE || GUEST_MODE) return false;      /* 🧪 테스트·👀 구경 모드 — 기기 1회 초기화 로직은 돌리지 않습니다 */
     if(localStorage.getItem(tkey("rq_nh_reset")) === "360") return false;
     S.newHanja = freshNewHanja();
     if(!S.hanjaRound || typeof S.hanjaRound !== "object") S.hanjaRound = {round:1, done:{}};
@@ -3633,7 +3633,7 @@ function startTyping(items, opts){
 /* ── IndexedDB: 항의함 ─────────────── */
 let APPEALS = [];let APURLS = [];function dbOpen(){
   return new Promise((res,rej)=>{
-    const r = indexedDB.open(TEST_MODE ? "raehyunQuestTestDB" : "raehyunQuestDB", 1);
+    const r = indexedDB.open(typeof rqDbName === "function" ? rqDbName() : (TEST_MODE ? "raehyunQuestTestDB" : "raehyunQuestDB"), 1);
     r.onupgradeneeded = ()=>{ const db = r.result; if(!db.objectStoreNames.contains("appeals")) db.createObjectStore("appeals", {keyPath:"id", autoIncrement:true}); };
     r.onsuccess = ()=>res(r.result);
     r.onerror = ()=>rej(r.error);

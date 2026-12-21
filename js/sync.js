@@ -17,23 +17,43 @@ function rqQuery(k){
     }
   }catch(e){}
   return "";
-}var TEST_MODE = (function(){ var v = rqQuery("test"); return v === "1" || v.toLowerCase() === "true"; })();var TEST = {mode: TEST_MODE, netGet: false, hasLS: false};function tkey(k){ return TEST_MODE ? "rqtest:" + k : k; }   /* 🧪 테스트 모드의 보조 저장 키는 따로 */const LS_KEY = TEST_MODE ? "raehyunQuestTestV1" : "raehyunQuestV1";function tlsHas(){ try{ return localStorage.getItem(LS_KEY) != null; }catch(e){ return false; } }/* 🔄 초기화 — 테스트 저장소를 비우고 서버의 지금 상태로 다시 시작 */
+}var TEST_MODE = (function(){ var v = rqQuery("test"); return v === "1" || v.toLowerCase() === "true"; })();var TEST = {mode: TEST_MODE, netGet: false, hasLS: false};
+/* 👀 v3.6.76 — 구경(게스트) 모드: 구경용 테스트 계정(test@raehyun.quest)으로 로그인하면 켜집니다.
+   · 저장소를 실제 기록과 완전히 분리합니다(raehyunQuestGuestV1 · rqguest: 접두어 · 별도 IndexedDB).
+   · 서버에는 읽기(quest_kid_get · quest_kid_ver)만 허용하고 쓰기 RPC(quest_kid_push 등)는 호출 자체를 건너뜁니다. */
+var LS_AUTH = "rqQuestSessionV1";var GUEST_EMAIL = "test@raehyun.quest";var GUEST_MODE = false;
+function isGuestEmail(e){ return String(e == null ? "" : e).trim().toLowerCase() === GUEST_EMAIL; }
+function rqSessionGuest(s){ return !!(s && s.user && isGuestEmail(s.user.email)); }
+function rqStoredSession(){ try{ return JSON.parse(localStorage.getItem(LS_AUTH) || "null"); }catch(e){ return null; } }
+function rqApplyAuthMode(){
+  var cur = (typeof AUTH !== "undefined" && AUTH && AUTH.session) || null;
+  GUEST_MODE = !TEST_MODE && rqSessionGuest(cur);
+  LS_KEY = TEST_MODE ? "raehyunQuestTestV1" : (GUEST_MODE ? "raehyunQuestGuestV1" : "raehyunQuestV1");
+  return GUEST_MODE;
+}
+function rqDbName(){ return TEST_MODE ? "raehyunQuestTestDB" : (GUEST_MODE ? "raehyunQuestGuestDB" : "raehyunQuestDB"); }
+var GUEST_MODE_INIT = !TEST_MODE && rqSessionGuest(rqStoredSession());var LS_KEY = TEST_MODE ? "raehyunQuestTestV1" : (GUEST_MODE_INIT ? "raehyunQuestGuestV1" : "raehyunQuestV1");GUEST_MODE = GUEST_MODE_INIT;
+function tkey(k){ return TEST_MODE ? "rqtest:" + k : (GUEST_MODE ? "rqguest:" + k : k); }   /* 🧪 테스트·👀 구경 모드의 보조 저장 키는 따로 */
+function tlsHas(){ try{ return localStorage.getItem(LS_KEY) != null; }catch(e){ return false; } }/* 🔄 초기화 — 테스트·구경 저장소를 비우고 서버의 지금 상태로 다시 시작 */
 function testResetAll(){
+  var pref = TEST_MODE ? "rqtest:" : (GUEST_MODE ? "rqguest:" : "");
+  var mainKey = TEST_MODE ? "raehyunQuestTestV1" : (GUEST_MODE ? "raehyunQuestGuestV1" : "");
+  if(!mainKey) return;
   try{
     var del = [], i, k;
     for(i=0;i<localStorage.length;i++){
       k = localStorage.key(i);
-      if(k && (k === "raehyunQuestTestV1" || k.indexOf("rqtest:") === 0)) del.push(k);
+      if(k && (k === mainKey || k.indexOf(pref) === 0)) del.push(k);
     }
     del.forEach(function(x){ localStorage.removeItem(x); });
   }catch(e){}
-  try{ indexedDB.deleteDatabase("raehyunQuestTestDB"); }catch(e){}
+  try{ indexedDB.deleteDatabase(rqDbName()); }catch(e){}
   try{ location.reload(); }catch(e){}
-}/* 첫 진입 — 서버 사본을 읽기 전용으로 한 번 받아 테스트 저장소에 넣습니다(쓰기·push 없음) */
+}/* 첫 진입 — 서버 사본을 읽기 전용으로 한 번 받아 테스트·구경 저장소에 넣습니다(쓰기·push 없음) */
 function testInitFromServer(){
-  if(!TEST_MODE) return Promise.resolve(false);
+  if(!TEST_MODE && !GUEST_MODE) return Promise.resolve(false);
   TEST.hasLS = tlsHas();
-  if(TEST.hasLS) return Promise.resolve(false);      /* 이미 테스트 저장소가 있으면 그대로 이어서 */
+  if(TEST.hasLS) return Promise.resolve(false);      /* 이미 저장소가 있으면 그대로 이어서 */
   TEST.netGet = true;
   return sbRpc("quest_kid_get", {p_token:Q_TOKEN}).then(function(r){
     TEST.netGet = false;
@@ -150,6 +170,8 @@ function sbRpc(fn, body){
   /* 🧪 테스트 모드 — 첫 진입의 읽기(quest_kid_get) 한 번 말고는 아무 요청도 보내지 않습니다.
      (quest_kid_push·quest_kid_appeal 같은 쓰기 RPC 는 호출 자체를 건너뜁니다) */
   if(TEST_MODE && !(TEST.netGet && fn === "quest_kid_get")) return Promise.resolve(null);
+  /* 👀 v3.6.76 구경 모드 — 읽기(quest_kid_get · quest_kid_ver)만 허용, 쓰기 RPC 는 호출 자체를 건너뜁니다 */
+  if(GUEST_MODE && fn !== "quest_kid_get" && fn !== "quest_kid_ver") return Promise.resolve(null);
   /* 🔒 v3.6.32 — 로그인 세션의 access_token 을 Authorization: Bearer 로 함께 보냅니다.
      (DB 쪽에서 auth.uid() 로 검증을 켜면 이 헤더가 있어야 통과합니다. p_token 은 아직 그대로 둡니다.)
      토큰이 없으면 요청을 만들지 않고 게이트로 돌려보냅니다 — 서버 요청 0건 유지. */
@@ -374,7 +396,7 @@ function mergeWgArr(a, b){
    사라지던 문제(2026-12-12 14:32:55 g11000 선물). 서버 내역에 아직 없는 최근(5분) 내역은 남기고,
    그 delta 합계를 포인트·모은 포인트에 다시 더합니다. */
 function keepLocalRecentHistory(st){
-  if(TEST_MODE) return null;
+  if(TEST_MODE || GUEST_MODE) return null;
   if(!st || !Array.isArray(st.history) || !Array.isArray(S.history)) return null;
   var ids = {};
   st.history.forEach(function(h){ if(h && h.id) ids[String(h.id)] = true; });
@@ -598,10 +620,11 @@ function mergeMissionPending(list){
   var el = $("#rqSync");
   if(!el) return;
   if(TEST_MODE){ el.classList.remove("on"); el.textContent = "🧪 테스트 모드 — 여기서 한 기록은 엄마 폰·서버로 가지 않아요"; return; }
+  if(GUEST_MODE){ el.classList.remove("on"); el.textContent = "👀 구경 모드 — 여기서 한 기록은 실제 기록에 저장되지 않아요"; return; }
   if(SYNC.ok){ el.classList.add("on"); el.textContent = "☁️ 엄마 폰과 연결됨"; }
   else { el.classList.remove("on"); el.textContent = "📴 지금은 오프라인 — 나중에 자동으로 맞춰져요"; }
 }function syncSoon(){
-  if(TEST_MODE) return;                                  /* 🧪 테스트 모드 — 서버 저장 예약 없음 */
+  if(TEST_MODE || GUEST_MODE) return;                    /* 🧪 테스트·👀 구경 모드 — 서버 저장 예약 없음 */
   if(SYNC.timer) clearTimeout(SYNC.timer);
   SYNC.timer = setTimeout(function(){ SYNC.timer = null; syncPush(); }, 1400);
 }/* ⏳ 미션 완료는 엄마 확인 전까지 pendingAt 으로 남고, quest_kid_push 가 이 값을 서버에 저장합니다.
@@ -634,7 +657,7 @@ function pushPayload(){
   }catch(e){ out = S; }
   return out;
 }function syncPush(){
-  if(TEST_MODE) return Promise.resolve();                 /* 🧪 테스트 모드 — quest_kid_push 0건 */
+  if(TEST_MODE || GUEST_MODE) return Promise.resolve();   /* 🧪 테스트·👀 구경 모드 — quest_kid_push 0건 */
   if(SYNC.busy){ SYNC.again = true; return Promise.resolve(); }
   SYNC.busy = true;
   var savesAtStart = SYNC.saves || 0;
@@ -670,7 +693,7 @@ function pushPayload(){
   if(VIEW === "missions") renderMissions();
   if(VIEW === "request") renderRequestPane();
 }function syncPull(){
-  if(TEST_MODE) return Promise.resolve();
+  if(TEST_MODE || GUEST_MODE) return Promise.resolve();
   /* v3.6.22 — 올리지 못한 포인트·기록이 있으면 받아오지 않습니다(덮어쓰면 방금 얻은 포인트가 증발).
      대신 먼저 올립니다. */
   if(SYNC.dirty || SYNC.timer || SYNC.busy){ if(!SYNC.busy) syncPush(); return Promise.resolve(); }
@@ -683,7 +706,7 @@ function pushPayload(){
     SYNC.ok = true; updateSyncLine();
   }).catch(function(){ SYNC.ok = false; updateSyncLine(); });
 }function syncPoll(){
-  if(TEST_MODE) return;
+  if(TEST_MODE || GUEST_MODE) return;
   if(document.hidden || SYNC.busy) return;
   if(SYNC.dirty || SYNC.timer){ syncPush(); return; }      /* v3.6.22 — 먼저 올리고 나서 받아온다 */
   sbRpc("quest_kid_ver", {p_token:Q_TOKEN}).then(function(r){
@@ -770,7 +793,7 @@ function nhBootPull(){
 }function syncBoot(){
   applyApprovedAppeals();               /* v3.6.15·v3.6.22 — 이 기기에 이미 들어와 있는 승인 건도 한 번 반영 */
   /* 🧪 테스트 모드 — 여긴 서버로 보내지 않고, 연결 문구만 테스트 모드로 바꿔 둡니다 */
-  if(TEST_MODE){ updateSyncLine(); return; }
+  if(TEST_MODE || GUEST_MODE){ updateSyncLine(); return; }
   /* v3.6.0 — 2026-12-09 테스트 잔재를 이 기기에서 딱 한 번 비우고, 그 뒤에 서버 사본을 받아 옵니다 */
   nhLocalReset360();
   nhLocalResetSet8();                   /* v3.6.22 — 8세트(勇 用 運 音 飲) 진도만 한 번 비우기 */
@@ -1009,8 +1032,9 @@ function applyApprovedHanjaOne(r, kind, ch){
      함께 보냅니다(sbToken). DB 에서 auth.uid() 검증을 켜면 이 헤더가 있어야 통과합니다.
      그 전까지는 기존 p_token(Q_TOKEN) 인자도 그대로 두어 무중단으로 동작합니다.
 */
-var LS_AUTH = "rqQuestSessionV1";var GATE_EMAIL = "yoo7251@gmail.com";var AUTH = {session:null, busy:false, refreshing:null, timer:null};function authSave(s){
+var GATE_EMAIL = "yoo7251@gmail.com";var AUTH = {session:null, busy:false, refreshing:null, timer:null};function authSave(s){
   AUTH.session = s || null;
+  try{ rqApplyAuthMode(); }catch(e){}
   try{
     if(s) localStorage.setItem(LS_AUTH, JSON.stringify(s));
     else localStorage.removeItem(LS_AUTH);
@@ -1065,6 +1089,7 @@ function sbToken(){
   var s = AUTH.session || authLoad();
   if(!s || !s.access_token) return Promise.resolve("");
   AUTH.session = s;
+  try{ rqApplyAuthMode(); }catch(e){}
   var now = Math.floor(Date.now()/1000);
   if(!s.expires_at || (Number(s.expires_at) - 120) < now){
     return authRefresh().then(function(ns){ return (ns && ns.access_token) || ""; },
@@ -1118,8 +1143,14 @@ function showGate(msg, kind){
 }async function submitGate(e){
   if(e) e.preventDefault();
   if(AUTH.busy) return;
-  var email = ($("#gateEmail").value || "").trim() || GATE_EMAIL;
+  var rawId = ($("#gateEmail").value || "").trim();
+  var email = rawId || GATE_EMAIL;
   var pw = $("#gatePw").value || "";
+  /* 👀 v3.6.76 — 구경용 아이디: @ 없이 test 라고만 써도 구경 계정(test@raehyun.quest)으로 로그인 */
+  if(rawId && rawId.indexOf("@") < 0){
+    if(rawId.toLowerCase() === "test") email = GUEST_EMAIL;
+    else { setGateMsg("이메일(또는 아이디)을 확인해 주세요", "err"); $("#gateEmail").focus(); return; }
+  }
   if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){ setGateMsg("이메일 주소를 확인해 주세요", "err"); $("#gateEmail").focus(); return; }
   if(pw.length < 6){ setGateMsg("비밀번호를 입력해 주세요", "err"); $("#gatePw").focus(); return; }
   AUTH.busy = true;
@@ -1156,11 +1187,13 @@ function authKeepFresh(){
   var s = authLoad();
   if(s){                              /* 이 기기에 남은 세션 → 자동 로그인 */
     AUTH.session = s;
+    rqApplyAuthMode();
     enterApp();
     bootQuest();
     authKeepFresh();
     return;
   }
+  rqApplyAuthMode();
   showGate();
 }function openAccountSheet(){
   var email = (AUTH.session && AUTH.session.user && AUTH.session.user.email) || GATE_EMAIL;
@@ -1174,6 +1207,7 @@ function authKeepFresh(){
     + '<div class="acctline">' + esc(email) + '</div>'
     + '<div class="hintline" style="margin-top:10px">이 기기에서는 한 번 로그인하면 다음부터 자동으로 열려요. 만료가 가까우면 저절로 갱신됩니다.'
     + (when ? '<br>지금 세션 만료: ' + esc(when) : '') + '</div>'
+    + (GUEST_MODE ? '<div class="hintline" style="margin-top:10px">👀 구경 모드 — 여기서 누른 기록은 실제 기록에 저장되지 않아요.</div>' : '')
     + '<button class="btn ghost" style="width:100%;margin-top:12px" data-act="logout">🚪 로그아웃</button>');
 }function doLogout(){
   var s = AUTH.session;

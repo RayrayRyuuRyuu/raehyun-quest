@@ -4062,11 +4062,11 @@ body.missions-mode .mcard.qcard.clear .qsp2{color:#FF8FB8;text-shadow:0 0 8px rg
    ═══════════════════════════════════════════════════════════════════ */
 
 /* ① 로비 배경 테마 4종 */
-.lobby{background:#05061A;--bgimg:url("assets/bg/bg_altar.webp?v=3.6.75")}
-.lobby[data-bg="altar"]{--bgimg:url("assets/bg/bg_altar.webp?v=3.6.75")}
-.lobby[data-bg="storm"]{--bgimg:url("assets/bg/bg_storm.webp?v=3.6.75")}
-.lobby[data-bg="lava"]{--bgimg:url("assets/bg/bg_lava.webp?v=3.6.75")}
-.lobby[data-bg="gold"]{--bgimg:url("assets/bg/bg_gold.webp?v=3.6.75")}
+.lobby{background:#05061A;--bgimg:url("assets/bg/bg_altar.webp?v=3.6.76")}
+.lobby[data-bg="altar"]{--bgimg:url("assets/bg/bg_altar.webp?v=3.6.76")}
+.lobby[data-bg="storm"]{--bgimg:url("assets/bg/bg_storm.webp?v=3.6.76")}
+.lobby[data-bg="lava"]{--bgimg:url("assets/bg/bg_lava.webp?v=3.6.76")}
+.lobby[data-bg="gold"]{--bgimg:url("assets/bg/bg_gold.webp?v=3.6.76")}
 .lobby::before{content:"";position:absolute;inset:0;z-index:0;pointer-events:none;
   background-color:#05061A;background-image:var(--bgimg);background-repeat:no-repeat;
   background-size:cover;background-position:center bottom}
@@ -4625,3 +4625,14 @@ body.missions-mode .mcard.qcard.clear .qsp2{color:#FF8FB8;text-shadow:0 0 8px rg
 @media (prefers-reduced-motion: reduce){
   .lb-dt.evday,.lb-ev3,.lb-ev3::after,.evstrip,.weekev-card,.weekev-rays,.weekev-gem,.weekev-spk{animation:none !important}
 }
+
+/* ═══════════════════════════════════════════════════════════════════
+   👀 v3.6.76 (2026-12-21) — 구경(테스트) 계정 읽기 전용 모드 상단 바
+   #tbar 의 .tm 공통 스타일을 재사용하고, 구경 모드 버튼 두 개(🔄 초기화 · 🚪 로그아웃)에 맞춰 조정
+   ═══════════════════════════════════════════════════════════════════ */
+body.gm{--tmh:31px}
+body.gm .tbar{gap:5px;padding:env(safe-area-inset-top,0px) 8px 0;
+  background:linear-gradient(90deg,#0b2a3d 0%,#1c5b7a 100%)}
+body.gm .tbar .tb-t{font-size:11px;letter-spacing:-.3px}
+body.gm .tbar .tb-b{padding:4px 8px;font-size:11px;white-space:nowrap}
+body.gm .tbar .tb-b.tb-out{background:#8fe3ff;color:#062a3d}

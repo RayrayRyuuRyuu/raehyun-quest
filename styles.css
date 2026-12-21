@@ -6929,7 +6929,7 @@ body.gm .tbar .tb-b.tb-out{background:#8fe3ff;color:#062a3d}
 .nhcry-gem{font-size:42px; line-height:1; filter:drop-shadow(0 4px 10px rgba(0,0,0,.5)) drop-shadow(0 0 14px rgba(120,220,255,.55)); animation:nhcryGem 1.8s ease-in-out infinite}
 @keyframes nhcryGem{0%,100%{transform:translateY(0) scale(1)} 50%{transform:translateY(-4px) scale(1.06)}}
 .nhcry-title{margin:6px 0 4px; font-size:21px; font-weight:900; letter-spacing:-.4px; color:#FFF7DF; text-shadow:0 2px 0 #40200A}
-.nhcry-line{margin:6px 0 12px; padding:9px 8px; border-radius:13px; font-size:14px; font-weight:900; letter-spacing:-.3px; color:#FFF3B0;
+.nhcry-line{margin:6px 0 12px; padding:9px 8px; border-radius:13px; font-size:13.5px; font-weight:900; letter-spacing:-.3px; color:#FFF3B0; word-break:keep-all;
   background:rgba(10,8,4,.5); border:1.5px solid rgba(255,200,90,.45)}
 .nhcry-rules{display:flex; flex-direction:column; gap:7px; margin-bottom:10px}
 .nhcry-rules > div{display:flex; align-items:center; justify-content:space-between; gap:8px; padding:10px 12px; border-radius:13px;

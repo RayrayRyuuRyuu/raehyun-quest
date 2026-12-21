@@ -4067,11 +4067,11 @@ body.missions-mode .mcard.qcard.clear .qsp2{color:#FF8FB8;text-shadow:0 0 8px rg
    ═══════════════════════════════════════════════════════════════════ */
 
 /* ① 로비 배경 테마 4종 */
-.lobby{background:#05061A;--bgimg:url("assets/bg/bg_altar.webp?v=3.6.84")}
-.lobby[data-bg="altar"]{--bgimg:url("assets/bg/bg_altar.webp?v=3.6.84")}
-.lobby[data-bg="storm"]{--bgimg:url("assets/bg/bg_storm.webp?v=3.6.84")}
-.lobby[data-bg="lava"]{--bgimg:url("assets/bg/bg_lava.webp?v=3.6.84")}
-.lobby[data-bg="gold"]{--bgimg:url("assets/bg/bg_gold.webp?v=3.6.84")}
+.lobby{background:#05061A;--bgimg:url("assets/bg/bg_altar.webp?v=3.6.85")}
+.lobby[data-bg="altar"]{--bgimg:url("assets/bg/bg_altar.webp?v=3.6.85")}
+.lobby[data-bg="storm"]{--bgimg:url("assets/bg/bg_storm.webp?v=3.6.85")}
+.lobby[data-bg="lava"]{--bgimg:url("assets/bg/bg_lava.webp?v=3.6.85")}
+.lobby[data-bg="gold"]{--bgimg:url("assets/bg/bg_gold.webp?v=3.6.85")}
 .lobby::before{content:"";position:absolute;inset:0;z-index:0;pointer-events:none;
   background-color:#05061A;background-image:var(--bgimg);background-repeat:no-repeat;
   background-size:cover;background-position:center bottom}
@@ -5650,7 +5650,7 @@ body.gm .tbar .tb-b.tb-out{background:#8fe3ff;color:#062a3d}
       rgba(5,7,28,.76) 350px,
       rgba(5,7,28,.95) 400px,
       #05071C 450px),
-    url("assets/bg/bg_battle.webp?v=3.6.84");
+    url("assets/bg/bg_battle.webp?v=3.6.85");
   background-size:auto, auto 410px;
   background-position:center top, center top;
   background-repeat:no-repeat, no-repeat;
@@ -5992,7 +5992,7 @@ body.gm .tbar .tb-b.tb-out{background:#8fe3ff;color:#062a3d}
         rgba(5,7,28,.80) 490px,
         rgba(5,7,28,.96) 550px,
         #05071C 620px),
-      url("assets/bg/bg_battle.webp?v=3.6.84");
+      url("assets/bg/bg_battle.webp?v=3.6.85");
     background-size:auto, auto 640px;
   }
   .battle-stage{
@@ -6041,7 +6041,7 @@ body.gm .tbar .tb-b.tb-out{background:#8fe3ff;color:#062a3d}
         rgba(5,7,28,.88) 400px,
         rgba(5,7,28,.97) 440px,
         #05071C 490px),
-      url("assets/bg/bg_battle.webp?v=3.6.84");
+      url("assets/bg/bg_battle.webp?v=3.6.85");
     background-size:auto, auto 540px;
   }
   .battle-stage{max-width:min(94vw,1040px); height:150px}
@@ -6315,7 +6315,7 @@ body.gm .tbar .tb-b.tb-out{background:#8fe3ff;color:#062a3d}
 .overlay.study.typing .tp-space{position:relative; flex:0 0 auto; width:100%; max-width:460px; margin:0 auto;
   height:var(--tp-stage-h); box-sizing:border-box; border-radius:18px; overflow:hidden; isolation:isolate;
   background-image:linear-gradient(180deg, rgba(5,7,28,.02) 0%, rgba(5,7,28,.22) 50%, rgba(5,7,28,.66) 84%, rgba(5,7,28,.86) 100%),
-    url("assets/space/bg_space.webp?v=3.6.84");
+    url("assets/space/bg_space.webp?v=3.6.85");
   background-size:100% 100%, cover; background-position:center, center; background-repeat:no-repeat, no-repeat;
   box-shadow:0 10px 26px rgba(0,0,0,.45), inset 0 0 0 1.5px rgba(130,200,255,.3), inset 0 -18px 24px -16px rgba(3,5,20,.9)}
 .tp-space .tp-sfoe{position:absolute; left:0; right:0; top:2px; height:var(--tp-foe-h); z-index:2;
@@ -6428,7 +6428,7 @@ body.gm .tbar .tb-b.tb-out{background:#8fe3ff;color:#062a3d}
 /* ── 입장 게이트 (우주 테마) ── */
 .overlay.study.typing .tp-gate-space{position:relative; overflow:hidden;
   background-image:linear-gradient(180deg, rgba(6,9,32,.06) 0%, rgba(6,9,32,.58) 28%, rgba(6,9,32,.88) 56%, rgba(6,9,32,.96) 100%),
-    url("assets/space/bg_space.webp?v=3.6.84");
+    url("assets/space/bg_space.webp?v=3.6.85");
   background-size:100% 100%, cover; background-position:center, center; background-repeat:no-repeat, no-repeat;
   border:1.5px solid rgba(125,225,255,.35);
   box-shadow:0 18px 44px rgba(0,0,0,.5), 0 0 30px rgba(70,120,255,.22), inset 0 1px 0 rgba(255,255,255,.14)}
@@ -6454,7 +6454,7 @@ body.gm .tbar .tb-b.tb-out{background:#8fe3ff;color:#062a3d}
 /* ── 완주 화면 (우주 테마) ── */
 .overlay.study.typing .tp-done-space{position:relative; overflow:hidden;
   background-image:linear-gradient(180deg, rgba(6,9,32,.68) 0%, rgba(6,9,32,.9) 42%, rgba(6,9,32,.97) 100%),
-    url("assets/space/bg_space.webp?v=3.6.84");
+    url("assets/space/bg_space.webp?v=3.6.85");
   background-size:100% 100%, cover; background-position:center, center; background-repeat:no-repeat, no-repeat;
   border:1.5px solid rgba(125,225,255,.35);
   box-shadow:0 18px 44px rgba(0,0,0,.5), 0 0 30px rgba(70,120,255,.2), inset 0 1px 0 rgba(255,255,255,.14)}
@@ -6594,4 +6594,203 @@ body.gm .tbar .tb-b.tb-out{background:#8fe3ff;color:#062a3d}
   .overlay.study.typing .tp-done-art .tp-da-a,.overlay.study.typing .tp-done-art .tp-da-b{height:36px}
   .overlay.study.typing .tp-done .tp-bonus{margin-top:8px; padding:8px 8px; font-size:12.5px}
   .overlay.study.typing .tp-done .tp-ruleline{margin-top:6px; font-size:11.5px; color:#a9c4e8}
+}
+
+/* ═══════════════════════════════════════════════════════════════════
+   ✍️ v3.6.85 (2026-12-22) — Reading Planet 단어 쓰기 「B-1 슬림 조종석」 개편
+   ① 머리 통줄: 이벤트 칩 · Reading Planet · 단어 쓰기 · 우상단 칩(⚡ 노힌트 +20 / +20 EXP)
+   ② 글자 수 슬롯(.rpslots · .rpslot · .rpslot-gap · .rpslot-len · .filled) — 입력과 실시간 동기화
+   ③ 핵심 버튼 2개 나란히(.rprow): ⚔️ 공격!(.rpgo2) · 🎙️ 음성 주문(.rpvbtn)
+   ④ 작은 보조 칩 바(.rputilbar): 🔮 힌트 마법(.uchip.gold) · 📜 공략 보기(.uchip.blue) + .rphintbox
+   ⑤ ⚡ 노힌트 크리티컬! — .stfb.ok 배지(.stfb-crit) · 배틀 무대 .bs-pop.crit
+   · 기능·점수·보상·훅·data-act·id 그대로 (마크업 + CSS)
+   ═══════════════════════════════════════════════════════════════════ */
+
+/* ── ① 머리 통줄 ── */
+.overlay.study.rp:not(.typing) .stcard .rpquiz-hint{
+  display:flex; align-items:center; justify-content:center; gap:5px;
+  flex-wrap:nowrap; margin:0 0 8px; min-height:24px; white-space:nowrap;
+}
+.overlay.study.rp:not(.typing) .stcard .rpquiz-hint .stevchip{
+  position:static; left:auto; top:auto; margin-left:0; flex:0 0 auto;
+}
+.overlay.study.rp:not(.typing) .stcard .rpquiz-hint .rpttl{
+  flex:1 1 auto; min-width:0; text-align:center; font-size:12px; font-weight:900;
+  letter-spacing:.1px; overflow:hidden; text-overflow:ellipsis;
+}
+.overlay.study.rp:not(.typing) .stcard .rpquiz-hint .rppts{
+  position:static; right:auto; top:auto; flex:0 0 auto;
+  font-size:10.5px; padding:3px 8px; letter-spacing:-.1px;
+}
+.overlay.study.rp:not(.typing) .stcard .rpquiz-hint .rppts.nohint{ color:#FFE9A0; border-color:#FFD24A; }
+
+/* ── ② 글자 수 슬롯 ── */
+.overlay.study.rp:not(.typing) .stcard .rpslots{
+  display:flex; align-items:center; justify-content:center; flex-wrap:wrap;
+  gap:5px 5px; max-width:100%; margin:10px 0 8px;
+}
+.overlay.study.rp:not(.typing) .stcard .rpslot{
+  flex:0 0 auto; width:28px; height:34px; border-radius:9px;
+  display:inline-flex; align-items:center; justify-content:center;
+  background:rgba(6,13,42,.85); border:1.5px solid rgba(43,232,176,.45);
+  font-size:18px; font-weight:900; line-height:1; color:#4CF7CB;
+  box-shadow:inset 0 2px 6px rgba(0,0,0,.55), 0 0 8px rgba(43,232,176,.14);
+}
+.overlay.study.rp:not(.typing) .stcard .rpslot.filled{
+  border-color:#4CF7CB; background:rgba(43,232,176,.18); color:#fff; text-shadow:0 0 8px #4CF7CB;
+  box-shadow:inset 0 2px 6px rgba(0,0,0,.35), 0 0 12px rgba(76,247,203,.55);
+  animation:rpslotPop .16s ease-out;
+}
+@keyframes rpslotPop{0%{transform:scale(.85)}60%{transform:scale(1.1)}100%{transform:scale(1)}}
+.overlay.study.rp:not(.typing) .stcard .rpslot-gap{flex:0 0 auto; width:8px; height:34px}
+/* 10글자 이상(.rpslots.long) — 칸을 조금 작게(.rpslot.sm) + 줄바꿈 허용해 390·360 에서도 가로 넘침 0 */
+.overlay.study.rp:not(.typing) .stcard .rpslot.sm{width:21px; height:30px; border-radius:7px; font-size:15px}
+.overlay.study.rp:not(.typing) .stcard .rpslots.long{gap:3px 3px}
+.overlay.study.rp:not(.typing) .stcard .rpslots.long .rpslot-gap{width:5px; height:30px}
+.overlay.study.rp:not(.typing) .stcard .rpslots.long .rpslot-len{margin-left:2px; padding:2px 7px; font-size:10.5px}
+.overlay.study.rp:not(.typing) .stcard .rpslot-len{
+  flex:0 0 auto; margin-left:3px; padding:3px 8px; border-radius:99px;
+  font-size:11px; font-weight:900; letter-spacing:0; line-height:1.2; color:#8EA2E6;
+  background:rgba(120,140,220,.15); border:1px solid rgba(120,140,220,.3);
+}
+
+/* ── ③ 입력칸 + 핵심 버튼 2개 나란히 ── */
+.overlay.study.rp:not(.typing) .stcard .rpwrite{margin-top:8px}
+.overlay.study.rp:not(.typing) .stcard .rprow{display:flex; align-items:stretch; gap:8px; margin-top:8px}
+.overlay.study.rp:not(.typing) .stcard .rprow > .rpgo2{
+  flex:1 1 0; width:auto; min-width:0; margin-top:0; min-height:56px; padding:12px 6px;
+  border-radius:16px; font-size:19px; font-weight:900; letter-spacing:.2px; line-height:1.1;
+  white-space:nowrap; display:flex; align-items:center; justify-content:center; gap:4px;
+}
+.overlay.study.rp:not(.typing) .stcard .rprow > .rpvbtn{
+  flex:1.18 1 0; width:auto; min-width:0; margin-top:0; min-height:56px; padding:12px 6px;
+  border-radius:16px; font-size:16.5px; font-weight:900; letter-spacing:-.4px; line-height:1.15;
+  white-space:nowrap; display:flex; align-items:center; justify-content:center; gap:5px; flex-wrap:nowrap;
+}
+.overlay.study.rp:not(.typing) .stcard .rprow > .rpvbtn b{font-size:.86em; padding:2px 7px; flex:0 0 auto}
+
+/* ── ④ 작은 보조 칩 바 ── */
+.overlay.study.rp:not(.typing) .stcard .rputilbar{
+  display:flex; align-items:center; justify-content:center; flex-wrap:wrap; gap:6px; margin-top:8px;
+}
+.overlay.study.rp:not(.typing) .stcard .rputilbar .uchip{
+  display:inline-flex; align-items:center; justify-content:center; gap:4px;
+  min-height:36px; padding:7px 13px; border-radius:99px; width:auto;
+  font-size:13px; font-weight:900; letter-spacing:-.2px; line-height:1.1; white-space:nowrap;
+}
+.overlay.study.rp:not(.typing) .stcard .rputilbar .uchip.gold{
+  background:rgba(58,42,18,.9); border:1.5px solid #FFD24A; color:#FFE9A8;
+  box-shadow:0 2px 0 #2A1A00, 0 0 12px rgba(255,200,70,.26), inset 0 1px 0 rgba(255,240,190,.24);
+}
+.overlay.study.rp:not(.typing) .stcard .rputilbar .uchip.blue{
+  background:rgba(14,22,68,.82); border:1.5px solid rgba(140,160,255,.5); color:#C9D2FF;
+  box-shadow:0 2px 0 #05071C, inset 0 1px 0 rgba(255,255,255,.08);
+}
+.overlay.study.rp:not(.typing) .stcard .rputilbar .uchip:active{transform:translateY(2px)}
+.overlay.study.rp:not(.typing) .stcard .rputilbar .uchip.gold[aria-expanded="true"]{
+  background:linear-gradient(180deg,#FFE066 0%,#FFB31E 100%); border-color:#FFF3C4; color:#3A2000;
+  box-shadow:0 2px 0 #5E3600, 0 0 14px rgba(255,200,70,.45), inset 0 1px 0 rgba(255,255,255,.5);
+}
+.overlay.study.rp:not(.typing) .stcard .rphintbox{margin-top:7px; padding:8px 10px; border-radius:12px; font-size:13.5px; line-height:1.35}
+
+/* ── ⑤ ⚡ 노힌트 크리티컬 ── */
+.overlay.study:not(.typing) .stfb.ok .stfb-crit{
+  display:inline-block; margin-right:3px; padding:2px 8px 2.5px; border-radius:99px;
+  font-size:12px; font-weight:900; letter-spacing:-.2px; line-height:1.15; color:#3A2000;
+  background:linear-gradient(180deg,#FFF6B8 0%,#FFD24A 55%,#FFB31E 100%); border:1px solid #FFFBE6;
+  box-shadow:0 1px 0 #5E3600, 0 0 10px rgba(255,210,90,.6); text-shadow:0 1px 0 rgba(255,255,255,.35);
+  vertical-align:middle;
+}
+.battle-stage .bs-pop.crit b{
+  font-size:12.5px; letter-spacing:-.5px; color:#C8FFEF;
+  text-shadow:0 2px 0 #023026, 0 0 12px rgba(43,232,176,.95), 0 0 22px rgba(60,255,190,.6);
+}
+
+/* ── 폰(≤599px): 오답·힌트 풀이가 함께 떠도 한 화면에 — .rp-dense 여백 압축 ── */
+@media (max-width:599px){
+  .overlay.study.rp:not(.typing) .stcard.rp-dense .rpslots{margin:5px 0 4px}
+  .overlay.study.rp:not(.typing) .stcard.rp-dense .rpwrite{margin-top:5px}
+  .overlay.study.rp:not(.typing) .stcard.rp-dense .rprow{margin-top:5px}
+  .overlay.study.rp:not(.typing) .stcard.rp-dense .rputilbar{margin-top:5px}
+  .overlay.study.rp:not(.typing) .stcard.rp-dense .rphintbox{margin-top:4px; padding:6px 10px}
+  .overlay.study.rp:not(.typing) .stcard.rp-dense .rpvfb{margin-top:5px; padding:5px 9px 5px 12px}
+}
+
+/* ── 작은 폰(≤380px) ── */
+@media (max-width:380px){
+  .overlay.study.rp:not(.typing) .stcard .rpquiz-hint{gap:4px}
+  .overlay.study.rp:not(.typing) .stcard .rpquiz-hint .rpttl{font-size:11.5px}
+  .overlay.study.rp:not(.typing) .stcard .rpquiz-hint .rppts{font-size:10px; padding:2px 7px}
+  .overlay.study.rp:not(.typing) .stcard .rpslots{gap:4px 4px; margin:9px 0 7px}
+  .overlay.study.rp:not(.typing) .stcard .rpslot{width:25px; height:32px; font-size:16.5px; border-radius:8px}
+  .overlay.study.rp:not(.typing) .stcard .rpslot-gap{width:6px; height:32px}
+  .overlay.study.rp:not(.typing) .stcard .rpslot.sm{width:19px; height:27px; font-size:13.5px; border-radius:6px}
+  .overlay.study.rp:not(.typing) .stcard .rpslots.long{gap:2px 2px}
+  .overlay.study.rp:not(.typing) .stcard .rpslots.long .rpslot-gap{width:4px; height:27px}
+  .overlay.study.rp:not(.typing) .stcard .rprow{gap:6px}
+  .overlay.study.rp:not(.typing) .stcard .rprow > .rpgo2{font-size:17.5px; padding:12px 4px}
+  .overlay.study.rp:not(.typing) .stcard .rprow > .rpvbtn{font-size:15px; padding:11px 4px; gap:4px}
+  .overlay.study.rp:not(.typing) .stcard .rputilbar .uchip{font-size:12.5px; padding:6px 11px; min-height:34px}
+}
+
+/* ── 패드(≥600px) ── */
+@media (min-width:600px){
+  .overlay.study.rp:not(.typing) .stcard .rpquiz-hint{margin-bottom:10px; gap:8px}
+  .overlay.study.rp:not(.typing) .stcard .rpquiz-hint .rpttl{font-size:14px}
+  .overlay.study.rp:not(.typing) .stcard .rpquiz-hint .rppts{font-size:12px; padding:4px 10px}
+  .overlay.study.rp:not(.typing) .stcard .rpslots{gap:6px 6px; margin:12px 0 10px}
+  .overlay.study.rp:not(.typing) .stcard .rpslot{width:36px; height:44px; font-size:24px; border-radius:11px}
+  .overlay.study.rp:not(.typing) .stcard .rpslot-gap{width:10px; height:44px}
+  .overlay.study.rp:not(.typing) .stcard .rpslot.sm{width:28px; height:38px; font-size:19px}
+  .overlay.study.rp:not(.typing) .stcard .rpslots.long{gap:5px 5px}
+  .overlay.study.rp:not(.typing) .stcard .rpslots.long .rpslot-gap{width:8px; height:38px}
+  .overlay.study.rp:not(.typing) .stcard .rpslots.long .rpslot-len{margin-left:3px; padding:3px 9px; font-size:12.5px}
+  .overlay.study.rp:not(.typing) .stcard .rpslot-len{font-size:13px; padding:4px 10px}
+  .overlay.study.rp:not(.typing) .stcard .rpwrite{margin-top:12px}
+  .overlay.study.rp:not(.typing) .stcard .rprow{margin-top:12px; gap:10px}
+  .overlay.study.rp:not(.typing) .stcard .rprow > .rpgo2{min-height:64px; padding:16px 10px; font-size:24px}
+  .overlay.study.rp:not(.typing) .stcard .rprow > .rpvbtn{min-height:64px; padding:16px 8px; font-size:21px}
+  .overlay.study.rp:not(.typing) .stcard .rputilbar{margin-top:10px; gap:8px}
+  .overlay.study.rp:not(.typing) .stcard .rputilbar .uchip{min-height:42px; padding:9px 16px; font-size:15px}
+  .overlay.study.rp:not(.typing) .stcard .rphintbox{margin-top:8px; padding:11px 14px; font-size:16px}
+  .overlay.study:not(.typing) .stfb.ok .stfb-crit{font-size:14px; padding:3px 10px}
+  .battle-stage .bs-pop.crit b{font-size:15px}
+}
+@media (min-width:1000px){
+  .overlay.study.rp:not(.typing) .stcard .rpquiz-hint .rpttl{font-size:15px}
+  .overlay.study.rp:not(.typing) .stcard .rpslot{width:40px; height:48px; font-size:26px}
+  .overlay.study.rp:not(.typing) .stcard .rpslot-gap{width:12px; height:48px}
+  .overlay.study.rp:not(.typing) .stcard .rpslot.sm{width:32px; height:42px; font-size:22px}
+  .overlay.study.rp:not(.typing) .stcard .rpslots.long .rpslot-gap{width:9px; height:42px}
+  .overlay.study.rp:not(.typing) .stcard .rprow > .rpgo2{font-size:26px; min-height:68px}
+  .overlay.study.rp:not(.typing) .stcard .rprow > .rpvbtn{font-size:23px; min-height:68px}
+}
+
+/* ── 패드 가로(1024×768 등): 왼쪽 뜻·슬롯·힌트 / 오른쪽 입력·버튼·칩 바·피드백 2단 레이아웃 ── */
+@media (min-width:900px) and (orientation:landscape){
+  .overlay.study.rp:not(.typing) .stcard{grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr); column-gap:30px; row-gap:7px; padding:14px 30px 14px}
+  .overlay.study.rp:not(.typing) .stcard > .rpansrow{grid-column:1; grid-row:3 / span 2}
+  .overlay.study.rp:not(.typing) .stcard > .rpwrite{grid-column:2; grid-row:3; font-size:26px; padding:13px 12px}
+  .overlay.study.rp:not(.typing) .stcard > .rprow{grid-column:2; grid-row:4; gap:8px}
+  .overlay.study.rp:not(.typing) .stcard > .rprow > .rpgo2{min-height:54px; padding:12px 8px; font-size:22px}
+  .overlay.study.rp:not(.typing) .stcard > .rprow > .rpvbtn{min-height:54px; padding:12px 8px; font-size:20px}
+  .overlay.study.rp:not(.typing) .stcard > .rpslots{grid-column:1; grid-row:5; margin-top:0; margin-bottom:0; gap:5px 5px}
+  .overlay.study.rp:not(.typing) .stcard > .rpslots .rpslot{width:32px; height:38px; font-size:20px; border-radius:10px}
+  .overlay.study.rp:not(.typing) .stcard > .rpslots .rpslot.sm{width:26px; height:34px; font-size:17px; border-radius:8px}
+  .overlay.study.rp:not(.typing) .stcard > .rpslots .rpslot-gap{width:9px; height:38px}
+  .overlay.study.rp:not(.typing) .stcard > .rpslots.long .rpslot-gap{width:7px; height:34px}
+  .overlay.study.rp:not(.typing) .stcard > .rpslots .rpslot-len{font-size:12px; padding:3px 9px}
+  .overlay.study.rp:not(.typing) .stcard > .rputilbar{grid-column:2; grid-row:5; margin-top:0}
+  .overlay.study.rp:not(.typing) .stcard > .rputilbar .uchip{min-height:36px; padding:7px 14px; font-size:14px}
+  .overlay.study.rp:not(.typing) .stcard > .rphintbox{grid-column:1; grid-row:6; margin-top:0; padding:8px 12px; font-size:14.5px; line-height:1.35}
+  .overlay.study.rp:not(.typing) .stcard > .rpvfb{grid-column:2; grid-row:6; padding:8px 10px 8px 12px; font-size:14px}
+  .overlay.study.rp:not(.typing) .stcard > .stanswer{grid-column:2; grid-row:3}
+  .overlay.study.rp:not(.typing) .stcard > .stfb{grid-column:2; grid-row:4; padding:9px 12px; font-size:14px}
+  .overlay.study.rp:not(.typing) .stcard > .rpvoice{grid-column:2; grid-row:3 / span 2}
+  .overlay.study.rp:not(.typing) .stcard > .aplnext{grid-column:2; grid-row:7}
+}
+
+/* ── prefers-reduced-motion ── */
+@media (prefers-reduced-motion: reduce){
+  .overlay.study.rp:not(.typing) .stcard .rpslot.filled{animation:none}
 }

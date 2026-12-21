@@ -323,12 +323,13 @@ var BATTLE_MONS = {
   m3:{file:"mon_3.webp", name:"불사조 기사"}
 };
 function battleClear(){ BATTLE_COMBO = 0; BATTLE_PENDING = null; }
-function battleHit(exp, crit){
+function battleHit(exp, crit, tag){
   exp = Math.max(0, Math.round(Number(exp) || 0));
   BATTLE_COMBO++;
   var isCrit = !!crit || BATTLE_COMBO >= 3 || exp >= 20;
-  BATTLE_PENDING = {kind:"hit", crit:isCrit, combo:BATTLE_COMBO, exp:exp,
-                    main:(isCrit ? "💥 CRITICAL!" : "⚡ HIT!") + (exp ? " +" + exp + " EXP" : "")};
+  var tagTxt = tag ? String(tag) : "";   /* ✍️ v3.6.85 — 노힌트 크리티컬 전용 문구 (없으면 기존 CRITICAL/HIT) */
+  BATTLE_PENDING = {kind:"hit", crit:isCrit, combo:BATTLE_COMBO, exp:exp, critTag:tagTxt,
+                    main:(tagTxt ? tagTxt : (isCrit ? "💥 CRITICAL!" : "⚡ HIT!")) + (exp ? " +" + exp + " EXP" : "")};
 }
 function battleHurt(){
   BATTLE_COMBO = 0;
@@ -372,7 +373,7 @@ function battleStagePaint(el, o){
   var mkey = battlePickMonster(scene, boss, o.idx != null ? o.idx : done);
   var mon = BATTLE_MONS[mkey] || BATTLE_MONS.m3;
   var w = battleWeapon();
-  var ver = window.__questVersion || "3.6.84";
+  var ver = window.__questVersion || "3.6.85";
   var fx = BATTLE_PENDING; BATTLE_PENDING = null;
   var hit = !!(fx && fx.kind === "hit"), hurt = !!(fx && fx.kind === "hurt");
   var combo = Math.max(0, BATTLE_COMBO | 0);
@@ -385,7 +386,7 @@ function battleStagePaint(el, o){
   var sub = "";
   if(hit) sub = (hp <= 0) ? "🏆 STAGE CLEAR!" : (combo >= 2 ? "🔥 " + combo + " COMBO!" : "");
   var pop = "";
-  if(hit) pop = '<div class="bs-pop hit"><b>' + esc(fx.main) + '</b>' + (sub ? '<i>' + esc(sub) + '</i>' : '') + '</div>';
+  if(hit) pop = '<div class="bs-pop hit' + (fx.critTag ? ' crit' : '') + '"><b>' + esc(fx.main) + '</b>' + (sub ? '<i>' + esc(sub) + '</i>' : '') + '</div>';
   else if(hurt) pop = '<div class="bs-pop hurt"><b>' + esc(fx.main) + '</b></div>';
   el.innerHTML =
       '<div class="bs-ally">'
@@ -804,16 +805,35 @@ function stResetBtn(book){
   const isRev = revealed.has(w.id);
   const listening = (RPV.phase === "rec" && RPV.id === w.id);
   const vmiss = (RPV.phase === "miss" && RPV.id === w.id);
+  const finalState = !!(isRev || (pin && (pin.ok || pin.giveup)));   /* ✍️ v3.6.85 — 정답 확인·정답·포기 화면엔 슬롯·입력 UI 없음 */
   /* v3.6.14 (류류님 "힌트안나와도 될거같어..") — 틀려도 자동 힌트 줄은 보여 주지 않습니다 */
   /* v3.6.5 — 긴 뜻은 한 단계 작게 (짧은 뜻 “not extremely” 등은 29px 그대로) */
   const dLen = String(w.d || "").length;
   const defClass = dLen > 60 ? "long" : (dLen > 40 ? "mid" : "");
-  const voiceBtn = '<button class="rpvbtn" data-act="rpvStart" data-id="' + w.id + '">🎤 '
-    + (vmiss ? "다시 말해 보기" : "말로 맞히기") + ' <b>+' + rpSayPts(w.id) + ' EXP</b></button>';
-  body.innerHTML = '<div class="stcard">'
-    /* v3.6.5 — 기회 무제한(남은 기회 없음) + 이번 단어 포인트 칩은 늘 보이게 (v3.6.16 — 힌트·감점 없이 +20P) */
-    + '<div class="rpquiz-hint">' + stWeekEventChip("rp", sc) + 'Reading Planet · 단어 쓰기'
-    +   (isRev ? '' : '<span class="rppts">+' + rpPts() + ' EXP</span>') + '</div>'
+  /* ✍️ v3.6.85 — B-1 슬림 조종석: 노힌트 칩 · 글자 수 슬롯 · ⚔️ 공격!/🎙️ 음성 주문 나란히 · 🔮 힌트 마법/📜 공략 보기 칩 바 */
+  const hintUsed = rpHintUsed(w);
+  const ptsChip = hintUsed ? ('+' + rpPts() + ' EXP') : ('⚡ 노힌트 +' + rpPts());
+  const voiceBtn = '<button class="rpvbtn" data-act="rpvStart" data-id="' + w.id + '">'
+    + (vmiss ? '🎙️ 다시 주문' : '🎙️ 음성 주문 <b>+' + rpSayPts(w.id) + '</b>') + '</button>';
+  const answerUI = '<input class="rpwrite" id="rpin-' + w.id + '" type="text" inputmode="text" autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false" enterkeyhint="done" placeholder="단어를 써 봐 +' + rpPts() + ' EXP">'
+    + '<div class="rprow">'
+    +   '<button class="rpgo2" data-act="rpCheck" data-id="' + w.id + '">⚔️ 공격!</button>'
+    +   voiceBtn
+    + '</div>';
+  const hintChip = rpHintKrChip(w, isRev, pin);                 /* 🔮 힌트 마법 (한글 힌트 있는 단어만) */
+  const revealChip = finalState ? '' : rpRevealBtn(w);          /* 📜 공략 보기 */
+  const utilBar = (hintChip || revealChip)
+    ? '<div class="rputilbar">' + hintChip + revealChip + '</div>' + rpHintKrHTML(w, isRev, pin)
+    : '';
+  const critOk = !!(pin && pin.ok && pin.crit && !pin.byMom);
+  /* ✍️ v3.6.85 — 오답·들은 말 칸이나 힌트 풀이가 같이 떠 한 화면이 빡빡할 때만 여백을 살짝 조입니다 */
+  const hintBoxOpen = !!(hintChip && RPKR.open);
+  const dense = !finalState && (((pin && !pin.ok) || vmiss) || hintBoxOpen);
+  body.innerHTML = '<div class="stcard' + (dense ? ' rp-dense' : '') + '">'
+    /* v3.6.5 — 기회 무제한(남은 기회 없음) + 이번 단어 포인트 칩은 늘 보이게 (v3.6.16 — 힌트·감점 없이 +20P)
+       ✍️ v3.6.85 — 힌트를 아직 안 열었으면 「⚡ 노힌트 +20」 · 열었으면 「+20 EXP」 */
+    + '<div class="rpquiz-hint">' + stWeekEventChip("rp", sc) + '<span class="rpttl">Reading Planet · 단어 쓰기</span>'
+    +   (isRev ? '' : '<span class="rppts' + (hintUsed ? '' : ' nohint') + '">' + ptsChip + '</span>') + '</div>'
     + (isRev
         /* v3.6.4 — 정답 확인: 정답 단어 크게 맨 위 · 뜻 작게 바로 아래 (칸 없이) */
         ? '<div class="rpansrow"><div class="rpdef rpans">' + esc(w.w) + '</div>'
@@ -822,16 +842,14 @@ function stResetBtn(book){
         /* v3.6.5 — 문제 화면: 뜻 오른쪽에 작은 🔊 (누르면 뜻을 읽어 줌) */
         : '<div class="rpansrow"><div class="rpdef' + (defClass ? ' ' + defClass : '') + '">' + esc(w.d || "(뜻 없음)") + '</div>'
           + '<button class="spkmini" data-act="sayDef" data-id="' + w.id + '" aria-label="뜻 발음 듣기">🔊</button></div>')
-    + rpHintKrHTML(w, isRev, pin)      /* 💡 v3.6.44 — 한글 힌트 (무한 · 감점 없음) */
+    + (finalState ? '' : rpSlotsHTML(w))                /* ✍️ v3.6.85 — 글자 수 슬롯 (.rpslot · .filled) */
     + (isRev
         ? '<button class="btn primary wide stpassgo" data-act="revealPass" data-id="' + w.id + '" data-book="reading_planet">➡️ 다음 단어로</button>'
         : (pin && pin.ok)
         ? '<div class="stanswer">' + esc(w.w) + '</div>'
         : listening
           ? rpVoicePanel()
-          : '<input class="rpwrite" id="rpin-' + w.id + '" type="text" inputmode="text" autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false" enterkeyhint="done" placeholder="단어를 써 봐 +' + rpPts() + ' EXP">'
-            + '<button class="rpgo2" data-act="rpCheck" data-id="' + w.id + '">확인</button>'
-            + voiceBtn)
+          : answerUI)
     + (vmiss
         /* v3.6.14 — 안내 줄은 빼고, 들은 말 오른쪽에 작은 [항의] (예전 큰 노란 🙋 이의제기 바 대신) */
         ? '<div class="rpvfb"><span class="rpvfb-tx">' + (RPV.heard ? '🎤 들은 말: “' + esc(RPV.heard) + '”' : esc(rpVoiceMissText())) + '</span>'
@@ -847,47 +865,76 @@ function stResetBtn(book){
               + '<button class="btn primary wide aplnext" data-act="rpGiveupNext">➡️ 다음 단어</button>'
             : (pin.ok
                 ? '<div class="stfb ok">'
-                    + (pin.byMom ? "🛡️ 엄마가 인정! 통과 · +" + pin.pts + " EXP" : "정답! +" + pin.pts + " EXP 🎉") + '</div>'
+                    + (pin.byMom ? "🛡️ 엄마가 인정! 통과 · +" + pin.pts + " EXP"
+                       : (critOk ? '<span class="stfb-crit">⚡ 노힌트 크리티컬!</span> ' : '') + "정답! +" + pin.pts + " EXP 🎉") + '</div>'
                 : '<div class="rpvfb"><span class="rpvfb-tx">다시 해 봐!</span>'
                     + aplMini("rp-pin", !!pin.aplSent)
                   + '</div>'))
         : '')
-    /* v3.6.6 류류님: "얘도 그냥 정답보기버튼 만들어줘 … 정답보면 패스 되구"
-       Pathways와 같이 👀 정답 보기를 🎤 아래 슬림 버튼으로. 누르면 정답 확인 화면 → ➡️ 다음 단어로 (v3.6.16 — 문구 `(공부)` · 0P 표시 없음) */
-    + ((isRev || (pin && (pin.ok || pin.giveup))) ? '' : rpRevealBtn(w))
+    + utilBar
     + '</div>';
   tools.innerHTML = stTool("passWord", ' data-book="reading_planet"', "⏭️ 패스")
     + stTool("shuffleQueue", ' data-book="reading_planet"', "🔀 순서 섞기")
     + stResetBtn("reading_planet");
 }
 /* 💡 v3.6.44 — Reading Planet 한글 힌트 (류류님: "한글해석은 힌트로 달아줘. 힌트는 그냥 무한제공 … 힌트폰다고 점수깎이는거 없음. 근데 내가 힌트 끌수도 있음 좋겠다")
-   · w.hint 가 있는 단어(Alaska · Race)에만, 엄마가 끄지 않았으면(!(S.goal && S.goal.rpHintOff)) `💡 한글 힌트` 버튼이 보입니다.
+   · w.hint 가 있는 단어(Alaska · Race)에만, 엄마가 끄지 않았으면(!(S.goal && S.goal.rpHintOff)) `🔮 힌트 마법` 칩이 보입니다.
    · 누르면 w.hint(한글 낱말 · 쉬운 풀이)를 펼치고 다시 누르면 접힙니다. 몇 번을 봐도 점수는 +20P 그대로(감점 0).
-   · 힌트 열림 상태(RPKR)는 화면 상태라 저장·전송하지 않습니다. 다른 단어로 넘어가면 자동으로 접힙니다. */
-var RPKR = {id:null, open:false};function rpHintKrOn(w){
+   · ✍️ v3.6.85 — 보조 칩 바(.rputilbar)의 `🔮 힌트 마법`(.uchip.gold) 으로 옮기고, 한 번이라도 연 단어는 RPKR.used 에 기억해
+     노힌트 크리티컬(⚡) 대상에서 뺍니다. 열림·사용 상태(RPKR)는 화면 상태라 저장·전송하지 않습니다. 다른 단어로 넘어가면 자동으로 접힙니다. */
+var RPKR = {id:null, open:false, used:{}};function rpHintKrOn(w){
   return !!(w && w.hint) && !(S.goal && S.goal.rpHintOff);
-}function rpHintKrHTML(w, isRev, pin){
+}function rpHintUsed(w){ return !!(w && RPKR.used && RPKR.used[w.id]); }
+function rpHintKrChip(w, isRev, pin){
   if(!rpHintKrOn(w)) return "";
   if(isRev || (pin && (pin.ok || pin.giveup))) return "";
   if(RPKR.id !== w.id){ RPKR.id = w.id; RPKR.open = false; }   /* 다른 단어로 넘어가면 접힘 */
   const open = !!RPKR.open;
-  let box = "";
-  if(open){
-    const h = String(w.hint || "");
-    const ix = h.indexOf(" · ");
-    const body = ix > 0 ? '<b>' + esc(h.slice(0, ix)) + '</b>' + esc(h.slice(ix)) : esc(h);
-    box = '<div class="rphintbox" id="rphintbox">' + body + '</div>';
+  return '<button type="button" class="uchip gold" data-act="rpHintKr" data-id="' + w.id + '" aria-expanded="' + (open ? "true" : "false") + '">🔮 힌트 마법</button>';
+}function rpHintKrHTML(w, isRev, pin){
+  if(!rpHintKrOn(w)) return "";
+  if(isRev || (pin && (pin.ok || pin.giveup))) return "";
+  if(RPKR.id !== w.id){ RPKR.id = w.id; RPKR.open = false; }
+  if(!RPKR.open) return "";
+  const h = String(w.hint || "");
+  const ix = h.indexOf(" · ");
+  const body = ix > 0 ? '<b>' + esc(h.slice(0, ix)) + '</b>' + esc(h.slice(ix)) : esc(h);
+  return '<div class="rphintbox" id="rphintbox">' + body + '</div>';
+}
+/* ✍️ v3.6.85 — 글자 수 슬롯: 정답 단어 w.w 의 글자마다 칸(.rpslot) · 공백은 작은 간격(.rpslot-gap) · 끝에 N글자
+   · 10글자 이상(.rpslots.long)은 칸을 조금 작게(.rpslot.sm) 하고 flex-wrap 으로 줄바꿈해 360px 에서도 넘치지 않습니다.
+   · 입력칸(#rpin-*)에 글자를 칠 때마다 rpSlotSync 가 칸을 채우고 .filled 를 붙입니다(화면 상태만 · 저장 안 함). */
+function rpSlotCount(w){ return String((w && w.w) || "").replace(/\s+/g, "").length; }
+function rpSlotsHTML(w){
+  const raw = String((w && w.w) || "");
+  const n = raw.replace(/\s+/g, "").length;
+  if(!n) return "";
+  const long = n >= 10;
+  let s = '<div class="rpslots' + (long ? ' long' : '') + '">';
+  for(let i=0; i<raw.length; i++){
+    if(/\s/.test(raw.charAt(i))) s += '<span class="rpslot-gap"></span>';
+    else s += '<span class="rpslot' + (long ? ' sm' : '') + '"></span>';
   }
-  return '<div class="rphintwrap">'
-    + '<button type="button" class="rphintbtn" data-act="rpHintKr" data-id="' + w.id + '" aria-expanded="' + (open ? "true" : "false") + '">💡 한글 힌트</button>'
-    + box + '</div>';
+  return s + '<span class="rpslot-len">' + n + '글자</span></div>';
+}
+function rpSlotSync(inp){
+  if(!inp || !inp.id || inp.id.indexOf("rpin-") !== 0) return;
+  const card = inp.closest ? inp.closest(".stcard") : null;
+  const slots = card ? card.querySelectorAll(".rpslots .rpslot") : [];
+  if(!slots || !slots.length) return;
+  const v = String(inp.value || "").replace(/\s+/g, "");
+  for(let i=0; i<slots.length; i++){
+    const ch = v.charAt(i);
+    if(ch){ if(slots[i].textContent !== ch) slots[i].textContent = ch; slots[i].classList.add("filled"); }
+    else { if(slots[i].textContent) slots[i].textContent = ""; slots[i].classList.remove("filled"); }
+  }
 }/* v3.6.6 — 👀 정답 보기: 정답을 보면 이번 단어는 0P, 큐 맨 뒤로
    v3.6.16 (류류님) — "패스하기라고 하면 별로라서 공부하기로 … 0포인트라고 표시된 것도 삭제"
-   → `👀 정답 보기 (공부)` · '패스 · 0P' 꼬리표 없음 (점수는 그대로 0P) */
+   ✍️ v3.6.85 — 보조 칩 바의 `📜 공략 보기`(.uchip.blue) 로 슬림하게 (동작·data-act 그대로 · 점수는 그대로 0P) */
 function rpRevealBtn(w){
-  return '<button class="rpreveal" data-act="reveal" data-id="' + w.id + '" data-book="reading_planet">'
-    + '👀 정답 보기<span class="rpreveal-tag">(공부)</span></button>';
-}var TP = {mode:"ko", set:[], i:0, ok:0, miss:0, skips:0, combo:0, maxCombo:0, chars:0,
+  return '<button type="button" class="uchip blue" data-act="reveal" data-id="' + w.id + '" data-book="reading_planet">📜 공략 보기</button>';
+}
+var TP = {mode:"ko", set:[], i:0, ok:0, miss:0, skips:0, combo:0, maxCombo:0, chars:0,
           t0:0, locked:false, composing:false, started:false, done:false, tick:null,
           fb:"", fbOk:false, gain:0, cpm:0, secs:0, pendingSubmit:false,
           lastKeySnd:0, keyPitch:1, muteUntil:0, inLen:0, bonus:0, cry:0,
@@ -938,7 +985,7 @@ var TP_SPACE_ALIENS = [
   {file:"assets/space/alien_3.webp", name:"수정 딱정벌레"}
 ];
 var TP_SPACE_BOSS = {file:"assets/space/alien_boss.webp", name:"왕관 모함"};
-function tpSpaceVer(){ return (typeof window !== "undefined" && window.__questVersion) || "3.6.84"; }
+function tpSpaceVer(){ return (typeof window !== "undefined" && window.__questVersion) || "3.6.85"; }
 function tpFoeObj(i){
   i = Math.abs(Number(i) || 0);
   if(i >= TYPE_SET_N - 1) return {file:TP_SPACE_BOSS.file, name:TP_SPACE_BOSS.name, boss:true, key:"boss"};
@@ -3721,10 +3768,11 @@ function rpVoiceSame(heard, target){
   rpMark(w.id);                                  /* 이번 바퀴(유닛)에 통과 표시 → 다음 카드로 */
   save();
   const pts = rpSayPts(w.id);
+  const noHint = !rpHintUsed(w);                   /* ✍️ v3.6.85 — 한글 힌트를 안 열고 말로 맞히면 노힌트 크리티컬 (점수·보상은 그대로) */
   addPoints(pts, "🎤 " + wordScopeLabel(w) + " · " + w.w + " (말하기)", {fly:{x:innerWidth/2, y:innerHeight*0.42}});
   RPV.phase = "ok";
-  battleHit(pts);                                    /* ⚔️ v3.6.82 — 말로 맞히면 정답 타격! */
-  ST.pin = {id:w.id, ok:true, pts:pts};
+  battleHit(pts, false, noHint ? "⚡ 노힌트 크리티컬!" : "");   /* ⚔️ v3.6.82 — 말로 맞히면 정답 타격! ✍️ v3.6.85 노힌트 크리티컬 */
+  ST.pin = {id:w.id, ok:true, pts:pts, crit:noHint};
   enSndGood(); burst(14, ["🎤","⭐","🎉","✨"]);
   maybeCheer(0.55);   /* v3.6.21 — 말하기 통과 칭찬 */
   renderStudy(); renderHome();
@@ -3767,13 +3815,14 @@ const RPH = {};                                     /* 힌트를 본 단어 (id 
     w.boss = false;
     w.writeCount = (w.writeCount || 0) + 1;
     const pts = rpPts();                            /* v3.6.16 — 힌트·감점 없이 늘 +20P */
+    const noHint = !rpHintUsed(w);                  /* ✍️ v3.6.85 — 한글 힌트를 안 열고 맞히면 노힌트 크리티컬 (점수·보상은 그대로) */
     delete RPH[id];
     rpMark(w.id);                                    /* 이번 바퀴(유닛)에 쓴 단어로 표시 */
     save();
     addPoints(pts, "✍️ " + wordScopeLabel(w) + " · " + w.w + (first ? "" : " (반복)"), {fly:{x:innerWidth/2, y:innerHeight*0.42}});
     enSndGood(); burst(14, ["✍️","⭐","✨","🎉"]); speak(w.w, "en-US");
-    battleHit(pts);                                    /* ⚔️ v3.6.82 — 정답! 무기 돌진 + 몬스터 피격 */
-    ST.pin = {id:id, ok:true, pts:pts};
+    battleHit(pts, false, noHint ? "⚡ 노힌트 크리티컬!" : "");   /* ⚔️ v3.6.82 — 정답! 무기 돌진 + 몬스터 피격 · ✍️ v3.6.85 노힌트 크리티컬 */
+    ST.pin = {id:id, ok:true, pts:pts, crit:noHint};
     renderWordPane("reading_planet"); renderHome();
     const stt = rpRoundStat();
     if(stt.all){
@@ -3804,7 +3853,7 @@ const RPH = {};                                     /* 힌트를 본 단어 (id 
     ST.pin = {id:id, ok:false, wrote:raw, aplSent:false};     /* v3.4.5 — 이의제기에 내가 쓴 답을 보여 주려고 남겨 둡니다 */
     renderWordPane("reading_planet");
     const inp2 = $("#rpin-" + id);
-    if(inp2){ inp2.value = ""; inp2.focus(); }
+    if(inp2){ inp2.value = ""; rpSlotSync(inp2); inp2.focus(); }
     /* v3.6.5 — 오답은 토스트 없이 카드 안 '다시 해 봐' 안내로만 (기회 무제한) */
   }
 }/* 2번 다 틀렸을 때: 이번 바퀴 통과 표시는 하지 않고(아직 못 외운 단어) 정답만 보여 주고

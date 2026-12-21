@@ -4067,11 +4067,11 @@ body.missions-mode .mcard.qcard.clear .qsp2{color:#FF8FB8;text-shadow:0 0 8px rg
    ═══════════════════════════════════════════════════════════════════ */
 
 /* ① 로비 배경 테마 4종 */
-.lobby{background:#05061A;--bgimg:url("assets/bg/bg_altar.webp?v=3.6.82")}
-.lobby[data-bg="altar"]{--bgimg:url("assets/bg/bg_altar.webp?v=3.6.82")}
-.lobby[data-bg="storm"]{--bgimg:url("assets/bg/bg_storm.webp?v=3.6.82")}
-.lobby[data-bg="lava"]{--bgimg:url("assets/bg/bg_lava.webp?v=3.6.82")}
-.lobby[data-bg="gold"]{--bgimg:url("assets/bg/bg_gold.webp?v=3.6.82")}
+.lobby{background:#05061A;--bgimg:url("assets/bg/bg_altar.webp?v=3.6.83")}
+.lobby[data-bg="altar"]{--bgimg:url("assets/bg/bg_altar.webp?v=3.6.83")}
+.lobby[data-bg="storm"]{--bgimg:url("assets/bg/bg_storm.webp?v=3.6.83")}
+.lobby[data-bg="lava"]{--bgimg:url("assets/bg/bg_lava.webp?v=3.6.83")}
+.lobby[data-bg="gold"]{--bgimg:url("assets/bg/bg_gold.webp?v=3.6.83")}
 .lobby::before{content:"";position:absolute;inset:0;z-index:0;pointer-events:none;
   background-color:#05061A;background-image:var(--bgimg);background-repeat:no-repeat;
   background-size:cover;background-position:center bottom}
@@ -5650,7 +5650,7 @@ body.gm .tbar .tb-b.tb-out{background:#8fe3ff;color:#062a3d}
       rgba(5,7,28,.76) 350px,
       rgba(5,7,28,.95) 400px,
       #05071C 450px),
-    url("assets/bg/bg_battle.webp?v=3.6.82");
+    url("assets/bg/bg_battle.webp?v=3.6.83");
   background-size:auto, auto 410px;
   background-position:center top, center top;
   background-repeat:no-repeat, no-repeat;
@@ -5992,7 +5992,7 @@ body.gm .tbar .tb-b.tb-out{background:#8fe3ff;color:#062a3d}
         rgba(5,7,28,.80) 490px,
         rgba(5,7,28,.96) 550px,
         #05071C 620px),
-      url("assets/bg/bg_battle.webp?v=3.6.82");
+      url("assets/bg/bg_battle.webp?v=3.6.83");
     background-size:auto, auto 640px;
   }
   .battle-stage{
@@ -6041,7 +6041,7 @@ body.gm .tbar .tb-b.tb-out{background:#8fe3ff;color:#062a3d}
         rgba(5,7,28,.88) 400px,
         rgba(5,7,28,.97) 440px,
         #05071C 490px),
-      url("assets/bg/bg_battle.webp?v=3.6.82");
+      url("assets/bg/bg_battle.webp?v=3.6.83");
     background-size:auto, auto 540px;
   }
   .battle-stage{max-width:min(94vw,1040px); height:150px}
@@ -6262,4 +6262,33 @@ body.gm .tbar .tb-b.tb-out{background:#8fe3ff;color:#062a3d}
   .overlay.speak .speakutil .btn{min-height:38px; padding:7px 14px}
   .overlay.speak .aplbtn{min-height:44px; padding:9px 10px}
   .overlay.speak .spktries{margin-bottom:2px}
+}
+
+/* ═══════════════════════════════════════════════════════════════════
+   🪙 v3.6.83 (2026-12-21) — 10,000 EXP 전설의 보물상자 업그레이드
+   · 새 드래곤 문양·보석 박힌 보물상자 일러스트(box_treasure.webp / box_treasure_open.webp)
+   · .chest-card.treasure: 황금 광채 한 단계 더 웅장하게 (닫힘 둥실 · 열리면 금빛 오라 맥동 · 더 밝은 황금 빛살)
+   · 선물상자 · 피피 상자는 그대로
+   ═══════════════════════════════════════════════════════════════════ */
+.chest-card.treasure{border-color:#ffd257;
+  box-shadow:0 26px 68px rgba(0,0,0,.66),0 0 0 1.5px rgba(255,228,140,.6),0 0 34px rgba(255,198,60,.5),
+    inset 0 0 0 2px rgba(255,230,150,.44),inset 0 -22px 44px rgba(0,0,0,.52),inset 0 26px 62px rgba(255,198,72,.28)}
+.chest-card.treasure:not(.opened) .chest-img-closed{animation:chestTreasureFloat 1.7s ease-in-out infinite}
+@keyframes chestTreasureFloat{0%,100%{transform:translateY(0) scale(1);
+    filter:drop-shadow(0 14px 16px rgba(0,0,0,.55)) drop-shadow(0 0 10px rgba(255,205,90,.35))}
+  50%{transform:translateY(-6px) scale(1.025);
+    filter:drop-shadow(0 16px 18px rgba(0,0,0,.55)) drop-shadow(0 0 30px rgba(255,214,90,.95))}}
+.chest-card.treasure.opened{animation:chestTreasureGlow 1.9s ease-in-out infinite}
+@keyframes chestTreasureGlow{0%,100%{box-shadow:0 26px 68px rgba(0,0,0,.66),0 0 0 1.5px rgba(255,228,140,.6),0 0 32px rgba(255,198,60,.48),
+    inset 0 0 0 2px rgba(255,230,150,.44),inset 0 -22px 44px rgba(0,0,0,.52),inset 0 26px 62px rgba(255,198,72,.26)}
+  50%{box-shadow:0 26px 80px rgba(0,0,0,.66),0 0 0 2.5px rgba(255,238,164,.9),0 0 70px rgba(255,208,76,.92),
+    inset 0 0 0 2px rgba(255,242,178,.78),inset 0 0 46px rgba(255,212,86,.44)}}
+.chest-card.treasure .chest-rays{background:repeating-conic-gradient(from 0deg,rgba(255,228,124,.8) 0deg 7deg,rgba(255,228,124,0) 7deg 17deg)}
+.chest-card.treasure.opened .chest-rays{opacity:1}
+.chest-card.treasure .chest-img{filter:drop-shadow(0 16px 18px rgba(0,0,0,.58)) drop-shadow(0 0 26px rgba(255,208,84,.6))}
+.chest-card.treasure.opened .chest-img-open{filter:drop-shadow(0 16px 18px rgba(0,0,0,.58)) drop-shadow(0 0 34px rgba(255,214,96,.95))}
+.chest-card.treasure .chest-burst .chf{background:radial-gradient(circle,rgba(255,252,224,.99) 0%,rgba(255,226,118,.92) 30%,rgba(255,196,58,.42) 55%,rgba(255,180,40,0) 74%)}
+.chest-card.treasure .chest-burst .chr{border-color:rgba(255,238,150,.98);box-shadow:0 0 22px rgba(255,214,80,.95),inset 0 0 14px rgba(255,244,190,.75)}
+@media (prefers-reduced-motion: reduce){
+  .chest-card.treasure:not(.opened) .chest-img-closed,.chest-card.treasure.opened,.chest-card.treasure.opened .chest-rays{animation:none}
 }

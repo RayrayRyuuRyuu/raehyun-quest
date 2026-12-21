@@ -193,7 +193,7 @@ function kidSeenMergeLocal(){
   return '<div class="rqcard chest' + (kind === "treasure" ? " treasure" : "") + ' isnew" data-chest="' + esc(g.id) + '">'
     + '<div class="rqrow"><span class="rqkind">' + ttl + '</span>'
     + '<span class="rqrowR"><span class="rqnewb">NEW</span></span></div>'
-    + '<div class="chestrow"><img class="chestmini" src="' + (kind === "treasure" ? "box_treasure.webp" : ("box_gift.webp?v=" + (window.__questVersion || "3.6.82"))) + '" alt="">'
+    + '<div class="chestrow"><img class="chestmini" src="' + (kind === "treasure" ? ("box_treasure.webp?v=" + (window.__questVersion || "3.6.83")) : ("box_gift.webp?v=" + (window.__questVersion || "3.6.83"))) + '" alt="">'
     + '<div class="rqmomp"><span class="rqpts">+' + fmtP(amt) + ' EXP</span>'
     + '<span class="rqwhy">' + (kind === "treasure" ? "10,000 EXP 달성! 보물상자를 열어 봐!" : "1,000 EXP 달성! 선물상자를 열어 봐!") + '</span></div></div>'
     + '<div class="rqfoot"><span class="rqmeta">' + (isNaN(ms) ? "" : whenStr(ms)) + '</span>'
@@ -641,8 +641,8 @@ function lifeTenTotal(){
   if(msg){ msg.hidden = true; msg.textContent = ""; }
   if(btn) btn.textContent = "열기!";
   var ic = $("#chestImgClosed"), io = $("#chestImgOpen");
-  if(ic) ic.src = isTreasure ? "box_treasure.webp" : ("box_gift.webp?v=" + (window.__questVersion || "3.6.82"));
-  if(io) io.src = isTreasure ? "box_treasure_open.webp" : ("box_gift_open.webp?v=" + (window.__questVersion || "3.6.82"));
+  if(ic) ic.src = isTreasure ? ("box_treasure.webp?v=" + (window.__questVersion || "3.6.83")) : ("box_gift.webp?v=" + (window.__questVersion || "3.6.83"));
+  if(io) io.src = isTreasure ? ("box_treasure_open.webp?v=" + (window.__questVersion || "3.6.83")) : ("box_gift_open.webp?v=" + (window.__questVersion || "3.6.83"));
   var stage = $("#chestStage");
   if(stage) stage.setAttribute("aria-label", (isTreasure ? "보물상자" : (isPipi ? "피피 칭찬 선물상자" : "선물상자")) + " 열기");
 }/* 🎁 v3.6.63 — 상자 입구에서 💎 수정(SVG)·⚡ 번개(SVG)가 뿅! 솟아오르는 연출 + 아래 결과 칩 pop-in
@@ -691,11 +691,12 @@ function chestBurstClear(){
   var fl = document.createElement("i"); fl.className = "chf"; frag.appendChild(fl);
   var rg = document.createElement("i"); rg.className = "chr"; frag.appendChild(rg);
 
-  /* ⓵ 투명한 빛줄기 — 상자 입구에서 위로 부챗살처럼 뻗음 */
-  var bh = Math.min(128, Math.max(58, ry - 14));
+  /* ⓵ 투명한 빛줄기 — 상자 입구에서 위로 부챗살처럼 뻗음 (🪙 v3.6.83 보물상자는 황금 빛줄기 5줄로 더 웅장하게) */
+  var bh = Math.min(isTreasure ? 150 : 128, Math.max(58, ry - (isTreasure ? 8 : 14)));
   var beams = isPipi ? [[-18, "violet", 15, .86], [0, "violet", 20, .96], [18, "violet", 15, .86]]
+            : (isTreasure ? [[-34, "gold", 14, .84], [-17, "gold", 17, .92], [0, "gold", 24, 1], [17, "gold", 17, .92], [34, "gold", 14, .84]]
             : (cryN > 0 ? [[-20, "violet", 15, .84], [0, "gold", 20, .94], [20, "violet", 15, .84]]
-                        : [[-16, "gold", 15, .86], [0, "gold", 20, .95], [16, "gold", 15, .86]]);
+                        : [[-16, "gold", 15, .86], [0, "gold", 20, .95], [16, "gold", 15, .86]]));
   beams.forEach(function(b, bi){
     var bm = document.createElement("i"); bm.className = "chbeam " + b[1];
     bm.style.setProperty("--ra", b[0] + "deg");
@@ -706,11 +707,12 @@ function chestBurstClear(){
     frag.appendChild(bm);
   });
 
-  /* ⓶ 작은 별가루 — 황금/보라 빛 입자(원형 글로우) + ✦ ✧ 별 조각 */
+  /* ⓶ 작은 별가루 — 황금/보라 빛 입자(원형 글로우) + ✦ ✧ 별 조각 (🪙 v3.6.83 보물상자는 보석·황금 반짝임을 더 풍성하게) */
   var lcols = isPipi ? [["#f5ebff","#b07cff","rgba(180,130,255,.92)"], ["#e9d5ff","#8f5cff","rgba(160,110,255,.92)"], ["#fff3c8","#ffd23d","rgba(255,214,80,.92)"]]
+            : (isTreasure ? [["#fff8d0","#ffe066","rgba(255,214,70,.98)"], ["#fffbe6","#ffb300","rgba(255,190,40,.95)"], ["#d9f4ff","#6fc8ff","rgba(120,200,255,.92)"], ["#ffe0f0","#ff7ac2","rgba(255,140,200,.9)"], ["#fff3c8","#ffd23d","rgba(255,224,110,.96)"]]
             : (cryN > 0 ? [["#fff6c8","#ffd23d","rgba(255,214,80,.94)"], ["#f0e2ff","#a874ff","rgba(170,120,255,.92)"], ["#fffbe0","#ffb300","rgba(255,190,40,.92)"], ["#e4d2ff","#8f5cff","rgba(150,100,255,.9)"]]
-                        : [["#fff6c8","#ffd23d","rgba(255,214,80,.94)"], ["#fffbe0","#ffb300","rgba(255,190,40,.92)"], ["#fff0d0","#ff9a2e","rgba(255,170,60,.92)"]]);
-  var lightN = cryN > 0 ? 14 : 12, i, ang, dist, dur, dl, sz, rad, el, c;
+                        : [["#fff6c8","#ffd23d","rgba(255,214,80,.94)"], ["#fffbe0","#ffb300","rgba(255,190,40,.92)"], ["#fff0d0","#ff9a2e","rgba(255,170,60,.92)"]]));
+  var lightN = isTreasure ? 22 : (cryN > 0 ? 14 : 12), i, ang, dist, dur, dl, sz, rad, el, c;
   for(i = 0; i < lightN; i++){
     ang = (-70 + 140 * i / (lightN - 1)) + (Math.random() * 8 - 4);
     dist = 40 + Math.random() * 52 + (Math.abs(ang) < 28 ? 18 : 0) + (cryN > 0 ? 8 : 0);
@@ -729,8 +731,8 @@ function chestBurstClear(){
     el.style.setProperty("--pc", c[0]); el.style.setProperty("--pc2", c[1]); el.style.setProperty("--pg", c[2]);
     frag.appendChild(el);
   }
-  var starCols = isPipi ? ["#f3e8ff","#c9a6ff","#ffe9a8"] : (cryN > 0 ? ["#fff3b0","#d6bcff","#ffe27a","#b79aff"] : ["#fff3b0","#ffe27a","#fffbe0"]);
-  var starN = cryN > 0 ? 10 : 8;
+  var starCols = isPipi ? ["#f3e8ff","#c9a6ff","#ffe9a8"] : (isTreasure ? ["#fff8cc","#ffe27a","#fff3b0","#bfe8ff","#ff9ad8","#ffd24a"] : (cryN > 0 ? ["#fff3b0","#d6bcff","#ffe27a","#b79aff"] : ["#fff3b0","#ffe27a","#fffbe0"]));
+  var starN = isTreasure ? 16 : (cryN > 0 ? 10 : 8);
   for(i = 0; i < starN; i++){
     ang = (-66 + 132 * i / (starN - 1)) + (Math.random() * 12 - 6);
     dist = 46 + Math.random() * 56;
@@ -754,6 +756,7 @@ function chestBurstClear(){
      · 수정 보상(cry>0): 💎 왼쪽 위 · ⚡ 오른쪽 위로 살짝 포물선(서로 겹침 0)
      · 일반 상자(cry===0): 황금 ⚡ 하나가 입구에서 위로 뿅! */
   var k = sr.width > 480 ? 1.16 : 1;
+  if(isTreasure) k *= 1.14;
   var upMax = Math.max(46, ry - 16);
   var dx = Math.min(58, Math.max(40, io.offsetWidth * 0.2));
   var addHero = function(kind, ax, ay, size, dur, dl){
@@ -769,7 +772,8 @@ function chestBurstClear(){
     arc.appendChild(inner);
     frag.appendChild(arc);
   };
-  if(cryN > 0){
+  if(cryN > 0 || isTreasure){
+    /* 🪙 v3.6.83 — 10,000 EXP 보물상자는 💎 수정 + ⚡ 번개 둘 다 뿅! (더 화려하게) */
     addHero("gem", -dx, -Math.min(108, upMax), 54 * k, 1.02, 0);
     addHero("bolt", dx, -Math.min(98, upMax), 46 * k, 0.96, 0.08);
   }else{
@@ -889,8 +893,15 @@ function chestBurstClear(){
   chestBurstFx(it, cryN);   /* 🎁 v3.6.63 — 상자 입구에서 💎·⚡ 뿅! + 아래 결과 칩 pop-in */
   try{ tpSndWin(); }catch(e){}
   setTimeout(function(){ try{ chime(true); }catch(e){} }, 160);
-  burst(30, isPipi ? ["💜","🌟","✨","🎉","💖"] : ["⚡","✨","⭐","🎉","✨"]);
-  setTimeout(function(){ burst(24, isPipi ? ["💜","⭐","🎉","✨"] : ["⚡","💛","✨","💫"]); }, 300);
+  /* 🪙 v3.6.83 — 10,000 EXP 보물상자: 보석·황금·왕관 폭죽을 세 번에 걸쳐 더 화려하게 */
+  if(isTreasure){
+    burst(30, ["💎","🪙","👑","✨","🎉"]);
+    setTimeout(function(){ burst(26, ["💎","🪙","👑","✨","🌟"]); }, 260);
+    setTimeout(function(){ burst(22, ["💎","🪙","✨","🎉","⭐"]); }, 540);
+  }else{
+    burst(30, isPipi ? ["💜","🌟","✨","🎉","💖"] : ["⚡","✨","⭐","🎉","✨"]);
+    setTimeout(function(){ burst(24, isPipi ? ["💜","⭐","🎉","✨"] : ["⚡","💛","✨","💫"]); }, 300);
+  }
   try{ if(navigator.vibrate) navigator.vibrate([40,60,40,60,140]); }catch(e){}
   if(gain > 0) flyPoints(gain, {x: innerWidth/2, y: innerHeight*0.42});
   renderGauge(); renderHome(); updatePtsBadge();

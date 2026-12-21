@@ -442,6 +442,13 @@ function badgeAdoptServer(st){
   m = badgeMergeEarned(m, st && st.hanjaRound && st.hanjaRound.bea);
   m = badgeMergeEarned(m, S.hanjaRound && S.hanjaRound.bea);
   S.badgeEarnedAt = m;
+  /* 🎉 v3.6.83 — 뱃지 NEW 확인 시각(badgeSeenCut · 서버 미러 hanjaRound.bsn): 더 늦게 확인한 시각이 이깁니다 */
+  var cut = Number(S.badgeSeenCut) || 0;
+  [st && st.badgeSeenCut, st && st.hanjaRound && st.hanjaRound.bsn, S.hanjaRound && S.hanjaRound.bsn].forEach(function(v){
+    v = Number(v) || 0;
+    if(v > cut) cut = v;
+  });
+  if(cut > 0) S.badgeSeenCut = cut;
 }
 /* 기준 채우기 — 기록이 없는 '이미 갖고 있던' 뱃지는 옛 기준 시각으로. 새로 해금된 뱃지는 건드리지 않음 */
 function badgeBaseline(){
@@ -462,6 +469,9 @@ function badgeIsNew24(id, box){
     if(!box || typeof box !== "object") return false;
     var t = Number(box[id]);
     if(!isFinite(t) || t <= 0) return false;
+    /* 🎉 v3.6.83 — 용사의 뱃지 도감을 열어 확인하고 닫으면 그때까지 딴 뱃지의 NEW 반짝임은 바로 사라집니다 */
+    var cut = Number(S && S.badgeSeenCut) || 0;
+    if(cut > 0 && t <= cut) return false;
     var d = Date.now() - t;
     return d < BDG_NEW24_MS && d > -BDG_NEW24_MS;
   }catch(e){ return false; }
@@ -624,6 +634,13 @@ function closeBadges(){
   var cert = document.getElementById("badgeCert");
   if(cert && !cert.hidden){ cert.hidden = true; cert.setAttribute("aria-hidden", "true"); }
   BDG.open = false;
+  /* 🎉 v3.6.83 — 도감에서 뱃지를 확인하고 닫은 순간, 그때까지 딴 뱃지의 NEW 반짝임을 바로 지웁니다
+     (도감 안에서는 ✨ NEW 를 보고 닫으면 로비 NEW · 다음 도감 진입의 NEW 가 깔끔히 사라짐) */
+  try{
+    var cutNow = Date.now();
+    if(!(Number(S.badgeSeenCut) > 0) || cutNow > Number(S.badgeSeenCut)) S.badgeSeenCut = cutNow;
+    save();
+  }catch(e){}
   document.body.style.overflow = ($("#quiz").hidden && $("#speak").hidden && $("#typer").hidden && $("#sheet").hidden && $("#armoryPop").hidden
     && (!$("#badgeCelebPop") || $("#badgeCelebPop").hidden)
     && (!$("#weekEvPop") || $("#weekEvPop").hidden)) ? "" : "hidden";

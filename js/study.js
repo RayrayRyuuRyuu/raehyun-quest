@@ -372,7 +372,7 @@ function battleStagePaint(el, o){
   var mkey = battlePickMonster(scene, boss, o.idx != null ? o.idx : done);
   var mon = BATTLE_MONS[mkey] || BATTLE_MONS.m3;
   var w = battleWeapon();
-  var ver = window.__questVersion || "3.6.82";
+  var ver = window.__questVersion || "3.6.83";
   var fx = BATTLE_PENDING; BATTLE_PENDING = null;
   var hit = !!(fx && fx.kind === "hit"), hurt = !!(fx && fx.kind === "hurt");
   var combo = Math.max(0, BATTLE_COMBO | 0);
@@ -3413,7 +3413,15 @@ function srCtor(){ return window.SpeechRecognition || window.webkitSpeechRecogni
     const cryGot = crystalGiftAward(crystalStudyKey("pw", st.key, st.round), "🎉 " + pathSetName(st.sc) + " 한 바퀴 완주");
     swFinishRound(st.key);
     const bA = setBonusAward("pathways|" + st.key, pathSetName(st.sc), cryGot);      /* v3.6.14 — 세트 한 바퀴 완주 +30P */
-    if(cryGot && !bA){ toast("🎉 " + pathSetName(st.sc) + " 완주! 💎 수정 +" + crystalAwardN(cryGot) + "개 받았어!"); burst(18, ["💎","✨","⭐","🎉"]); }
+    if(cryGot && !bA){
+      /* 🎉 v3.6.83 — 두 번째 이후 완주라도 💎 수정 +3개 이상이면 큰 축하 팝업 */
+      if(crystalAwardN(cryGot) >= 3){
+        bigCelebrate("🎉 " + pathSetName(st.sc) + " 완주!", "💎 수정 +" + crystalAwardN(cryGot) + "개 받았어! · 내역에 남았어", "💎", true, "en");
+        burst(26, ["💎","✨","⭐","🎉"]); enSndGood();
+      }else{
+        toast("🎉 " + pathSetName(st.sc) + " 완주! 💎 수정 +" + crystalAwardN(cryGot) + "개 받았어!"); burst(18, ["💎","✨","⭐","🎉"]);
+      }
+    }
   }
 }
 /* ══════════════ 🎤 Reading Planet: 뜻을 보고 단어를 "말로" 맞히기 (+5P) — v3.1.3 ══════════════
@@ -3630,7 +3638,15 @@ function rpVoiceSame(heard, target){
     const cryGot = crystalGiftAward(crystalStudyKey("rp", stt.sc.key, stt.round), "🎉 " + rpSetName(stt.sc) + " 한 바퀴 완주");
     setTimeout(function(){ burst(26, ["🎉","🎤","⭐","✨"]); enSndGood(); }, 500);
     const bA = setBonusAward("rp|" + stt.sc.key, rpSetName(stt.sc), cryGot);       /* v3.6.14 — 유닛 완주 +30P */
-    if(cryGot && !bA){ toast("🎉 " + rpSetName(stt.sc) + " 완주! 💎 수정 +" + crystalAwardN(cryGot) + "개 받았어!"); burst(18, ["💎","✨","⭐","🎉"]); }
+    if(cryGot && !bA){
+      /* 🎉 v3.6.83 — 두 번째 이후 완주라도 💎 수정 +3개 이상이면 큰 축하 팝업 */
+      if(crystalAwardN(cryGot) >= 3){
+        bigCelebrate("🎉 " + rpSetName(stt.sc) + " 완주!", "💎 수정 +" + crystalAwardN(cryGot) + "개 받았어! · 내역에 남았어", "💎", true, "en");
+        burst(26, ["💎","✨","⭐","🎉"]); enSndGood();
+      }else{
+        toast("🎉 " + rpSetName(stt.sc) + " 완주! 💎 수정 +" + crystalAwardN(cryGot) + "개 받았어!"); burst(18, ["💎","✨","⭐","🎉"]);
+      }
+    }
   }
   const tok = ++ST.q;
   setTimeout(function(){ if(ST.q === tok){ ST.pin = null; rpVoiceReset(); renderStudy(); } }, 1600);
@@ -3669,7 +3685,15 @@ const RPH = {};                                     /* 힌트를 본 단어 (id 
       const cryGot = crystalGiftAward(crystalStudyKey("rp", stt.sc.key, stt.round), "🎉 " + rpSetName(stt.sc) + " 한 바퀴 완주");
       setTimeout(function(){ burst(26, ["🎉","✍️","⭐","✨"]); enSndGood(); }, 500);
       const bA = setBonusAward("rp|" + stt.sc.key, rpSetName(stt.sc), cryGot);   /* v3.6.14 — 유닛 완주 +30P */
-      if(cryGot && !bA){ toast("🎉 " + rpSetName(stt.sc) + " 완주! 💎 수정 +" + crystalAwardN(cryGot) + "개 받았어!"); burst(18, ["💎","✨","⭐","🎉"]); }
+      if(cryGot && !bA){
+        /* 🎉 v3.6.83 — 두 번째 이후 완주라도 💎 수정 +3개 이상이면 큰 축하 팝업 */
+        if(crystalAwardN(cryGot) >= 3){
+          bigCelebrate("🎉 " + rpSetName(stt.sc) + " 완주!", "💎 수정 +" + crystalAwardN(cryGot) + "개 받았어! · 내역에 남았어", "💎", true, "en");
+          burst(26, ["💎","✨","⭐","🎉"]); enSndGood();
+        }else{
+          toast("🎉 " + rpSetName(stt.sc) + " 완주! 💎 수정 +" + crystalAwardN(cryGot) + "개 받았어!"); burst(18, ["💎","✨","⭐","🎉"]);
+        }
+      }
     }
     const tok = ++ST.q;
     setTimeout(function(){ if(ST.q === tok){ ST.pin = null; renderWordPane("reading_planet"); } }, 1500);

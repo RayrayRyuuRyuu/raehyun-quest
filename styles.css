@@ -4067,11 +4067,11 @@ body.missions-mode .mcard.qcard.clear .qsp2{color:#FF8FB8;text-shadow:0 0 8px rg
    ═══════════════════════════════════════════════════════════════════ */
 
 /* ① 로비 배경 테마 4종 */
-.lobby{background:#05061A;--bgimg:url("assets/bg/bg_altar.webp?v=3.6.86")}
-.lobby[data-bg="altar"]{--bgimg:url("assets/bg/bg_altar.webp?v=3.6.86")}
-.lobby[data-bg="storm"]{--bgimg:url("assets/bg/bg_storm.webp?v=3.6.86")}
-.lobby[data-bg="lava"]{--bgimg:url("assets/bg/bg_lava.webp?v=3.6.86")}
-.lobby[data-bg="gold"]{--bgimg:url("assets/bg/bg_gold.webp?v=3.6.86")}
+.lobby{background:#05061A;--bgimg:url("assets/bg/bg_altar.webp?v=3.6.87")}
+.lobby[data-bg="altar"]{--bgimg:url("assets/bg/bg_altar.webp?v=3.6.87")}
+.lobby[data-bg="storm"]{--bgimg:url("assets/bg/bg_storm.webp?v=3.6.87")}
+.lobby[data-bg="lava"]{--bgimg:url("assets/bg/bg_lava.webp?v=3.6.87")}
+.lobby[data-bg="gold"]{--bgimg:url("assets/bg/bg_gold.webp?v=3.6.87")}
 .lobby::before{content:"";position:absolute;inset:0;z-index:0;pointer-events:none;
   background-color:#05061A;background-image:var(--bgimg);background-repeat:no-repeat;
   background-size:cover;background-position:center bottom}
@@ -5650,7 +5650,7 @@ body.gm .tbar .tb-b.tb-out{background:#8fe3ff;color:#062a3d}
       rgba(5,7,28,.76) 350px,
       rgba(5,7,28,.95) 400px,
       #05071C 450px),
-    url("assets/bg/bg_battle.webp?v=3.6.86");
+    url("assets/bg/bg_battle.webp?v=3.6.87");
   background-size:auto, auto 410px;
   background-position:center top, center top;
   background-repeat:no-repeat, no-repeat;
@@ -5992,7 +5992,7 @@ body.gm .tbar .tb-b.tb-out{background:#8fe3ff;color:#062a3d}
         rgba(5,7,28,.80) 490px,
         rgba(5,7,28,.96) 550px,
         #05071C 620px),
-      url("assets/bg/bg_battle.webp?v=3.6.86");
+      url("assets/bg/bg_battle.webp?v=3.6.87");
     background-size:auto, auto 640px;
   }
   .battle-stage{
@@ -6041,7 +6041,7 @@ body.gm .tbar .tb-b.tb-out{background:#8fe3ff;color:#062a3d}
         rgba(5,7,28,.88) 400px,
         rgba(5,7,28,.97) 440px,
         #05071C 490px),
-      url("assets/bg/bg_battle.webp?v=3.6.86");
+      url("assets/bg/bg_battle.webp?v=3.6.87");
     background-size:auto, auto 540px;
   }
   .battle-stage{max-width:min(94vw,1040px); height:150px}
@@ -6315,7 +6315,7 @@ body.gm .tbar .tb-b.tb-out{background:#8fe3ff;color:#062a3d}
 .overlay.study.typing .tp-space{position:relative; flex:0 0 auto; width:100%; max-width:460px; margin:0 auto;
   height:var(--tp-stage-h); box-sizing:border-box; border-radius:18px; overflow:hidden; isolation:isolate;
   background-image:linear-gradient(180deg, rgba(5,7,28,.02) 0%, rgba(5,7,28,.22) 50%, rgba(5,7,28,.66) 84%, rgba(5,7,28,.86) 100%),
-    url("assets/space/bg_space.webp?v=3.6.86");
+    url("assets/space/bg_space.webp?v=3.6.87");
   background-size:100% 100%, cover; background-position:center, center; background-repeat:no-repeat, no-repeat;
   box-shadow:0 10px 26px rgba(0,0,0,.45), inset 0 0 0 1.5px rgba(130,200,255,.3), inset 0 -18px 24px -16px rgba(3,5,20,.9)}
 .tp-space .tp-sfoe{position:absolute; left:0; right:0; top:2px; height:var(--tp-foe-h); z-index:2;
@@ -6428,7 +6428,7 @@ body.gm .tbar .tb-b.tb-out{background:#8fe3ff;color:#062a3d}
 /* ── 입장 게이트 (우주 테마) ── */
 .overlay.study.typing .tp-gate-space{position:relative; overflow:hidden;
   background-image:linear-gradient(180deg, rgba(6,9,32,.06) 0%, rgba(6,9,32,.58) 28%, rgba(6,9,32,.88) 56%, rgba(6,9,32,.96) 100%),
-    url("assets/space/bg_space.webp?v=3.6.86");
+    url("assets/space/bg_space.webp?v=3.6.87");
   background-size:100% 100%, cover; background-position:center, center; background-repeat:no-repeat, no-repeat;
   border:1.5px solid rgba(125,225,255,.35);
   box-shadow:0 18px 44px rgba(0,0,0,.5), 0 0 30px rgba(70,120,255,.22), inset 0 1px 0 rgba(255,255,255,.14)}
@@ -6454,7 +6454,7 @@ body.gm .tbar .tb-b.tb-out{background:#8fe3ff;color:#062a3d}
 /* ── 완주 화면 (우주 테마) ── */
 .overlay.study.typing .tp-done-space{position:relative; overflow:hidden;
   background-image:linear-gradient(180deg, rgba(6,9,32,.68) 0%, rgba(6,9,32,.9) 42%, rgba(6,9,32,.97) 100%),
-    url("assets/space/bg_space.webp?v=3.6.86");
+    url("assets/space/bg_space.webp?v=3.6.87");
   background-size:100% 100%, cover; background-position:center, center; background-repeat:no-repeat, no-repeat;
   border:1.5px solid rgba(125,225,255,.35);
   box-shadow:0 18px 44px rgba(0,0,0,.5), 0 0 30px rgba(70,120,255,.2), inset 0 1px 0 rgba(255,255,255,.14)}
@@ -6816,7 +6816,7 @@ body.gm .tbar .tb-b.tb-out{background:#8fe3ff;color:#062a3d}
 .overlay.study.typing .st-body.tp-play .tp-space{flex:1 1 auto; height:auto; min-height:120px; border-radius:20px;
   border:2px solid rgba(76,247,203,.42);
   background-image:linear-gradient(180deg, rgba(5,7,28,.02) 0%, rgba(5,7,28,.22) 50%, rgba(5,7,28,.66) 84%, rgba(5,7,28,.86) 100%),
-    url("assets/space/bg_space.webp?v=3.6.86");
+    url("assets/space/bg_space.webp?v=3.6.87");
   background-size:100% 100%, cover; background-position:center, center; background-repeat:no-repeat, no-repeat;
   box-shadow:0 0 24px rgba(43,232,176,.22), inset 0 0 0 1.5px rgba(130,200,255,.3), inset 0 -30px 40px rgba(4,7,28,.85)}
 .overlay.study.typing .tp-space .tp-sfoe{height:var(--tp-foe-h); top:2px}
@@ -6961,4 +6961,330 @@ body.gm .tbar .tb-b.tb-out{background:#8fe3ff;color:#062a3d}
   .nhcry-title{font-size:24px}
   .nhcry-line{font-size:16px}
   .nhcry-rules b{font-size:15px}.nhcry-rules span{font-size:15px}.nhcry-rules em{font-size:17px}
+}
+
+/* ═══════════════════════════════════════════════════════════════════
+   ✍️ v3.6.87 (2026-12-22) — Reading Planet 단어 쓰기 「풀 배틀 RPG HUD」
+   ① 네모 공부 카드(.stcard) 제거 → 배틀 아레나(#battleStage.rp-arena)가 남는 높이를 꽉 채움
+      · 몬스터 말풍선(.rp-bub-foe) = 영어 뜻 + 🔊 sayDef · 무기 말풍선(.rp-bub-ally) = 입력 실시간 대답
+      · 장착 무기 1.4~1.5배 확대 · 상점 배경(.rp-arena-bg) · 회전 마법진(.rp-arena-fx.lb-fx) 함께 표시
+      · 글자 수 슬롯(_ _ _) 삭제 → HUD 의 얇은 N글자 배지(.rplen) · 순서 섞기 삭제
+   ② 하단 슬림 조종석(.rp-cockpit): 입력 줄(입력칸 + ⚔️ 공격!) + 스킬 칩 한 줄 4개(음성·힌트·공략·패스)
+      · 키보드가 올라오면 #study.rp.rp-play.kb-open (visualViewport 높이 연동) 으로 아레나·조종석 100% 표시
+      · 🔄 세트 리셋은 #stTools.rp-tools 에 작게 (키보드 열리면 숨김)
+   ③ 패드 가로(1024×768 등) — 왼쪽 배틀 아레나 + 오른쪽 조종석/힌트 풀이 2단
+   ═══════════════════════════════════════════════════════════════════ */
+
+/* ── ① 풀 아레나 레이아웃 ── */
+.overlay.study.rp.rp-play{
+  overflow:hidden;
+  padding:max(46px, calc(env(safe-area-inset-top) + 40px)) 10px max(8px, calc(env(safe-area-inset-bottom) + 6px));
+}
+.overlay.study.rp.rp-play .st-wrap{flex:1 1 auto; min-height:0; gap:6px; max-width:560px}
+.overlay.study.rp.rp-play .st-body{flex:0 0 auto; min-height:0; justify-content:flex-start; padding:0}
+.overlay.study.rp.rp-play .st-tools.rp-tools{flex:0 0 auto; display:flex; justify-content:center; align-items:center; padding:0}
+.overlay.study.rp .st-tools.rp-tools .sttool.streset{
+  min-height:30px; padding:4px 13px; border-radius:99px; font-size:11px; font-weight:900; letter-spacing:-.2px;
+  color:#8FA6C8; background:rgba(10,20,48,.6); border:1px dashed rgba(140,170,220,.42); box-shadow:none;
+}
+.overlay.study.rp .st-tools.rp-tools .sttool.streset:active{transform:translateY(1px)}
+
+.overlay.study.rp.rp-play .battle-stage.rp-arena{
+  position:relative; flex:1 1 auto; min-height:0; height:auto; max-width:none; width:100%; margin:0;
+  display:flex; flex-direction:column; align-items:stretch; column-gap:0; padding:0; box-sizing:border-box;
+  border-radius:22px; overflow:hidden; pointer-events:none;
+  background:linear-gradient(180deg, rgba(5,10,30,.08) 0%, rgba(5,10,30,.42) 52%, rgba(4,8,24,.90) 100%);
+  box-shadow:inset 0 0 0 2px rgba(76,247,203,.32), 0 0 26px rgba(43,232,176,.16), inset 0 -44px 54px rgba(2,8,22,.86);
+}
+.rp-arena-bg{position:absolute; inset:0; z-index:0; background-size:cover; background-position:center; opacity:.5}
+.battle-stage.rp-arena .rp-arena-fx.lb-fx{
+  position:absolute; left:29%; top:56%; width:200px; height:200px; max-width:none;
+  transform:translate(-50%,-50%); --fxsz:200px; z-index:1; opacity:.95;
+}
+.rp-hud{
+  position:relative; z-index:4; flex:0 0 auto; display:flex; align-items:center; gap:5px;
+  padding:7px 9px 0; min-height:27px; white-space:nowrap;
+}
+.rp-hud .rp-hud-l{flex:0 0 auto; display:inline-flex; align-items:center}
+.rp-hud .rpttl{
+  flex:1 1 auto; min-width:0; text-align:center; font-size:11.5px; font-weight:900; letter-spacing:.1px;
+  color:#C4EDE5; text-shadow:0 1px 2px rgba(0,0,0,.75); overflow:hidden; text-overflow:ellipsis;
+}
+.rp-hud .rp-hud-r{flex:0 0 auto; display:inline-flex; align-items:center; gap:4px}
+.rp-hud .rplen{
+  display:inline-flex; align-items:center; padding:2px 7px; border-radius:99px; line-height:1.2;
+  font-size:10px; font-weight:900; letter-spacing:0; color:#B7C6F2;
+  background:rgba(120,140,220,.18); border:1px solid rgba(120,140,220,.34);
+}
+.overlay.study.rp.rp-play .rp-hud .rppts{
+  position:static; display:inline-flex; align-items:center; padding:2px 8px; border-radius:99px; line-height:1.2;
+  font-size:10.5px; font-weight:900; letter-spacing:-.1px; color:#9CFFE0;
+  background:rgba(8,40,44,.84); border:1.5px solid #2BE8B0; box-shadow:0 0 10px rgba(43,232,176,.26);
+}
+.overlay.study.rp.rp-play .rp-hud .rppts.nohint{color:#FFE9A0; border-color:#FFD24A; background:rgba(46,32,10,.84); box-shadow:0 0 10px rgba(255,200,70,.28)}
+.overlay.study:not(.typing) .rp-hud .stevchip{margin-left:0; box-shadow:0 1px 0 #5E3600, 0 0 10px rgba(255,210,90,.8)}
+
+.rp-stage{
+  position:relative; z-index:2; flex:1 1 auto; min-height:0; display:grid;
+  grid-template-columns:minmax(0,1fr) 32px minmax(0,1.12fr); align-items:stretch; column-gap:2px;
+  padding:2px 6px 6px;
+}
+.battle-stage.rp-arena .bs-ally{position:relative; height:auto; min-height:0; display:flex; align-items:center; justify-content:center; padding-bottom:18px}
+.battle-stage.rp-arena .bs-ally.rp-ally .bs-who{left:2px; bottom:0}
+.battle-stage.rp-arena .bs-weapon{
+  height:130px; max-width:92%; object-fit:contain; margin-top:14px;
+  transform:rotate(22deg) translateY(1px);
+  filter:drop-shadow(0 5px 6px rgba(0,0,0,.65)) drop-shadow(0 0 12px rgba(140,170,255,.55));
+}
+.battle-stage.rp-arena .bs-mid{position:relative; height:auto; min-height:0; display:flex; align-items:center; justify-content:center}
+.battle-stage.rp-arena .bs-mid .bs-pop{top:50%}
+.battle-stage.rp-arena .bs-combo{top:auto; bottom:24px; left:2px}
+
+.battle-stage.rp-arena .rp-foe{
+  position:relative; height:auto; min-height:0; display:flex; flex-direction:column; align-items:flex-end;
+  justify-content:flex-end; padding:0 2px 24px 0;
+}
+.battle-stage.rp-arena .bs-mon{height:86px; margin:0 2px 10px 0; align-self:flex-end}
+.battle-stage.rp-arena .bs-ftop{position:absolute; left:0; right:0; bottom:22px; top:auto; z-index:5; justify-content:flex-start; max-width:100%}
+.battle-stage.rp-arena .bs-hpwrap{bottom:0; left:0; right:2px}
+
+/* ── 말풍선 (몬스터 = 영어 뜻 · 무기 = 실시간 대답) ── */
+.rp-bub{
+  position:relative; z-index:5; box-sizing:border-box; max-width:100%; padding:6px 8px; border-radius:12px;
+  font-weight:900; line-height:1.18; letter-spacing:-.2px; word-break:break-word; text-align:center;
+  animation:rpBubPop .18s ease-out;
+}
+@keyframes rpBubPop{0%{opacity:0; transform:scale(.86)} 100%{opacity:1; transform:scale(1)}}
+.rp-bub-ally{
+  position:absolute; left:2px; right:2px; top:5px; margin:0 auto; width:max-content; max-width:96%;
+  display:inline-flex; justify-content:center; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
+  font-size:13px; color:#EAF0FF; background:linear-gradient(180deg, rgba(16,28,70,.95), rgba(8,14,42,.95));
+  border:1.5px solid #7F86D8; box-shadow:0 2px 0 #04051A, 0 0 12px rgba(90,140,255,.35);
+}
+.rp-bub-ally.empty{color:#7D8CC4; border-style:dashed}
+.rp-bub-ally::after{
+  content:""; position:absolute; left:24%; bottom:-7px; width:0; height:0;
+  border-left:6px solid transparent; border-right:6px solid transparent; border-top:7px solid rgba(8,14,42,.95);
+}
+.rp-bub-ally.typing{border-color:#4CF7CB; color:#D8FFF4; box-shadow:0 2px 0 #041824, 0 0 14px rgba(43,232,176,.45)}
+.rp-bub-ally.hit, .rp-bub-ally.flash{
+  color:#04281E; border-color:#EFFFF9; background:linear-gradient(180deg,#8CFFE0 0%,#2BE8B0 58%,#12C795 100%);
+  box-shadow:0 2px 0 #065B45, 0 0 18px rgba(43,232,176,.85); animation:rpAllyFlash .5s ease-out;
+}
+.rp-bub-ally.hit::after, .rp-bub-ally.flash::after{border-top-color:#12C795}
+@keyframes rpAllyFlash{0%{transform:scale(.72); filter:brightness(1.7)} 45%{transform:scale(1.16)} 100%{transform:scale(1)}}
+.rp-bub-ally.rev{color:#9CFFE0; border-color:#2BE8B0}
+
+.rp-bub-foe{
+  display:flex; align-items:center; gap:5px; width:100%; margin:2px 0 4px; font-size:12px; text-align:left;
+  color:#FFF3FA; background:linear-gradient(180deg, rgba(26,12,68,.95), rgba(12,8,40,.95));
+  border:1.5px solid #FF7FB0; box-shadow:0 2px 0 #2A0820, 0 0 14px rgba(255,110,170,.30);
+}
+.rp-bub-foe .rp-bub-tx{flex:1 1 auto; min-width:0; text-align:center}
+.rp-bub-foe.mid{font-size:11px}
+.rp-bub-foe.long{font-size:10px; line-height:1.15}
+.rp-bub-foe::after{
+  content:""; position:absolute; right:26px; bottom:-7px; width:0; height:0;
+  border-left:6px solid transparent; border-right:6px solid transparent; border-top:7px solid rgba(12,8,40,.95);
+}
+.overlay.study.rp.rp-play .rp-bub-foe .rp-saydef{
+  flex:0 0 auto; width:26px; height:26px; padding:0; border-radius:50%; font-size:12px; line-height:1;
+  display:inline-flex; align-items:center; justify-content:center; pointer-events:auto;
+}
+
+/* ── ② 하단 슬림 조종석 ── */
+.rp-cockpit{width:100%; max-width:520px; margin:0 auto; display:flex; flex-direction:column; gap:6px}
+.rp-feed{display:flex; flex-direction:column; gap:5px}
+.overlay.study.rp.rp-play .rp-cockpit .rphintbox{
+  margin-top:0; padding:6px 10px; border-radius:11px; font-size:12.5px; line-height:1.3; text-align:center;
+}
+.overlay.study.rp.rp-play .rp-cockpit .rpvfb{
+  margin-top:0; padding:6px 8px 6px 10px; border-radius:11px; font-size:12.5px; line-height:1.3;
+}
+.overlay.study.rp.rp-play .rp-cockpit .rpvfb .aplmini{padding:4px 9px; font-size:11px}
+
+.rp-inputrow{display:flex; align-items:stretch; gap:7px}
+.overlay.study.rp.rp-play .rp-inputrow .rpwrite{
+  flex:1 1 auto; min-width:0; width:auto; height:48px; margin:0; padding:0 10px; border-radius:14px;
+  background:#081030; border:2px solid #2BE8B0; color:#fff; font-size:19px; font-weight:900; text-align:center;
+  letter-spacing:.2px; box-shadow:0 0 12px rgba(43,232,176,.22), inset 0 2px 6px rgba(0,0,0,.6); text-shadow:none;
+}
+.overlay.study.rp.rp-play .rp-inputrow .rpwrite:focus{
+  outline:0; border-color:#5DF5CC; background:#0A1538;
+  box-shadow:0 0 0 3px rgba(43,232,176,.22), 0 0 16px rgba(43,232,176,.35), inset 0 2px 6px rgba(0,0,0,.6);
+}
+.overlay.study.rp.rp-play .rp-inputrow .rpwrite::placeholder{color:#7D8CC4; font-weight:800; font-size:15px; letter-spacing:-.3px; text-shadow:none}
+.overlay.study.rp.rp-play .rp-inputrow .rpgo2{
+  flex:0 0 auto; width:auto; height:48px; min-height:0; margin:0; padding:0 14px; border-radius:14px;
+  display:inline-flex; align-items:center; justify-content:center; gap:4px; white-space:nowrap;
+  background:linear-gradient(180deg,#4CF7CB 0%,#12C795 60%,#0FB588 100%); border:2px solid #C8FFEF; color:#04281E;
+  font-size:16px; font-weight:900; letter-spacing:-.3px; text-shadow:none;
+  box-shadow:0 3px 0 #065B45, 0 0 14px rgba(43,232,176,.4);
+}
+.overlay.study.rp.rp-play .rp-inputrow .rpgo2:active{transform:translateY(3px); box-shadow:0 0 0 #065B45}
+
+.rp-skills{display:grid; gap:6px}
+.rp-skills .rpskill{
+  height:40px; min-width:0; padding:0 4px; border-radius:12px; display:inline-flex; align-items:center; justify-content:center;
+  gap:3px; font-size:12.5px; font-weight:900; letter-spacing:-.3px; white-space:nowrap; overflow:hidden; line-height:1.1; cursor:pointer;
+}
+.rp-skills .rpskill.voice{
+  background:linear-gradient(180deg,#F0436B 0%,#C2183E 55%,#9B0F30 100%); border:1.5px solid #FFC2CE; color:#fff;
+  box-shadow:0 3px 0 #6B0A20, 0 0 12px rgba(240,67,107,.35); text-shadow:0 1px 2px rgba(60,0,10,.5);
+}
+.rp-skills .rpskill.voice.on{animation:rpVoicePulse 1s ease-in-out infinite}
+@keyframes rpVoicePulse{0%,100%{filter:brightness(1)} 50%{filter:brightness(1.25)}}
+.rp-skills .rpskill.gold{
+  background:rgba(58,42,18,.92); border:1.5px solid #FFD24A; color:#FFE9A8;
+  box-shadow:0 2px 0 #2A1A00, 0 0 12px rgba(255,200,70,.26);
+}
+.rp-skills .rpskill.gold[aria-expanded="true"]{
+  background:linear-gradient(180deg,#FFE066 0%,#FFB31E 100%); border-color:#FFF3C4; color:#3A2000;
+  box-shadow:0 2px 0 #5E3600, 0 0 14px rgba(255,200,70,.45);
+}
+.rp-skills .rpskill.blue, .rp-skills .rpskill.pass{
+  background:rgba(14,22,68,.88); border:1.5px solid rgba(140,160,255,.55); color:#C9D2FF; box-shadow:0 2px 0 #05071C;
+}
+.rp-skills .rpskill:active{transform:translateY(2px)}
+.overlay.study.rp.rp-play .rp-cockpit .rpvoice{
+  margin-top:0; padding:9px 10px; border-radius:14px; background:rgba(40,18,64,.9); border:2px solid #FF6FA8;
+  animation:pop .18s ease;
+}
+.overlay.study.rp.rp-play .rp-cockpit .rpv-stop{min-height:40px; margin-top:6px; padding:8px; font-size:13.5px}
+
+/* 답 패널 (정답 확인 · 정답 · 포기) */
+.rp-answer{width:100%; max-width:520px; margin:0 auto; display:flex; flex-direction:column; gap:7px; animation:pop .2s ease}
+.overlay.study.rp.rp-play .rp-answer .rpansrow{gap:8px}
+.overlay.study.rp.rp-play .rp-answer .rpdef.rpans{font-size:32px; line-height:1.1; margin:0}
+.overlay.study.rp.rp-play .rp-answer .rpanssub{margin-top:0; font-size:13.5px; color:#B7C6E8; font-weight:800}
+.overlay.study.rp.rp-play .rp-answer .btn.wide{min-height:46px; padding:10px 12px; font-size:16px; border-radius:14px; margin-top:0}
+.overlay.study.rp.rp-play .rp-answer .stanswer{font-size:26px; padding:0; color:#9CFFE0; line-height:1.15}
+.overlay.study.rp.rp-play .rp-answer .stfb{margin-top:0; padding:8px 10px; font-size:14px; border-radius:12px}
+.overlay.study.rp.rp-play .rp-answer .rpvfb{margin-top:0; padding:8px 10px 8px 12px; border-radius:12px; font-size:14px}
+
+/* ── 키보드가 올라온 상태(.kb-open) — visualViewport 높이에 맞춘 #study 안에서 아레나가 줄고 조종석은 그대로 ── */
+.overlay.study.rp.rp-play.kb-open{
+  padding-top:max(12px, calc(env(safe-area-inset-top) + 8px)); padding-left:8px; padding-right:8px;
+  padding-bottom:max(6px, calc(env(safe-area-inset-bottom) + 4px));
+}
+.overlay.study.rp.rp-play.kb-open .st-wrap{gap:5px}
+.overlay.study.rp.rp-play.kb-open .st-head{gap:8px}
+.overlay.study.rp.rp-play.kb-open .quz-close{width:34px; height:34px; border-radius:11px; font-size:15px}
+.overlay.study.rp.rp-play.kb-open .quz-prog{height:11px}
+.overlay.study.rp.rp-play.kb-open #stPills{display:none}
+.overlay.study.rp.rp-play.kb-open .st-tools.rp-tools{display:none}
+.overlay.study.rp.rp-play.kb-open .rp-hud{padding-top:4px; min-height:22px}
+.overlay.study.rp.rp-play.kb-open .battle-stage.rp-arena .bs-weapon{height:112px; margin-top:4px}
+.overlay.study.rp.rp-play.kb-open .battle-stage.rp-arena .bs-mon{height:74px; margin-bottom:8px}
+.overlay.study.rp.rp-play.kb-open .rp-bub-foe{font-size:11px; padding:4px 6px; margin-bottom:3px}
+.overlay.study.rp.rp-play.kb-open .rp-bub-foe.long{font-size:9.5px}
+.overlay.study.rp.rp-play.kb-open .rp-bub-foe .rp-saydef{width:23px; height:23px; font-size:11px}
+.overlay.study.rp.rp-play.kb-open .rp-cockpit{gap:5px}
+.overlay.study.rp.rp-play.kb-open .rp-inputrow .rpwrite, .overlay.study.rp.rp-play.kb-open .rp-inputrow .rpgo2{height:44px; min-height:0}
+.overlay.study.rp.rp-play.kb-open .rp-inputrow .rpwrite{font-size:17px}
+.overlay.study.rp.rp-play.kb-open .rp-inputrow .rpwrite::placeholder{font-size:13.5px}
+.overlay.study.rp.rp-play.kb-open .rp-inputrow .rpgo2{font-size:15px; padding:0 11px}
+.overlay.study.rp.rp-play.kb-open .rp-skills .rpskill{height:36px; font-size:12px}
+
+/* ── 작은 폰(≤380px) ── */
+@media (max-width:380px){
+  .rp-hud{gap:4px; padding:6px 7px 0}
+  .rp-hud .rpttl{font-size:10.5px}
+  .rp-hud .rplen{font-size:9.5px; padding:2px 6px}
+  .overlay.study.rp.rp-play .rp-hud .rppts{font-size:9.5px; padding:2px 6px}
+  .overlay.study:not(.typing) .rp-hud .stevchip{font-size:9.5px; padding:2px 6px 2.5px}
+  .rp-stage{grid-template-columns:minmax(0,1fr) 26px minmax(0,1.12fr); padding:2px 4px 5px}
+  .battle-stage.rp-arena .bs-weapon{height:122px}
+  .battle-stage.rp-arena .bs-mon{height:78px}
+  .rp-bub-foe{font-size:11px; padding:5px 6px}
+  .rp-bub-foe.long{font-size:9.5px}
+  .overlay.study.rp.rp-play .rp-inputrow .rpwrite{font-size:17px; padding:0 6px}
+  .overlay.study.rp.rp-play .rp-inputrow .rpwrite::placeholder{font-size:13px}
+  .overlay.study.rp.rp-play .rp-inputrow .rpgo2{font-size:14px; padding:0 9px}
+  .rp-skills{gap:5px}
+  .rp-skills .rpskill{font-size:11px; padding:0 2px; gap:2px}
+  .overlay.study.rp.rp-play.kb-open .rp-skills .rpskill{font-size:11px}
+  .overlay.study.rp.rp-play .rp-answer .rpdef.rpans{font-size:28px}
+}
+
+/* ── 패드(≥600px) ── */
+@media (min-width:600px){
+  .overlay.study.rp.rp-play .st-wrap{max-width:760px; gap:8px}
+  .overlay.study.rp.rp-play .battle-stage.rp-arena{border-radius:26px}
+  .rp-hud{padding:9px 12px 0; min-height:32px; gap:8px}
+  .rp-hud .rpttl{font-size:15px}
+  .rp-hud .rplen{font-size:12.5px; padding:3px 10px}
+  .overlay.study.rp.rp-play .rp-hud .rppts{font-size:13px; padding:4px 11px}
+  .overlay.study:not(.typing) .rp-hud .stevchip{font-size:12.5px; padding:3px 10px}
+  .rp-stage{grid-template-columns:minmax(0,1fr) 56px minmax(0,1.12fr); padding:4px 12px 10px}
+  .battle-stage.rp-arena .bs-weapon{height:176px; margin-top:18px}
+  .battle-stage.rp-arena .bs-ally{ padding-bottom:26px}
+  .battle-stage.rp-arena .bs-who{padding:2px 9px 2px 10px; font-size:13px; gap:5px}
+  .battle-stage.rp-arena .bs-who b{font-size:14px}
+  .battle-stage.rp-arena .bs-lv{font-size:12.5px}
+  .battle-stage.rp-arena .bs-mon{height:124px; margin-bottom:14px}
+  .battle-stage.rp-arena .bs-combo{bottom:30px; font-size:13px; padding:3px 9px; border-width:2px}
+  .battle-stage.rp-arena .rp-arena-fx.lb-fx{width:300px; height:300px; --fxsz:300px}
+  .battle-stage.rp-arena .bs-mid .bs-vs{font-size:32px}
+  .battle-stage.rp-arena .bs-pop b{font-size:24px}
+  .battle-stage.rp-arena .bs-pop i{font-size:17px; margin-top:3px}
+  .battle-stage.rp-arena .bs-hprow{font-size:12px; margin-bottom:3px}
+  .battle-stage.rp-arena .bs-hp{height:13px; border-width:2px}
+  .battle-stage.rp-arena .bs-boss{font-size:12px; padding:2px 8px}
+  .battle-stage.rp-arena .bs-mname{font-size:12px}
+  .battle-stage.rp-arena .rp-foe{padding:0 4px 30px 0}
+  .battle-stage.rp-arena .bs-ftop{bottom:28px}
+  .battle-stage.rp-arena .bs-hpwrap{right:4px}
+  .rp-bub-ally{font-size:18px; top:8px; padding:8px 12px; border-radius:15px}
+  .rp-bub-foe{font-size:16px; padding:8px 10px; border-radius:15px; gap:8px}
+  .rp-bub-foe.mid{font-size:14.5px}
+  .rp-bub-foe.long{font-size:13px}
+  .overlay.study.rp.rp-play .rp-bub-foe .rp-saydef{width:34px; height:34px; font-size:15px}
+  .rp-cockpit{max-width:720px; gap:8px}
+  .overlay.study.rp.rp-play .rp-inputrow{gap:10px}
+  .overlay.study.rp.rp-play .rp-inputrow .rpwrite{height:56px; font-size:24px; border-radius:16px}
+  .overlay.study.rp.rp-play .rp-inputrow .rpwrite::placeholder{font-size:19px}
+  .overlay.study.rp.rp-play .rp-inputrow .rpgo2{height:56px; min-height:0; font-size:20px; padding:0 18px; border-radius:16px}
+  .rp-skills{gap:8px}
+  .rp-skills .rpskill{height:46px; font-size:16px; border-radius:14px; gap:5px}
+  .overlay.study.rp.rp-play .rp-answer .rpdef.rpans{font-size:42px}
+  .overlay.study.rp.rp-play .rp-answer .rpanssub{font-size:17px}
+  .overlay.study.rp.rp-play .rp-answer .btn.wide{min-height:54px; font-size:19px}
+  .overlay.study.rp.rp-play .rp-answer .stfb{font-size:17px; padding:11px 14px}
+  .overlay.study.rp.rp-play .rp-answer .stanswer{font-size:38px}
+  .overlay.study.rp.rp-play .rp-answer .rpvfb{font-size:15px; padding:8px 12px}
+  .overlay.study.rp.rp-play .rp-cockpit .rphintbox{font-size:16px; padding:9px 13px}
+  .overlay.study.rp.rp-play .rp-cockpit .rpvfb{font-size:15px; padding:8px 12px}
+  .overlay.study.rp .st-tools.rp-tools .sttool.streset{font-size:13px; padding:5px 15px}
+  .overlay.study.rp.rp-play.kb-open .battle-stage.rp-arena .bs-weapon{height:150px}
+  .overlay.study.rp.rp-play.kb-open .battle-stage.rp-arena .bs-mon{height:100px}
+}
+
+/* ── 패드 가로(1024×768 등) — 왼쪽 배틀 아레나 + 오른쪽 조종석/힌트 풀이 2단 ── */
+@media (min-width:900px) and (orientation:landscape){
+  .overlay.study.rp.rp-play .st-wrap{
+    display:grid; grid-template-columns:minmax(0,1.38fr) minmax(0,.82fr); grid-template-rows:auto auto minmax(0,1fr) auto;
+    column-gap:16px; row-gap:7px; max-width:min(95vw,1120px);
+  }
+  .overlay.study.rp.rp-play .st-head{grid-column:1 / -1; grid-row:1}
+  .overlay.study.rp.rp-play #stPills{grid-column:1 / -1; grid-row:2}
+  .overlay.study.rp.rp-play #battleStage{grid-column:1; grid-row:3; min-height:0; height:auto}
+  .overlay.study.rp.rp-play #stBody{grid-column:2; grid-row:3; min-height:0; height:100%; justify-content:center; align-self:stretch}
+  .overlay.study.rp.rp-play #stTools{grid-column:1 / -1; grid-row:4}
+  .overlay.study.rp.rp-play .st-wrap > *{min-width:0}
+  .battle-stage.rp-arena .bs-weapon{height:168px}
+  .battle-stage.rp-arena .bs-mon{height:150px}
+  .battle-stage.rp-arena .rp-arena-fx.lb-fx{width:340px; height:340px; --fxsz:340px}
+  .rp-bub-ally{font-size:19px}
+  .rp-bub-foe{font-size:17px}
+  .rp-bub-foe.mid{font-size:15.5px}
+  .rp-bub-foe.long{font-size:14px}
+  .overlay.study.rp.rp-play .rp-cockpit{max-width:none}
+  .overlay.study.rp.rp-play .rp-answer{max-width:none}
+}
+@media (prefers-reduced-motion: reduce){
+  .rp-bub, .rp-bub-ally.flash, .rp-skills .rpskill.voice.on{animation:none !important}
+  .battle-stage.rp-arena .rp-arena-fx .fx-halo,.battle-stage.rp-arena .rp-arena-fx .fx-ringimg,
+  .battle-stage.rp-arena .rp-arena-fx .fx-ring,.battle-stage.rp-arena .rp-arena-fx .fx-orb,
+  .battle-stage.rp-arena .rp-arena-fx .fx-spark{animation:none !important}
 }

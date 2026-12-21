@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- 래현 퀘스트 v3.6.80 (2026-12-21) — 🎮 학습 퀴즈 화면 게임풍 개편 + 🎤 말로 맞히기 큰 로즈 버튼 -->
+<!-- 래현 퀘스트 v3.6.81 (2026-12-21) — 🗣️ 💎 상점 목소리 3종 (영국 신사 · 밝은 여자 선생님 · 장난꾸러기) -->
 <html lang="ko">
 <head>
 <meta charset="utf-8">
@@ -14,7 +14,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
-<link rel="stylesheet" href="styles.css?v=3.6.80">
+<link rel="stylesheet" href="styles.css?v=3.6.81">
 </head>
 <body>
 <!-- 🔒 로그인 게이트 (v3.6.31) — 로그인하기 전에는 퀘스트 화면·이름·포인트가 보이지 않습니다 -->
@@ -128,7 +128,7 @@
             <div class="lb-aura2" id="lobbyAuraFx" aria-hidden="true"><span class="ax-halo"></span><span class="ax-core"></span><span class="ax-ring r1"></span><span class="ax-ring r2"></span><span class="ax-ring r3"></span></div>
             <div class="lb-wglow" id="lobbyWglow" aria-hidden="true"></div>
             <div class="lb-motes" id="lobbyMotes" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
-            <img class="lb-weapon" id="lobbyWeapon" src="assets/weapons/w01.webp?v=3.6.80" alt="나무 막대" width="365" height="480" data-act="armoryOpen" role="button" tabindex="0" aria-label="무기고 열기">
+            <img class="lb-weapon" id="lobbyWeapon" src="assets/weapons/w01.webp?v=3.6.81" alt="나무 막대" width="365" height="480" data-act="armoryOpen" role="button" tabindex="0" aria-label="무기고 열기">
             <div class="lb-podium"></div>
             <button class="lb-wtag" id="lobbyWtag" type="button" data-act="armoryOpen" aria-label="무기고 열기">Lv.1 나무 막대 +1강</button>
             <button class="lb-armhint" id="lobbyArmHint" type="button" data-act="armoryOpen" aria-label="무기고 열기"><span>⚔️</span> 무기고 <i>▸</i></button>
@@ -373,8 +373,8 @@
         <i class="chest-sp s2" aria-hidden="true">⭐</i>
         <i class="chest-sp s3" aria-hidden="true">✨</i>
         <i class="chest-sp s4" aria-hidden="true">🌟</i>
-        <img class="chest-img chest-img-closed" id="chestImgClosed" src="box_gift.webp?v=3.6.80" alt="">
-        <img class="chest-img chest-img-open" id="chestImgOpen" src="box_gift_open.webp?v=3.6.80" alt="">
+        <img class="chest-img chest-img-closed" id="chestImgClosed" src="box_gift.webp?v=3.6.81" alt="">
+        <img class="chest-img chest-img-open" id="chestImgOpen" src="box_gift_open.webp?v=3.6.81" alt="">
         <span class="chest-burst" id="chestBurst" aria-hidden="true"></span>
       </button>
       <div class="chest-title" id="chestTitle">🎁 선물상자가 도착했어!</div>
@@ -415,7 +415,10 @@
     <div class="shop-grid" id="shopGrid"></div>
     <div class="shop-sub shop-sub-fx">✨ 회전 이펙트</div>
     <div class="shop-grid fx-grid" id="fxGrid"></div>
-    <div class="shop-tip">이미 산 배경·회전 이펙트는 언제든 <b>무료로 다시 장착</b>할 수 있어! · 💎 수정은 한자 도전 · 영어 · 타자 완주 · 보너스 상자로 모아</div>
+    <!-- 🗣️ v3.6.81 — 💎 상점 목소리 3종 (🔊 미리 듣기 · 구매 · 장착) -->
+    <div class="shop-sub shop-sub-voice">🗣️ 목소리</div>
+    <div class="shop-grid voice-grid" id="voiceGrid"></div>
+    <div class="shop-tip">이미 산 배경·회전 이펙트·목소리는 언제든 <b>무료로 다시 장착</b>할 수 있어! · 💎 수정은 한자 도전 · 영어 · 타자 완주 · 보너스 상자로 모아<br>🗣️ 목소리는 영어 단어·뜻·예문에만 적용 · 한자 훈음은 기본 목소리 그대로</div>
   </div>
 </div>
 <!-- ⚔️ v3.6.67~69 무기 합성 (해금한 무기 2개 + 💎 수정 10개 → 합성 무기 · 재료 소모 · ♻️ 분해로 되돌리기 · 💎 수정은 환불 없음) -->
@@ -508,11 +511,11 @@
 <input type="file" id="importFile" accept="application/json,.json" hidden>
 
 
-<script defer src="js/data.js?v=3.6.80"></script>
-<script defer src="js/sync.js?v=3.6.80"></script>
-<script defer src="js/study.js?v=3.6.80"></script>
-<script defer src="js/missions.js?v=3.6.80"></script>
-<script defer src="js/badges.js?v=3.6.80"></script>
-<script defer src="js/app.js?v=3.6.80"></script>
+<script defer src="js/data.js?v=3.6.81"></script>
+<script defer src="js/sync.js?v=3.6.81"></script>
+<script defer src="js/study.js?v=3.6.81"></script>
+<script defer src="js/missions.js?v=3.6.81"></script>
+<script defer src="js/badges.js?v=3.6.81"></script>
+<script defer src="js/app.js?v=3.6.81"></script>
 </body>
 </html>

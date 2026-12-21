@@ -138,6 +138,9 @@ function mkWord(src, book){
     /* ✨ v3.6.66 — 💎 상점 회전 이펙트: 산 이펙트 목록(기본 star 는 항상 포함) · 지금 장착한 이펙트 */
     ownedFx: ["star"],
     equippedFx: "star",
+    /* 🗣️ v3.6.81 — 💎 상점 목소리: 산 목소리 목록(기본 default 는 항상 포함) · 지금 장착한 목소리 */
+    ownedVoices: ["default"],
+    voiceId: "default",
     /* ⚔️ v3.6.67 — 무기 합성: 만든 합성 무기 목록(f1~f7) · 지금 장착한 합성 무기(id 또는 null) */
     ownedFusions: [],
     equippedFusion: null,
@@ -198,6 +201,14 @@ function mkWord(src, book){
     return out;
   })(st.ownedFx);
   if(typeof st.equippedFx !== "string" || st.ownedFx.indexOf(st.equippedFx) < 0) st.equippedFx = "star";
+  /* 🗣️ v3.6.81 — 상점 목소리: 산 목소리 목록(항상 default 포함 · 아는 id 만) · 장착 목소리 */
+  if(!Array.isArray(st.ownedVoices)) st.ownedVoices = ["default"];
+  st.ownedVoices = (function(a){
+    var out = ["default"];
+    a.forEach(function(x){ x = String(x == null ? "" : x); if(out.indexOf(x) < 0 && VOICE_PACKS.some(function(v){ return v.id === x; })) out.push(x); });
+    return out;
+  })(st.ownedVoices);
+  if(typeof st.voiceId !== "string" || st.ownedVoices.indexOf(st.voiceId) < 0) st.voiceId = "default";
   /* ⚔️ v3.6.67 — 무기 합성: 만든 합성 무기 목록(아는 id 만) · 장착 합성 무기(보유한 것만, 아니면 null) */
   if(!Array.isArray(st.ownedFusions)) st.ownedFusions = [];
   st.ownedFusions = (function(a){
@@ -322,6 +333,7 @@ function guestMissionSeed(){
   /* ① 상점 전체 보유 — 배경 · 회전 이펙트 · 합성 무기 */
   st.ownedBgs = LOBBY_BGS.map(function(b){ return b.id; });
   st.ownedFx = LOBBY_FX.map(function(f){ return f.id; });
+  st.ownedVoices = VOICE_PACKS.map(function(v){ return v.id; });   /* 🗣️ v3.6.81 — 목소리 3종도 전부 보유 */
   st.ownedFusions = WEAPON_FUSIONS.map(function(f){ return f.id; });
   var now = Date.now(), floor = 0, log = {};
   WEAPON_FUSIONS.forEach(function(f){
@@ -333,13 +345,16 @@ function guestMissionSeed(){
   if(typeof st.equippedBg !== "string" || st.ownedBgs.indexOf(st.equippedBg) < 0) st.equippedBg = "altar";
   if(typeof st.equippedFx !== "string" || st.ownedFx.indexOf(st.equippedFx) < 0) st.equippedFx = "star";
   if(typeof st.equippedFusion !== "string" || st.ownedFusions.indexOf(st.equippedFusion) < 0) st.equippedFusion = null;
+  if(typeof st.voiceId !== "string" || st.ownedVoices.indexOf(st.voiceId) < 0) st.voiceId = "default";
   if(!st.hanjaRound || typeof st.hanjaRound !== "object") st.hanjaRound = {round:1, done:{}};
   var old = (st.hanjaRound.shop && typeof st.hanjaRound.shop === "object") ? st.hanjaRound.shop : {};
-  /* 서버 사본의 상점 미러에 있던 장착 상태(배경 · 이펙트 · 합성 무기)가 아직 안 채워졌으면 이어받습니다 */
+  /* 서버 사본의 상점 미러에 있던 장착 상태(배경 · 이펙트 · 합성 무기 · 목소리)가 아직 안 채워졌으면 이어받습니다 */
   if(st.equippedBg === "altar" && old.eqBg && old.eqBg !== "altar" && st.ownedBgs.indexOf(old.eqBg) >= 0) st.equippedBg = old.eqBg;
   if(st.equippedFx === "star" && old.eqFx && old.eqFx !== "star" && st.ownedFx.indexOf(old.eqFx) >= 0) st.equippedFx = old.eqFx;
   if(!st.equippedFusion && old.eqFus && st.ownedFusions.indexOf(old.eqFus) >= 0) st.equippedFusion = old.eqFus;
+  if(st.voiceId === "default" && old.eqVoice && old.eqVoice !== "default" && st.ownedVoices.indexOf(old.eqVoice) >= 0) st.voiceId = old.eqVoice;
   st.hanjaRound.shop = {bgs: st.ownedBgs.slice(), eqBg: st.equippedBg, fxs: st.ownedFx.slice(), eqFx: st.equippedFx,
+                        voices: st.ownedVoices.slice(), eqVoice: st.voiceId,
                         fus: st.ownedFusions.slice(), eqFus: st.equippedFusion || "", fusSpent: st.fusSpent,
                         fusLog: (function(){ var o = {}; Object.keys(log).forEach(function(k){ o[k] = {o:1, t:now}; }); return o; })(),
                         fxPaid: (old.fxPaid && typeof old.fxPaid === "object" && !Array.isArray(old.fxPaid)) ? old.fxPaid : {}};
@@ -456,7 +471,7 @@ function mirrorExtras(){
        ✨ v3.6.66 — 회전 이펙트 목록(fxs)·장착 이펙트(eqFx)도 함께 미러링
        ⚔️ v3.6.67 — 합성 무기 목록(fus)·장착 합성 무기(eqFus)도 함께 미러링
        ♻️ v3.6.69 — 합성 소모 누적 수정(fusSpent) · 합성 무기별 마지막 변경 로그(fusLog: 최신 변경이 이김 — 분해가 되살아나지 않음) */
-    S.hanjaRound.shop = {bgs: ownedBgList().slice(), eqBg: equippedBgId(), fxs: ownedFxList().slice(), eqFx: equippedFxId(), fus: ownedFusionList().slice(), eqFus: equippedFusionId() || "", fusSpent: fusionSpentCrystals(), fusLog: fusionLogCopy(), fxPaid: fxPaidCopy()};
+    S.hanjaRound.shop = {bgs: ownedBgList().slice(), eqBg: equippedBgId(), fxs: ownedFxList().slice(), eqFx: equippedFxId(), voices: ownedVoiceList().slice(), eqVoice: equippedVoiceId(), fus: ownedFusionList().slice(), eqFus: equippedFusionId() || "", fusSpent: fusionSpentCrystals(), fusLog: fusionLogCopy(), fxPaid: fxPaidCopy()};
     /* 🎉 v3.6.73 — 뱃지 해금 시각도 hanjaRound.bea 로 미러링해 다른 폰·태블릿에서 이어받습니다 */
     if(typeof badgeEarnedCopy === "function") S.hanjaRound.bea = badgeEarnedCopy();
   }catch(e){}
@@ -884,6 +899,23 @@ function crystalGiftAdoptServer(st){
    · availableCrystals() = crystalCount() - crystalSpent() → HUD 💎 · 무기고 · 상점의 "보유 수정" 표시 */
 function lobbyBgOf(id){ return LOBBY_BGS.filter(function(b){ return b.id === id; })[0] || LOBBY_BGS[0]; }
 function lobbyFxOf(id){ return LOBBY_FX.filter(function(f){ return f.id === id; })[0] || LOBBY_FX[0]; }
+/* 🗣️ v3.6.81 — 💎 상점 목소리: 보유 목록(항상 default 포함 · 아는 id 만) · 장착 목소리 · 사용 수정 합 */
+function lobbyVoiceOf(id){ return VOICE_PACKS.filter(function(v){ return v.id === id; })[0] || VOICE_PACKS[0]; }
+function ownedVoiceList(){
+  if(!S) return ["default"];
+  if(!Array.isArray(S.ownedVoices)) S.ownedVoices = ["default"];
+  var out = ["default"];
+  S.ownedVoices.forEach(function(x){ x = String(x == null ? "" : x); if(out.indexOf(x) < 0 && VOICE_PACKS.some(function(v){ return v.id === x; })) out.push(x); });
+  S.ownedVoices = out;
+  return out;
+}
+function ownedVoice(id){ return ownedVoiceList().indexOf(String(id || "")) >= 0; }
+function equippedVoiceId(){
+  var id = (S && typeof S.voiceId === "string") ? S.voiceId : "default";
+  if(ownedVoiceList().indexOf(id) < 0) id = "default";
+  return id;
+}
+function voiceSpentCrystals(){ var n = 0; ownedVoiceList().forEach(function(id){ n += Number(lobbyVoiceOf(id).price) || 0; }); return n; }
 /* 💎 v3.6.73 — 회전 이펙트를 실제로 낸 수정 기록(S.fxPaid = {id: 가격})
    v3.6.71 에서 7종 가격을 모두 10으로 올렸는데, 보유 이펙트 가격 합으로 소모량을 다시 계산하다 보니
    v3.6.71 이전에 3~8개로 산 이펙트까지 10개로 소급 과금돼 잔여 수정이 0(음수 clamp)으로 굳었습니다!
@@ -1023,7 +1055,7 @@ function equippedWeaponObj(lv){
   if(fid){ var f = weaponFusionOf(fid); if(f) return f; }
   return WEAPONS[equippedWeaponTier(lv)] || WEAPONS[0];
 }
-function crystalSpent(){ return bgSpentCrystals() + fxSpentCrystals() + fusionSpentCrystals(); }
+function crystalSpent(){ return bgSpentCrystals() + fxSpentCrystals() + fusionSpentCrystals() + voiceSpentCrystals(); }
 function availableCrystals(){ return Math.max(0, crystalCount() - crystalSpent()); }
 /* 서버 사본의 상점(배경 · 회전 이펙트 · 정식 키 또는 hanjaRound.shop)을 합칩니다 — 산 것은 합집합(절대 사라지지 않음),
    장착값은 이 폰이 기본(배경 altar · 이펙트 star)일 때만 서버 값을 이어받습니다(이 폰에서 고른 값이 우선 · 다음 push 로 서버에 반영).
@@ -1086,8 +1118,22 @@ function shopAdoptServer(st){
   var curFu = (typeof S.equippedFusion === "string") ? S.equippedFusion : "";
   if((!curFu || fu.indexOf(curFu) < 0) && srvFus && fu.indexOf(srvFus) >= 0) S.equippedFusion = srvFus;
   if(fu.indexOf(S.equippedFusion) < 0) S.equippedFusion = null;
+  /* ④ 🗣️ v3.6.81 목소리 — 산 목소리 합집합 · 장착 목소리는 이 폰이 기본(default)일 때만 서버 값 이어받기 */
+  var addV = [];
+  if(st && Array.isArray(st.ownedVoices)) addV = addV.concat(st.ownedVoices);
+  if(shopSrv && Array.isArray(shopSrv.voices)) addV = addV.concat(shopSrv.voices);
+  if(shopLoc && Array.isArray(shopLoc.voices)) addV = addV.concat(shopLoc.voices);
+  var vo = ownedVoiceList();
+  addV.forEach(function(x){ x = String(x == null ? "" : x); if(vo.indexOf(x) < 0 && VOICE_PACKS.some(function(q){ return q.id === x; })) vo.push(x); });
+  S.ownedVoices = vo;
+  var srvV = "";
+  if(st && typeof st.voiceId === "string" && st.voiceId) srvV = st.voiceId;
+  if(!srvV && shopSrv && typeof shopSrv.eqVoice === "string") srvV = shopSrv.eqVoice;
+  var curV = (typeof S.voiceId === "string") ? S.voiceId : "";
+  if((!curV || curV === "default" || vo.indexOf(curV) < 0) && srvV && vo.indexOf(srvV) >= 0) S.voiceId = srvV;
+  if(vo.indexOf(S.voiceId) < 0) S.voiceId = "default";
   if(!S.hanjaRound || typeof S.hanjaRound !== "object") S.hanjaRound = {round:1, done:{}};
-  S.hanjaRound.shop = {bgs: a.slice(), eqBg: S.equippedBg, fxs: f.slice(), eqFx: S.equippedFx, fus: fu.slice(), eqFus: S.equippedFusion || "", fusSpent: S.fusSpent, fusLog: fusionLogCopy(), fxPaid: fxPaidCopy()};
+  S.hanjaRound.shop = {bgs: a.slice(), eqBg: S.equippedBg, fxs: f.slice(), eqFx: S.equippedFx, voices: vo.slice(), eqVoice: S.voiceId, fus: fu.slice(), eqFus: S.equippedFusion || "", fusSpent: S.fusSpent, fusLog: fusionLogCopy(), fxPaid: fxPaidCopy()};
 }
 function equipLobbyBg(id){
   id = String(id || "");
@@ -1124,7 +1170,7 @@ function buyLobbyBg(id){
    · 그림이 없는 star(기본 별빛 궤도)는 기존 CSS 궤도(.fx-glow / .fx-ring r1~r3 / .fx-orb o1~o6) 그대로 */
 function fxLayerInnerHTML(fx){
   if(fx && fx.file){
-    var fsrc = "assets/fx/" + fx.file + "?v=" + (window.__questVersion || "3.6.80");
+    var fsrc = "assets/fx/" + fx.file + "?v=" + (window.__questVersion || "3.6.81");
     return '<span class="fx-halo"></span>'
       + '<span class="fx-ringimg"><img src="' + esc(fsrc) + '" alt="" draggable="false"></span>'
       + '<span class="fx-spark s1"></span><span class="fx-spark s2"></span><span class="fx-spark s3"></span><span class="fx-spark s4"></span>';
@@ -1168,6 +1214,45 @@ function buyLobbyFx(id){
   save();
   try{ renderShop(); renderHome(); renderGauge(); burst(14, ["💎","✨","🎉","🌟"]); }catch(e){}
   toast("🎉 " + f.icon + " " + f.name + " 구매 완료! 바로 장착했어!");
+  return true;
+}
+/* 🗣️ v3.6.81 — 💎 상점 목소리: 구매 · 장착 · 미리 듣기 */
+function equipLobbyVoice(id){
+  id = String(id || "");
+  if(!ownedVoice(id)) return false;
+  S.voiceId = id;
+  save();
+  try{ renderShop(); renderHome(); renderGauge(); }catch(e){}
+  var v = lobbyVoiceOf(id);
+  toast(v.icon + " " + v.name + " 장착! 이제 이 목소리로 들려줄게!");
+  return true;
+}
+function buyLobbyVoice(id){
+  id = String(id || "");
+  var v = VOICE_PACKS.filter(function(x){ return x.id === id; })[0];
+  if(!v) return false;
+  if(ownedVoice(id)) return equipLobbyVoice(id);            /* 이미 산 목소리는 다시 사지 않고 무료 장착 */
+  var avail = availableCrystals();
+  if(avail < v.price){
+    toast("💎 수정이 부족해! " + v.icon + " " + v.name + " · 수정 " + v.price + "개 필요 (지금 " + avail + "개)");
+    try{ var it = document.querySelector('.shop-item.voice-item[data-voice="' + id + '"]'); if(it){ it.classList.remove("shake"); void it.offsetWidth; it.classList.add("shake"); } }catch(e){}
+    return false;
+  }
+  var a = ownedVoiceList().slice();
+  if(a.indexOf(id) < 0) a.push(id);
+  S.ownedVoices = a;
+  S.voiceId = id;                                     /* 구매 완료 → 바로 장착 */
+  save();
+  try{ renderShop(); renderHome(); renderGauge(); burst(14, ["💎","✨","🎉","🌟","🗣️"]); }catch(e){}
+  toast("🎉 " + v.icon + " " + v.name + " 구매 완료! 바로 장착했어!");
+  return true;
+}
+function previewLobbyVoice(id){
+  id = String(id || "");
+  if(!VOICE_PACKS.some(function(v){ return v.id === id; })) id = "default";
+  var v = lobbyVoiceOf(id);
+  try{ speak("Hello! This is your new voice! compensate. To do something that makes up for a loss or a wrong.", "en-US", id); }catch(e){}
+  toast("🔊 " + v.icon + " " + v.name + " 미리 듣기");
   return true;
 }
 /* ══════════ 💎 v3.6.64 — 메인화면 던전 독의 영어(Pathways·Reading Planet)·타자 도전 완료 시마다 💎 수정 +1개
@@ -1447,7 +1532,7 @@ function renderLobbyHud(sp){
   var img = $("#lobbyWeapon");
   if(img){
     var wKey = eqFus ? eqFus.id : String(eqTier);
-    var src = "assets/weapons/" + w.file + "?v=" + (window.__questVersion || "3.6.80");   /* ⚔️ v3.6.59 — 무기 일러스트 교체분이 캐시에 묶이지 않게 버전 쿼리 */
+    var src = "assets/weapons/" + w.file + "?v=" + (window.__questVersion || "3.6.81");   /* ⚔️ v3.6.59 — 무기 일러스트 교체분이 캐시에 묶이지 않게 버전 쿼리 */
     if(img.getAttribute("data-w") !== wKey){ img.setAttribute("src", src); img.setAttribute("data-w", wKey); }
     img.alt = w.name;
   }
@@ -1836,7 +1921,7 @@ function armoryCardHTML(w, i, lv, eqTier, cry){
             : '<button class="arm-btn" type="button" data-act="armoryEquip" data-tier="' + i + '" aria-label="' + esc(w.name) + ' 장착하기">장착하기</button>')
       : '<span class="arm-lock">' + lockTxt + '</span>');
   return '<div class="arm-w' + (unlocked ? " on" : " lock") + (used ? " used" : "") + (on ? " equipped" : "") + '" data-tier="' + i + '" data-unlocked="' + (unlocked ? "1" : "0") + '" data-used="' + (used ? "1" : "0") + '">'
-    + '<div class="arm-imgwrap"><img src="assets/weapons/' + w.file + '?v=' + (window.__questVersion || "3.6.80") + '" alt="' + esc(w.name) + '"></div>'
+    + '<div class="arm-imgwrap"><img src="assets/weapons/' + w.file + '?v=' + (window.__questVersion || "3.6.81") + '" alt="' + esc(w.name) + '"></div>'
     + '<div class="arm-name">' + esc(w.name) + '</div>'
     + '<div class="arm-lv">' + lvTxt + '</div>'
     + foot
@@ -1884,7 +1969,7 @@ function closeArmory(){
 /* ══════════ 🖼️ v3.6.65 — 💎 상점 모달 (로비 배경 4종 미리보기 · 구매 · 장착) + ✨ v3.6.66 회전 이펙트 8종 ══════════ */
 function shopItemHTML(b, avail, eq){
   var own = ownedBg(b.id), on = own && eq === b.id;
-  var thumb = 'assets/bg/' + b.file + '?v=' + (window.__questVersion || "3.6.80");
+  var thumb = 'assets/bg/' + b.file + '?v=' + (window.__questVersion || "3.6.81");
   var foot;
   if(on) foot = '<span class="shop-btn on" aria-current="true">장착 중</span>';
   else if(own) foot = '<button class="shop-btn equip" type="button" data-act="shopEquip" data-bg="' + b.id + '" aria-label="' + esc(b.name) + ' 장착하기">장착하기</button>';
@@ -1915,15 +2000,35 @@ function shopFxItemHTML(f, avail, eq){
     +   foot
     + '</div></div>';
 }
+/* 🗣️ v3.6.81 — 💎 상점 목소리 카드 (기본 1 + 유료 3종 · 🔊 미리 듣기 버튼은 구매 전에도) */
+function shopVoiceItemHTML(v, avail, eq){
+  var own = ownedVoice(v.id), on = own && eq === v.id;
+  var listen = '<button class="shop-btn listen" type="button" data-act="shopVoiceListen" data-voice="' + v.id + '" aria-label="' + esc(v.name) + ' 미리 듣기">🔊 미리 듣기</button>';
+  var foot;
+  if(on) foot = '<span class="shop-btn on" aria-current="true">장착 중</span>';
+  else if(own) foot = '<button class="shop-btn equip" type="button" data-act="shopVoiceEquip" data-voice="' + v.id + '" aria-label="' + esc(v.name) + ' 장착하기">장착하기</button>';
+  else foot = '<button class="shop-btn buy' + (avail < v.price ? " lack" : "") + '" type="button" data-act="shopVoiceBuy" data-voice="' + v.id + '" aria-label="' + esc(v.name) + ' 수정 ' + v.price + '개로 구매">💎 ' + v.price + '개로 구매</button>';
+  var tag = on ? '<span class="shop-eq">장착 중</span>' : (own ? '<span class="shop-own">보유</span>' : '<span class="shop-lock">🔒</span>');
+  return '<div class="shop-item voice-item' + (on ? " equipped" : "") + (own ? " owned" : "") + '" data-voice="' + v.id + '" data-owned="' + (own ? "1" : "0") + '">'
+    + '<div class="shop-thumb voice-thumb vt-' + v.id + '"><span class="vt-ic">' + v.icon + '</span>' + tag + '</div>'
+    + '<div class="shop-info">'
+    +   '<b class="shop-name"><span class="si">' + v.icon + '</span>' + esc(v.name) + '</b>'
+    +   '<span class="shop-desc">' + esc(v.desc) + '</span>'
+    +   '<span class="shop-price">' + (v.price ? ("💎 수정 " + v.price + "개") : "무료 · 기본") + '</span>'
+    +   '<div class="shop-btns">' + listen + foot + '</div>'
+    + '</div></div>';
+}
 function renderShop(){
   var grid = $("#shopGrid"); if(!grid || !S) return;
   var avail = availableCrystals(), total = crystalCount(), spent = crystalSpent();
   var c = $("#shopCrys"); if(c) c.textContent = fmtP(avail);
-  var cs = $("#shopCrysSub"); if(cs) cs.textContent = "사용 가능한 수정 · 누적 " + fmtP(total) + "개 · 배경 " + fmtP(bgSpentCrystals()) + " · 이펙트 " + fmtP(fxSpentCrystals()) + " · 합성 " + fmtP(fusionSpentCrystals());
+  var cs = $("#shopCrysSub"); if(cs) cs.textContent = "사용 가능한 수정 · 누적 " + fmtP(total) + "개 · 배경 " + fmtP(bgSpentCrystals()) + " · 이펙트 " + fmtP(fxSpentCrystals()) + " · 합성 " + fmtP(fusionSpentCrystals()) + " · 목소리 " + fmtP(voiceSpentCrystals());
   var eq = equippedBgId();
   grid.innerHTML = LOBBY_BGS.map(function(b){ return shopItemHTML(b, avail, eq); }).join("");
   var fxg = $("#fxGrid");
   if(fxg){ var eqFx = equippedFxId(); fxg.innerHTML = LOBBY_FX.map(function(f){ return shopFxItemHTML(f, avail, eqFx); }).join(""); }
+  var vg = $("#voiceGrid");
+  if(vg){ var eqV = equippedVoiceId(); vg.innerHTML = VOICE_PACKS.map(function(v){ return shopVoiceItemHTML(v, avail, eqV); }).join(""); }
 }
 function openShop(){
   renderShop();
@@ -1941,7 +2046,7 @@ function closeShop(){
 }
 /* ══════════ ⚔️ v3.6.67 — 무기 합성 모달 (해금한 무기 2개 + 💎 수정 10개 → 합성 무기) ══════════ */
 function fusionMatHTML(w, unlocked, used){
-  var src = 'assets/weapons/' + w.file + '?v=' + (window.__questVersion || "3.6.80");
+  var src = 'assets/weapons/' + w.file + '?v=' + (window.__questVersion || "3.6.81");
   var locked = !unlocked && !used;   /* 소모된 재료는 🔒 대신 '사용됨' 표시 */
   return '<span class="fus-mat' + (locked ? " lock" : "") + (used ? " used" : "") + '"><img src="' + src + '" alt=""><i>' + (locked ? "🔒 " : "") + esc(w.name) + '</i>' + (used ? '<em class="fus-mat-used">사용됨</em>' : '') + '</span>';
 }
@@ -1959,7 +2064,7 @@ function fusionCardHTML(f, lv, avail, eqFus){
   var blockedByUse = !own && usedNames.length > 0;
   var craftable = lvOk && !aUsed && !bUsed;
   var unlocked = own || craftable;
-  var img = 'assets/weapons/' + f.file + '?v=' + (window.__questVersion || "3.6.80");
+  var img = 'assets/weapons/' + f.file + '?v=' + (window.__questVersion || "3.6.81");
   var foot;
   /* 만든 합성 무기는 영구 보유 — 지금 레벨과 관계없이 언제든 장착/재장착(무료) · ♻️ 분해로 재료 무기 2개 되돌리기 */
   if(own){
@@ -2285,6 +2390,10 @@ async function handleAct(act, el){
     case "shopEquip": equipLobbyBg(el.dataset.bg); break;
     case "shopFxBuy": buyLobbyFx(el.dataset.fx); break;
     case "shopFxEquip": equipLobbyFx(el.dataset.fx); break;
+    /* 🗣️ v3.6.81 — 💎 상점 목소리 구매 · 장착 · 미리 듣기 */
+    case "shopVoiceBuy": buyLobbyVoice(el.dataset.voice); break;
+    case "shopVoiceEquip": equipLobbyVoice(el.dataset.voice); break;
+    case "shopVoiceListen": previewLobbyVoice(el.dataset.voice); break;
     case "armoryEquip": equipWeapon(el.dataset.tier); break;
     case "armoryAura": setWeaponAura(el.dataset.aura); break;
     /* 🏅 v3.6.50 — 용사의 뱃지 100종 도감 · 🖨️ A4 상장 */
@@ -2898,7 +3007,7 @@ showView(bootView, false);
 navSeedHome(bootView);
 swPaint();
 syncBoot();
-window.__questVersion = "3.6.80";
+window.__questVersion = "3.6.81";
 /* 🧪 테스트 모드 · 👀 v3.6.76~77 구경 모드 — 상단 바를 띄우고, 첫 진입이면 서버 사본으로 한 번 채웁니다(읽기 1회·쓰기 0회) */
 if(TEST_MODE || GUEST_MODE){
   document.body.classList.add("tm");

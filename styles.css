@@ -4067,11 +4067,11 @@ body.missions-mode .mcard.qcard.clear .qsp2{color:#FF8FB8;text-shadow:0 0 8px rg
    ═══════════════════════════════════════════════════════════════════ */
 
 /* ① 로비 배경 테마 4종 */
-.lobby{background:#05061A;--bgimg:url("assets/bg/bg_altar.webp?v=3.6.80")}
-.lobby[data-bg="altar"]{--bgimg:url("assets/bg/bg_altar.webp?v=3.6.80")}
-.lobby[data-bg="storm"]{--bgimg:url("assets/bg/bg_storm.webp?v=3.6.80")}
-.lobby[data-bg="lava"]{--bgimg:url("assets/bg/bg_lava.webp?v=3.6.80")}
-.lobby[data-bg="gold"]{--bgimg:url("assets/bg/bg_gold.webp?v=3.6.80")}
+.lobby{background:#05061A;--bgimg:url("assets/bg/bg_altar.webp?v=3.6.81")}
+.lobby[data-bg="altar"]{--bgimg:url("assets/bg/bg_altar.webp?v=3.6.81")}
+.lobby[data-bg="storm"]{--bgimg:url("assets/bg/bg_storm.webp?v=3.6.81")}
+.lobby[data-bg="lava"]{--bgimg:url("assets/bg/bg_lava.webp?v=3.6.81")}
+.lobby[data-bg="gold"]{--bgimg:url("assets/bg/bg_gold.webp?v=3.6.81")}
 .lobby::before{content:"";position:absolute;inset:0;z-index:0;pointer-events:none;
   background-color:#05061A;background-image:var(--bgimg);background-repeat:no-repeat;
   background-size:cover;background-position:center bottom}
@@ -5595,4 +5595,33 @@ body.gm .tbar .tb-b.tb-out{background:#8fe3ff;color:#062a3d}
 @media (min-width:900px) and (orientation:landscape){
   .overlay.study.hanja .stcard.nhc > .nhnav .nhnav-b.pass{flex:1 1 auto}
   .overlay.study.hanja .stcard.nhc > .nhnav{justify-content:stretch}
+}
+
+/* ═══════════════════════════════════════════════════════════════════
+   🗣️ v3.6.81 (2026-12-21) — 💎 상점 '목소리' 코너 (기본 1 + 유료 3종)
+   · #shopPop 의 회전 이펙트 아래 .shop-sub-voice + .shop-grid.voice-grid#voiceGrid
+   · 카드 .voice-item: 왼쪽 .voice-thumb(아이콘 상자 · 종류별 색) + 오른쪽 정보
+     (이름 · 소개 · 💎 수정 10개 · 버튼 두 개 .shop-btns: 🔊 미리 듣기 + 구매/장착/장착 중)
+   · 🔊 미리 듣기(.shop-btn.listen · 하늘색)는 구매 전에도 누를 수 있고, 장착 상태는 바뀌지 않음
+   · 폰 1열 · ≥600px 2열 (배경 2열과 같은 폭)
+   ═══════════════════════════════════════════════════════════════════ */
+.shop-sub-voice{margin-top:11px}
+.shop-grid.voice-grid{grid-template-columns:1fr}
+.shop-item.voice-item{align-items:stretch}
+.shop-thumb.voice-thumb{background:radial-gradient(circle at 50% 38%, #2E3A9A 0%, #0B0C28 74%);display:flex;align-items:center;justify-content:center}
+.shop-thumb.voice-thumb .vt-ic{font-size:30px;line-height:1;filter:drop-shadow(0 2px 4px rgba(0,0,0,.5))}
+.shop-thumb.voice-thumb.vt-uk{background:radial-gradient(circle at 50% 38%, #3A3F9E 0%, #10143C 72%)}
+.shop-thumb.voice-thumb.vt-bright{background:radial-gradient(circle at 50% 38%, #9A7A1E 0%, #1A1436 74%)}
+.shop-thumb.voice-thumb.vt-fun{background:radial-gradient(circle at 50% 38%, #8A2B86 0%, #1A0F36 74%)}
+.shop-btns{display:flex;gap:5px;margin-top:4px}
+.shop-btns .shop-btn{flex:1 1 0;min-width:0;width:auto;margin-top:0;padding:7px 2px;font-size:11px;white-space:nowrap;letter-spacing:-.3px}
+.shop-btn.listen{background:linear-gradient(180deg,#3BC8FF 0%,#1573C9 100%);border-color:#BDEBFF;box-shadow:0 2.5px 0 #06305F}
+@media (min-width:600px){
+  .shop-sub-voice{margin-top:14px}
+  .shop-grid.voice-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .shop-btns .shop-btn{font-size:12.5px}
+  .shop-thumb.voice-thumb .vt-ic{font-size:36px}
+}
+@media (max-width:380px){
+  .shop-btns .shop-btn{font-size:10.5px;padding:7px 1px}
 }

@@ -166,18 +166,68 @@ function enSndGood(){
   }catch(e){}
 }
 /* ── 음성(TTS) ───────────────────────── */
-let voices = [];function loadVoices(){ try{ voices = window.speechSynthesis ? speechSynthesis.getVoices() : []; }catch(e){ voices = []; } }if(window.speechSynthesis){ loadVoices(); try{ speechSynthesis.onvoiceschanged = loadVoices; }catch(e){} }function speak(text, lang){
+let voices = [];function loadVoices(){ try{ voices = window.speechSynthesis ? speechSynthesis.getVoices() : []; }catch(e){ voices = []; } }if(window.speechSynthesis){ loadVoices(); try{ speechSynthesis.onvoiceschanged = loadVoices; }catch(e){} }
+/* 🗣️ v3.6.81 — 💎 상점 목소리 고르기 — 기기 voice 목록에서 장착한 목소리(VOICE_PACKS)에 맞는 것을 고릅니다.
+   · 이름에 "Google" 이 든 voice 를 우선(기기 품질) · 없으면 언어 맞는 아무거나 · voice 목록이 비어 있으면 u.lang 만 설정 */
+function vNormLang(v){ return String((v && v.lang) || "").replace("_","-").toLowerCase(); }
+function vNameHint(list, hints){
+  if(!hints || !hints.length) return null;
+  for(var i=0;i<hints.length;i++){
+    var h = hints[i];
+    for(var j=0;j<list.length;j++){ if(String(list[j].name || "").toLowerCase().indexOf(h) >= 0) return list[j]; }
+  }
+  return null;
+}
+function vGoogle(list){
+  for(var i=0;i<list.length;i++){ if(String(list[i].name || "").toLowerCase().indexOf("google") >= 0) return list[i]; }
+  return null;
+}
+function pickSpeakVoice(pack, lang){
+  if(!voices || !voices.length) return null;
+  var pre = String(lang || "en").slice(0,2).toLowerCase();
+  var same = voices.filter(function(v){ return v && v.lang && vNormLang(v).indexOf(pre) === 0; });
+  if(!same.length) return null;
+  var exact = String(lang || "en-US").replace("_","-").toLowerCase();
+  var exactPool = same.filter(function(v){ return vNormLang(v) === exact; });   /* 같은 언어(예: en-US) voice 우선 */
+  if(!pack) return vGoogle(exactPool) || exactPool[0] || vGoogle(same) || same[0];   /* 기본 목소리: 같은 언어 중 Google 우선 */
+  var want = String(pack.lang || "").replace("_","-").toLowerCase();
+  var langPool = want ? same.filter(function(v){ return vNormLang(v) === want || vNormLang(v).indexOf(want + "-") === 0; }) : [];
+  if(langPool.length){                                /* ① 장착 목소리 언어(en-GB 등) → 이름 힌트 → Google → 아무거나 */
+    return vNameHint(langPool, pack.hints) || vGoogle(langPool) || langPool[0];
+  }
+  return vNameHint(same, pack.hints) || vGoogle(same) || same[0];   /* ② 그 언어 voice 가 없으면 같은 언어(en)에서 고름 */
+}
+function speak(text, lang, voiceOverride){
   if(!text) return;
   if(!("speechSynthesis" in window)){ toast("이 기기에서는 소리를 낼 수 없어요"); return; }
   try{
     speechSynthesis.cancel();
     const u = new SpeechSynthesisUtterance(text);
-    u.lang = lang || "en-US";
-    u.rate = (lang === "ko-KR") ? 0.95 : 0.82;
-    u.pitch = 1.05;
-    const pre = (lang||"en").slice(0,2);
-    const v = voices.find(v=>v.lang && v.lang.replace("_","-").toLowerCase().startsWith(pre));
-    if(v) u.voice = v;
+    const L = lang || "en-US";
+    u.lang = L;
+    const isKo = String(L).slice(0,2).toLowerCase() === "ko";
+    if(isKo){
+      /* 한자 훈음(ko-KR)은 v3.6.80 그대로 — 목소리 상점 설정은 영어에만 적용 */
+      u.rate = (L === "ko-KR") ? 0.95 : 0.82;
+      u.pitch = 1.05;
+      const pre = (L||"en").slice(0,2);
+      const v = voices.find(v=>v.lang && v.lang.replace("_","-").toLowerCase().startsWith(pre));
+      if(v) u.voice = v;
+    } else {
+      let pack = null;
+      try{
+        if(typeof VOICE_PACKS !== "undefined"){
+          const wantId = voiceOverride || ((typeof S !== "undefined" && S && S.voiceId) ? S.voiceId : "default");
+          pack = VOICE_PACKS.filter(function(p){ return p.id === wantId; })[0] || null;
+        }
+      }catch(e){ pack = null; }
+      const paid = !!(pack && pack.id !== "default");
+      u.rate = paid ? (Number(pack.rate) || 0.82) : 0.82;
+      u.pitch = paid ? (Number(pack.pitch) || 1.05) : 1.05;
+      const v = pickSpeakVoice(paid ? pack : null, L);
+      if(v){ u.voice = v; u.lang = v.lang || L; }
+      else if(paid && pack.lang) u.lang = pack.lang;
+    }
     speechSynthesis.speak(u);
   }catch(e){ console.warn("음성 오류", e); }
 }

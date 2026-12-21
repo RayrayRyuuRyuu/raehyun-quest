@@ -831,3 +831,14 @@ const LOBBY_FX = [
   {id:"royal",   name:"황금 룬 마법진",  icon:"👑", price:10, desc:"황금빛 별 마법진",           file:"fx_royal.webp"},
   {id:"galaxy",  name:"은하 소용돌이",   icon:"🌌", price:10, desc:"우주를 닮은 은하 회오리",     file:"fx_galaxy.webp"}
 ];
+/* 🗣️ v3.6.81 — 💎 상점 목소리 4종 (가격 = 수정 소모량, 기본 default 는 무료 · 기본 해금)
+   · 구매한 목소리는 S.ownedVoices 에 쌓이고, 상점 소모량 crystalSpent() = 보유 배경 + 이펙트 + 합성 + 목소리 가격 합 (중복 차감 없음)
+   · speak(text, lang) 는 장착한 목소리(S.voiceId) 설정대로 영어를 읽어 줍니다 — 한자 훈음(ko-KR)은 기본 그대로.
+   · lang: 우선 고를 voice 언어(예: en-GB) · hints: 그 목소리로 우선 고를 기기 voice 이름 힌트(소문자 부분 일치, 앞에 있을수록 우선)
+   · pitch·rate: 말하기 설정 (default 는 예전 그대로 en 0.82 · 1.05) */
+const VOICE_PACKS = [
+  {id:"default", icon:"🔊", name:"기본 목소리",     desc:"지금까지 듣던 또박또박한 기본 목소리", price:0,  lang:"en-US", pitch:1.05, rate:0.82, hints:[]},
+  {id:"uk",      icon:"🇬🇧", name:"영국 신사",       desc:"영국식 발음으로 또박또박",           price:10, lang:"en-GB", pitch:0.95, rate:0.82, hints:["google uk english male", "google uk english", "daniel", "arthur", "oliver"]},
+  {id:"bright",  icon:"🌟", name:"밝은 여자 선생님", desc:"밝고 또렷한 목소리",                 price:10, lang:"en-US", pitch:1.20, rate:0.92, hints:["google us english", "samantha", "aria", "zira", "victoria"]},
+  {id:"fun",     icon:"🎭", name:"장난꾸러기",       desc:"높고 빠른 재밌는 목소리",            price:10, lang:"en-US", pitch:1.50, rate:1.10, hints:[]}
+];

@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- 래현 퀘스트 v3.6.87 (2026-12-22) — ✍️ Reading Planet 풀 배틀 RPG HUD (몬스터·무기 말풍선 대결 · 슬림 조종석 · 마법진 회전 · 키보드 대응) -->
+<!-- 래현 퀘스트 v3.6.88 (2026-12-22) — 🔮 로비 원형 수정구 포탈 · 🚀 우주선 스킨 상점 · 🎙️ 실제 목소리 녹음 팩 · ⌨️ 타자 상단 1줄 -->
 <html lang="ko">
 <head>
 <meta charset="utf-8">
@@ -14,7 +14,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
-<link rel="stylesheet" href="styles.css?v=3.6.87">
+<link rel="stylesheet" href="styles.css?v=3.6.88">
 </head>
 <body>
 <!-- 🔒 로그인 게이트 (v3.6.31) — 로그인하기 전에는 퀘스트 화면·이름·포인트가 보이지 않습니다 -->
@@ -128,7 +128,7 @@
             <div class="lb-aura2" id="lobbyAuraFx" aria-hidden="true"><span class="ax-halo"></span><span class="ax-core"></span><span class="ax-ring r1"></span><span class="ax-ring r2"></span><span class="ax-ring r3"></span></div>
             <div class="lb-wglow" id="lobbyWglow" aria-hidden="true"></div>
             <div class="lb-motes" id="lobbyMotes" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
-            <img class="lb-weapon" id="lobbyWeapon" src="assets/weapons/w01.webp?v=3.6.87" alt="나무 막대" width="365" height="480" data-act="armoryOpen" role="button" tabindex="0" aria-label="무기고 열기">
+            <img class="lb-weapon" id="lobbyWeapon" src="assets/weapons/w01.webp?v=3.6.88" alt="나무 막대" width="365" height="480" data-act="armoryOpen" role="button" tabindex="0" aria-label="무기고 열기">
             <div class="lb-podium"></div>
             <button class="lb-wtag" id="lobbyWtag" type="button" data-act="armoryOpen" aria-label="무기고 열기">Lv.1 나무 막대 +1강</button>
             <button class="lb-armhint" id="lobbyArmHint" type="button" data-act="armoryOpen" aria-label="무기고 열기"><span>⚔️</span> 무기고 <i>▸</i></button>
@@ -177,35 +177,44 @@
           </aside>
         </section>
 
-        <!-- ④ 던전 선택 독 -->
-        <nav class="lb-dock" aria-label="오늘의 던전">
-          <button class="lb-dt path" type="button" data-act="go" data-view="path">
-            <span class="lb-ev3" id="pathEv" hidden>💎 ×3</span>
-            <span class="lb-di"><img src="assets/icon_pathways.webp" alt=""></span>
+        <!-- ④ 던전 선택 — 🔮 v3.6.88 원형 수정구 포탈 4종 -->
+        <nav class="lb-dock lb-orbs" aria-label="오늘의 던전">
+          <button class="lb-dt lb-orb path" type="button" data-act="go" data-view="path" aria-label="Pathways">
+            <span class="lb-orbwrap">
+              <span class="lb-ev3" id="pathEv" hidden>💎 ×3</span>
+              <span class="lb-new" id="pathNew" hidden>NEW</span>
+              <span class="lb-di"><img src="assets/icon_pathways.webp?v=3.6.88" alt=""></span>
+            </span>
             <b>Pathways</b><i id="pathProg">오늘 0개</i>
             <span class="lb-dtbar" hidden><i id="pathBar"></i></span>
           </button>
-          <button class="lb-dt rp" type="button" data-act="go" data-view="rp">
-            <span class="lb-new" id="rpNew" hidden>NEW</span>
-            <span class="lb-ev3" id="rpEv" hidden>💎 ×3</span>
-            <span class="lb-di"><img src="assets/icon_rp.webp" alt=""></span>
+          <button class="lb-dt lb-orb rp" type="button" data-act="go" data-view="rp" aria-label="Reading Planet">
+            <span class="lb-orbwrap">
+              <span class="lb-new" id="rpNew" hidden>NEW</span>
+              <span class="lb-ev3" id="rpEv" hidden>💎 ×3</span>
+              <span class="lb-di"><img src="assets/icon_rp.webp?v=3.6.88" alt=""></span>
+            </span>
             <b>Reading Planet</b><i id="rpProg">오늘 0개</i>
             <span class="lb-dtbar" hidden><i id="rpBar"></i></span>
           </button>
-          <button class="lb-dt hanja" type="button" data-act="go" data-view="hanja">
-            <span class="lb-di"><span class="han">漢</span></span>
+          <button class="lb-dt lb-orb hanja" type="button" data-act="go" data-view="hanja" aria-label="한자 도전">
+            <span class="lb-orbwrap">
+              <span class="lb-di"><span class="han">漢</span></span>
+            </span>
             <b>한자 도전</b><i id="hnProg">오늘 0개</i>
             <span class="lb-dtbar" hidden><i id="hnBar"></i></span>
           </button>
-          <button class="lb-dt typing" type="button" data-act="go" data-view="typing">
-            <span class="lb-di"><span class="emo">⌨️</span></span>
+          <button class="lb-dt lb-orb typing" type="button" data-act="go" data-view="typing" aria-label="타자 도전">
+            <span class="lb-orbwrap">
+              <span class="lb-di"><img class="ty-orb-ship" id="tyOrbImg" src="assets/space/ship.webp?v=3.6.88" alt=""></span>
+            </span>
             <b>타자 도전</b><i id="tyProg">오늘 0개</i>
             <span class="lb-dtbar" hidden><i id="tyGoBar"></i></span>
           </button>
         </nav>
 
-        <!-- ⑤ 오늘의 퀘스트 PLAY! (챌린지 + PLAY 통합 · ⚔️ RPG 엠블럼 · 네온-골드 세그먼트 게이지) -->
-        <button class="lb-play" id="btnMissionHome" type="button" aria-label="오늘의 퀘스트 PLAY!">
+        <!-- ⑤ 오늘의 퀘스트 PLAY! — 🚀 v3.6.88 3D 캡슐 출격 바 -->
+        <button class="lb-play lb-capsule" id="btnMissionHome" type="button" aria-label="오늘의 퀘스트 PLAY!">
           <span class="lb-playem" aria-hidden="true"><span>⚔️</span></span>
           <span class="lb-playmid">
             <span class="lb-playkick">CHALLENGE · 오늘의 퀘스트</span>
@@ -301,8 +310,10 @@
   <div class="st-wrap">
     <div class="st-head">
       <button class="quz-close" id="stClose" aria-label="닫기">✕</button>
+      <div class="st-lang" id="stLang" hidden></div>
       <div class="quz-prog"><i id="stBar"></i></div>
       <div class="quz-count" id="stCount">0 / 0</div>
+      <div class="st-exptot" id="stExpTot" hidden aria-label="총 경험치"></div>
     </div>
     <div id="stWatch" class="swbar" hidden></div>
     <div class="st-pills" id="stPills" hidden></div>
@@ -377,8 +388,8 @@
         <i class="chest-sp s2" aria-hidden="true">⭐</i>
         <i class="chest-sp s3" aria-hidden="true">✨</i>
         <i class="chest-sp s4" aria-hidden="true">🌟</i>
-        <img class="chest-img chest-img-closed" id="chestImgClosed" src="box_gift.webp?v=3.6.87" alt="">
-        <img class="chest-img chest-img-open" id="chestImgOpen" src="box_gift_open.webp?v=3.6.87" alt="">
+        <img class="chest-img chest-img-closed" id="chestImgClosed" src="box_gift.webp?v=3.6.88" alt="">
+        <img class="chest-img chest-img-open" id="chestImgOpen" src="box_gift_open.webp?v=3.6.88" alt="">
         <span class="chest-burst" id="chestBurst" aria-hidden="true"></span>
       </button>
       <div class="chest-title" id="chestTitle">🎁 선물상자가 도착했어!</div>
@@ -419,10 +430,13 @@
     <div class="shop-grid" id="shopGrid"></div>
     <div class="shop-sub shop-sub-fx">✨ 회전 이펙트</div>
     <div class="shop-grid fx-grid" id="fxGrid"></div>
+    <!-- 🚀 v3.6.88 — 💎 상점 우주선 스킨 4종 (기본 래현 호 무료 + 3종 수정 구매 · 타자 우주 슈팅에 반영) -->
+    <div class="shop-sub shop-sub-ship">🚀 우주선 스킨</div>
+    <div class="shop-grid ship-grid" id="shipGrid"></div>
     <!-- 🗣️ v3.6.81 — 💎 상점 목소리 3종 (🔊 미리 듣기 · 구매 · 장착) -->
     <div class="shop-sub shop-sub-voice">🗣️ 목소리</div>
     <div class="shop-grid voice-grid" id="voiceGrid"></div>
-    <div class="shop-tip">이미 산 배경·회전 이펙트·목소리는 언제든 <b>무료로 다시 장착</b>할 수 있어! · 💎 수정은 한자 도전 · 영어 · 타자 완주 · 보너스 상자로 모아<br>🗣️ 목소리는 영어 단어·뜻·예문에만 적용 · 한자 훈음은 기본 목소리 그대로</div>
+    <div class="shop-tip">이미 산 배경·회전 이펙트·우주선·목소리는 언제든 <b>무료로 다시 장착</b>할 수 있어! · 💎 수정은 한자 도전 · 영어 · 타자 완주 · 보너스 상자로 모아<br>🚀 우주선 스킨은 타자 도전 우주 슈팅에 그대로 출격 · 🗣️ 목소리는 진짜 사람 목소리 녹음 팩 32단어(없는 단어는 기본 목소리)</div>
   </div>
 </div>
 <!-- ⚔️ v3.6.67~69 무기 합성 (해금한 무기 2개 + 💎 수정 10개 → 합성 무기 · 재료 소모 · ♻️ 분해로 되돌리기 · 💎 수정은 환불 없음) -->
@@ -535,11 +549,11 @@
 <input type="file" id="importFile" accept="application/json,.json" hidden>
 
 
-<script defer src="js/data.js?v=3.6.87"></script>
-<script defer src="js/sync.js?v=3.6.87"></script>
-<script defer src="js/study.js?v=3.6.87"></script>
-<script defer src="js/missions.js?v=3.6.87"></script>
-<script defer src="js/badges.js?v=3.6.87"></script>
-<script defer src="js/app.js?v=3.6.87"></script>
+<script defer src="js/data.js?v=3.6.88"></script>
+<script defer src="js/sync.js?v=3.6.88"></script>
+<script defer src="js/study.js?v=3.6.88"></script>
+<script defer src="js/missions.js?v=3.6.88"></script>
+<script defer src="js/badges.js?v=3.6.88"></script>
+<script defer src="js/app.js?v=3.6.88"></script>
 </body>
 </html>

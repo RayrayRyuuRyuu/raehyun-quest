@@ -831,14 +831,34 @@ const LOBBY_FX = [
   {id:"royal",   name:"황금 룬 마법진",  icon:"👑", price:10, desc:"황금빛 별 마법진",           file:"fx_royal.webp"},
   {id:"galaxy",  name:"은하 소용돌이",   icon:"🌌", price:10, desc:"우주를 닮은 은하 회오리",     file:"fx_galaxy.webp"}
 ];
-/* 🗣️ v3.6.81 — 💎 상점 목소리 4종 (가격 = 수정 소모량, 기본 default 는 무료 · 기본 해금)
-   · 구매한 목소리는 S.ownedVoices 에 쌓이고, 상점 소모량 crystalSpent() = 보유 배경 + 이펙트 + 합성 + 목소리 가격 합 (중복 차감 없음)
+/* 🗣️ v3.6.88 — 💎 상점 목소리: 기본 TTS(무료) + 진짜 사람 목소리 녹음 팩 3종 (각 10수정)
+   · 구매한 목소리는 S.ownedVoices 에 쌓이고, 상점 소모량 crystalSpent() = 보유 배경 + 이펙트 + 합성 + 우주선 + 목소리 가격 합 (중복 차감 없음)
    · speak(text, lang) 는 장착한 목소리(S.voiceId) 설정대로 영어를 읽어 줍니다 — 한자 훈음(ko-KR)은 기본 그대로.
+   · dir: 실제 사람 목소리로 녹음한 MP3 팩 폴더 (assets/voices/{dir}/{단어slug}.mp3 · VOICE_RECORDED 32단어)
+     → 그 단어가 있으면 <audio> 로 MP3 재생, 없으면 기존 speechSynthesis + 아래 lang·hints·pitch·rate 로 폴백
    · lang: 우선 고를 voice 언어(예: en-GB) · hints: 그 목소리로 우선 고를 기기 voice 이름 힌트(소문자 부분 일치, 앞에 있을수록 우선)
    · pitch·rate: 말하기 설정 (default 는 예전 그대로 en 0.82 · 1.05) */
 const VOICE_PACKS = [
   {id:"default", icon:"🔊", name:"기본 목소리",     desc:"지금까지 듣던 또박또박한 기본 목소리", price:0,  lang:"en-US", pitch:1.05, rate:0.82, hints:[]},
-  {id:"uk",      icon:"🇬🇧", name:"영국 신사",       desc:"영국식 발음으로 또박또박",           price:10, lang:"en-GB", pitch:0.95, rate:0.82, hints:["google uk english male", "google uk english", "daniel", "arthur", "oliver"]},
-  {id:"bright",  icon:"🌟", name:"밝은 여자 선생님", desc:"밝고 또렷한 목소리",                 price:10, lang:"en-US", pitch:1.20, rate:0.92, hints:["google us english", "samantha", "aria", "zira", "victoria"]},
-  {id:"fun",     icon:"🎭", name:"장난꾸러기",       desc:"높고 빠른 재밌는 목소리",            price:10, lang:"en-US", pitch:1.50, rate:1.10, hints:[]}
+  {id:"pipi",    icon:"🎀", name:"피피 선생님",     desc:"전화할 때 들리는 피피의 진짜 목소리", price:10, lang:"en-US", pitch:1.05, rate:0.85, hints:[], dir:"pack1"},
+  {id:"uk",      icon:"🤵", name:"영국 신사",       desc:"차분하고 묵직한 영국 신사 목소리",   price:10, lang:"en-GB", pitch:0.95, rate:0.82, hints:["google uk english male", "google uk english", "daniel", "arthur", "oliver"], dir:"pack2"},
+  {id:"bright",  icon:"🌟", name:"밝은 원어민 쌤",   desc:"밝고 환하게 읽어 주는 원어민 선생님", price:10, lang:"en-US", pitch:1.20, rate:0.92, hints:["google us english", "samantha", "aria", "zira", "victoria"], dir:"pack3"}
+];
+/* 🎙️ v3.6.88 — 실제 사람 목소리로 녹음해 둔 영어 단어 32개 (Reading Planet Alaska 12 + Pathways UNIT 7 20)
+   · 키 = normWord(단어) (영문 소문자·숫자만) — 예) "Be Called" → "becalled"
+   · 새 단어가 추가돼 이 목록에 없으면 기존 speechSynthesis 목소리로 자연스럽게 이어서 읽어 줍니다 */
+const VOICE_RECORDED = [
+  "becalled","cost","download","exchange","find","hide","instruction","international","return","treasure",
+  "dig","discovery","fancy","history","object","plain","puzzle","strange","past","present",
+  "significantly","slightly","outrageous","exploit","aside","wage","astounded","compensate",
+  "frontier","territory","obvious","weakness"
+];
+/* 🚀 v3.6.88 — 💎 상점 우주선 스킨 4종 (기본 래현 호 무료 · 3종 수정 구매)
+   · 구매한 스킨은 S.ownedShips · 장착은 S.shipId · 상점 소모량 crystalSpent() = ... + 보유 우주선 가격 합
+   · 장착한 스킨은 타자 도전 우주 슈팅(#tpSpace 플레이어 우주선)과 로비 타자 도전 수정구에 그대로 반영됩니다 */
+const SHIP_SKINS = [
+  {id:"default", name:"래현 호",        icon:"🚀", price:0,  file:"ship.webp",   glow:"#8fd8ff", desc:"하늘빛 쌍발 전투기 · 기본 우주선"},
+  {id:"plasma",  name:"플라즈마 팔콘", icon:"⚡", price:10, file:"ship_2.webp", glow:"#ff5cf0", desc:"보랏빛 기체에 마젠타 플라즈마 날개"},
+  {id:"phoenix", name:"피닉스 파이터", icon:"🔥", price:15, file:"ship_3.webp", glow:"#ff8a3d", desc:"불꽃 깃털 날개를 활짝 편 붉은 전투기"},
+  {id:"gold",    name:"골드 크라운쉽", icon:"👑", price:20, file:"ship_4.webp", glow:"#ffd24a", desc:"왕관을 이고 빛나는 황금 왕실 기함"}
 ];

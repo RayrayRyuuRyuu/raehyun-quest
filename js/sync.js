@@ -281,7 +281,21 @@ function isRoundScope(v){ return !!v && typeof v === "object" && !!v.done && typ
       /* 💎 v3.6.73 — 회전 이펙트 실제 지불 수정(fxPaid): 보유 이펙트별로 작은 값(아이에게 유리) */
       var _fxPaid = (typeof fxPaidMerge === "function") ? fxPaidMerge([_ss && _ss.fxPaid, _ls && _ls.fxPaid])
                    : Object.assign({}, (_ss && _ss.fxPaid) || {}, (_ls && _ls.fxPaid) || {});
-      o.shop = {bgs: _bgs, eqBg: _eq, fxs: _fxs, eqFx: _eqfx, fus: _fus, eqFus: _eqfus, fusSpent: _fusSpent, fusLog: _fusM.log, fxPaid: _fxPaid};
+      /* 🚀 v3.6.88 — 우주선 스킨(ships·eqShip): 산 스킨은 합집합(기본 default 포함), 장착은 이 폰이 기본(default)이 아니면 이 폰 값을 유지 */
+      var _okShip = function(x){ return (typeof SHIP_SKINS !== "undefined") && SHIP_SKINS.some(function(s){ return s.id === x; }); };
+      var _ships = unionIdsArr(_ss && _ss.ships, _ls && _ls.ships, 100).filter(_okShip);
+      if(_ships.indexOf("default") < 0) _ships.unshift("default");
+      var _lsh = (_ls && typeof _ls.eqShip === "string") ? _ls.eqShip : "";
+      var _ssh = (_ss && typeof _ss.eqShip === "string") ? _ss.eqShip : "";
+      var _eqsh = (_lsh && _lsh !== "default" && _ships.indexOf(_lsh) >= 0) ? _lsh : ((_ssh && _ships.indexOf(_ssh) >= 0) ? _ssh : "default");
+      /* 🎙️ v3.6.88 — 목소리 팩(voices·eqVoice)도 같은 규칙으로 합집합(이전 merge 가 voices 를 빼고 있던 것 보완) */
+      var _okVoice = function(x){ return (typeof VOICE_PACKS !== "undefined") && VOICE_PACKS.some(function(v){ return v.id === x; }); };
+      var _voices = unionIdsArr(_ss && _ss.voices, _ls && _ls.voices, 100).filter(_okVoice);
+      if(_voices.indexOf("default") < 0) _voices.unshift("default");
+      var _lv = (_ls && typeof _ls.eqVoice === "string") ? _ls.eqVoice : "";
+      var _sv = (_ss && typeof _ss.eqVoice === "string") ? _ss.eqVoice : "";
+      var _eqv = (_lv && _lv !== "default" && _voices.indexOf(_lv) >= 0) ? _lv : ((_sv && _voices.indexOf(_sv) >= 0) ? _sv : "default");
+      o.shop = {bgs: _bgs, eqBg: _eq, fxs: _fxs, eqFx: _eqfx, fus: _fus, eqFus: _eqfus, fusSpent: _fusSpent, fusLog: _fusM.log, fxPaid: _fxPaid, ships: _ships, eqShip: _eqsh, voices: _voices, eqVoice: _eqv};
     }
   }
   /* 🎉 v3.6.73 — 뱃지 해금 시각(bea): 아는 뱃지만 · 둘 다 있으면 더 이른 시각(처음 딴 때)이 이깁니다 */

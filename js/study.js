@@ -197,7 +197,50 @@ function pickSpeakVoice(pack, lang){
   }
   return vNameHint(same, pack.hints) || vGoogle(same) || same[0];   /* ② 그 언어 voice 가 없으면 같은 언어(en)에서 고름 */
 }
-function speak(text, lang, voiceOverride){
+/* 🎙️ v3.6.88 — 실제 사람 목소리 녹음 팩 (영어 단어 MP3 → <audio>, 없으면 speechSynthesis 폴백) */
+var RQ_VOICE_AUDIO = null;
+function voicePackOf(id){
+  try{ if(typeof VOICE_PACKS !== "undefined") return VOICE_PACKS.filter(function(p){ return p.id === (id || "default"); })[0] || null; }catch(e){}
+  return null;
+}
+function voiceSlugKey(text){ return String(text == null ? "" : text).toLowerCase().replace(/[^a-z0-9]/g, ""); }
+function voiceMp3URL(text, pack){
+  if(!pack || !pack.dir) return "";
+  var k = voiceSlugKey(text);
+  if(!k) return "";
+  try{
+    if(typeof VOICE_RECORDED !== "undefined" && Array.isArray(VOICE_RECORDED) && VOICE_RECORDED.indexOf(k) < 0) return "";
+  }catch(e){ return ""; }
+  return "assets/voices/" + pack.dir + "/" + k + ".mp3?v=" + ((typeof window !== "undefined" && window.__questVersion) || "3.6.88");
+}
+function voiceAudioStop(){
+  try{ if(RQ_VOICE_AUDIO){ RQ_VOICE_AUDIO.pause(); RQ_VOICE_AUDIO = null; } }catch(e){}
+}
+function speakMp3(text, pack, lang){
+  /* 녹음 MP3 재생을 시작하면 true · 파일이 없거나 재생 실패면 false → 부른 쪽이 speechSynthesis 로 폴백 */
+  var url = voiceMp3URL(text, pack);
+  if(!url) return false;
+  try{
+    if(typeof Audio !== "function") return false;
+    voiceAudioStop();
+    try{ if(window.speechSynthesis) speechSynthesis.cancel(); }catch(e){}
+    var a = new Audio(url);
+    a.preload = "auto";
+    RQ_VOICE_AUDIO = a;
+    a.addEventListener("error", function(){
+      if(RQ_VOICE_AUDIO === a) RQ_VOICE_AUDIO = null;
+      try{ speakTts(text, lang || "en-US", pack.id); }catch(e){}
+    }, { once:true });
+    var pr = a.play();
+    if(pr && typeof pr.catch === "function"){
+      pr.catch(function(){
+        if(RQ_VOICE_AUDIO === a){ RQ_VOICE_AUDIO = null; try{ speakTts(text, lang || "en-US", pack.id); }catch(e){} }
+      });
+    }
+    return true;
+  }catch(e){ return false; }
+}
+function speakTts(text, lang, wantId){
   if(!text) return;
   if(!("speechSynthesis" in window)){ toast("이 기기에서는 소리를 낼 수 없어요"); return; }
   try{
@@ -214,13 +257,7 @@ function speak(text, lang, voiceOverride){
       const v = voices.find(v=>v.lang && v.lang.replace("_","-").toLowerCase().startsWith(pre));
       if(v) u.voice = v;
     } else {
-      let pack = null;
-      try{
-        if(typeof VOICE_PACKS !== "undefined"){
-          const wantId = voiceOverride || ((typeof S !== "undefined" && S && S.voiceId) ? S.voiceId : "default");
-          pack = VOICE_PACKS.filter(function(p){ return p.id === wantId; })[0] || null;
-        }
-      }catch(e){ pack = null; }
+      const pack = voicePackOf(wantId || ((typeof S !== "undefined" && S && S.voiceId) ? S.voiceId : "default"));
       const paid = !!(pack && pack.id !== "default");
       u.rate = paid ? (Number(pack.rate) || 0.82) : 0.82;
       u.pitch = paid ? (Number(pack.pitch) || 1.05) : 1.05;
@@ -230,6 +267,20 @@ function speak(text, lang, voiceOverride){
     }
     speechSynthesis.speak(u);
   }catch(e){ console.warn("음성 오류", e); }
+}
+function speak(text, lang, voiceOverride){
+  if(!text) return;
+  const L = lang || "en-US";
+  const isKo = String(L).slice(0,2).toLowerCase() === "ko";
+  if(!isKo){
+    /* 🎙️ v3.6.88 — 장착한 목소리 팩에 그 단어의 실제 녹음 MP3 가 있으면 <audio> 로 재생, 없으면 기존 TTS */
+    const wantId = voiceOverride || ((typeof S !== "undefined" && S && S.voiceId) ? S.voiceId : "default");
+    const pack = voicePackOf(wantId);
+    if(pack && pack.dir && speakMp3(text, pack, L)) return;
+    speakTts(text, L, wantId);
+    return;
+  }
+  speakTts(text, L, voiceOverride);
 }
 /* ── 단어 목록 ──────────────────────── */
 function blankEx(w, ex){
@@ -454,7 +505,7 @@ function battleStagePaint(el, o){
   var mkey = battlePickMonster(scene, boss, o.idx != null ? o.idx : done);
   var mon = BATTLE_MONS[mkey] || BATTLE_MONS.m3;
   var w = battleWeapon();
-  var ver = window.__questVersion || "3.6.87";
+  var ver = window.__questVersion || "3.6.88";
   var fx = BATTLE_PENDING; BATTLE_PENDING = null;
   var hit = !!(fx && fx.kind === "hit"), hurt = !!(fx && fx.kind === "hurt");
   var combo = Math.max(0, BATTLE_COMBO | 0);
@@ -537,6 +588,7 @@ function openStudy(view){
 }function closeStudy(){
   const el = $("#study");
   if(el){ el.hidden = true; el.classList.remove("kb-open", "typing-play", "rp-play"); el.style.height = ""; el.style.top = ""; el.style.bottom = ""; }
+  try{ if(document.body) document.body.classList.remove("typing-open"); }catch(e){}
   rpVoiceAbort();                     /* ✕·뒤로가기로 닫으면 듣기를 끔 */
   stClearCurWord();                   /* 다시 들어왔을 때 정답이 열려 있지 않게 */
   ST.book = null; ST.pin = null;
@@ -550,6 +602,13 @@ function openStudy(view){
   const tw = $("#stTools");
   if(tw) tw.className = "st-tools" + (ST.book === "hanja" ? "" : (ST.book === "reading_planet" ? " rp-tools" : " big2"));   /* ✍️ v3.6.87 Reading Planet 은 작은 세트 리셋만 · Pathways 는 패스·순서 섞기 큰 2열 (v3.4.2) */
   if(ST.book === "typing") battleStagePaint($("#battleStage"), null);   /* ⌨️ 타자 연습(.typing)은 배틀 무대 없음 (v3.6.82) */
+  /* 🎙️ v3.6.88 — 타자 도전만 상단 1줄(#stLang · #stExpTot) 사용: 다른 과목에서는 숨김 */
+  try{
+    var _tl = $("#stLang"), _te = $("#stExpTot"), _isTyping = (ST.book === "typing");
+    if(_tl && !_isTyping){ _tl.hidden = true; _tl.innerHTML = ""; }
+    if(_te && !_isTyping){ _te.hidden = true; _te.innerHTML = ""; }
+    if(document.body) document.body.classList.toggle("typing-open", _isTyping);
+  }catch(e){}
   if(ST.book === "hanja") renderStudyHanja();
   else if(ST.book === "pathways") renderStudyPath();
   else if(ST.book === "reading_planet") renderStudyRP();
@@ -559,6 +618,17 @@ function openStudy(view){
   const b = $("#stBar"), c = $("#stCount");
   if(b) b.style.width = Math.max(0, Math.min(100, bar)) + "%";
   if(c) c.textContent = count;
+  /* 🎙️ v3.6.88 — 타자 도전 상단 1줄의 총 EXP(⚡ 32,244) 를 stHead 안에 고정 표시 (키보드 열어도 자리 유지) */
+  try{
+    const te = $("#stExpTot");
+    if(te && ST.book === "typing"){
+      let pts = 0;
+      try{ pts = (typeof walletPoints === "function") ? walletPoints() : 0; }catch(e){}
+      te.innerHTML = '<span class="e" aria-hidden="true">⚡</span><b>' + fmtP(pts) + '</b>';
+      te.hidden = false;
+      te.setAttribute("aria-label", "총 경험치 " + fmtP(pts) + " EXP");
+    }
+  }catch(e){}
 }function stPills(row1, row2){
   const p1 = $("#stPills"), p2 = $("#stPills2");
   if(p1){ p1.innerHTML = row1 || ""; p1.hidden = !row1; }
@@ -1047,7 +1117,7 @@ var TP_SPACE_ALIENS = [
   {file:"assets/space/alien_3.webp", name:"수정 딱정벌레"}
 ];
 var TP_SPACE_BOSS = {file:"assets/space/alien_boss.webp", name:"왕관 모함"};
-function tpSpaceVer(){ return (typeof window !== "undefined" && window.__questVersion) || "3.6.87"; }
+function tpSpaceVer(){ return (typeof window !== "undefined" && window.__questVersion) || "3.6.88"; }
 function tpFoeObj(i){
   i = Math.abs(Number(i) || 0);
   if(i >= TYPE_SET_N - 1) return {file:TP_SPACE_BOSS.file, name:TP_SPACE_BOSS.name, boss:true, key:"boss"};
@@ -1187,6 +1257,7 @@ function tpStart(mode){
   TP.fb = ""; TP.fbOk = false; TP.gain = 0; TP.bonus = 0; TP.pendingSubmit = false; TP.cry = 0;
   TP.inLen = 0; TP.lastKeySnd = 0; TP.muteUntil = 0;
   TP.fx = null; TP.wordT0 = Date.now();            /* 🚀 v3.6.84 — 새 세트: 몬스터를 처음부터 다시 내려보냄 */
+  var _inp0 = document.getElementById("tyin"); if(_inp0){ try{ _inp0.value = ""; }catch(e){} }
   try{ tptroHide(); }catch(e){}
   save();
   renderStudyTyping();
@@ -1415,20 +1486,27 @@ var TPTRO_TIMER = null;function tptroHide(){
 }
 /* ── 화면 ───────────────────────────────────────── */
 function tpPillsHTML(){
-  /* v3.6.40 — 모드 알약은 국기만 (aria-label·title 로 접근성 유지) */
-  return ["ko", "en"].map(function(k){
+  /* v3.6.40 — 모드 알약은 국기만 (aria-label·title 로 접근성 유지) · 🚀 v3.6.88 상단 1줄 [ 🇰🇷 | 🇺🇸 ] */
+  return ["ko", "en"].map(function(k, i){
     var o = TYPE_MODE[k];
-    return '<button class="stpill tp-pill' + (TP.mode === k ? " on" : "") + '" data-act="tpMode" data-k="' + k
+    return (i ? '<span class="tp-langbar" aria-hidden="true">|</span>' : '')
+      + '<button class="stpill tp-pill' + (TP.mode === k ? " on" : "") + '" data-act="tpMode" data-k="' + k
       + '" aria-label="' + esc(o.name) + '" title="' + esc(o.name) + '" aria-pressed="' + (TP.mode === k ? "true" : "false") + '">' + o.emoji + '</button>';
   }).join("");
-}function tpGateHTML(){
+}function tpShipNow(){
+  /* 🚀 v3.6.88 — 지금 장착한 우주선 스킨 (기본 래현 호) */
+  try{ if(typeof equippedShipObj === "function") return equippedShipObj(); }catch(e){}
+  return {id:"default", name:"래현 호", file:"ship.webp"};
+}
+function tpGateHTML(){
   var M = tpModeObj(TP.mode), st = tpStatObj();
   var todaySets = (st.day === bonusDay()) ? st.sets : 0;
   var v = tpSpaceVer();
+  var sh = tpShipNow();
   return '<div class="stcard tp tp-gate tp-gate-space' + (M.cls ? " " + M.cls : "") + '">'
     + '<div class="tp-gate-art" aria-hidden="true">'
     +   '<img class="tp-ga-a1" src="assets/space/alien_1.webp?v=' + v + '" alt="">'
-    +   '<img class="tp-ga-ship" src="assets/space/ship.webp?v=' + v + '" alt="">'
+    +   '<img class="tp-ga-ship" src="assets/space/' + esc(sh.file) + '?v=' + v + '" alt="" data-ship="' + esc(sh.id) + '">'
     +   '<img class="tp-ga-a2" src="assets/space/alien_2.webp?v=' + v + '" alt="">'
     + '</div>'
     + '<div class="tp-ttl">타자 도전</div>'
@@ -1475,24 +1553,23 @@ function tpPillsHTML(){
     + '</div>'
     + (fx ? '<span class="tp-slaser" aria-hidden="true"></span>' : '')
     + '<span class="tp-sshield" aria-hidden="true"></span>'
-    + '<div class="tp-sship"><img class="tp-sship-img" src="assets/space/ship.webp?v=' + v + '" alt="래현 호" draggable="false"><span class="tp-sship-lb">래현 호</span></div>'
+    + (function(){ var sh = tpShipNow(); return '<div class="tp-sship" data-ship="' + esc(sh.id) + '"><img class="tp-sship-img" src="assets/space/' + esc(sh.file) + '?v=' + v + '" alt="' + esc(sh.name) + '" draggable="false"><span class="tp-sship-lb">' + esc(sh.name) + '</span></div>'; })()
     + (fx ? '<div class="tp-shitpop"><b>⚡ HIT! +' + (Number(fx.gain) || 0) + ' EXP</b>' + (sub ? '<i>' + esc(sub) + '</i>' : '') + '</div>' : '')
     + '<div class="tp-fb' + (fbTxt ? ' no' : '') + '">' + esc(fbTxt) + '</div>'
     + '</div>';
 }function tpCockpitHTML(){
-  /* 🚀 v3.6.86 — 맨 아래 한 줄 조종석: 좌 ⏭️ 패스 · 중앙 #tyin · 우 ↵ 확인 (민트). 🔄 다시 시작 버튼 없음 */
+  /* 🚀 v3.6.86 — 맨 아래 한 줄 조종석: 좌 ⏭️ 패스 · 중앙 #tyin · 우 ↵ 확인 (민트). 🔄 다시 시작 버튼 없음
+     🎙️ v3.6.88 — 정답 순간에도 <input id="tyin"> 을 없애지 않고(잠금 표시만) 포커스·키보드를 그대로 유지합니다 */
   var it = tpItem();
-  var center;
-  if(TP.locked){
-    center = '<div class="tp-ok">✓ ' + esc(TP.fb || "정답!") + '</div>';
-  }else{
-    center = '<input class="tp-in' + (TP.fb && !TP.fbOk ? " bad" : "") + '" id="tyin" type="text" inputmode="text"'
-      + ' autocorrect="off" autocapitalize="off" autocomplete="off" spellcheck="false" enterkeyhint="done"'
-      + ' aria-label="' + esc(it.w) + ' 를 그대로 쳐 봐" placeholder="여기에 쳐 봐">';
-  }
-  return '<div class="tp-cockpit">'
+  var readonlyAria = it && it.w ? (esc(it.w) + ' 를 그대로 쳐 봐') : '';
+  return '<div class="tp-cockpit' + (TP.locked ? ' locked' : '') + '">'
     + '<button type="button" class="tp-pass" data-act="tpSkip">⏭️ 패스</button>'
-    + center
+    + '<div class="tp-inwrap">'
+    +   '<input class="tp-in' + (TP.fb && !TP.fbOk ? " bad" : "") + '" id="tyin" type="text" inputmode="text"'
+    +     ' autocorrect="off" autocapitalize="off" autocomplete="off" spellcheck="false" enterkeyhint="done"'
+    +     ' aria-label="' + readonlyAria + '" placeholder="여기에 쳐 봐">'
+    +   '<span class="tp-okmsg"' + (TP.locked ? '' : ' hidden') + '>✓ ' + esc(TP.fb || "정답!") + '</span>'
+    + '</div>'
     + '<button type="button" class="tp-go" data-act="tpSubmit">↵ 확인</button>'
     + '</div>';
 }function tpPlayHTML(){
@@ -1501,14 +1578,14 @@ function tpPillsHTML(){
   var M = tpModeObj(TP.mode), perfect = TP.ok >= TYPE_SET_N;
   var gain = Number(TP.gain) || 0;
   var v = tpSpaceVer();
+  var sh = tpShipNow();
   return '<div class="stcard tp tp-done tp-done-space' + (M.cls ? " " + M.cls : "") + '">'
     + '<div class="tp-done-art" aria-hidden="true">'
     +   '<img class="tp-da-a" src="assets/space/alien_3.webp?v=' + v + '" alt="">'
-    +   '<img class="tp-da-ship" src="assets/space/ship.webp?v=' + v + '" alt="">'
+    +   '<img class="tp-da-ship" src="assets/space/' + esc(sh.file) + '?v=' + v + '" alt="" data-ship="' + esc(sh.id) + '">'
     +   '<img class="tp-da-b" src="assets/space/alien_2.webp?v=' + v + '" alt="">'
     + '</div>'
-    + '<div class="tp-em" aria-hidden="true">' + (perfect ? "🏆" : "🎉") + '</div>'
-    + '<div class="tp-ttl">세트 완주!</div>'
+    + '<div class="tp-em" aria-hidden="true">' + (perfect ? "🏆" : "🎉") + '</div>'    + '<div class="tp-ttl">세트 완주!</div>'
     + '<div class="tp-sub">' + M.emoji + " " + esc(M.name) + ' · 정답 ' + TP.ok + ' / ' + TYPE_SET_N
     +   (TP.skips ? " (건너뜀 " + TP.skips + ")" : "") + '</div>'
     + (TP.bonus ? '<div class="tp-bonus tp-setbonus">🏆 10문제 완주 축하 보너스 +' + TP.bonus + ' EXP!</div>' : '')
@@ -1519,10 +1596,53 @@ function tpPillsHTML(){
     + '<div class="tp-ruleline">1자모 · 1글자 = +1 EXP · 10문제 완주 보너스 +' + TYPE_SET_BONUS + ' EXP · 💎 수정 +1개</div>'
     + '<button class="btn primary tp-start" data-act="tpRestart">🔁 새 세트 10문제</button>'
     + '</div>';
-}function renderStudyTyping(){
-  stPills(tpPillsHTML(), "");
+}function tpHeadLangPaint(){
+  var tl = $("#stLang");
+  if(tl){ tl.innerHTML = tpPillsHTML(); tl.hidden = false; }
+  var te = $("#stExpTot");
+  if(te){
+    var pts = 0; try{ pts = (typeof walletPoints === "function") ? walletPoints() : 0; }catch(e){}
+    te.innerHTML = '<span class="e" aria-hidden="true">⚡</span><b>' + fmtP(pts) + '</b>';
+    te.hidden = false;
+    te.setAttribute("aria-label", "총 경험치 " + fmtP(pts) + " EXP");
+  }
+}
+function tpSyncCockpit(){
+  var body = $("#stBody"); if(!body) return;
+  var cp = body.querySelector(".tp-cockpit"); if(!cp) return;
+  cp.classList.toggle("locked", !!TP.locked);
+  var inp = document.getElementById("tyin");
+  if(inp){
+    var it = tpItem();
+    inp.classList.toggle("bad", !!(TP.fb && !TP.fbOk && !TP.locked));
+    inp.classList.remove("tp-good");
+    if(it && it.w) inp.setAttribute("aria-label", it.w + " 를 그대로 쳐 봐");
+  }
+  var okm = cp.querySelector(".tp-okmsg");
+  if(okm){ okm.hidden = !TP.locked; if(TP.locked) okm.textContent = "✓ " + (TP.fb || "정답!"); }
+}
+function tpSpaceSwap(){
+  var sp = document.getElementById("tpSpace"); if(!sp || !sp.parentNode) return;
+  var tmp = document.createElement("div"); tmp.innerHTML = tpSpaceHTML();
+  var ns = tmp.firstElementChild; if(!ns) return;
+  sp.parentNode.replaceChild(ns, sp);
+}
+function renderStudyTyping(){
+  /* 🎙️ v3.6.88 — 타자 도전 상단 1줄: 🇰🇷|🇺🇸 는 #stLang · 총 EXP 는 #stExpTot 로 stHead 안에 통합 (별도 알약 줄 제거 → 무대 40px+ 넓힘) */
   var body = $("#stBody"), tools = $("#stTools"), study = $("#study");
   if(!body) return;
+  stPills("", "");
+  tpHeadLangPaint();
+  /* 🎙️ v3.6.88 — 플레이 중에는 #tpSpace 만 바꿔 끼우고 조종석·<input id="tyin"> 은 그대로 둔다 — 정답→다음 문제에도 포커스·키보드 유지 */
+  var playingNow = TP.started && !TP.done && body.classList.contains("tp-play") && document.getElementById("tyin") && document.getElementById("tpSpace");
+  if(playingNow){
+    stHead(pct(TP.i, TYPE_SET_N), Math.min(TP.i + 1, TYPE_SET_N) + " / " + TYPE_SET_N);
+    tpSpaceSwap();
+    tpSyncCockpit();
+    tpFitSpace();
+    tpViewportFit();
+    return;
+  }
   body.classList.remove("tp-play");
   if(study) study.classList.remove("typing-play");
   TP.inLen = 0;

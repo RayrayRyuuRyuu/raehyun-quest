@@ -320,9 +320,15 @@ function stdoneCry(kind, key, round){
   var n = (typeof crystalRoundCryN === "function") ? crystalRoundCryN(kind, key, round) : (crystalRoundDone(kind, key, round) ? 1 : 0);
   return n ? '<br><span class="stdonecry">💎 수정 +' + n + '개 받았어! 내역에 남았어</span>' : '';
 }
-/* 💎 v3.6.75 — 오늘 요일 이벤트 대상 과목이면 학습 화면 머리에 작은 💎 ×3 칩 */
-function stWeekEventChip(kind){
-  try{ return (typeof weekEventKindNow === "function" && weekEventKindNow() === kind) ? '<span class="stevchip">💎 ×3</span>' : ''; }catch(e){ return ''; }
+/* 💎 v3.6.75 · v3.6.79 — 오늘 요일 이벤트 대상 과목이면 학습 화면 머리에 작은 💎 ×N 칩 (both 날은 둘 다 · Pathways 전체는 ×6) */
+function stWeekEventChip(kind, sc){
+  try{
+    var ev = (typeof weekEventKindNow === "function") ? weekEventKindNow() : "";
+    if(ev !== kind && ev !== "both") return '';
+    var n = 3;
+    if(kind === "pw" && sc && sc.set === "all" && sc.base && sc.base.length > 10) n = 6;
+    return '<span class="stevchip">💎 ×' + n + '</span>';
+  }catch(e){ return ''; }
 }/* 한 장씩 큐 — 패스는 맨 뒤로, 순서 섞기는 다시 섞기 */
 function studyQueue(book, poolList, isDone, key){
   const remaining = poolList.filter(function(w){ return !isDone(w); });
@@ -456,7 +462,7 @@ function renderStudyPath(){
   if(SW.on) swStart(sc.key);                   /* v3.6.12 — 켜 둔 스탑워치면 Pathways 카드가 열릴 때부터 흐름 */
   const isRev = revealed.has(w.id);
   body.innerHTML = '<div class="stcard">'
-    + '<div class="sthint">' + esc(pathScopeShort(sc)) + ' · ' + st.round + '바퀴째' + stWeekEventChip("pw") + '</div>'
+    + '<div class="sthint">' + esc(pathScopeShort(sc)) + ' · ' + st.round + '바퀴째' + stWeekEventChip("pw", sc) + '</div>'
     + '<div class="stwordline">'
     +   (w.p ? '<span class="stpos">' + esc(w.p) + '</span>' : '')
     +   '<div class="rpansrow"><div class="stword">' + esc(w.w) + '</div>'
@@ -631,7 +637,7 @@ function stResetBtn(book){
     + (vmiss ? "다시 말해 보기" : "말로 맞히기") + ' <b>+' + rpSayPts(w.id) + ' EXP</b></button>';
   body.innerHTML = '<div class="stcard">'
     /* v3.6.5 — 기회 무제한(남은 기회 없음) + 이번 단어 포인트 칩은 늘 보이게 (v3.6.16 — 힌트·감점 없이 +20P) */
-    + '<div class="rpquiz-hint">' + stWeekEventChip("rp") + 'Reading Planet · 단어 쓰기'
+    + '<div class="rpquiz-hint">' + stWeekEventChip("rp", sc) + 'Reading Planet · 단어 쓰기'
     +   (isRev ? '' : '<span class="rppts">+' + rpPts() + ' EXP</span>') + '</div>'
     + (isRev
         /* v3.6.4 — 정답 확인: 정답 단어 크게 맨 위 · 뜻 작게 바로 아래 (칸 없이) */

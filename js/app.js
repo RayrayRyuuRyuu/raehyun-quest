@@ -1124,7 +1124,7 @@ function buyLobbyBg(id){
    · 그림이 없는 star(기본 별빛 궤도)는 기존 CSS 궤도(.fx-glow / .fx-ring r1~r3 / .fx-orb o1~o6) 그대로 */
 function fxLayerInnerHTML(fx){
   if(fx && fx.file){
-    var fsrc = "assets/fx/" + fx.file + "?v=" + (window.__questVersion || "3.6.78");
+    var fsrc = "assets/fx/" + fx.file + "?v=" + (window.__questVersion || "3.6.79");
     return '<span class="fx-halo"></span>'
       + '<span class="fx-ringimg"><img src="' + esc(fsrc) + '" alt="" draggable="false"></span>'
       + '<span class="fx-spark s1"></span><span class="fx-spark s2"></span><span class="fx-spark s3"></span><span class="fx-spark s4"></span>';
@@ -1198,26 +1198,66 @@ function crystalAwardN(v){
   var n = Math.round(Number(v) || 0);
   return n > 0 ? n : 0;
 }
-/* ══════════ 💎 v3.6.75 — 요일별 💎 수정 ×3 이벤트 ══════════
-   · 월·수·금(getDay 1·3·5): Pathways 완주 → 💎 수정 +3개
-   · 화·목(2·4): Reading Planet 완주 → 💎 수정 +3개
-   · 주말(0·6): 기존과 동일 +1개 (타자·한자·상자 보상도 늘 1개 그대로)
-   · 저장은 기존 S.crystalGifts 배열에 기본 키(YYYY-MM-DD:...) + 이벤트 보너스 키(:ev2·:ev3)를 함께 넣어
+/* ══════════ 💎 v3.6.75 · v3.6.79 — 요일별 💎 수정 이벤트 (기준 시각 오후 3시) ══════════
+   · 기준 시각 15:00 — 14:59 까지는 오늘 요일, 15:00 부터는 다음 날 요일의 이벤트 (빈 시간 없음 · 연속)
+     예) 월요일 이벤트 = 일요일 15:00 ~ 월요일 15:00
+   · 월·수·금: Pathways — A세트 완주 +3 / B세트 완주 +3 / 전체 완주 +6 (단어 10개 이하라 세트가 없는 범위는 전체 +3)
+   · 화·목: Reading Planet — 유닛 한 바퀴 완주 +3
+   · 토·일: 둘 다 — Pathways(A +3 / B +3 / 전체 +6) + Reading Planet(+3)
+   · 그 밖(타자·한자·상자 보상)은 늘 +1개 그대로
+   · 저장은 기존 S.crystalGifts 배열에 기본 키(YYYY-MM-DD:...) + 이벤트 보너스 키(:ev2 … :evN)를 함께 넣어
      배열 길이로 세는 crystalCount() · 서버 hanjaRound.cg 합집합 동기화가 구조 변경 없이 그대로 동작합니다. */
-function weekEventKindNow(d){
+function weekEventDate(d){
+  /* 이벤트 날짜 — 로컬 15:00 이상이면 하루 뒤 날짜로 본다 */
   d = (d instanceof Date) ? d : new Date();
-  var w = d.getDay();
+  var ev = new Date(d.getTime());
+  if(ev.getHours() >= 15) ev.setDate(ev.getDate() + 1);
+  return ev;
+}
+function weekEventKindNow(d){
+  var w = weekEventDate(d).getDay();
   if(w === 1 || w === 3 || w === 5) return "pw";
   if(w === 2 || w === 4) return "rp";
+  return "both";                              /* 토·일 — Pathways·Reading Planet 둘 다 ×3 */
+}
+function weekEventSubject(kind){
+  if(kind === "pw") return "Pathways";
+  if(kind === "rp") return "Reading Planet";
+  if(kind === "both") return "Pathways·Reading Planet";
   return "";
 }
-function weekEventSubject(kind){ return kind === "pw" ? "Pathways" : (kind === "rp" ? "Reading Planet" : ""); }
+/* Pathways 완주 키 "pw:<필터>|<세트>:r<바퀴>" 에서 세트(A · B · all)만 꺼냅니다 */
+function weekEventPwSetOf(kind){
+  var s = String(kind || "");
+  if(s.indexOf("pw:") !== 0) return "";
+  var body = s.slice(3), bar = body.lastIndexOf("|");
+  if(bar < 0) return "";
+  var rest = body.slice(bar + 1), colon = rest.indexOf(":");
+  return colon >= 0 ? rest.slice(0, colon) : rest;
+}
+/* 그 완주 키의 Pathways 범위(필터)에 든 단어 수 — A/B세트가 생기는지(>10) 판단할 때 */
+function weekEventPwScopeCount(kind){
+  try{
+    var body = String(kind || "").slice(3), bar = body.lastIndexOf("|");
+    var f = bar >= 0 ? body.slice(0, bar) : "ALL";
+    if(typeof bookWords !== "function") return 0;
+    var ws = bookWords("pathways");
+    if(f !== "ALL") ws = ws.filter(function(w){ return (w.unit || "") === f; });
+    return ws.length;
+  }catch(e){ return 0; }
+}
 function weekEventAwardN(kind){
   kind = String(kind || "");
   var ev = weekEventKindNow();
-  if(!ev) return 1;
-  if(kind.indexOf("pw:") === 0 && ev === "pw") return 3;
-  if(kind.indexOf("rp:") === 0 && ev === "rp") return 3;
+  var pwOn = (ev === "pw" || ev === "both");
+  var rpOn = (ev === "rp" || ev === "both");
+  if(kind.indexOf("pw:") === 0 && pwOn){
+    var set = weekEventPwSetOf(kind);
+    if(set === "A" || set === "B") return 3;
+    if(set === "all") return weekEventPwScopeCount(kind) > 10 ? 6 : 3;   /* 전체 +6개 (단어 10개 이하라 세트가 없으면 +3개) */
+    return 3;
+  }
+  if(kind.indexOf("rp:") === 0 && rpOn) return 3;
   return 1;
 }
 function crystalGiftAward(kind, label){
@@ -1241,7 +1281,8 @@ var WEEK_EV_SKIP_KEY = "rq_week_event_skip";
 var WEEK_EV_SHOWN = false;
 var weekEventPopKind = "";
 function weekEventLocalDay(d){
-  d = (d instanceof Date) ? d : new Date();
+  /* 💎 v3.6.79 — 다시 보지 않기는 달력 날짜가 아니라 이벤트 날짜(15시에 다음 날로 넘어간 날짜) 키로 저장 */
+  d = weekEventDate(d);
   return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
 }
 function weekEventSkippedToday(){
@@ -1249,11 +1290,20 @@ function weekEventSkippedToday(){
 }
 function weekEventMarkSkippedToday(){ try{ localStorage.setItem(tkey(WEEK_EV_SKIP_KEY), weekEventLocalDay()); }catch(e){} }
 function weekEventPopFill(kind){
-  var isPw = kind === "pw";
+  var isPw = kind === "pw", isRp = kind === "rp", isBoth = kind === "both";
   var card = $("#weekEvCard"), title = $("#weekEvTitle"), sub = $("#weekEvSub");
-  if(card){ card.classList.toggle("pw", isPw); card.classList.toggle("rp", !isPw); }
-  if(title) title.textContent = "🎉 오늘은 " + (isPw ? "Pathways" : "Reading Planet") + " 날!";
-  if(sub) sub.innerHTML = "완주하면 💎 수정 <b>3개</b>!";
+  if(card){
+    card.classList.toggle("pw", isPw);
+    card.classList.toggle("rp", isRp);
+    card.classList.toggle("both", isBoth);
+  }
+  if(title) title.textContent = "🎉 오늘은 " + (isBoth ? "Pathways·Reading Planet" : (isPw ? "Pathways" : "Reading Planet")) + " 날!";
+  if(sub){
+    sub.classList.toggle("both", isBoth);
+    if(isBoth) sub.innerHTML = "Pathways A·B세트 💎 <b>3개</b> · 전체 💎 <b>6개</b><br>Reading Planet 완주 💎 <b>3개</b>!";
+    else if(isPw) sub.innerHTML = "A·B세트 완주 💎 수정 <b>3개</b> · 전체 완주 <b>6개</b>!";
+    else sub.innerHTML = "완주하면 💎 수정 <b>3개</b>!";
+  }
 }
 function weekEventPopOpen(kind){
   var pop = $("#weekEvPop"); if(!pop) return false;
@@ -1270,7 +1320,7 @@ function weekEventPopMaybe(){
   if(!S) return false;
   if(VIEW !== "home") return false;
   var app = $("#app"); if(!app || app.hidden || document.body.classList.contains("gated")) return false;
-  var kind = weekEventKindNow(); if(!kind) return false;        /* 주말은 이벤트·팝업 없음 */
+  var kind = weekEventKindNow(); if(!kind) return false;        /* v3.6.79 — 매일 이벤트(토·일은 both) */
   if(weekEventSkippedToday()) return false;
   if(overlayOpen()) return false;                              /* 뱃지 축하 팝업 등이 먼저 닫힌 뒤에 */
   return weekEventPopOpen(kind);
@@ -1284,22 +1334,47 @@ function weekEventPopClose(){
   document.body.style.overflow = open ? "hidden" : "";
   try{ modalConsume(); }catch(e){}
 }
+/* Pathways 이벤트 배지에 쓸 숫자 — 지금 고른 Pathways 범위가 A/B세트가 있는 10단어 초과 전체면 6, 아니면 3 */
+function weekEventPwDockN(){
+  try{
+    if(typeof pathScope === "function"){
+      var sc = pathScope();
+      if(sc && sc.set === "all" && sc.base && sc.base.length > 10) return 6;
+    }
+  }catch(e){}
+  return 3;
+}
+function weekEventPwRuleHTML(){
+  /* 오늘의 미션 띠에 쓰는 Pathways 규칙 문구 (Pathways 전체 단어 수 기준 — 10개 이하라 세트가 없으면 3개) */
+  var total = 0;
+  try{ if(typeof bookWords === "function") total = bookWords("pathways").length; }catch(e){}
+  if(total > 10) return 'A·B세트 완주 💎 <em>3개</em> · 전체 완주 <em>6개</em>';
+  return '완주하면 💎 수정 <em>3개</em>';
+}
 function renderWeekEventUI(){
   var ev = weekEventKindNow();
+  var hasPw = (ev === "pw" || ev === "both"), hasRp = (ev === "rp" || ev === "both");
   var pb = document.querySelector(".lb-dt.path"), rb = document.querySelector(".lb-dt.rp");
   var pe = $("#pathEv"), re = $("#rpEv");
-  if(pb) pb.classList.toggle("evday", ev === "pw");
-  if(rb) rb.classList.toggle("evday", ev === "rp");
-  if(pe) pe.hidden = (ev !== "pw");
-  if(re) re.hidden = (ev !== "rp");
+  if(pb) pb.classList.toggle("evday", hasPw);
+  if(rb) rb.classList.toggle("evday", hasRp);
+  if(pe){ pe.hidden = !hasPw; if(hasPw) pe.textContent = "💎 ×" + weekEventPwDockN(); }
+  if(re){ re.hidden = !hasRp; if(hasRp) re.textContent = "💎 ×3"; }
   var st = $("#missionEvStrip");
   if(st){
     if(!ev){ st.hidden = true; st.innerHTML = ""; }
     else {
-      var isPw = ev === "pw";
+      var tx;
+      if(ev === "both"){
+        tx = '<b>오늘은 Pathways·Reading Planet 날!</b> Pathways ' + weekEventPwRuleHTML() + ' · Reading Planet <em>3개</em>';
+      } else if(ev === "pw"){
+        tx = '<b>오늘은 Pathways 날!</b> ' + weekEventPwRuleHTML();
+      } else {
+        tx = '<b>오늘은 Reading Planet 날!</b> 완주하면 💎 수정 <em>3개</em>';
+      }
       st.hidden = false;
       st.innerHTML = '<span class="evstrip-ic" aria-hidden="true">💎</span>'
-        + '<span class="evstrip-tx"><b>오늘은 ' + (isPw ? "Pathways" : "Reading Planet") + ' 날!</b> 완주하면 💎 수정 <em>3개</em></span>'
+        + '<span class="evstrip-tx">' + tx + '</span>'
         + '<span class="evstrip-go">도전 ▸</span>';
     }
   }
@@ -1372,7 +1447,7 @@ function renderLobbyHud(sp){
   var img = $("#lobbyWeapon");
   if(img){
     var wKey = eqFus ? eqFus.id : String(eqTier);
-    var src = "assets/weapons/" + w.file + "?v=" + (window.__questVersion || "3.6.78");   /* ⚔️ v3.6.59 — 무기 일러스트 교체분이 캐시에 묶이지 않게 버전 쿼리 */
+    var src = "assets/weapons/" + w.file + "?v=" + (window.__questVersion || "3.6.79");   /* ⚔️ v3.6.59 — 무기 일러스트 교체분이 캐시에 묶이지 않게 버전 쿼리 */
     if(img.getAttribute("data-w") !== wKey){ img.setAttribute("src", src); img.setAttribute("data-w", wKey); }
     img.alt = w.name;
   }
@@ -1761,7 +1836,7 @@ function armoryCardHTML(w, i, lv, eqTier, cry){
             : '<button class="arm-btn" type="button" data-act="armoryEquip" data-tier="' + i + '" aria-label="' + esc(w.name) + ' 장착하기">장착하기</button>')
       : '<span class="arm-lock">' + lockTxt + '</span>');
   return '<div class="arm-w' + (unlocked ? " on" : " lock") + (used ? " used" : "") + (on ? " equipped" : "") + '" data-tier="' + i + '" data-unlocked="' + (unlocked ? "1" : "0") + '" data-used="' + (used ? "1" : "0") + '">'
-    + '<div class="arm-imgwrap"><img src="assets/weapons/' + w.file + '?v=' + (window.__questVersion || "3.6.78") + '" alt="' + esc(w.name) + '"></div>'
+    + '<div class="arm-imgwrap"><img src="assets/weapons/' + w.file + '?v=' + (window.__questVersion || "3.6.79") + '" alt="' + esc(w.name) + '"></div>'
     + '<div class="arm-name">' + esc(w.name) + '</div>'
     + '<div class="arm-lv">' + lvTxt + '</div>'
     + foot
@@ -1809,7 +1884,7 @@ function closeArmory(){
 /* ══════════ 🖼️ v3.6.65 — 💎 상점 모달 (로비 배경 4종 미리보기 · 구매 · 장착) + ✨ v3.6.66 회전 이펙트 8종 ══════════ */
 function shopItemHTML(b, avail, eq){
   var own = ownedBg(b.id), on = own && eq === b.id;
-  var thumb = 'assets/bg/' + b.file + '?v=' + (window.__questVersion || "3.6.78");
+  var thumb = 'assets/bg/' + b.file + '?v=' + (window.__questVersion || "3.6.79");
   var foot;
   if(on) foot = '<span class="shop-btn on" aria-current="true">장착 중</span>';
   else if(own) foot = '<button class="shop-btn equip" type="button" data-act="shopEquip" data-bg="' + b.id + '" aria-label="' + esc(b.name) + ' 장착하기">장착하기</button>';
@@ -1866,7 +1941,7 @@ function closeShop(){
 }
 /* ══════════ ⚔️ v3.6.67 — 무기 합성 모달 (해금한 무기 2개 + 💎 수정 10개 → 합성 무기) ══════════ */
 function fusionMatHTML(w, unlocked, used){
-  var src = 'assets/weapons/' + w.file + '?v=' + (window.__questVersion || "3.6.78");
+  var src = 'assets/weapons/' + w.file + '?v=' + (window.__questVersion || "3.6.79");
   var locked = !unlocked && !used;   /* 소모된 재료는 🔒 대신 '사용됨' 표시 */
   return '<span class="fus-mat' + (locked ? " lock" : "") + (used ? " used" : "") + '"><img src="' + src + '" alt=""><i>' + (locked ? "🔒 " : "") + esc(w.name) + '</i>' + (used ? '<em class="fus-mat-used">사용됨</em>' : '') + '</span>';
 }
@@ -1884,7 +1959,7 @@ function fusionCardHTML(f, lv, avail, eqFus){
   var blockedByUse = !own && usedNames.length > 0;
   var craftable = lvOk && !aUsed && !bUsed;
   var unlocked = own || craftable;
-  var img = 'assets/weapons/' + f.file + '?v=' + (window.__questVersion || "3.6.78");
+  var img = 'assets/weapons/' + f.file + '?v=' + (window.__questVersion || "3.6.79");
   var foot;
   /* 만든 합성 무기는 영구 보유 — 지금 레벨과 관계없이 언제든 장착/재장착(무료) · ♻️ 분해로 재료 무기 2개 되돌리기 */
   if(own){
@@ -2189,7 +2264,7 @@ async function handleAct(act, el){
     case "weekEvGo": {
       var evk = weekEventPopKind || weekEventKindNow();
       if($("#weekEvPop") && !$("#weekEvPop").hidden) weekEventPopClose();
-      if(evk) go(evk === "pw" ? "path" : "rp");
+      if(evk) go(evk === "rp" ? "rp" : "path");   /* v3.6.79 — both 날은 Pathways 로 */
       break;
     }
     case "chestOpen": chestTap(); break;                        /* 🎁 v3.6.45 상자 열기 / [확인!] 닫기 */
@@ -2823,7 +2898,7 @@ showView(bootView, false);
 navSeedHome(bootView);
 swPaint();
 syncBoot();
-window.__questVersion = "3.6.78";
+window.__questVersion = "3.6.79";
 /* 🧪 테스트 모드 · 👀 v3.6.76~77 구경 모드 — 상단 바를 띄우고, 첫 진입이면 서버 사본으로 한 번 채웁니다(읽기 1회·쓰기 0회) */
 if(TEST_MODE || GUEST_MODE){
   document.body.classList.add("tm");

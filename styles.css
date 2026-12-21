@@ -4067,11 +4067,11 @@ body.missions-mode .mcard.qcard.clear .qsp2{color:#FF8FB8;text-shadow:0 0 8px rg
    ═══════════════════════════════════════════════════════════════════ */
 
 /* ① 로비 배경 테마 4종 */
-.lobby{background:#05061A;--bgimg:url("assets/bg/bg_altar.webp?v=3.6.78")}
-.lobby[data-bg="altar"]{--bgimg:url("assets/bg/bg_altar.webp?v=3.6.78")}
-.lobby[data-bg="storm"]{--bgimg:url("assets/bg/bg_storm.webp?v=3.6.78")}
-.lobby[data-bg="lava"]{--bgimg:url("assets/bg/bg_lava.webp?v=3.6.78")}
-.lobby[data-bg="gold"]{--bgimg:url("assets/bg/bg_gold.webp?v=3.6.78")}
+.lobby{background:#05061A;--bgimg:url("assets/bg/bg_altar.webp?v=3.6.79")}
+.lobby[data-bg="altar"]{--bgimg:url("assets/bg/bg_altar.webp?v=3.6.79")}
+.lobby[data-bg="storm"]{--bgimg:url("assets/bg/bg_storm.webp?v=3.6.79")}
+.lobby[data-bg="lava"]{--bgimg:url("assets/bg/bg_lava.webp?v=3.6.79")}
+.lobby[data-bg="gold"]{--bgimg:url("assets/bg/bg_gold.webp?v=3.6.79")}
 .lobby::before{content:"";position:absolute;inset:0;z-index:0;pointer-events:none;
   background-color:#05061A;background-image:var(--bgimg);background-repeat:no-repeat;
   background-size:cover;background-position:center bottom}
@@ -4564,6 +4564,8 @@ body.missions-mode .mcard.qcard.clear .qsp2{color:#FF8FB8;text-shadow:0 0 8px rg
   animation:bdgCelePop .34s cubic-bezier(.2,1.4,.4,1)}
 .weekev-card.rp{background:radial-gradient(120% 70% at 50% 0%, #11485E 0%, #102A55 45%, #0A0D2A 100%);
   border-color:#6BFFD6;box-shadow:0 24px 60px rgba(0,0,0,.7), 0 0 34px rgba(60,240,200,.38), inset 0 2px 0 rgba(210,255,245,.28)}
+.weekev-card.both{background:radial-gradient(120% 70% at 50% 0%, #2C4A7A 0%, #242B6A 45%, #0C0D2E 100%);
+  border-color:#FFE066;box-shadow:0 24px 60px rgba(0,0,0,.7), 0 0 34px rgba(255,215,90,.5), 0 0 20px rgba(60,240,200,.28), inset 0 2px 0 rgba(230,255,245,.32)}
 .weekev-rays{position:absolute;left:50%;top:-34%;width:170%;aspect-ratio:1/1;transform:translateX(-50%);pointer-events:none;opacity:.45;
   background:repeating-conic-gradient(from 0deg, rgba(255,220,120,.34) 0 9deg, rgba(255,220,120,0) 9deg 24deg);
   -webkit-mask-image:radial-gradient(closest-side, rgba(0,0,0,1) 0%, rgba(0,0,0,.55) 42%, rgba(0,0,0,0) 72%);
@@ -4582,8 +4584,12 @@ body.missions-mode .mcard.qcard.clear .qsp2{color:#FF8FB8;text-shadow:0 0 8px rg
   color:#FFF3C4;text-shadow:0 0 14px rgba(255,200,90,.6), 0 2px 0 rgba(60,30,0,.55);word-break:keep-all}
 .weekev-sub{position:relative;z-index:2;margin-top:7px;font-size:15px;font-weight:800;color:#E4DEFF;letter-spacing:-.2px}
 .weekev-sub b{font-size:19px;font-weight:900;color:#FFE066;text-shadow:0 0 10px rgba(255,210,90,.7)}
-.weekev-days{position:relative;z-index:2;display:inline-flex;align-items:center;justify-content:center;margin-top:11px;padding:4px 11px;border-radius:99px;
-  font-size:10.5px;font-weight:800;color:#CFC6F4;background:rgba(12,13,46,.65);border:1px solid rgba(140,150,255,.45);white-space:nowrap}
+.weekev-sub.both{font-size:13.5px;line-height:1.5;letter-spacing:-.3px}
+.weekev-sub.both b{font-size:16px}
+.weekev-days{position:relative;z-index:2;display:inline-block;max-width:100%;margin-top:11px;padding:5px 11px;border-radius:14px;
+  font-size:10.5px;font-weight:800;color:#CFC6F4;background:rgba(12,13,46,.9);border:1px solid rgba(140,150,255,.45);
+  white-space:normal;text-align:center;line-height:1.5;word-break:keep-all}
+.weekev-time{color:#FFE066;font-weight:900}
 .weekev-btns{position:relative;z-index:2;display:flex;flex-direction:column;gap:8px;margin-top:16px}
 .weekev-go{min-height:52px;border-radius:16px;font-size:16px;font-weight:900;letter-spacing:-.3px;color:#3F2100;
   background:linear-gradient(180deg,#FFE066,#FFB31E);border:2px solid #FFF3C4;
@@ -4591,7 +4597,7 @@ body.missions-mode .mcard.qcard.clear .qsp2{color:#FF8FB8;text-shadow:0 0 8px rg
 .weekev-skip{min-height:46px;border-radius:15px;font-size:13.5px;font-weight:800;letter-spacing:-.2px;color:#D8D4FF;
   background:#23275F;border:1.5px solid #7F86D8;box-shadow:0 3px 0 #05061A}
 .weekev-go:active,.weekev-skip:active{transform:translateY(2px)}
-.weekev-spk{position:absolute;z-index:3;pointer-events:none;font-style:normal;line-height:1;font-size:15px;opacity:0;animation:bdgCeleSpk 2.2s ease-out infinite}
+.weekev-spk{position:absolute;z-index:1;pointer-events:none;font-style:normal;line-height:1;font-size:15px;opacity:0;animation:bdgCeleSpk 2.2s ease-out infinite}
 .weekev-spk.s1{left:11%;top:20%;animation-delay:.05s}
 .weekev-spk.s2{right:10%;top:24%;font-size:13px;animation-delay:.5s}
 .weekev-spk.s3{left:15%;bottom:35%;font-size:12px;animation-delay:.95s}
@@ -4603,6 +4609,8 @@ body.missions-mode .mcard.qcard.clear .qsp2{color:#FF8FB8;text-shadow:0 0 8px rg
   .weekev-gem b{font-size:24px}
   .weekev-title{font-size:19.5px}
   .weekev-sub{font-size:14px}
+  .weekev-sub.both{font-size:12px}
+  .weekev-sub.both b{font-size:14px}
   .weekev-days{font-size:9.5px;padding:4px 9px}
   .evstrip{padding:8px 9px;gap:6px}
   .evstrip-tx{font-size:11px}
@@ -4614,6 +4622,8 @@ body.missions-mode .mcard.qcard.clear .qsp2{color:#FF8FB8;text-shadow:0 0 8px rg
   .weekev-gem b{font-size:32px}
   .weekev-title{font-size:25px}
   .weekev-sub{font-size:17px}
+  .weekev-sub.both{font-size:15px}
+  .weekev-sub.both b{font-size:18px}
   .weekev-btns{flex-direction:row;justify-content:center}
   .weekev-go,.weekev-skip{flex:1 1 150px}
   .evstrip{padding:11px 14px;border-radius:16px;margin-bottom:11px}
@@ -4648,4 +4658,10 @@ body.gm .tbar .tb-b.tb-out{background:#8fe3ff;color:#062a3d}
 
 /* ═══════════════════════════════════════════════════════════════════
    🔒 v3.6.78 (2026-12-21) — 로그인 게이트: 기본 이메일 제거 · ☑ 아이디 저장 체크박스 · 브라우저 비밀번호 저장(name/autocomplete)
+   ═══════════════════════════════════════════════════════════════════ */
+
+/* ═══════════════════════════════════════════════════════════════════
+   💎 v3.6.79 (2026-12-21) — 요일별 수정 이벤트 v2: 오후 3시 기준 · 토·일 둘 다 ×3
+   ① 팝업 카드 both 테마(.weekev-card.both) · both 부제 크기(.weekev-sub.both)
+   ② 요일 안내(.weekev-days) 두 줄 허용 + 15시 기준 안내(.weekev-time)
    ═══════════════════════════════════════════════════════════════════ */

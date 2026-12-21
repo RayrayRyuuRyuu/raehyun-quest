@@ -310,6 +310,124 @@ function stCurWord(id){
   if(ST.curId) revealed.delete(ST.curId);
   ST.curId = null;
 }
+
+/* ══════════ ⚔️ v3.6.82 — 진짜 RPG 몬스터 배틀 무대 (배틀 아레나 HUD) ══════════
+   · 학습 퀴즈 화면(#study · #speak · #quiz) 위에 아군(장착 무기 · Lv · 콤보) vs 몬스터(HP · BOSS) 무대를 그립니다.
+   · BATTLE_COMBO 는 화면 메모리 변수(저장 안 함) — 연속 정답이면 +1, 오답이면 0 으로 돌아갑니다.
+   · 타격 연출은 BATTLE_PENDING 에 한 번만 담아 두고, 다음 렌더에서 한 번만 소비합니다(.hit / .hurt). */
+var BATTLE_COMBO = 0;
+var BATTLE_PENDING = null;
+var BATTLE_MONS = {
+  m1:{file:"mon_1.webp", name:"룬 골렘"},
+  m2:{file:"mon_2.webp", name:"아케인 드래곤"},
+  m3:{file:"mon_3.webp", name:"불사조 기사"}
+};
+function battleClear(){ BATTLE_COMBO = 0; BATTLE_PENDING = null; }
+function battleHit(exp, crit){
+  exp = Math.max(0, Math.round(Number(exp) || 0));
+  BATTLE_COMBO++;
+  var isCrit = !!crit || BATTLE_COMBO >= 3 || exp >= 20;
+  BATTLE_PENDING = {kind:"hit", crit:isCrit, combo:BATTLE_COMBO, exp:exp,
+                    main:(isCrit ? "💥 CRITICAL!" : "⚡ HIT!") + (exp ? " +" + exp + " EXP" : "")};
+}
+function battleHurt(){
+  BATTLE_COMBO = 0;
+  BATTLE_PENDING = {kind:"hurt", combo:0, exp:0, main:"💢 몬스터 반격!"};
+}
+function battleWeapon(){
+  var pts = 0, lv = 1, w = null;
+  try{ if(typeof walletPoints === "function") pts = walletPoints(); }catch(e){}
+  try{ if(typeof weaponLvFor === "function") lv = weaponLvFor(pts); }catch(e){}
+  try{ if(typeof equippedWeaponObj === "function") w = equippedWeaponObj(lv); }catch(e){}
+  return {file:(w && w.file) || "w01.webp", name:(w && w.name) || "나무 막대", lv:lv};
+}
+function battlePickMonster(scene, boss, idx){
+  if(boss) return "m3";
+  if(scene === "rp") return "m1";
+  if(scene === "path" || scene === "word") return "m2";
+  if(scene === "hanja") return "m3";
+  if(scene === "newhanja") return ["m1","m2","m3"][Math.abs(Number(idx) || 0) % 3];
+  return "m3";
+}
+function battleBaseClass(el){
+  if(el && el.id === "spkBattle") return "battle-stage speak-battle";
+  if(el && el.id === "quizBattle") return "battle-stage quiz-battle";
+  return "battle-stage";
+}
+function battleStagePaint(el, o){
+  if(!el) return;
+  var base = battleBaseClass(el);
+  if(!o){
+    el.hidden = true; el.className = base; el.innerHTML = "";
+    delete el.dataset.fx; delete el.dataset.scene; delete el.dataset.boss;
+    return;
+  }
+  var total = Math.max(0, Math.round(Number(o.total) || 0));
+  var done = Math.max(0, Math.round(Number(o.done) || 0));
+  if(done > total) done = total;
+  var rem = Math.max(0, total - done);
+  var hp = total > 0 ? Math.max(0, Math.min(100, Math.round(rem / total * 100))) : 0;
+  var boss = (o.boss != null) ? !!o.boss : (rem === 1);
+  var scene = o.scene || "rp";
+  var mkey = battlePickMonster(scene, boss, o.idx != null ? o.idx : done);
+  var mon = BATTLE_MONS[mkey] || BATTLE_MONS.m3;
+  var w = battleWeapon();
+  var ver = window.__questVersion || "3.6.82";
+  var fx = BATTLE_PENDING; BATTLE_PENDING = null;
+  var hit = !!(fx && fx.kind === "hit"), hurt = !!(fx && fx.kind === "hurt");
+  var combo = Math.max(0, BATTLE_COMBO | 0);
+  var cls = base + (boss ? " boss" : "") + (hp <= 0 ? " clear" : "") + (hit ? " hit" : "") + (hurt ? " hurt shake" : "");
+  el.className = cls;
+  el.hidden = false;
+  el.dataset.scene = scene;
+  el.dataset.fx = fx ? fx.kind : "";
+  el.dataset.boss = boss ? "1" : "0";
+  var sub = "";
+  if(hit) sub = (hp <= 0) ? "🏆 STAGE CLEAR!" : (combo >= 2 ? "🔥 " + combo + " COMBO!" : "");
+  var pop = "";
+  if(hit) pop = '<div class="bs-pop hit"><b>' + esc(fx.main) + '</b>' + (sub ? '<i>' + esc(sub) + '</i>' : '') + '</div>';
+  else if(hurt) pop = '<div class="bs-pop hurt"><b>' + esc(fx.main) + '</b></div>';
+  el.innerHTML =
+      '<div class="bs-ally">'
+    +   (combo >= 2 ? '<div class="bs-combo">🔥 ' + combo + ' COMBO!</div>' : '')
+    +   '<img class="bs-weapon" src="assets/weapons/' + esc(w.file) + '?v=' + esc(ver) + '" alt="' + esc(w.name) + '">'
+    +   '<div class="bs-who"><b>래현</b><span class="bs-lv">Lv.' + esc(String(w.lv)) + '</span></div>'
+    + '</div>'
+    + '<div class="bs-mid"><span class="bs-vs" aria-hidden="true">⚔️</span>' + pop + '</div>'
+    + '<div class="bs-foe">'
+    +   '<div class="bs-ftop">' + (boss ? '<span class="bs-boss">👑 BOSS</span>' : '') + '<span class="bs-mname">' + esc(mon.name) + '</span></div>'
+    +   '<img class="bs-mon" src="assets/monsters/' + esc(mon.file) + '?v=' + esc(ver) + '" alt="' + esc(mon.name) + '">'
+    +   '<div class="bs-hpwrap">'
+    +     '<div class="bs-hprow"><span class="bs-hplb">' + (boss ? "👑 BOSS HP" : "MONSTER HP") + '</span><span class="bs-hppct">' + hp + '%</span></div>'
+    +     '<div class="bs-hp" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="' + hp + '"><i style="width:' + hp + '%"></i></div>'
+    +   '</div>'
+    + '</div>';
+}
+/* 렌더 없이 바로 반격 연출만 (새 한자 카드 글자 쓰기 오답 — 입력칸·안내는 그대로 두고 무대만 반응) */
+function battleLiveHurt(){
+  BATTLE_COMBO = 0; BATTLE_PENDING = null;
+  var el = $("#battleStage");
+  if(!el || el.hidden) return;
+  var bar = el.querySelector(".bs-hp i");
+  var hpw = bar ? parseFloat(bar.style.width) || 0 : -1;
+  el.className = battleBaseClass(el) + (el.dataset.boss === "1" ? " boss" : "") + (hpw === 0 ? " clear" : "");
+  var cb = el.querySelector(".bs-combo"); if(cb && cb.parentNode) cb.parentNode.removeChild(cb);
+  void el.offsetWidth;
+  el.classList.add("hurt", "shake");
+  el.dataset.fx = "hurt";
+  var pop = el.querySelector(".bs-pop");
+  if(!pop){
+    var mid = el.querySelector(".bs-mid");
+    if(mid){ pop = document.createElement("div"); mid.appendChild(pop); }
+  }
+  if(pop){ pop.className = "bs-pop hurt"; pop.innerHTML = "<b>💢 몬스터 반격!</b>"; }
+  setTimeout(function(){
+    if(!el || el.dataset.fx !== "hurt") return;
+    el.classList.remove("hurt", "shake");
+    el.dataset.fx = "";
+    var p2 = el.querySelector(".bs-pop"); if(p2 && p2.parentNode) p2.parentNode.removeChild(p2);
+  }, 850);
+}
 function openStudy(view){
   const book = view === "path" ? "pathways" : view === "rp" ? "reading_planet" : view === "hanja" ? "hanja"
              : view === "typing" ? "typing" : null;
@@ -317,6 +435,7 @@ function openStudy(view){
   if(view !== "path") swStop();               /* 스탑워치는 Pathways 말하기 전용 */
   rpVoiceAbort();                     /* 다른 과목으로 옮기면 듣던 말은 끔 */
   ST.book = book; ST.view = view; ST.pin = null; ST.q++;
+  battleClear();                      /* ⚔️ v3.6.82 — 새 학습 화면에 들어가면 콤보·타격 연출 초기화 */
   stClearCurWord();                   /* 다른 과목으로 옮기면 보던 정답은 다시 가림 */
   if(view === "hanja"){ HJ.mode = "gate"; HJ.c = null; HJ.picked = null; HJ.inp = ""; }
   const el = $("#study");
@@ -329,6 +448,7 @@ function openStudy(view){
   rpVoiceAbort();                     /* ✕·뒤로가기로 닫으면 듣기를 끔 */
   stClearCurWord();                   /* 다시 들어왔을 때 정답이 열려 있지 않게 */
   ST.book = null; ST.pin = null;
+  battleClear();                      /* ⚔️ v3.6.82 — 학습 화면을 나가면 콤보·타격 연출 초기화 */
   tpTickOff();                        /* ⌨️ v3.6.38 — 타자 연습 시간 표시도 멈춤 */
   swStop();                           /* v3.6.12 — 학습 화면을 나가면 스탑워치는 멈춤(누적은 이어짐) */
   document.body.style.overflow = ($("#quiz").hidden && $("#speak").hidden && $("#typer").hidden && $("#sheet").hidden) ? "" : "hidden";
@@ -337,6 +457,7 @@ function openStudy(view){
   const sEl = $("#study"); if(sEl) sEl.classList.remove("nh");
   const tw = $("#stTools");
   if(tw) tw.className = "st-tools" + (ST.book === "hanja" ? "" : " big2");   /* 패스·순서 섞기 큰 2열 (v3.4.2) */
+  if(ST.book === "typing") battleStagePaint($("#battleStage"), null);   /* ⌨️ 타자 연습(.typing)은 배틀 무대 없음 (v3.6.82) */
   if(ST.book === "hanja") renderStudyHanja();
   else if(ST.book === "pathways") renderStudyPath();
   else if(ST.book === "reading_planet") renderStudyRP();
@@ -468,6 +589,7 @@ function renderStudyPath(){
   filters.pathways = sc.f;                       /* 숨긴 묶음이 골라져 있었으면 전체로 맞춘다 */
   const st = roundStat();
   stHead(pct(st.done, st.total), st.done + " / " + st.total);
+  battleStagePaint($("#battleStage"), null);          /* ⚔️ v3.6.82 — 기본 숨김 (빈 화면·완주 화면엔 무대 없이) */
 
   const units = unitsOf("pathways");
   let row1 = "";
@@ -509,6 +631,7 @@ function renderStudyPath(){
   }
   const w = cur;
   stCurWord(w.id);
+  battleStagePaint($("#battleStage"), {scene:"path", total:st.total, done:st.done, idx:st.done});   /* ⚔️ v3.6.82 아케인 드래곤 */
   if(SW.on) swStart(sc.key);                   /* v3.6.12 — 켜 둔 스탑워치면 Pathways 카드가 열릴 때부터 흐름 */
   const isRev = revealed.has(w.id);
   body.innerHTML = '<div class="stcard">'
@@ -638,6 +761,7 @@ function stResetBtn(book){
   filters.reading_planet = sc.unit;
   const st = rpRoundStat();
   stHead(pct(st.done, st.total), st.done + " / " + st.total);
+  battleStagePaint($("#battleStage"), null);          /* ⚔️ v3.6.82 — 기본 숨김 */
 
   const units = unitsOf("reading_planet");
   let row1 = "";
@@ -675,6 +799,7 @@ function stResetBtn(book){
   }
   const w = cur;
   stCurWord(w.id);
+  battleStagePaint($("#battleStage"), {scene:"rp", total:st.total, done:st.done, idx:st.done});   /* ⚔️ v3.6.82 룬 골렘 */
   const pin = (ST.pin && ST.pin.id === w.id) ? ST.pin : null;
   const isRev = revealed.has(w.id);
   const listening = (RPV.phase === "rec" && RPV.id === w.id);
@@ -1749,6 +1874,7 @@ function nhHeardBest(x){
 }
 /* ── 도감 & 세트 선택 (🌱 탭 첫 화면) ── */
 function renderNewHanjaHome(){
+  battleStagePaint($("#battleStage"), null);          /* ⚔️ v3.6.82 — 도감 홈엔 무대 없음 */
   const body = $("#stBody"), tools = $("#stTools");
   const study = $("#study"); if(study){ study.classList.remove("gate"); study.classList.add("nh"); }
   nhCoolSweep();
@@ -1852,6 +1978,7 @@ function nhShowCard(setNo, ci, peek){
   const aplSent = NHV.sent || appealed;
   stPills("", "");
   stHead(HJ.peek ? 0 : pct(got, NH_READ_NEED), HJ.peek ? "" : got + " / " + NH_READ_NEED);
+  battleStagePaint($("#battleStage"), {scene:"newhanja", total:NH_READ_NEED, done:got, idx:(s.no - 1) * 5 + ci, boss: ci === 4});   /* ⚔️ v3.6.82 — 마지막 카드(5/5)는 BOSS */
   let dots = "";
   for(let i=0;i<NH_READ_NEED;i++) dots += '<i class="nhdot' + (i < got ? " ok" : "") + '"></i>';
   /* v3.6.1 — 아직 3번을 다 못 읽었을 때의 '🎤 3번 읽으면 다음 카드' 안내 칸은 없앴습니다 (류류님)
@@ -1976,6 +2103,7 @@ function nhwCheck(){
     nhWritePass(x.ch); return;
   }
   hanjaSndBad();
+  battleLiveHurt();                                  /* ⚔️ v3.6.82 — 글자 쓰기 오답 → 몬스터 반격 (카드·입력칸은 그대로) */
   nhwMsg("다시 써 볼까? 훈과 음을 함께 써 봐 · 예) " + nhHun(x));
   nhwBad();
 }/* 글자로 맞히면 바로 3/3 통과 + 10P (그 글자에 포인트를 아직 안 받았을 때만) */
@@ -1991,6 +2119,7 @@ function nhWritePass(ch){
   save();
   if(first) addPoints(NH_WRITE_PTS, "🌱 새 한자 쓰기 · " + x.ch + " (" + nhHun(x) + ") 통과");
   hanjaSndGood(); burst(first ? 14 : 8, ["🌱","✍️","⭐","✨"]);
+  battleHit(NH_WRITE_PTS);                           /* ⚔️ v3.6.82 — 새 한자 카드 쓰기 통과 타격! */
   renderStudy(); renderHome(); updatePtsBadge();
   if(!wasDone) nhAfterCard(ch);
 }/* 한 번에 1·2·3번 말한만큼 올린다 (남은 횟수 한도). 3/3 이 되면 +3P (그 글자 최초 1회만) */
@@ -2008,6 +2137,7 @@ function nhReadPass(ch, times){
     save();
     addPoints(3, "🌱 새 한자 읽기 · " + x.ch + " (" + nhHun(x) + ") 3번 통과");
     hanjaSndGood(); burst(12, ["🌱","⭐","✨"]);
+    battleHit(3);                                    /* ⚔️ v3.6.82 — 3번 읽기 통과 타격! */
     maybeCheer(0.5);
   }else{
     save();
@@ -2167,6 +2297,7 @@ var NHQ = {items:[], i:0, prog:0, goal:0, opts:[], picked:null, kind:"set", set:
   const body = $("#stBody"), tools = $("#stTools");
   const study = $("#study"); if(study){ study.classList.remove("gate"); study.classList.remove("nh"); }
   stPills("", "");
+  battleStagePaint($("#battleStage"), null);          /* ⚔️ v3.6.82 — 완주 화면이면 무대 없음 */
   const cur = nhCur();
   if(!cur){
     if(!NHQ.saved){ NHQ.saved = true; nhQuizDone(); }
@@ -2193,6 +2324,7 @@ var NHQ = {items:[], i:0, prog:0, goal:0, opts:[], picked:null, kind:"set", set:
   }
   if(!NHQ.opts.length) NHQ.opts = nhOptions(cur);
   stHead(pct(NHQ.prog, NHQ.goal), NHQ.prog + " / " + NHQ.goal);
+  battleStagePaint($("#battleStage"), {scene:"newhanja", total:NHQ.goal, done:NHQ.prog, idx:NHQ.i, boss:(NHQ.goal - NHQ.prog) === 1});   /* ⚔️ v3.6.82 */
   const item = NHQ.items[NHQ.i];
   const right = nhHun(cur);
   const opts = NHQ.opts.map(function(o){
@@ -2232,6 +2364,7 @@ var NHQ = {items:[], i:0, prog:0, goal:0, opts:[], picked:null, kind:"set", set:
     addPoints(3, "🎯 새 한자 퀴즈 · " + cur.ch + " (" + right + ")" + (firstTry ? "" : " (재도전)"));
     if(firstTry){ hanjaSndGood(); burst(10, ["🎯","⭐","✨"]); }
     else { hanjaSndGood(); burst(7, ["🎯","✨"]); }
+    battleHit(3);                                      /* ⚔️ v3.6.82 — 새 한자 20문제 정답 타격! */
     renderStudy(); renderHome(); updatePtsBadge();
     const tok = ++ST.q;
     setTimeout(function(){
@@ -2244,6 +2377,7 @@ var NHQ = {items:[], i:0, prog:0, goal:0, opts:[], picked:null, kind:"set", set:
     S.dayNo = (S.dayNo || 0) + 1;
     save();
     hanjaSndBad();
+    battleHurt();                                      /* ⚔️ v3.6.82 — 새 한자 오답 → 몬스터 반격 + 콤보 리셋 */
     renderStudy(); renderHome();
   }
 }/* 오답 문제는 맨 마지막도, 바로 다음도 아닌 뒤쪽 랜덤 위치에 다시 넣습니다 */
@@ -2404,6 +2538,7 @@ function hjTabsHTML(){
   return '<button class="stpill hjtab' + (HJ.tab === "new" ? " on" : "") + '" data-act="hjTab" data-tab="new">🌱 새 한자 <em>75자</em></button>'
        + '<button class="stpill hjtab' + (HJ.tab === "new" ? "" : " on") + '" data-act="hjTab" data-tab="rev">🎯 복습 <em>150자</em></button>';
 }function renderHanjaGate(){
+  battleStagePaint($("#battleStage"), null);          /* ⚔️ v3.6.82 — 입장 화면엔 무대 없음 */
   const st = hanjaStat(), w = hanjaWStat();
   if(HJ.tab === "new") return renderNewHanjaHome();
   const studyNh = $("#study"); if(studyNh) studyNh.classList.remove("nh");
@@ -2434,6 +2569,7 @@ function renderStudyHanjaPick(){
   const st = hanjaStat();
   const stNh = $("#study"); if(stNh) stNh.classList.remove("nh");
   stHead(pct(st.done, st.total), st.done + " / " + st.total);
+  battleStagePaint($("#battleStage"), null);          /* ⚔️ v3.6.82 — 기본 숨김 */
   stPills("", "");
   const study = $("#study"); if(study) study.classList.remove("gate");
   const body = $("#stBody"), tools = $("#stTools");
@@ -2459,6 +2595,7 @@ function renderStudyHanjaPick(){
     if(HJ.picked) cls = (o === cur.h) ? " correct" : (o === HJ.picked.opt ? " wrong" : "");
     return '<button class="qopt2' + cls + '" data-act="hanjaAnswer" data-o="' + esc(o) + '"' + (HJ.picked ? " disabled" : "") + '>' + esc(o) + '</button>';
   }).join("");
+  battleStagePaint($("#battleStage"), {scene:"hanja", total:st.total, done:st.done, idx:st.done});   /* ⚔️ v3.6.82 불사조 기사 */
   body.innerHTML = '<div class="stcard hjc">'
     + '<div class="sthint">한자 ' + esc(cur.g) + '</div>'
     + '<div class="hjchar2">' + esc(cur.c) + '</div>'
@@ -2480,6 +2617,7 @@ function renderStudyHanjaWrite(){
   const st = hanjaWStat();
   const stNh = $("#study"); if(stNh) stNh.classList.remove("nh");
   stHead(pct(st.done, st.total), st.done + " / " + st.total);
+  battleStagePaint($("#battleStage"), null);          /* ⚔️ v3.6.82 — 기본 숨김 */
   stPills("", "");
   const study = $("#study"); if(study) study.classList.remove("gate");
   const body = $("#stBody"), tools = $("#stTools");
@@ -2506,6 +2644,7 @@ function renderStudyHanjaWrite(){
       + aplBtn("hj-write", !!(HJ.picked && HJ.picked.sent))
       + '<button class="btn primary wide aplnext" data-act="hjwNextWrong">➡️ 다음 문제</button>'
     : "";
+  battleStagePaint($("#battleStage"), {scene:"hanja", total:st.total, done:st.done, idx:st.done});   /* ⚔️ v3.6.82 불사조 기사 */
   body.innerHTML = '<div class="stcard hjc hjw">'
     + '<div class="sthint">한자 ' + esc(cur.g) + '</div>'
     + '<div class="hjchar2">' + esc(cur.c) + '</div>'
@@ -2557,6 +2696,7 @@ function hjGo(mode){
     save();
     addPoints(pts, "🀄 한자 " + cur.c + " (" + cur.h + ")" + (first ? " 첫 정답" : " 복습"));
     hanjaSndGood(); burst(10, ["🀄","⭐","✨"]);
+    battleHit(pts);                                    /* ⚔️ v3.6.82 — 한자 정답 타격! */
     maybeCheer(0.4);   /* v3.6.21 — 한자 정답 칭찬 */
     renderHanja(); renderHome();
     const tok = ++ST.q;
@@ -2568,6 +2708,7 @@ function hjGo(mode){
     S.dayNo = (S.dayNo || 0) + 1;
     save();
     hanjaSndBad();
+    battleHurt();                                      /* ⚔️ v3.6.82 — 한자 오답 → 몬스터 반격 + 콤보 리셋 */
     renderHanja(); renderHome();
     /* v3.4.5 — 틀린 선택(빨강)·정답(초록)을 남겨 두고 아이가 ➡️ 다음 문제를 눌러 넘어갑니다.
        (예전엔 1.3초 뒤 자동으로 넘어가 🙋 이의제기 버튼을 누를 수 없었습니다) */
@@ -2589,6 +2730,7 @@ function hjGo(mode){
     save();
     addPoints(10, "✍️ 한자 쓰기 · " + cur.c + " (" + cur.h + ")");
     hanjaSndGood(); burst(14, ["🀄","✍️","⭐","✨"]);
+    battleHit(10);                                     /* ⚔️ v3.6.82 — 한자 쓰기 정답 타격! */
     renderHanja(); renderHome();
     const tok = ++ST.q;
     setTimeout(function(){ if(ST.q !== tok) return; HJ.c = null; HJ.picked = null; HJ.inp = ""; renderHanja(); }, 950);
@@ -2600,6 +2742,7 @@ function hjGo(mode){
     HJ.picked = {ok:false, sent:false};
     save();
     hanjaSndBad();
+    battleHurt();                                      /* ⚔️ v3.6.82 — 한자 쓰기 오답 → 몬스터 반격 + 콤보 리셋 */
     renderHanja(); renderHome();
   }
 }function hanjaAgain(){ HJ.picked = null; renderHanja(); }/* ➡️ 다음 문제 (v3.4.5) — 방금 틀린 한자는 이번 바퀴 맨 뒤로 보내고 다음 글자로 */
@@ -2652,6 +2795,7 @@ function makeHanjaOptions(entry){
 }function startQuiz(cfg){
   const items = (cfg.items||[]).slice();
   if(!items.length){ toast("문제가 없어요"); return; }
+  battleClear();                      /* ⚔️ v3.6.82 — 새 복습 퀴즈 시작이면 콤보 초기화 */
   Q = { kind: cfg.kind, items, i:0, ok:0, no:0, earned:0, answered:false, chosen:null, options:[], lastAward:0, tok:0, cfg };
   Q.single = !!cfg.single;
   buildQuestion();
@@ -2671,6 +2815,7 @@ function makeHanjaOptions(entry){
   const el = $("#quzCard");
   if(!Q) return;
   if(Q.i >= Q.items.length){ renderSummary(); return; }
+  battleStagePaint($("#quizBattle"), {scene:(Q.kind === "wordReview" ? "word" : "hanja"), total:Q.items.length, done:Q.i, idx:Q.i});   /* ⚔️ v3.6.82 — 남은 문제 수(Q.i) 기준 HP */
   const it = Q.items[Q.i];
   const total = Q.items.length;
   $("#quzCount").textContent = Q.single ? "1 / 1" : (Math.min(Q.i+1, total) + " / " + total);
@@ -2711,6 +2856,7 @@ function makeHanjaOptions(entry){
     + '<div class="quz-opts">' + opts + '</div>'
     + '<div class="quz-fb">' + fb + '</div>';
 }function renderSummary(){
+  battleStagePaint($("#quizBattle"), null);           /* ⚔️ v3.6.82 — 완주 요약 화면엔 무대 없음 */
   $("#quzCount").textContent = Q.items.length + " / " + Q.items.length;
   $("#quzBar").style.width = "100%";
   const p = Math.round(Q.ok / Math.max(1,Q.items.length) * 100);
@@ -2756,6 +2902,7 @@ function makeHanjaOptions(entry){
       Q.lastAward = 1; Q.earned += 1;
       addPoints(1, "⚡ 단어 복습 " + it.w);
     }
+    battleHit(Q.lastAward);                  /* ⚔️ v3.6.82 — 정답 타격! */
     if(Q.kind === "wordReview") enSndGood(); else hanjaSndGood();
     burst(10, ["⭐","✨","🎉"]);
     if(Q.kind !== "wordReview") speak(it.h, "ko-KR");
@@ -2770,6 +2917,7 @@ function makeHanjaOptions(entry){
       it.boss = true;
       speak(it.w, "en-US");
     }
+    battleHurt();                            /* ⚔️ v3.6.82 — 오답이면 몬스터 반격 + 콤보 리셋 */
     if(Q.kind === "wordReview") enSndBad(); else hanjaSndBad();
   }
   save();
@@ -2795,6 +2943,8 @@ function makeHanjaOptions(entry){
   if(!mastered.length){ toast("먼저 맞힌 한자가 있어야 복습이 열려요!"); return; }
   startQuiz({kind:"hanjaReview", items:shuffle(mastered).slice(0,5)});
 }function closeQuiz(){
+  battleStagePaint($("#quizBattle"), null);
+  battleClear();
   $("#quiz").hidden = true;
   document.body.style.overflow = ($("#speak").hidden && $("#typer").hidden && $("#sheet").hidden) ? "" : "hidden";
   Q = null;
@@ -2941,7 +3091,9 @@ function openSpeak(wordId, auto, mode){   /* auto=true — 🎤 카드에서 누
 }function renderSpeak(){
   const el = $("#spkCard");
   const w = SPK.word;
-  if(!w){ el.innerHTML = ""; return; }
+  if(!w){ el.innerHTML = ""; battleStagePaint($("#spkBattle"), null); return; }
+  var bst = roundStat();
+  battleStagePaint($("#spkBattle"), {scene:"path", total:bst.total, done:bst.done, idx:bst.done});   /* ⚔️ v3.6.82 — Pathways 말하기도 아케인 드래곤과 배틀 */
   const head = '<div class="speakword">' + esc(w.w) + '</div>'
              + '<div class="speakpos">' + esc(w.p || "word") + '</div>';
   /* 단어만 보고 바로 말해야 해서, 녹음 전·중에는 영영 뜻을 보여 주지 않습니다 (끝난 뒤에 공개) */
@@ -3211,6 +3363,7 @@ function srCtor(){ return window.SpeechRecognition || window.webkitSpeechRecogni
   /* 실제로 틀린 답을 했으니 이번 도전을 셉니다 — nosr(못 들었을 때)은 세지 않음 */
   SPK.tries = (SPK.tries || 0) + 1;
   enSndBad();
+  battleHurt();                                      /* ⚔️ v3.6.82 — Pathways 말하기 오답 → 몬스터 반격 + 콤보 리셋 */
   if(SPK.shown){                                /* v3.6.7 — 정답을 본 뒤에는 몇 번이든 다시 (정답은 계속 보임) */
     SPK.phase = "seen";
     renderSpeak();
@@ -3249,6 +3402,7 @@ function srCtor(){ return window.SpeechRecognition || window.webkitSpeechRecogni
   save();
   SPK.award = pts;
   addPoints(pts, "🎤 " + wordScopeLabel(w) + " · " + M.short + " · " + w.w + (SPK.shown ? " (정답 본 뒤)" : (first ? "" : " (반복)")), {fly:{x:innerWidth/2, y:innerHeight*0.4}});
+  battleHit(pts);                                    /* ⚔️ v3.6.82 — Pathways 말하기 통과 타격! */
   SPK.phase = "pass"; renderSpeak();
   enSndGood(); burst(20, ["🎤","⭐","🎉","✨"]);
   if(VIEW === "path") renderWordPane("pathways");
@@ -3434,6 +3588,7 @@ function rpVoiceSame(heard, target){
   if(!heard){
     RPV.phase = "miss";
     if(!RPV.error) RPV.error = "empty";
+    battleHurt();                                    /* ⚔️ v3.6.82 — .rpvfb(다시 해 봐!) → 몬스터 반격 + 콤보 리셋 */
     renderStudy(); enSndBad(); return;
   }
   if(rpVoiceMatched(alts, target)){ rpVoicePass(); return; }
@@ -3441,6 +3596,7 @@ function rpVoiceSame(heard, target){
   const t = rpTryOf(w);
   t.n++;
   enSndBad();
+  battleHurt();                                      /* ⚔️ v3.6.82 — 오답이면 몬스터 반격 + 콤보 리셋 */
   RPH[w.id] = true;                              /* v3.6.5 — 한 번 틀리면 첫 글자 힌트가 나온다 */
   RPV.phase = "miss"; RPV.error = "wrong";
   renderStudy();
@@ -3463,6 +3619,7 @@ function rpVoiceSame(heard, target){
   const pts = rpSayPts(w.id);
   addPoints(pts, "🎤 " + wordScopeLabel(w) + " · " + w.w + " (말하기)", {fly:{x:innerWidth/2, y:innerHeight*0.42}});
   RPV.phase = "ok";
+  battleHit(pts);                                    /* ⚔️ v3.6.82 — 말로 맞히면 정답 타격! */
   ST.pin = {id:w.id, ok:true, pts:pts};
   enSndGood(); burst(14, ["🎤","⭐","🎉","✨"]);
   maybeCheer(0.55);   /* v3.6.21 — 말하기 통과 칭찬 */
@@ -3503,6 +3660,7 @@ const RPH = {};                                     /* 힌트를 본 단어 (id 
     save();
     addPoints(pts, "✍️ " + wordScopeLabel(w) + " · " + w.w + (first ? "" : " (반복)"), {fly:{x:innerWidth/2, y:innerHeight*0.42}});
     enSndGood(); burst(14, ["✍️","⭐","✨","🎉"]); speak(w.w, "en-US");
+    battleHit(pts);                                    /* ⚔️ v3.6.82 — 정답! 무기 돌진 + 몬스터 피격 */
     ST.pin = {id:id, ok:true, pts:pts};
     renderWordPane("reading_planet"); renderHome();
     const stt = rpRoundStat();
@@ -3521,6 +3679,7 @@ const RPH = {};                                     /* 힌트를 본 단어 (id 
     w.boss = !w.doneAt;
     save();
     enSndBad();
+    battleHurt();                                    /* ⚔️ v3.6.82 — 오답이면 몬스터 반격 + 콤보 리셋 */
     RPH[id] = true;                                  /* v3.6.5 — 한 번 틀리면 첫 글자 힌트가 뜻 아래에 바로 나온다 */
     ST.pin = {id:id, ok:false, wrote:raw, aplSent:false};     /* v3.4.5 — 이의제기에 내가 쓴 답을 보여 주려고 남겨 둡니다 */
     renderWordPane("reading_planet");
@@ -3535,6 +3694,7 @@ function rpGiveUp(w){
   if(RPV.sr || RPV.phase === "rec") rpVoiceAbort();
   const said = (ST.pin && ST.pin.id === w.id && ST.pin.wrote) ? ST.pin.wrote : (RPV.heard || "");
   RPV.phase = "idle"; RPV.id = null;
+  battleHurt();                                      /* ⚔️ v3.6.82 — 포기(아쉽다! 정답은…) → 몬스터 반격 + 콤보 리셋 */
   ST.pin = {id:w.id, ok:false, giveup:true, wrote:said, aplSent:false};
   renderWordPane("reading_planet");
   /* v3.6.5 — 오답(2번 짜) 검은 토스트 삭제: 카드 안 '아쉽다! 정답은 …' 칸으로 충분 */

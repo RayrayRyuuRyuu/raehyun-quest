@@ -211,7 +211,7 @@ function voiceMp3URL(text, pack){
   try{
     if(typeof VOICE_RECORDED !== "undefined" && Array.isArray(VOICE_RECORDED) && VOICE_RECORDED.indexOf(k) < 0) return "";
   }catch(e){ return ""; }
-  return "assets/voices/" + pack.dir + "/" + k + ".mp3?v=" + ((typeof window !== "undefined" && window.__questVersion) || "3.6.88");
+  return "assets/voices/" + pack.dir + "/" + k + ".mp3?v=" + ((typeof window !== "undefined" && window.__questVersion) || "3.6.89");
 }
 function voiceAudioStop(){
   try{ if(RQ_VOICE_AUDIO){ RQ_VOICE_AUDIO.pause(); RQ_VOICE_AUDIO = null; } }catch(e){}
@@ -505,7 +505,7 @@ function battleStagePaint(el, o){
   var mkey = battlePickMonster(scene, boss, o.idx != null ? o.idx : done);
   var mon = BATTLE_MONS[mkey] || BATTLE_MONS.m3;
   var w = battleWeapon();
-  var ver = window.__questVersion || "3.6.88";
+  var ver = window.__questVersion || "3.6.89";
   var fx = BATTLE_PENDING; BATTLE_PENDING = null;
   var hit = !!(fx && fx.kind === "hit"), hurt = !!(fx && fx.kind === "hurt");
   var combo = Math.max(0, BATTLE_COMBO | 0);
@@ -587,8 +587,8 @@ function openStudy(view){
   if(view === "hanja"){ try{ setTimeout(function(){ if(typeof nhCryPopMaybe === "function") nhCryPopMaybe(); }, 140); }catch(e){} }
 }function closeStudy(){
   const el = $("#study");
-  if(el){ el.hidden = true; el.classList.remove("kb-open", "typing-play", "rp-play"); el.style.height = ""; el.style.top = ""; el.style.bottom = ""; }
-  try{ if(document.body) document.body.classList.remove("typing-open"); }catch(e){}
+  if(el){ el.hidden = true; el.classList.remove("kb-open", "typing-play", "rp-play", "dojo", "wr-open", "seal-open"); el.style.height = ""; el.style.top = ""; el.style.bottom = ""; }
+  try{ if(document.body) document.body.classList.remove("typing-open", "dojo-open"); }catch(e){}
   rpVoiceAbort();                     /* ✕·뒤로가기로 닫으면 듣기를 끔 */
   stClearCurWord();                   /* 다시 들어왔을 때 정답이 열려 있지 않게 */
   ST.book = null; ST.pin = null;
@@ -602,12 +602,14 @@ function openStudy(view){
   const tw = $("#stTools");
   if(tw) tw.className = "st-tools" + (ST.book === "hanja" ? "" : (ST.book === "reading_planet" ? " rp-tools" : " big2"));   /* ✍️ v3.6.87 Reading Planet 은 작은 세트 리셋만 · Pathways 는 패스·순서 섞기 큰 2열 (v3.4.2) */
   if(ST.book === "typing") battleStagePaint($("#battleStage"), null);   /* ⌨️ 타자 연습(.typing)은 배틀 무대 없음 (v3.6.82) */
-  /* 🎙️ v3.6.88 — 타자 도전만 상단 1줄(#stLang · #stExpTot) 사용: 다른 과목에서는 숨김 */
+  /* 🎙️ v3.6.88 — 타자 도전 상단 1줄(#stLang · #stExpTot) · 🐉 v3.6.89 — 한자 봉인 해제 수련장도 #stExpTot(총 EXP) 사용 */
   try{
     var _tl = $("#stLang"), _te = $("#stExpTot"), _isTyping = (ST.book === "typing");
+    var _isDojo = (ST.book === "hanja" && HJ.mode === "newcard");
     if(_tl && !_isTyping){ _tl.hidden = true; _tl.innerHTML = ""; }
-    if(_te && !_isTyping){ _te.hidden = true; _te.innerHTML = ""; }
-    if(document.body) document.body.classList.toggle("typing-open", _isTyping);
+    if(_te && !(_isTyping || _isDojo)){ _te.hidden = true; _te.innerHTML = ""; }
+    if(document.body){ document.body.classList.toggle("typing-open", _isTyping); document.body.classList.toggle("dojo-open", _isDojo); }
+    var _stD = $("#study"); if(_stD && !_isDojo){ _stD.classList.remove("dojo", "wr-open", "seal-open"); }
   }catch(e){}
   if(ST.book === "hanja") renderStudyHanja();
   else if(ST.book === "pathways") renderStudyPath();
@@ -621,7 +623,7 @@ function openStudy(view){
   /* 🎙️ v3.6.88 — 타자 도전 상단 1줄의 총 EXP(⚡ 32,244) 를 stHead 안에 고정 표시 (키보드 열어도 자리 유지) */
   try{
     const te = $("#stExpTot");
-    if(te && ST.book === "typing"){
+    if(te && (ST.book === "typing" || (ST.book === "hanja" && HJ.mode === "newcard"))){   /* 🐉 v3.6.89 — 수련장 상단 바 [⚡ 총 EXP] */
       let pts = 0;
       try{ pts = (typeof walletPoints === "function") ? walletPoints() : 0; }catch(e){}
       te.innerHTML = '<span class="e" aria-hidden="true">⚡</span><b>' + fmtP(pts) + '</b>';
@@ -1117,7 +1119,7 @@ var TP_SPACE_ALIENS = [
   {file:"assets/space/alien_3.webp", name:"수정 딱정벌레"}
 ];
 var TP_SPACE_BOSS = {file:"assets/space/alien_boss.webp", name:"왕관 모함"};
-function tpSpaceVer(){ return (typeof window !== "undefined" && window.__questVersion) || "3.6.88"; }
+function tpSpaceVer(){ return (typeof window !== "undefined" && window.__questVersion) || "3.6.89"; }
 function tpFoeObj(i){
   i = Math.abs(Number(i) || 0);
   if(i >= TYPE_SET_N - 1) return {file:TP_SPACE_BOSS.file, name:TP_SPACE_BOSS.name, boss:true, key:"boss"};
@@ -1220,7 +1222,8 @@ function tpFitSpace(){
     if(!study) return;
     var vv = (typeof window !== "undefined") ? window.visualViewport : null;
     var isRpPlay = study.classList.contains("rp") && study.classList.contains("rp-play");
-    if((study.classList.contains("typing") || isRpPlay) && vv){
+    var isDojo = study.classList.contains("dojo");        /* 🐉 v3.6.89 — 한자 수련장 ✍️ 쓰기 키보드(kb-open) */
+    if((study.classList.contains("typing") || isRpPlay || isDojo) && vv){
       var kb = Math.max(0, (window.innerHeight || 0) - vv.height - (vv.offsetTop || 0));
       var open = kb > 100;
       study.classList.toggle("kb-open", open);
@@ -2025,7 +2028,7 @@ var NH_RESET360 = false;      /* 이번 부팅에서 1회 초기화가 돌았는
 /* ── 읽기(음성인식) 상태 ── */
 /* v3.6.4 — parts: 확정(final)된 결과마다의 후보들(최대 maxAlternatives개), inter: 아직 확정 전인 말 */
 var NHV = {on:false, heard:"", inter:"", parts:[], err:"", sent:false, startAt:0, sr:null, restarts:0, fatal:false,
-           timer:null, android:null, pass:false, writeVal:""};/* v3.6.4 — 안드로이드 STT가 "공 공"을 숫자 "00"으로 적어 보내기도 해서, 숫자를 한자음으로 바꿔 놓고 봅니다
+           timer:null, android:null, pass:false, writeVal:"", wrOpen:false};   /* ✍️ v3.6.89 — wrOpen: 여의주 자리에 훈음 쓰기 입력칸 펼침 *//* v3.6.4 — 안드로이드 STT가 "공 공"을 숫자 "00"으로 적어 보내기도 해서, 숫자를 한자음으로 바꿔 놓고 봅니다
    "00" → "공공"(공 공 한 번) · "000000" → "공공공공공공"(공 공 세 번) */
 var NH_DIGIT = {"0":"공","1":"일","2":"이","3":"삼","4":"사","5":"오","6":"육","7":"칠","8":"팔","9":"구"};function nhSayNorm(s){
   return String(s == null ? "" : s).toLowerCase()
@@ -2207,14 +2210,14 @@ function nhHeardBest(x){
   /* v3.6.5 — 들은 말은 화면에 보이니 토스트는 띄지 않음 */
 }function nhListenStart(){
   var x = nhCardEntry();
-  if(!x || HJ.peek) return;
+  if(!x || HJ.peek || NHV.wrOpen) return;      /* 🐉 v3.6.89 — 쓰기 입력칸이 열려 있으면 여의주는 숨김 */
   var wIn = $("#nhwIn"); if(wIn) NHV.writeVal = wIn.value;   /* v3.6.15 — 다시 그려도 쓰던 글자는 남김 */
   var SR = srCtor();
   NHV.heard = ""; NHV.inter = ""; NHV.parts = []; NHV.err = ""; NHV.pass = false; NHV.restarts = 0; NHV.fatal = false;
   if(!SR){
     NHV.err = "unsupported";
     renderStudy();
-    toast("이 브라우저엔 음성인식이 없어. 🔊 미리 듣기로 연습하고 🙋 이의제기로 알려 줘!");
+    toast("이 브라우저엔 음성인식이 없어. 한자를 눌러 소리를 듣고 ✍️ 쓰기나 🙋 이의제기로 알려 줘!");
     return;
   }
   try{ if(NHV.sr){ NHV.sr.abort(); } }catch(e){}
@@ -2360,7 +2363,7 @@ function nhShowCard(setNo, ci, peek){
   ST.q++;
   try{ if(NHV.on) nhListenStop(); }catch(e){}
   NHV.on = false; NHV.heard = ""; NHV.inter = ""; NHV.parts = []; NHV.err = ""; NHV.pass = false; NHV.sent = false;
-  NHV.writeVal = "";
+  NHV.writeVal = ""; NHV.wrOpen = false;
   ci = Math.max(0, Math.min(4, ci));
   HJ.mode = "newcard"; HJ.set = setNo; HJ.ci = ci; HJ.peek = !!peek;
   HJ.c = null; HJ.picked = null; HJ.inp = "";
@@ -2368,9 +2371,31 @@ function nhShowCard(setNo, ci, peek){
   const card = s.cards[ci];
   if(!peek && !n.seen[card.ch]){ n.seen[card.ch] = true; save(); }
   renderStudy();
+}/* 🐉 v3.6.89 — 한자 봉인 해제 수련장 (새 한자 카드 1~5/5)
+   달빛 동양 신전(bg_dojo.webp) 위에 비취 마법진 원판(한자·훈음·각성 상태 + 봉인 구슬 1·2·3)
+   + 아래 큼직한 3D 여의주(누르면 훈음 3번 읽기 · 마이크 아이콘 없음) + 얇은 1줄 텍스트 메뉴
+   `✍️ 쓰기 +10 | 🙋 이의제기 | ⏭️ 패스` (◀ 새 한자·🔊 듣기 버튼 없음 · 한자 원판/훈음을 누르면 발음 재생)
+   · ✍️ 쓰기 → 여의주 자리에 슬림 입력칸(#nhwIn) + 확인 + 여의주로 돌아가기 (키보드 kb-open 대응)
+   · 읽기 3/3 → 봉인 해제 반짝임(.seal-open) 뒤 기존 nhAfterCard 로 다음 한자 */
+function nhRewardNext(no){                  /* 이 세트의 다음 20문제 완주 회차에 받을 💎 수 — 1회차 +5 · 2~4회차 +3 · 5회차+ +5 */
+  var q = nhSetQuizInfo(no || HJ.set);
+  var r = (q.dia >= 1) ? (5 + q.dia) : (q.count + 1);
+  return (r === 1 || r >= 5) ? 5 : 3;
+}function nhwOpen(){                         /* ✍️ 쓰기 +10 → 여의주 자리에 입력칸 */
+  if(HJ.mode !== "newcard" || HJ.peek) return;
+  var x = nhCardEntry();
+  if(!x || nhCardDone(x.ch)) return;
+  try{ if(NHV.on) nhListenStop(); }catch(e){}
+  NHV.on = false; NHV.err = ""; NHV.wrOpen = true;
+  renderStudy();
+  setTimeout(function(){ var i = $("#nhwIn"); if(i) try{ i.focus(); }catch(e){} }, 60);
+}function nhwClose(){                        /* 여의주로 돌아가기 */
+  if(HJ.mode !== "newcard") return;
+  NHV.wrOpen = false; NHV.writeVal = ""; NHV.err = "";
+  renderStudy();
 }function renderNewCard(){
   const body = $("#stBody"), tools = $("#stTools");
-  const study = $("#study"); if(study){ study.classList.remove("gate"); study.classList.remove("nh"); }
+  const study = $("#study"); if(study){ study.classList.remove("gate"); study.classList.remove("nh"); study.classList.add("dojo"); }
   const s = NEW_HANJA_SETS[HJ.set-1] || NEW_HANJA_SETS[0];
   const ci = Math.max(0, Math.min(4, HJ.ci || 0));
   const card = s.cards[ci];
@@ -2378,74 +2403,92 @@ function nhShowCard(setNo, ci, peek){
   const done = got >= NH_READ_NEED;
   const appealed = nhCardAppealed(card.ch);
   const setDone = nhSetCardDone(s.no) >= 5;
-  const q = nhSetQuizInfo(s.no);
+  const peel = !!HJ.peek;
   const aplSent = NHV.sent || appealed;
-  stPills("", "");
-  stHead(HJ.peek ? 0 : pct(got, NH_READ_NEED), HJ.peek ? "" : got + " / " + NH_READ_NEED);
-  battleStagePaint($("#battleStage"), {scene:"newhanja", total:NH_READ_NEED, done:got, idx:(s.no - 1) * 5 + ci, boss: ci === 4});   /* ⚔️ v3.6.82 — 마지막 카드(5/5)는 BOSS */
-  let dots = "";
-  for(let i=0;i<NH_READ_NEED;i++) dots += '<i class="nhdot' + (i < got ? " ok" : "") + '"></i>';
-  /* v3.6.1 — 아직 3번을 다 못 읽었을 때의 '🎤 3번 읽으면 다음 카드' 안내 칸은 없앴습니다 (류류님)
-     v3.6.4 — 이의제기를 보냈거나(done 처럼) 3/3 이면 다음 카드 / 세트가 다 찼으면 20문제 버튼이 바로 생기고,
-              읽기를 다 못 채웠어도 0P 로 넘어갈 수 있게 `⏭️ 패스` 를 항상 둠 */
-  let nav = "";
-  if(ci > 0) nav += '<button class="nhnav-b" data-act="nhPrev">⬅️ 이전</button>';
-  if(HJ.peek) nav += '<button class="nhnav-b go" data-act="nhHome">◀ 도감으로</button>';
-  else if(setDone) nav += '<button class="nhnav-b go" data-act="nhQuizStart">🎯 20문제 퀴즈 풀기</button>';
-  else if(done || appealed) nav += '<button class="nhnav-b go" data-act="nhNext">다음 카드 ➡️</button>';
-  if(!HJ.peek) nav += '<button class="nhnav-b pass" data-act="nhPass">⏭️ 패스</button>';
-  const micText = NHV.on ? "🎤 듣는 중… (다 읽으면 끝나요)"
-    : (done ? "🎤 한 번 더 읽기" : "🎤 훈음 " + NH_READ_NEED + "번 읽기 · " + got + " / " + NH_READ_NEED);
+  const wrOpen = !peel && !done && !aplSent && !!NHV.wrOpen;      /* ✍️ 훈음 쓰기 입력칸 (여의주 자리) */
+  const sealOn = done && !appealed && !peel;                        /* 3/3 — 봉인 해제 반짝임 */
+  const ver = window.__questVersion || "3.6.89";
+  /* 상단 바 아래 서브 바: N세트 · K번째 수련 | 💎 봉인 풀면 +5/+3 (현재 세트 회차 보상 동적 표시) */
+  stPills('<div class="dj-subbar"><span class="dj-sub-l">' + (peel ? "도감에서 본 카드" : s.no + "세트 · " + (ci + 1) + "번째 수련") + '</span>'
+    + '<span class="dj-sub-r">💎 봉인 풀면 +' + nhRewardNext(s.no) + '</span></div>', "");
+  stHead(pct(ci + 1, 5), (ci + 1) + " / 5");     /* [ ✕ ] [ 진행바 ] [ N / 5 ] [ ⚡ 총 EXP ] */
+  battleStagePaint($("#battleStage"), null);     /* 아레나·몬스터 없음 — 동양 봉인 해제 수련장 */
+  if(study){ study.classList.toggle("wr-open", wrOpen); study.classList.toggle("seal-open", sealOn); }
+  /* 봉인 구슬 1(12시) · 2(4시) · 3(8시) — 읽은 횟수만큼 (.on) 황금빛 점등 */
+  let orbs = "";
+  for(let i=0;i<NH_READ_NEED;i++) orbs += '<span class="dj-orb o' + (i+1) + (i < got ? " on" : "") + '" aria-hidden="true">' + (i+1) + '</span>';
+  const tip = '💡 ' + esc(card.tip || "");
+  const words = (card.words || []).map(function(w){ return '<span>' + esc(w) + '</span>'; }).join('<i aria-hidden="true">·</i>');
   const heardLine = (NHV.on || NHV.heard)
-    ? '<div class="nhheard" id="nhHeard">' + esc(NHV.heard || "듣고 있어…") + '</div>' : "";
-  const errLine = (!NHV.on && NHV.err) ? '<div class="nhheard err">' + esc(nhErrText(NHV.err, NHV.heard)) + '</div>' : "";
-  body.innerHTML = '<div class="stcard nhc">'
-    + '<div class="nhsetline">' + (HJ.peek ? "도감에서 본 카드" : s.no + "세트 · 카드 " + (ci+1) + " / 5") + '</div>'
-    + '<div class="nhchar">' + esc(card.ch) + '</div>'
-    + '<div class="nhhun">' + esc(nhHun(card)) + '</div>'
-    + '<div class="nhtip inline">💡 ' + esc(card.tip) + '</div>'
-    + '<div class="nhwords">' + (card.words || []).map(function(w){ return '<span class="nhword">' + esc(w) + '</span>'; }).join("") + '</div>'
-    + (HJ.peek ? "" :
-        '<div class="nhdotrow">' + dots + '<span>' + got + ' / ' + NH_READ_NEED + '</span></div>'
-        + '<button class="nhmic' + (NHV.on ? " rec" : "") + '" data-act="nhListen">' + micText + '</button>'
-        + heardLine + errLine
-        + '<div class="nhw">'
-        +   '<div class="nhw-lb">✍️ 글로 써도 돼요' + (done ? '' : ' <em>+' + NH_WRITE_PTS + ' EXP</em>') + '</div>'
-        +   '<div class="nhw-row" id="nhwRow">'
-        +     '<input id="nhwIn" class="nhw-in" type="text" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false"'
-        +       ' placeholder="훈음 직접 쓰기 (예: 나라 국)" value="' + esc(NHV.writeVal || "") + '">'
-        +     '<button class="nhw-go" data-act="nhwCheck">확인</button>'
-        +   '</div>'
-        +   '<div class="nhw-msg" id="nhwMsg"></div>'
-        + '</div>'
-        + '<div class="nhrow2">'
-        +   '<button class="nhmini" data-act="nhSay" data-ch="' + esc(card.ch) + '">🔊 미리 듣기</button>'
-        +   '<button class="nhmini ap' + (aplSent ? " done" : "") + '" data-act="nhAppeal"' + (aplSent ? " disabled" : "") + '>' + (aplSent ? "✓ 보냈어!" : "🙋 이의제기") + '</button>'
-        + '</div>'
-        + (appealed && !done ? '<div class="nhsetnote">🙋 이의제기 보냄 · 이 카드는 넘어갈 수 있어 (0 EXP)</div>' : ''))
-    + (nav ? '<div class="nhnav">' + nav + '</div>' : '')
-    + (q.count ? '<div class="nhsetnote">이 세트 20문제 완주 ' + q.count + ' / ' + NH_SET_MAX + '회</div>' : '')
+    ? '<div class="dj-heard" id="nhHeard">' + esc(NHV.heard || "듣고 있어…") + '</div>' : "";
+  const errLine = (!NHV.on && NHV.err) ? '<div class="dj-heard err">' + esc(nhErrText(NHV.err, NHV.heard)) + '</div>' : "";
+  /* 맨 아래 얇은 1줄 텍스트 메뉴 (박스·알약 없음) */
+  const menu = '<div class="dj-menu">'
+    + '<button type="button" class="dj-m wr' + (done || appealed ? " off" : "") + '" data-act="nhwOpen"' + (done || appealed ? " disabled" : "") + '>✍️ 쓰기 +' + NH_WRITE_PTS + '</button>'
+    + '<i class="dj-sep" aria-hidden="true">|</i>'
+    + '<button type="button" class="dj-m ap' + (aplSent ? " done" : "") + '" data-act="nhAppeal"' + (aplSent ? " disabled" : "") + '>' + (aplSent ? "✓ 보냈어" : "🙋 이의제기") + '</button>'
+    + '<i class="dj-sep" aria-hidden="true">|</i>'
+    + '<button type="button" class="dj-m pass" data-act="nhPass">⏭️ 패스</button>'
     + '</div>';
-  tools.innerHTML = '<button class="sttool" data-act="nhHome">◀ 새 한자</button>';
-  /* v3.6.15 — 카드가 화면보다 길면(작은 폰·키보드가 올라온 때) 카드 안을 스크롤할 수 있게 합니다 */
+  let ctrl = "";
+  if(peel){
+    ctrl = '<div class="dj-menu"><button type="button" class="dj-m" data-act="nhHome">◀ 도감으로</button></div>';
+  }else if(wrOpen){
+    ctrl = '<div class="dj-write" id="djWrite">'
+      + '<div class="dj-wline nhw-row" id="nhwRow">'
+      +   '<input id="nhwIn" class="dj-win nhw-in" type="text" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false"'
+      +     ' placeholder="훈음 직접 쓰기 (예: 나라 국)" value="' + esc(NHV.writeVal || "") + '">'
+      +   '<button type="button" class="dj-wgo" data-act="nhwCheck">확인</button>'
+      + '</div>'
+      + '<div class="dj-wmsg nhw-msg" id="nhwMsg"></div>'
+      + '<button type="button" class="dj-back" data-act="nhwClose">여의주로 돌아가기</button>'
+      + '</div>' + menu;
+  }else{
+    const cap = NHV.on ? "✨ 주문 외우는 중… (다 읽으면 끝나요)"
+      : (done ? (setDone ? "✨ 봉인 해제! 5자 모두 외웠어" : "✨ 봉인 해제!") : "여의주를 눌러 주문 외우기");
+    ctrl = '<div class="dj-pearlwrap">'
+      + '<button type="button" class="dj-pearl' + (NHV.on ? " rec" : "") + (done ? " done" : "") + '" data-act="nhListen"'
+      +   ' aria-label="여의주를 눌러 주문 외우기 (' + got + ' / ' + NH_READ_NEED + ')">'
+      +   '<span class="dj-halo" aria-hidden="true"></span>'
+      +   '<img class="dj-pearl-img" src="assets/hanja/pearl.webp?v=' + esc(ver) + '" alt="" draggable="false">'
+      +   '<span class="dj-pcnt">' + got + ' / ' + NH_READ_NEED + '</span>'
+      + '</button>'
+      + '<div class="dj-cap">' + cap + '</div>'
+      + heardLine + errLine
+      + (setDone ? '<button type="button" class="dj-quiz" data-act="nhQuizStart">🎯 20문제 퀴즈 풀기</button>'
+          : ((done || appealed) && ci < 4 ? '<button type="button" class="dj-next" data-act="nhNext">다음 카드 ➡️</button>' : ''))   /* 마지막 카드(5/5)엔 다음 카드 없음 */
+      + (appealed && !done ? '<div class="dj-note">🙋 이의제기 보냄 · 이 카드는 넘어갈 수 있어 (0 EXP)</div>' : '')
+      + '</div>' + menu;
+  }
+  body.innerHTML = '<div class="dj' + (sealOn ? " seal" : "") + '">'
+    + '<div class="dj-stage">'
+    +   '<div class="dj-circle">'
+    +     '<div class="dj-ring" aria-hidden="true"></div>'
+    +     orbs
+    +     '<button type="button" class="dj-disc" data-act="nhSay" data-ch="' + esc(card.ch) + '" aria-label="' + esc(card.ch + " " + nhHun(card) + " 듣기") + '">'
+    +       '<span class="dj-hanja">' + esc(card.ch) + '</span>'
+    +       '<span class="dj-hun">' + esc(nhHun(card)) + '</span>'
+    +       '<span class="dj-seal">✨ 기운 ' + got + ' / ' + NH_READ_NEED + ' 각성 중</span>'
+    +     '</button>'
+    +   '</div>'
+    +   '<div class="dj-lore">'
+    +     '<div class="dj-tip">' + tip + '</div>'
+    +     '<div class="dj-words">' + words + '</div>'
+    +   '</div>'
+    + '</div>'
+    + '<div class="dj-ctrl' + (wrOpen ? " wr" : "") + '">' + ctrl + '</div>'
+    + '</div>';
+  tools.innerHTML = "";
   body.classList.remove("scroll");
-  requestAnimationFrame(function(){
-    if(body && body.scrollHeight > body.clientHeight + 2) body.classList.add("scroll");
-  });
-  /* 쓰던 글자는 그대로 두고, 다시 치기 시작하면 빨간 표시·안내를 지웁니다 */
+  /* ✍️ 쓰기 입력칸 — 쓰던 글자는 그대로 두고, 다시 치기 시작하면 빨간 표시·안내를 지웁니다 */
   const wIn = $("#nhwIn");
   if(wIn) wIn.addEventListener("input", function(){
     NHV.writeVal = wIn.value;
     const r = $("#nhwRow"); if(r) r.classList.remove("bad", "shake", "ok");
-    const m = $("#nhwMsg"); if(m){ m.className = "nhw-msg"; m.textContent = ""; }
-  });
-  /* 글자 칸을 누르면 키보드가 올라와 카드가 가려질 수 있어, 그때는 카드 안을 스크롤할 수 있게 */
-  if(wIn) wIn.addEventListener("focus", function(){ body.classList.add("scroll"); });
-  if(wIn) wIn.addEventListener("blur", function(){
-    setTimeout(function(){ if(body.scrollHeight <= body.clientHeight + 2) body.classList.remove("scroll"); }, 120);
+    const m = $("#nhwMsg"); if(m){ m.className = "dj-wmsg nhw-msg"; m.textContent = ""; }
   });
 }function nhErrText(code, heard){
-  if(code === "unsupported") return "이 브라우저엔 음성인식이 없어요 · 🔊 미리 듣기로 연습!";
+  if(code === "unsupported") return "이 브라우저엔 음성인식이 없어요 · 한자를 눌러 소리를 들어 보세요!";
   if(code === "not-allowed" || code === "service-not-allowed") return "마이크를 허락해 주세요 (브라우저 주소창 옆 🔒 → 마이크)";
   if(code === "no-speech") return "아무 소리도 못 들었어 · 다시 눌러 볼까?";
   if(code === "network") return "인터넷이 잠깐 끊겼어 · 다시 해 보자";
@@ -2478,7 +2521,7 @@ var NH_WRITE_PTS = 10;function nhwNorm(s){
 }function nhwMsg(text, ok){
   var m = $("#nhwMsg");
   if(!m) return;
-  m.className = "nhw-msg" + (ok ? " ok" : "");
+  m.className = "dj-wmsg nhw-msg" + (ok ? " ok" : "");
   m.textContent = text || "";
 }function nhwBad(){
   var row = $("#nhwRow");
@@ -2519,7 +2562,7 @@ function nhWritePass(ch){
   n.seen[ch] = true;
   n.read[ch] = NH_READ_NEED;
   n.paid[ch] = true;
-  NHV.writeVal = "";
+  NHV.writeVal = ""; NHV.wrOpen = false;
   save();
   if(first) addPoints(NH_WRITE_PTS, "🌱 새 한자 쓰기 · " + x.ch + " (" + nhHun(x) + ") 통과");
   hanjaSndGood(); burst(first ? 14 : 8, ["🌱","✍️","⭐","✨"]);
@@ -2536,6 +2579,7 @@ function nhReadPass(ch, times){
   if(add > 0) n.read[ch] = Math.min(NH_READ_NEED, cur + add);
   const got = nhReadCount(ch);
   n.seen[ch] = true;
+  if(got >= NH_READ_NEED){ NHV.wrOpen = false; NHV.on = false; }     /* 🐉 v3.6.89 — 봉인 해제 → 여의주로 (쓰기 칸 닫기) */
   if(got >= NH_READ_NEED && !n.paid[ch]){
     n.paid[ch] = true;
     save();
@@ -2580,6 +2624,7 @@ function nhAppealDone(){
   const n = newHanjaObj();
   n.appealed[x.ch] = true;
   n.seen[x.ch] = true;
+  NHV.wrOpen = false;
   save();
   NHV.sent = true;
   renderStudy(); renderHome(); updatePtsBadge();
@@ -2588,7 +2633,7 @@ function nhAppealDone(){
 function nhPassCard(){
   if(HJ.mode !== "newcard" || HJ.peek) return;
   try{ if(NHV.on) nhListenStop(); }catch(e){}
-  NHV.on = false; NHV.heard = ""; NHV.err = ""; NHV.pass = false; NHV.writeVal = "";
+  NHV.on = false; NHV.heard = ""; NHV.err = ""; NHV.pass = false; NHV.writeVal = ""; NHV.wrOpen = false;
   nhNextSoon(160);
 }function nhPassOrHome(){
   const s = NEW_HANJA_SETS[HJ.set-1];

@@ -4067,11 +4067,11 @@ body.missions-mode .mcard.qcard.clear .qsp2{color:#FF8FB8;text-shadow:0 0 8px rg
    ═══════════════════════════════════════════════════════════════════ */
 
 /* ① 로비 배경 테마 4종 */
-.lobby{background:#05061A;--bgimg:url("assets/bg/bg_altar.webp?v=3.6.83")}
-.lobby[data-bg="altar"]{--bgimg:url("assets/bg/bg_altar.webp?v=3.6.83")}
-.lobby[data-bg="storm"]{--bgimg:url("assets/bg/bg_storm.webp?v=3.6.83")}
-.lobby[data-bg="lava"]{--bgimg:url("assets/bg/bg_lava.webp?v=3.6.83")}
-.lobby[data-bg="gold"]{--bgimg:url("assets/bg/bg_gold.webp?v=3.6.83")}
+.lobby{background:#05061A;--bgimg:url("assets/bg/bg_altar.webp?v=3.6.84")}
+.lobby[data-bg="altar"]{--bgimg:url("assets/bg/bg_altar.webp?v=3.6.84")}
+.lobby[data-bg="storm"]{--bgimg:url("assets/bg/bg_storm.webp?v=3.6.84")}
+.lobby[data-bg="lava"]{--bgimg:url("assets/bg/bg_lava.webp?v=3.6.84")}
+.lobby[data-bg="gold"]{--bgimg:url("assets/bg/bg_gold.webp?v=3.6.84")}
 .lobby::before{content:"";position:absolute;inset:0;z-index:0;pointer-events:none;
   background-color:#05061A;background-image:var(--bgimg);background-repeat:no-repeat;
   background-size:cover;background-position:center bottom}
@@ -5650,7 +5650,7 @@ body.gm .tbar .tb-b.tb-out{background:#8fe3ff;color:#062a3d}
       rgba(5,7,28,.76) 350px,
       rgba(5,7,28,.95) 400px,
       #05071C 450px),
-    url("assets/bg/bg_battle.webp?v=3.6.83");
+    url("assets/bg/bg_battle.webp?v=3.6.84");
   background-size:auto, auto 410px;
   background-position:center top, center top;
   background-repeat:no-repeat, no-repeat;
@@ -5992,7 +5992,7 @@ body.gm .tbar .tb-b.tb-out{background:#8fe3ff;color:#062a3d}
         rgba(5,7,28,.80) 490px,
         rgba(5,7,28,.96) 550px,
         #05071C 620px),
-      url("assets/bg/bg_battle.webp?v=3.6.83");
+      url("assets/bg/bg_battle.webp?v=3.6.84");
     background-size:auto, auto 640px;
   }
   .battle-stage{
@@ -6041,7 +6041,7 @@ body.gm .tbar .tb-b.tb-out{background:#8fe3ff;color:#062a3d}
         rgba(5,7,28,.88) 400px,
         rgba(5,7,28,.97) 440px,
         #05071C 490px),
-      url("assets/bg/bg_battle.webp?v=3.6.83");
+      url("assets/bg/bg_battle.webp?v=3.6.84");
     background-size:auto, auto 540px;
   }
   .battle-stage{max-width:min(94vw,1040px); height:150px}
@@ -6291,4 +6291,307 @@ body.gm .tbar .tb-b.tb-out{background:#8fe3ff;color:#062a3d}
 .chest-card.treasure .chest-burst .chr{border-color:rgba(255,238,150,.98);box-shadow:0 0 22px rgba(255,214,80,.95),inset 0 0 14px rgba(255,244,190,.75)}
 @media (prefers-reduced-motion: reduce){
   .chest-card.treasure:not(.opened) .chest-img-closed,.chest-card.treasure.opened,.chest-card.treasure.opened .chest-rays{animation:none}
+}
+
+/* ═══════════════════════════════════════════════════════════════════
+   🚀 v3.6.84 (2026-12-21) — 타자 도전 → 「타자 우주 방어」 (스페이스 슈팅 디펜스)
+   · 입장 게이트: 우주 배경 + 래현 호 · 외계인 장식 (tpGateHTML)
+   · 플레이: #tpSpace 무대 — 위에서 단어 몬스터가 천천히 내려오고(--dur, translateY)
+     단어를 치면 래현 호 → 몬스터 레이저 빔 + 💥 폭발 + ⚡ HIT! +N EXP / 🔥 COMBO / 🏆 STAGE CLEAR!
+   · 바닥(방어선)에 닿으면 멈춰서 대기 — 실패·감점·게임오버 없음
+   · 완주 화면: 우주 테마 카드
+   ═══════════════════════════════════════════════════════════════════ */
+.overlay.study.typing{background:radial-gradient(115% 72% at 50% 0%, #241b62 0%, #0c0e34 48%, #05071a 100%);
+  --tp-stage-h:200px; --tp-ship-h:62px; --tp-foe-h:80px; --tp-word-fs:21px;
+  --tp-alien-h:calc(var(--tp-foe-h) - var(--tp-word-fs) * 1.25 - 4px);
+  --tp-travel:calc(var(--tp-stage-h) - var(--tp-ship-h) - var(--tp-foe-h) - 6px)}
+.overlay.study.typing .quz-prog i{background:linear-gradient(90deg,#8ff6ff,#4f8bff);box-shadow:0 0 10px rgba(90,210,255,.7)}
+.overlay.study.typing .stpill{background:rgba(120,170,255,.14);border-color:rgba(140,210,255,.36)}
+.overlay.study.typing .stpill.on{color:#0a3c66;background:#eafcff;border-color:#8ff6ff;box-shadow:0 4px 14px rgba(60,200,255,.45),0 0 0 2px #ffe45c inset}
+.overlay.study.typing .st-body.tp-play{justify-content:flex-start;gap:8px}
+.overlay.study.typing .st-tools.big2 .sttool{color:#dbe9ff;background:rgba(70,110,220,.22);border-color:rgba(140,200,255,.42);box-shadow:0 6px 16px rgba(2,6,24,.35)}
+
+/* ── 우주 무대 (#tpSpace) ── */
+.overlay.study.typing .tp-space{position:relative; flex:0 0 auto; width:100%; max-width:460px; margin:0 auto;
+  height:var(--tp-stage-h); box-sizing:border-box; border-radius:18px; overflow:hidden; isolation:isolate;
+  background-image:linear-gradient(180deg, rgba(5,7,28,.02) 0%, rgba(5,7,28,.22) 50%, rgba(5,7,28,.66) 84%, rgba(5,7,28,.86) 100%),
+    url("assets/space/bg_space.webp?v=3.6.84");
+  background-size:100% 100%, cover; background-position:center, center; background-repeat:no-repeat, no-repeat;
+  box-shadow:0 10px 26px rgba(0,0,0,.45), inset 0 0 0 1.5px rgba(130,200,255,.3), inset 0 -18px 24px -16px rgba(3,5,20,.9)}
+.tp-space .tp-sfoe{position:absolute; left:0; right:0; top:2px; height:var(--tp-foe-h); z-index:2;
+  display:flex; flex-direction:column; align-items:center; justify-content:flex-start; pointer-events:none;
+  will-change:transform; animation:tpDescend var(--dur, 16s) linear forwards}
+@keyframes tpDescend{0%{transform:translateY(0)} 100%{transform:translateY(var(--tp-travel))}}
+.tp-space .tp-salien{height:var(--tp-alien-h); width:auto; max-width:46%; object-fit:contain; display:block;
+  filter:drop-shadow(0 4px 6px rgba(0,0,0,.55)) drop-shadow(0 0 10px rgba(140,150,255,.4)); pointer-events:none}
+.tp-space.boss .tp-salien{filter:drop-shadow(0 4px 6px rgba(0,0,0,.6)) drop-shadow(0 0 12px rgba(255,180,70,.55))}
+.tp-space .tp-sword{display:block; margin-top:2px; font-size:var(--tp-word-fs); font-weight:900; line-height:1.2; letter-spacing:-.4px;
+  color:#fff; white-space:nowrap; text-shadow:0 2px 0 rgba(6,10,40,.9), 0 0 10px rgba(90,200,255,.9), 0 0 20px rgba(90,150,255,.55)}
+.tp-space .tp-sword.long{font-size:calc(var(--tp-word-fs) - 4px); letter-spacing:-.6px}
+.tp-space .tp-sboss{position:absolute; left:7px; top:7px; z-index:5; padding:2px 8px; border-radius:99px; line-height:1.3;
+  white-space:nowrap; font-size:10.5px; font-weight:900; color:#FFE9A8; text-shadow:0 1px 0 #3A0A0A;
+  background:linear-gradient(180deg,#8A2016 0%,#3E0A0A 100%); border:1.5px solid #FFB347;
+  box-shadow:0 2px 0 #1E0404, 0 0 10px rgba(255,120,40,.8); animation:bsBossGlow 1.4s ease-in-out infinite; pointer-events:none}
+.tp-space .tp-scombo{position:absolute; right:7px; top:7px; z-index:5; padding:2px 8px; border-radius:99px; white-space:nowrap;
+  font-size:10.5px; font-weight:900; letter-spacing:-.2px; color:#FFF6D8; pointer-events:none;
+  background:linear-gradient(180deg,#FFA62E 0%,#FF4A2E 55%,#C2102B 100%); border:1.5px solid #FFE0A0;
+  box-shadow:0 2px 0 #7A0B1B, 0 0 10px rgba(255,120,40,.8); text-shadow:0 1px 2px rgba(70,0,10,.65);
+  animation:tpComboBeat .32s ease-out}
+.tp-space .tp-sshield{position:absolute; left:6px; right:6px; bottom:calc(var(--tp-ship-h) + 1px); height:2px; z-index:1;
+  border-radius:99px; pointer-events:none;
+  background:linear-gradient(90deg, rgba(120,240,255,0) 0%, rgba(125,255,216,.9) 18%, rgba(53,240,255,.98) 50%, rgba(125,255,216,.9) 82%, rgba(120,240,255,0) 100%);
+  box-shadow:0 0 8px rgba(53,240,255,.9), 0 0 18px rgba(53,240,255,.5); animation:tpShieldPulse 2.4s ease-in-out infinite}
+@keyframes tpShieldPulse{0%,100%{opacity:.62} 50%{opacity:1}}
+.tp-space .tp-sship{position:absolute; left:50%; bottom:2px; z-index:3; transform:translateX(-50%);
+  display:flex; flex-direction:column; align-items:center; pointer-events:none}
+.tp-space .tp-sship-img{height:calc(var(--tp-ship-h) - 17px); width:auto; object-fit:contain; display:block;
+  filter:drop-shadow(0 3px 6px rgba(0,0,0,.6)) drop-shadow(0 0 10px rgba(90,170,255,.55));
+  animation:tpShipHover 2.8s ease-in-out infinite}
+.tp-space .tp-sship-lb{margin-top:1px; font-size:9px; font-weight:900; letter-spacing:.1px; line-height:1.2;
+  color:#EAF6FF; padding:1px 6px; border-radius:99px; background:rgba(8,14,44,.85); border:1px solid rgba(125,230,255,.55); white-space:nowrap}
+@keyframes tpShipHover{0%,100%{transform:translateY(0)} 50%{transform:translateY(-2px)}}
+
+/* 정답 순간 — 레이저 빔 · 💥 폭발 · HIT 팝업 */
+.tp-space.hit .tp-sfoe{animation:none; transform:translateY(calc(var(--tp-travel) * var(--p, .5)))}
+.tp-space .tp-slaser{position:absolute; left:50%; width:10px; margin-left:-5px; z-index:4; pointer-events:none;
+  bottom:calc(var(--tp-ship-h) + 2px); transform-origin:50% 100%; border-radius:99px;
+  height:calc(var(--tp-stage-h) - var(--tp-ship-h) + 2px - (var(--tp-travel) * var(--p, .5) + var(--tp-foe-h) * .45));
+  background:linear-gradient(180deg,#ffffff 0%,#c9fbff 22%,#5beeff 55%,#22b8ff 78%,rgba(40,160,255,.25) 100%);
+  box-shadow:0 0 8px #7df3ff, 0 0 18px rgba(53,240,255,.9), 0 0 34px rgba(53,240,255,.55);
+  animation:tpLaser .46s ease-out both}
+@keyframes tpLaser{0%{transform:scaleY(0); opacity:0} 18%{transform:scaleY(1); opacity:1} 62%{transform:scaleY(1); opacity:1} 100%{transform:scaleY(1); opacity:0}}
+.tp-space.hit .tp-salien{animation:tpAlienHit .46s ease both}
+@keyframes tpAlienHit{0%{transform:translate(0,0) rotate(0); filter:brightness(1)}
+  20%{transform:translate(4px,-3px) rotate(7deg) scale(.94); filter:brightness(2.6) saturate(1.2)}
+  50%{transform:translate(-4px,2px) rotate(-6deg); filter:brightness(1.2)}
+  100%{transform:translate(0,0) rotate(0) scale(.7); filter:brightness(1.4); opacity:.15}}
+.tp-space .tp-sboom{position:absolute; left:50%; top:calc(var(--tp-alien-h) * .45); z-index:5; pointer-events:none;
+  transform:translate(-50%,-50%); font-size:calc(var(--tp-alien-h) * .95); line-height:1;
+  filter:drop-shadow(0 0 12px rgba(255,220,90,.95)) drop-shadow(0 0 22px rgba(255,120,40,.8));
+  animation:tpBoom .46s ease-out both}
+@keyframes tpBoom{0%{transform:translate(-50%,-50%) scale(.3) rotate(-12deg); opacity:0}
+  30%{transform:translate(-50%,-50%) scale(1.35) rotate(6deg); opacity:1}
+  60%{transform:translate(-50%,-50%) scale(1.05) rotate(-3deg); opacity:1}
+  100%{transform:translate(-50%,-50%) scale(1.3) rotate(0); opacity:0}}
+.tp-space .tp-shitpop{position:absolute; left:50%; top:8px; z-index:6; transform:translateX(-50%);
+  text-align:center; white-space:nowrap; pointer-events:none; animation:tpHitPop .9s cubic-bezier(.2,1.3,.4,1) both}
+.tp-space .tp-shitpop b{display:block; font-size:18px; font-weight:900; letter-spacing:-.4px; line-height:1.05; color:#FFF3C4;
+  text-shadow:0 2px 0 #3A1A00, 0 0 12px rgba(255,190,70,.95), 0 0 22px rgba(255,120,40,.7)}
+.tp-space .tp-shitpop i{display:block; margin-top:2px; font-style:normal; font-size:13px; font-weight:900; color:#FFE07A;
+  text-shadow:0 1px 0 #4A1A00, 0 0 10px rgba(255,150,40,.95)}
+@keyframes tpHitPop{0%{opacity:0; transform:translate(-50%,10px) scale(.6)} 18%{opacity:1; transform:translate(-50%,0) scale(1.1)}
+  35%{transform:translate(-50%,0) scale(1)} 72%{opacity:1} 100%{opacity:0; transform:translate(-50%,-8px) scale(1)}}
+.tp-space.hit .tp-sship-img{animation:tpShipFire .44s ease-out both}
+@keyframes tpShipFire{0%{transform:translateY(0) scale(1)} 22%{transform:translateY(3px) scale(.96)} 100%{transform:translateY(0) scale(1)}}
+
+/* 오답 순간 — 가벼운 흔들림 + 💢 (페널티 없음) */
+.tp-space.tp-miss{animation:tpSpaceShake .38s ease}
+@keyframes tpSpaceShake{0%,100%{transform:translateX(0)} 20%{transform:translateX(-5px)} 40%{transform:translateX(4px)} 60%{transform:translateX(-3px)} 80%{transform:translateX(2px)}}
+.tp-space.tp-miss .tp-salien{animation:tpAlienLaugh .42s ease}
+@keyframes tpAlienLaugh{0%,100%{transform:rotate(0) scale(1)} 30%{transform:rotate(-7deg) scale(1.06)} 65%{transform:rotate(6deg) scale(1.04)}}
+.tp-space .tp-spop{position:absolute; left:50%; top:13%; z-index:7; transform:translate(-50%,0); font-size:26px; line-height:1;
+  pointer-events:none; filter:drop-shadow(0 2px 4px rgba(0,0,0,.5)); animation:tpMissPop .6s ease-out both}
+@keyframes tpMissPop{0%{opacity:0; transform:translate(-50%,8px) scale(.5)} 25%{opacity:1; transform:translate(-50%,0) scale(1.15)}
+  70%{opacity:1} 100%{opacity:0; transform:translate(-50%,-10px) scale(1)}}
+
+/* ── 플레이 카드 (우주 HUD) · 기존 id/클래스/구조 유지 ── */
+.overlay.study.typing .stcard.tp-hud{background:linear-gradient(165deg, rgba(15,21,64,.94) 0%, rgba(9,12,40,.96) 100%);
+  border:1.5px solid rgba(125,225,255,.42);
+  box-shadow:0 14px 34px rgba(0,0,0,.5), inset 0 1px 0 rgba(255,255,255,.12), 0 0 22px rgba(70,150,255,.18)}
+.tp-hud .tp-badge{color:#c8f4ff; background:rgba(40,120,200,.28); border-color:rgba(125,225,255,.45)}
+.tp-hud .tp-combo{color:#ffcf5a}
+.overlay.study.typing .tp-combo.on{animation:tpComboBeatSm .32s ease-out}
+@keyframes tpComboBeatSm{0%{transform:scale(1)} 45%{transform:scale(1.06)} 100%{transform:scale(1)}}
+.tp-hud .tp-word{color:#fff; text-shadow:0 0 14px rgba(110,210,255,.65), 0 2px 0 rgba(0,0,0,.35)}
+.tp-hud .tp-hint{color:#a9c4e8}
+.tp-hud .tp-hint-en{color:#8ba6cc}
+.tp-hud .tp-in{border-color:rgba(125,225,255,.7); background:rgba(4,9,30,.85); color:#eef9ff}
+.tp-hud .tp-in::placeholder{color:#7f97c7}
+.tp-hud .tp-in:focus{border-color:#7df3ff; background:rgba(6,14,42,.95); box-shadow:0 0 0 4px rgba(80,210,255,.18), 0 0 18px rgba(60,200,255,.35)}
+.tp-hud .tp-in.bad{border-color:#ff6b7f; background:rgba(52,10,26,.9)}
+.tp-hud .tp-in.tp-good:not(.bad){border-color:#3cf0a8; background:linear-gradient(180deg, rgba(6,40,46,.95), rgba(8,36,28,.95));
+  box-shadow:0 0 0 4px rgba(64,214,170,.22), 0 0 20px rgba(56,189,248,.55)}
+.tp-hud .tp-fb.ok{color:#5df0a8}
+.tp-hud .tp-fb.no{color:#ff9aa8}
+.tp-hud .tp-dots i{background:rgba(255,255,255,.2)}
+.tp-hud .tp-dots i.on{background:#52ddff}
+.tp-hud .tp-dots i.cur{background:#fff}
+.tp-hud .tp-ok{background:linear-gradient(180deg, rgba(12,60,48,.95), rgba(8,44,36,.95)); border-color:#4fe3a0; color:#7df3c4;
+  box-shadow:0 0 0 3px rgba(80,230,160,.25), 0 0 22px rgba(60,220,160,.35)}
+.tp-hud .tp-go{background:linear-gradient(135deg,#33c8ff,#1d7bff 55%,#5b4bff); color:#fff;
+  box-shadow:0 5px 0 #10359c, 0 10px 20px rgba(20,70,200,.4)}
+#tpCard.tp-hud.tp-hit .tp-word{color:#4a2a00; text-shadow:0 1px 0 #fff}
+#tpCard.tp-hud.tp-hit .tp-hint{color:#7a5500}
+#tpCard.tp-hud.tp-hit .tp-combo{color:#b62300}
+#tpCard.tp-hud.tp-hit .tp-badge{color:#5b3200; background:rgba(255,255,255,.6); border-color:#e2a800}
+
+/* ── 입장 게이트 (우주 테마) ── */
+.overlay.study.typing .tp-gate-space{position:relative; overflow:hidden;
+  background-image:linear-gradient(180deg, rgba(6,9,32,.06) 0%, rgba(6,9,32,.58) 28%, rgba(6,9,32,.88) 56%, rgba(6,9,32,.96) 100%),
+    url("assets/space/bg_space.webp?v=3.6.84");
+  background-size:100% 100%, cover; background-position:center, center; background-repeat:no-repeat, no-repeat;
+  border:1.5px solid rgba(125,225,255,.35);
+  box-shadow:0 18px 44px rgba(0,0,0,.5), 0 0 30px rgba(70,120,255,.22), inset 0 1px 0 rgba(255,255,255,.14)}
+.tp-gate-art{position:relative; height:84px; margin:2px 0 2px}
+.tp-gate-art img{position:absolute; bottom:0; width:auto; object-fit:contain; pointer-events:none}
+.tp-gate-art .tp-ga-ship{left:50%; height:84px; transform:translateX(-50%); filter:drop-shadow(0 4px 8px rgba(0,0,0,.5)) drop-shadow(0 0 12px rgba(90,170,255,.6)); animation:tpShipHover 2.8s ease-in-out infinite}
+.tp-gate-art .tp-ga-a1{left:3%; height:54px; filter:drop-shadow(0 3px 6px rgba(0,0,0,.5)); animation:tpAlienBob 3.1s ease-in-out infinite}
+.tp-gate-art .tp-ga-a2{right:3%; height:54px; filter:drop-shadow(0 3px 6px rgba(0,0,0,.5)); animation:tpAlienBob 3.4s ease-in-out .5s infinite}
+@keyframes tpAlienBob{0%,100%{transform:translateY(0) rotate(-3deg)} 50%{transform:translateY(-4px) rotate(3deg)}}
+.overlay.study.typing .tp-gate-space .tp-em{font-size:24px; line-height:1}
+.overlay.study.typing .tp-gate-space .tp-ttl{color:#fff; text-shadow:0 2px 0 rgba(0,0,0,.4), 0 0 18px rgba(110,200,255,.6)}
+.overlay.study.typing .tp-gate-space .tp-sub{color:#b9d6ff}
+.overlay.study.typing .tp-gate-space .tp-pay{color:#ffe9a8; background:rgba(20,26,80,.62); border-color:rgba(255,220,120,.45);
+  box-shadow:0 0 14px rgba(255,200,60,.15)}
+.overlay.study.typing .tp-gate-space .tp-rules li{color:#dbe8ff}
+.overlay.study.typing .tp-gate-space .tp-rules li:before{color:#7df3ff}
+.overlay.study.typing .tp-gate-space .tp-rules b{color:#8ff6ff}
+.overlay.study.typing .tp-gate-space .tp-stat{color:#8ff6ff}
+.overlay.study.typing .tp-start{background:linear-gradient(135deg,#35e6ff 0%,#4f7cff 52%,#9b5cff 100%); color:#fff;
+  box-shadow:0 5px 0 #1b2fa8, 0 12px 24px rgba(40,90,255,.42), inset 0 2px 0 rgba(255,255,255,.35); letter-spacing:-.2px}
+.overlay.study.typing .tp-start:active{transform:translateY(3px); box-shadow:0 2px 0 #1b2fa8}
+
+/* ── 완주 화면 (우주 테마) ── */
+.overlay.study.typing .tp-done-space{position:relative; overflow:hidden;
+  background-image:linear-gradient(180deg, rgba(6,9,32,.68) 0%, rgba(6,9,32,.9) 42%, rgba(6,9,32,.97) 100%),
+    url("assets/space/bg_space.webp?v=3.6.84");
+  background-size:100% 100%, cover; background-position:center, center; background-repeat:no-repeat, no-repeat;
+  border:1.5px solid rgba(125,225,255,.35);
+  box-shadow:0 18px 44px rgba(0,0,0,.5), 0 0 30px rgba(70,120,255,.2), inset 0 1px 0 rgba(255,255,255,.14)}
+.tp-done-art{position:relative; height:60px; margin:0 0 2px}
+.tp-done-art img{position:absolute; bottom:0; width:auto; object-fit:contain; pointer-events:none}
+.tp-done-art .tp-da-ship{left:50%; height:60px; transform:translateX(-50%); filter:drop-shadow(0 4px 8px rgba(0,0,0,.5)) drop-shadow(0 0 12px rgba(90,170,255,.6))}
+.tp-done-art .tp-da-a,.tp-done-art .tp-da-b{height:42px; filter:drop-shadow(0 3px 6px rgba(0,0,0,.5))}
+.tp-done-art .tp-da-a{left:8%}
+.tp-done-art .tp-da-b{right:8%}
+.overlay.study.typing .tp-done-space .tp-ttl{color:#fff; text-shadow:0 2px 0 rgba(0,0,0,.4), 0 0 18px rgba(110,200,255,.6)}
+.overlay.study.typing .tp-done-space .tp-sub{color:#b9d6ff}
+.overlay.study.typing .tp-done-space .tp-bonus{color:#ffe9a8; background:rgba(30,36,90,.72); border-color:rgba(255,220,120,.4)}
+.overlay.study.typing .tp-done-space .tp-bonus-off{color:#b9c6e0; background:rgba(30,36,80,.5); border-color:rgba(160,180,220,.3)}
+.overlay.study.typing .tp-done-space .tp-crybonus{color:#eadfff; background:rgba(60,34,120,.72); border-color:rgba(190,150,255,.5)}
+.overlay.study.typing .tp-done-space .tp-ruleline{color:#a9c4e8}
+
+/* ── prefers-reduced-motion: 내려오기·폭발 애니메이션 정지/최소화 ── */
+@media (prefers-reduced-motion: reduce){
+  .tp-space .tp-sfoe{animation:none; transform:translateY(calc(var(--tp-travel) * .6))}
+  .tp-space.hit .tp-sfoe{transform:translateY(calc(var(--tp-travel) * var(--p, .5)))}
+  .tp-space .tp-slaser,.tp-space .tp-sboom,.tp-space .tp-shitpop,.tp-space .tp-spop,.tp-space .tp-scombo,
+  .tp-space .tp-sshield,.tp-space.tp-miss,.tp-space.tp-miss .tp-salien,.tp-space.hit .tp-salien,.tp-space.hit .tp-sship-img,
+  .tp-gate-art img,.tp-space .tp-sship-img{animation:none}
+  .tp-space .tp-scombo{animation:none}
+  .tp-space.hit .tp-salien{opacity:.4}
+}
+
+/* ── 폰(≤599px): 무대 200px + 카드 압축으로 한 화면 ── */
+@media (max-width:599px){
+  .overlay.study.typing .st-wrap{gap:6px}
+  .overlay.study.typing .st-body{padding:0}
+  .overlay.study.typing .st-body.tp-play{gap:6px}
+  .overlay.study.typing .st-tools.big2{gap:8px; padding:4px 2px 2px}
+  .overlay.study.typing .st-tools.big2 .sttool{min-height:48px; padding:10px 8px; font-size:15px}
+  .overlay.study.typing .st-pills{padding:2px 1px 3px}
+  .overlay.study.typing .tp-pill{min-height:34px; padding:4px 11px; font-size:18px; min-width:44px}
+  .overlay.study.typing .stcard.tp{padding:12px 14px 10px; border-radius:22px}
+  .overlay.study.typing .tp-combo{margin-top:2px; min-height:16px; font-size:12.5px}
+  .overlay.study.typing .tp-word{font-size:42px; margin-top:2px}
+  .overlay.study.typing .tp.tp-en .tp-word{font-size:36px}
+  .overlay.study.typing .tp-hint{margin-top:2px; font-size:12.5px}
+  .overlay.study.typing .tp-in{margin-top:8px; padding:11px 12px; font-size:22px}
+  .overlay.study.typing .tp-fb{margin-top:5px; min-height:18px; font-size:12.5px}
+  .overlay.study.typing .tp-go{margin-top:6px; padding:12px; font-size:16px}
+  .overlay.study.typing .tp-ok{margin-top:8px; padding:12px 10px; font-size:19px}
+  .overlay.study.typing .tp-dots{margin-top:10px; gap:5px}
+  .overlay.study.typing .tp-coin{font-size:17px; padding:5px 11px 6px}
+  .overlay.study.typing .tp-gate .tp-rules{margin-top:10px; gap:5px}
+  .overlay.study.typing .tp-gate .tp-rules li{font-size:12.5px; line-height:1.3}
+  .overlay.study.typing .tp-gate .tp-em{font-size:22px}
+  .overlay.study.typing .tp-gate .tp-ttl{font-size:23px; margin-top:2px}
+  .overlay.study.typing .tp-gate .tp-sub{font-size:12px; margin-top:3px}
+  .overlay.study.typing .tp-gate .tp-pay{margin:8px 0 0; padding:7px 8px; font-size:13px}
+  .overlay.study.typing .tp-gate .tp-stat{margin-top:8px}
+  .overlay.study.typing .tp-start{margin-top:10px; padding:13px; font-size:17px}
+  .overlay.study.typing .tp-gate-art{height:64px; margin:0 0 1px}
+  .overlay.study.typing .tp-gate-art .tp-ga-ship{height:64px}
+  .overlay.study.typing .tp-gate-art .tp-ga-a1,.overlay.study.typing .tp-gate-art .tp-ga-a2{height:42px}
+  .overlay.study.typing .tp-done-art{height:52px}
+  .overlay.study.typing .tp-done-art .tp-da-ship{height:52px}
+  .overlay.study.typing .tp-done-art .tp-da-a,.overlay.study.typing .tp-done-art .tp-da-b{height:36px}
+  .overlay.study.typing .tp-done .tp-bonus{margin-top:8px; padding:8px 8px; font-size:12.5px}
+  .overlay.study.typing .tp-done .tp-ruleline{margin-top:6px; font-size:11.5px; color:#a9c4e8}
+}
+
+/* ── 작은 폰(≤380px) ── */
+@media (max-width:380px){
+  .overlay.study.typing{--tp-stage-h:186px; --tp-ship-h:56px; --tp-foe-h:72px; --tp-word-fs:18px}
+  .overlay.study.typing .tp-word{font-size:38px}
+  .overlay.study.typing .tp.tp-en .tp-word{font-size:32px}
+  .overlay.study.typing .tp-in{padding:10px 10px; font-size:20px}
+  .overlay.study.typing .tp-go{padding:11px; font-size:15.5px}
+  .overlay.study.typing .tp-gate .tp-rules li{font-size:12px}
+  .overlay.study.typing .tp-gate-art{height:56px}
+  .overlay.study.typing .tp-gate-art .tp-ga-ship{height:56px}
+  .overlay.study.typing .tp-gate-art .tp-ga-a1,.overlay.study.typing .tp-gate-art .tp-ga-a2{height:38px}
+  .overlay.study.typing .tp-gate .tp-ttl{font-size:21px}
+  .overlay.study.typing .tp-start{padding:12px; font-size:16px}
+}
+
+/* ── 패드·넓은 화면(≥600px): 무대 280px · 글씨 크게 ── */
+@media (min-width:600px){
+  .overlay.study.typing{--tp-stage-h:280px; --tp-ship-h:84px; --tp-foe-h:116px; --tp-word-fs:30px}
+  .overlay.study.typing .st-wrap{gap:8px}
+  .overlay.study.typing .tp-space{max-width:720px}
+  .overlay.study.typing .st-body.tp-play{gap:10px}
+  .overlay.study.typing .tp-word{font-size:54px}
+  .overlay.study.typing .tp.tp-en .tp-word{font-size:46px}
+  .overlay.study.typing .tp-sboss,.overlay.study.typing .tp-scombo{font-size:13px; padding:3px 10px}
+  .overlay.study.typing .tp-shitpop b{font-size:22px}
+  .overlay.study.typing .tp-shitpop i{font-size:16px}
+  .overlay.study.typing .tp-sship-lb{font-size:11px; padding:2px 8px}
+  .overlay.study.typing .tp-spop{font-size:34px}
+  .overlay.study.typing .tp-gate-art{height:96px}
+  .overlay.study.typing .tp-gate-art .tp-ga-ship{height:96px}
+  .overlay.study.typing .tp-gate-art .tp-ga-a1,.overlay.study.typing .tp-gate-art .tp-ga-a2{height:64px}
+  .overlay.study.typing .tp-done-art{height:72px}
+  .overlay.study.typing .tp-done-art .tp-da-ship{height:72px}
+  .overlay.study.typing .tp-done-art .tp-da-a,.overlay.study.typing .tp-done-art .tp-da-b{height:50px}
+}
+@media (min-width:1000px){
+  .overlay.study.typing .tp-space{max-width:780px}
+}
+
+/* ── 패드 가로(1024×768 등): 무대 240px + 카드·알약·도구 압축으로 한 화면 ── */
+@media (min-width:600px) and (max-height:860px){
+  .overlay.study.typing{--tp-stage-h:240px; --tp-ship-h:64px; --tp-foe-h:90px; --tp-word-fs:23px}
+  .overlay.study.typing .st-body.tp-play{gap:8px}
+  .overlay.study.typing .st-pills{padding:1px 1px 2px}
+  .overlay.study.typing .tp-pill{min-height:32px; padding:3px 10px; font-size:17px; min-width:42px}
+  .overlay.study.typing .stcard.tp{padding:11px 18px 9px}
+  .overlay.study.typing .tp-combo{margin-top:1px; min-height:15px; font-size:12px}
+  .overlay.study.typing .tp-word{font-size:38px; margin-top:1px}
+  .overlay.study.typing .tp.tp-en .tp-word{font-size:32px}
+  .overlay.study.typing .tp-hint{margin-top:1px; font-size:12px}
+  .overlay.study.typing .tp-in{margin-top:6px; padding:9px 12px; font-size:20px}
+  .overlay.study.typing .tp-fb{margin-top:3px; min-height:15px; font-size:12px}
+  .overlay.study.typing .tp-go{margin-top:4px; padding:10px; font-size:15px}
+  .overlay.study.typing .tp-ok{margin-top:6px; padding:9px; font-size:17px}
+  .overlay.study.typing .tp-dots{margin-top:6px}
+  .overlay.study.typing .tp-coin{font-size:16px; padding:5px 11px 6px}
+  .overlay.study.typing .st-tools.big2{gap:8px; padding:3px 2px 2px}
+  .overlay.study.typing .st-tools.big2 .sttool{min-height:40px; padding:8px 8px; font-size:14px}
+  .overlay.study.typing .tp-gate .tp-rules{margin-top:10px; gap:5px}
+  .overlay.study.typing .tp-gate .tp-rules li{font-size:12.5px; line-height:1.3}
+  .overlay.study.typing .tp-gate .tp-em{font-size:22px}
+  .overlay.study.typing .tp-gate .tp-ttl{font-size:23px; margin-top:2px}
+  .overlay.study.typing .tp-gate .tp-sub{font-size:12px; margin-top:3px}
+  .overlay.study.typing .tp-gate .tp-pay{margin:8px 0 0; padding:7px 8px; font-size:13px}
+  .overlay.study.typing .tp-gate .tp-stat{margin-top:8px}
+  .overlay.study.typing .tp-start{margin-top:10px; padding:13px; font-size:17px}
+  .overlay.study.typing .tp-gate-art{height:68px; margin:0 0 1px}
+  .overlay.study.typing .tp-gate-art .tp-ga-ship{height:68px}
+  .overlay.study.typing .tp-gate-art .tp-ga-a1,.overlay.study.typing .tp-gate-art .tp-ga-a2{height:46px}
+  .overlay.study.typing .tp-done-art{height:52px}
+  .overlay.study.typing .tp-done-art .tp-da-ship{height:52px}
+  .overlay.study.typing .tp-done-art .tp-da-a,.overlay.study.typing .tp-done-art .tp-da-b{height:36px}
+  .overlay.study.typing .tp-done .tp-bonus{margin-top:8px; padding:8px 8px; font-size:12.5px}
+  .overlay.study.typing .tp-done .tp-ruleline{margin-top:6px; font-size:11.5px; color:#a9c4e8}
 }

@@ -372,7 +372,7 @@ function battleStagePaint(el, o){
   var mkey = battlePickMonster(scene, boss, o.idx != null ? o.idx : done);
   var mon = BATTLE_MONS[mkey] || BATTLE_MONS.m3;
   var w = battleWeapon();
-  var ver = window.__questVersion || "3.6.83";
+  var ver = window.__questVersion || "3.6.84";
   var fx = BATTLE_PENDING; BATTLE_PENDING = null;
   var hit = !!(fx && fx.kind === "hit"), hurt = !!(fx && fx.kind === "hurt");
   var combo = Math.max(0, BATTLE_COMBO | 0);
@@ -890,7 +890,8 @@ function rpRevealBtn(w){
 }var TP = {mode:"ko", set:[], i:0, ok:0, miss:0, skips:0, combo:0, maxCombo:0, chars:0,
           t0:0, locked:false, composing:false, started:false, done:false, tick:null,
           fb:"", fbOk:false, gain:0, cpm:0, secs:0, pendingSubmit:false,
-          lastKeySnd:0, keyPitch:1, muteUntil:0, inLen:0, bonus:0, cry:0};   /* v3.6.40 타자음 디바운스·피치 기록 · v3.6.45 완주 보너스 · v3.6.64 완주 수정 */
+          lastKeySnd:0, keyPitch:1, muteUntil:0, inLen:0, bonus:0, cry:0,
+          fx:null, wordT0:0};   /* v3.6.40 타자음 디바운스·피치 기록 · v3.6.45 완주 보너스 · v3.6.64 완주 수정 · 🚀 v3.6.84 우주 방어 연출(TP.fx)·단어 시작 시각(TP.wordT0) */
 function tpModeObj(k){ return TYPE_MODE[k] || TYPE_MODE.ko; }function tpItem(){ return TP.set[TP.i] || {w:"", hint:""}; }function tpPool(mode){
   if(mode === "en") return TYPE_EN.map(function(w){ return {w:w, hint:""}; });
   return TYPE_KO.map(function(x){ return {w:x.w, hint:(x.h ? x.h + " · " : "") + x.m}; });
@@ -927,7 +928,46 @@ var HANGUL_JUNG2 = {9:1, 10:1, 11:1, 14:1, 15:1, 16:1, 19:1};var HANGUL_JONG2 = 
   var w = String(it.w), p = tpWordPts(it);
   if(TP.mode === "en") return "글자 " + w.length + "개 → +" + p + " EXP";
   return "자모 " + p + "개 → +" + p + " EXP";
-}/* v3.6.40 — "잘 치고 있어!" 앞부분 일치 판정
+}/* ══════════ 🚀 v3.6.84 — 타자 우주 방어 (스페이스 슈팅 디펜스) ══════════
+   · 단어 몬스터가 위에서 아래로 천천히 내려오고, 단어를 그대로 치면 래현 호에서 레이저가 발사돼 격추!
+   · TP.i % 3 → alien_1·alien_2·alien_3 · 마지막 10번째(TP.i === TYPE_SET_N - 1)는 alien_boss + 👑 BOSS
+   · 내려오는 시간 = 10 + 1.5 × tpWordPts(it) 초 (최소 10 · 최대 28) · 방어선에 닿으면 멈춰서 대기(실패·감점 없음) */
+var TP_SPACE_ALIENS = [
+  {file:"assets/space/alien_1.webp", name:"초록 외계인"},
+  {file:"assets/space/alien_2.webp", name:"퍼플 UFO"},
+  {file:"assets/space/alien_3.webp", name:"수정 딱정벌레"}
+];
+var TP_SPACE_BOSS = {file:"assets/space/alien_boss.webp", name:"왕관 모함"};
+function tpSpaceVer(){ return (typeof window !== "undefined" && window.__questVersion) || "3.6.84"; }
+function tpFoeObj(i){
+  i = Math.abs(Number(i) || 0);
+  if(i >= TYPE_SET_N - 1) return {file:TP_SPACE_BOSS.file, name:TP_SPACE_BOSS.name, boss:true, key:"boss"};
+  var k = i % 3;
+  return {file:TP_SPACE_ALIENS[k].file, name:TP_SPACE_ALIENS[k].name, boss:false, key:"alien" + (k + 1)};
+}
+function tpDur(it){
+  var pts = Number(tpWordPts(it)) || 0;
+  return Math.max(10, Math.min(28, 10 + 1.5 * pts));
+}
+function tpSpaceMiss(){
+  /* 오답 순간: 무대만 가볍게 흔들리고 몬스터가 살짝 반응 (페널티 없음) */
+  try{
+    var sp = $("#tpSpace"); if(!sp) return;
+    sp.classList.remove("tp-miss"); void sp.offsetWidth; sp.classList.add("tp-miss"); sp.dataset.fx = "miss";
+    var pop = sp.querySelector(".tp-spop");
+    if(!pop){ pop = document.createElement("span"); pop.className = "tp-spop"; pop.setAttribute("aria-hidden", "true"); sp.appendChild(pop); }
+    pop.textContent = "💢";
+    if(sp._tpMissT){ clearTimeout(sp._tpMissT); sp._tpMissT = null; }
+    sp._tpMissT = setTimeout(function(){
+      try{
+        sp._tpMissT = null; sp.classList.remove("tp-miss");
+        if(sp.dataset.fx === "miss") sp.dataset.fx = "";
+        var p2 = sp.querySelector(".tp-spop"); if(p2 && p2.parentNode) p2.parentNode.removeChild(p2);
+      }catch(e){}
+    }, 620);
+  }catch(e){}
+}
+/* v3.6.40 — "잘 치고 있어!" 앞부분 일치 판정
    한글은 자모 단위로 분해해 비교합니다: 학교 → ㅎㅏㄱㄱㅛ, 입력 'ㅎ'·'하'·'학' 모두 앞부분과 일치 ✓ */
 var TP_CHO = "ㄱㄲㄴㄷㄸㄹㅁㅂㅃㅅㅆㅇㅈㅉㅊㅋㅌㅍㅎ";var TP_JUNG = "ㅏㅐㅑㅒㅓㅔㅕㅖㅗㅘㅙㅚㅛㅜㅝㅞㅟㅠㅡㅢㅣ";var TP_JONG = ["","ㄱ","ㄲ","ㄳ","ㄴ","ㄵ","ㄶ","ㄷ","ㄹ","ㄺ","ㄻ","ㄼ","ㄽ","ㄾ","ㄿ","ㅀ","ㅁ","ㅂ","ㅄ","ㅅ","ㅆ","ㅇ","ㅈ","ㅊ","ㅋ","ㅌ","ㅍ","ㅎ"];var TP_JAMO_SPLIT = {"ㄳ":"ㄱㅅ","ㄵ":"ㄴㅈ","ㄶ":"ㄴㅎ","ㄺ":"ㄹㄱ","ㄻ":"ㄹㅁ","ㄼ":"ㄹㅂ","ㄽ":"ㄹㅅ","ㄾ":"ㄹㅌ","ㄿ":"ㄹㅍ","ㅀ":"ㄹㅎ","ㅄ":"ㅂㅅ",
   "ㅘ":"ㅗㅏ","ㅙ":"ㅗㅐ","ㅚ":"ㅗㅣ","ㅝ":"ㅜㅓ","ㅞ":"ㅜㅔ","ㅟ":"ㅜㅣ","ㅢ":"ㅡㅣ"};function tpHangulJamo(s){
@@ -1002,6 +1042,7 @@ function tpStart(mode){
   TP.started = true; TP.done = false;
   TP.fb = ""; TP.fbOk = false; TP.gain = 0; TP.bonus = 0; TP.pendingSubmit = false; TP.cry = 0;
   TP.inLen = 0; TP.lastKeySnd = 0; TP.muteUntil = 0;
+  TP.fx = null; TP.wordT0 = Date.now();            /* 🚀 v3.6.84 — 새 세트: 몬스터를 처음부터 다시 내려보냄 */
   try{ tptroHide(); }catch(e){}
   save();
   renderStudyTyping();
@@ -1011,6 +1052,7 @@ function tpStart(mode){
   TP.inLen = 0; TP.lastKeySnd = 0; TP.muteUntil = 0;
   TP.i++;
   if(TP.i >= TYPE_SET_N){ TP.i = TYPE_SET_N; tpFinish(); return; }
+  TP.fx = null; TP.wordT0 = Date.now();            /* 🚀 v3.6.84 — 다음 단어 = 새 몬스터가 위에서 다시 내려옴 */
   renderStudyTyping();
   tpFocus();
 }/* v3.6.40 — 정답 순간 연출: 카드 바운스 + 황금 글로우 + 플로팅 점수 팝업 + 코인·반짝이 파티클 10~14개 */
@@ -1019,32 +1061,37 @@ function tpHitFx(it, gain, combo){
     var card = $("tpCard") || document.querySelector("#stBody .stcard");
     if(card) card.classList.add("tp-hit");
     var n = Number(combo) || 1;
-    var pop = document.createElement("div");
-    pop.className = "tp-pop" + (n >= 3 ? " combo" : "");
-    pop.textContent = n >= 3 ? ("🔥 " + n + "연속 +" + gain + " EXP!!") : ("+" + gain + " EXP! ✨");
     var r = card ? card.getBoundingClientRect() : null;
-    var cx = r ? (r.left + r.width / 2) : innerWidth / 2;
-    var cy = r ? (r.top + Math.min(r.height * 0.34, 170)) : innerHeight * 0.34;
-    pop.style.left = Math.round(cx) + "px";
-    pop.style.top = Math.round(Math.max(90, cy)) + "px";
-    document.body.appendChild(pop);
-    setTimeout(function(){ try{ pop.remove(); }catch(e){} }, 1080);
+    var space = !!document.getElementById("tpSpace");   /* 🚀 v3.6.84 — 우주 방어 무대가 점수·콤보 팝업을 보여 주므로 카드 위 플로팅 팝업은 생략 (카드 바운스·파티클은 그대로) */
+    if(!space){
+      var pop = document.createElement("div");
+      pop.className = "tp-pop" + (n >= 3 ? " combo" : "");
+      pop.textContent = n >= 3 ? ("🔥 " + n + "연속 +" + gain + " EXP!!") : ("+" + gain + " EXP! ✨");
+      var cx = r ? (r.left + r.width / 2) : innerWidth / 2;
+      var cy = r ? (r.top + Math.min(r.height * 0.34, 170)) : innerHeight * 0.34;
+      pop.style.left = Math.round(cx) + "px";
+      pop.style.top = Math.round(Math.max(90, cy)) + "px";
+      document.body.appendChild(pop);
+      setTimeout(function(){ try{ pop.remove(); }catch(e){} }, 1080);
+    }
     if(window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     var pcx = r ? (r.left + r.width / 2) : innerWidth / 2;
     var pcy = r ? (r.top + r.height * 0.52) : innerHeight * 0.45;
     var emo = n >= 3 ? ["⚡","✨","⭐","💥","🔥"] : ["⚡","✨","⭐","💥"];
     var cnt = 10 + Math.floor(Math.random() * 5);       /* 10~14개 */
+    var dist0 = space ? 64 : 88, distR = space ? 72 : 112;   /* v3.6.84 — 무대 위로 튀지 않게 조금만 */
+    var lift = space ? 14 : 46, liftR = space ? 22 : 44;
     for(var i = 0; i < cnt; i++){
       var p = document.createElement("i");
       p.className = "tp-par";
       p.textContent = emo[i % emo.length];
       var ang = (Math.PI * 2 * i) / cnt + (Math.random() * 0.46 - 0.23);
-      var dist = 88 + Math.random() * 112;
+      var dist = dist0 + Math.random() * distR;
       p.style.left = Math.round(pcx + (Math.random() * 28 - 14)) + "px";
       p.style.top = Math.round(pcy + (Math.random() * 28 - 14)) + "px";
       p.style.fontSize = (17 + Math.floor(Math.random() * 14)) + "px";
       p.style.setProperty("--dx", (Math.cos(ang) * dist * 1.12).toFixed(0) + "px");
-      p.style.setProperty("--dy", (Math.sin(ang) * dist - 46 - Math.random() * 44).toFixed(0) + "px");
+      p.style.setProperty("--dy", (Math.sin(ang) * dist - lift - Math.random() * liftR).toFixed(0) + "px");
       p.style.setProperty("--rot", (Math.random() * 360 - 180).toFixed(0) + "deg");
       p.style.animationDelay = (Math.random() * 0.05).toFixed(2) + "s";
       document.body.appendChild(p);
@@ -1065,6 +1112,11 @@ function tpHitFx(it, gain, combo){
   TP.fb = "정답! +" + gain + " EXP" + (TP.combo >= 3 ? (" · 🔥 " + TP.combo + "연속!") : "");
   TP.lastKeySnd = Date.now(); TP.inLen = 0;      /* 채점 직후 자판 클릭음이 성공음과 겹치지 않게 */
   tpSndGood(TP.combo);
+  /* 🚀 v3.6.84 — 레이저·폭발 연출: 몬스터가 지금쯤 내려온 위치(--p 0~1)를 계산해 TP.fx 에 담아 렌더에서 한 번 소비 */
+  var durMs = tpDur(it) * 1000;
+  var pr = durMs > 0 ? (Date.now() - (Number(TP.wordT0) || Date.now())) / durMs : 1;
+  pr = Math.max(0.05, Math.min(1, pr));
+  TP.fx = {kind:"hit", gain:gain, combo:TP.combo, boss:(TP.i >= TYPE_SET_N - 1), p:pr};
   renderStudyTyping();
   tpHitFx(it, gain, TP.combo);
   setTimeout(function(){ if(TP.started && !TP.done) tpNext(); }, 480);
@@ -1076,6 +1128,8 @@ function tpHitFx(it, gain, combo){
   var cb = document.querySelector(".tp-combo"); if(!cb) return;
   if(TP.combo >= 2){ cb.className = "tp-combo on"; cb.textContent = "🔥 " + TP.combo + "연속!"; }
   else{ cb.className = "tp-combo"; cb.textContent = ""; }
+  var sc = document.querySelector("#tpSpace .tp-scombo");     /* 🚀 v3.6.84 — 무대 콤보 배지도 같이 */
+  if(sc){ if(TP.combo >= 2) sc.textContent = "🔥 " + TP.combo + " COMBO!"; else if(sc.parentNode) sc.parentNode.removeChild(sc); }
 }function tpMiss(){
   TP.miss++; TP.combo = 0; TP.fbOk = false; TP.fb = "아쉽다! 다시 써 봐";
   TP.lastKeySnd = Date.now(); TP.inLen = 0;      /* 자동 비우기(inp.value="") 때 타자 소리가 겹치지 않게 */
@@ -1084,6 +1138,7 @@ function tpHitFx(it, gain, combo){
   if(inp){ inp.value = ""; inp.classList.add("bad"); try{ inp.focus({preventScroll:true}); }catch(e){} }
   var box = document.querySelector(".tp-fb"); if(box){ box.className = "tp-fb no"; box.textContent = TP.fb; }
   tpComboPaint();
+  tpSpaceMiss();                                  /* 🚀 v3.6.84 — 무대가 가볍게 흔들림 (감점·페널티 없음) */
 }/* v3.6.39 — 공백은 무시(.trim())하고 채점. 스페이스바·Enter(모바일 완료)·확인 버튼 모두 이 함수로 */
 function tpCheck(){
   if(!TP.started || TP.done || TP.locked) return;
@@ -1139,6 +1194,7 @@ function tpSkip(){
   TP.skips++; TP.combo = 0; TP.locked = false; TP.fb = ""; TP.fbOk = false; TP.pendingSubmit = false;
   TP.inLen = 0; TP.lastKeySnd = 0; TP.muteUntil = 0;
   TP.set[TP.i] = cand[Math.floor(Math.random() * cand.length)];
+  TP.fx = null; TP.wordT0 = Date.now();            /* 🚀 v3.6.84 — 바뀐 단어 = 새 몬스터 */
   renderStudyTyping();
   var inp = $("#tyin"); if(inp){ try{ inp.value = ""; }catch(e){} }
   tpFocus();
@@ -1176,7 +1232,7 @@ var TPTRO_TIMER = null;function tptroHide(){
   try{ if(navigator.vibrate) navigator.vibrate([40,60,40,60,140]); }catch(e){}
   TPTRO_TIMER = setTimeout(function(){ tptroHide(); }, perfect ? 3400 : 2400);
 }function tpFinish(){
-  TP.done = true; TP.started = false; TP.locked = false;
+  TP.done = true; TP.started = false; TP.locked = false; TP.fx = null;
   var st = tpStatObj(), day = bonusDay();
   if(st.day !== day){ st.day = day; st.sets = 0; }
   st.sets = st.sets + 1;
@@ -1220,21 +1276,27 @@ function tpPillsHTML(){
 }function tpGateHTML(){
   var M = tpModeObj(TP.mode), st = tpStatObj();
   var todaySets = (st.day === bonusDay()) ? st.sets : 0;
-  return '<div class="stcard tp tp-gate' + (M.cls ? " " + M.cls : "") + '">'
-    + '<div class="tp-em" aria-hidden="true">⌨️</div>'
+  var v = tpSpaceVer();
+  return '<div class="stcard tp tp-gate tp-gate-space' + (M.cls ? " " + M.cls : "") + '">'
+    + '<div class="tp-gate-art" aria-hidden="true">'
+    +   '<img class="tp-ga-a1" src="assets/space/alien_1.webp?v=' + v + '" alt="">'
+    +   '<img class="tp-ga-ship" src="assets/space/ship.webp?v=' + v + '" alt="">'
+    +   '<img class="tp-ga-a2" src="assets/space/alien_2.webp?v=' + v + '" alt="">'
+    + '</div>'
+    + '<div class="tp-em" aria-hidden="true">🚀</div>'
     + '<div class="tp-ttl">타자 도전</div>'
-    + '<div class="tp-sub">' + M.emoji + " " + esc(M.name) + ' · 10문제 한 세트</div>'
+    + '<div class="tp-sub">' + M.emoji + " " + esc(M.name) + ' · 🛸 우주 방어 · 10문제 한 세트</div>'
     + '<div class="tp-pay">1자모 · 1글자 = +1 EXP</div>'
     + '<ul class="tp-rules">'
-    +   '<li>화면 자판으로 <b>단어를 그대로</b> 쳐 봐</li>'
+    +   '<li>위에서 내려오는 <b>단어 몬스터</b>를 화면 자판으로 <b>단어 그대로</b> 쳐서 레이저로 격추해!</li>'
     +   '<li><b>🇰🇷 한국어</b> · 한자어 단어를 자모 수만큼 <b>1자모 +1 EXP</b> (도서 4 · 학교 5 · 관찰 7 EXP)</li>'
     +   '<li><b>🇺🇸 영어</b> · 글자 수만큼 <b>1글자 +1 EXP</b> (apple 5 · imagination 11 EXP)</li>'
     +   '<li>맞힌 <b>단어마다 바로</b> 들어가 · <b>하루 제한 없음</b></li>'
     +   '<li>10문제를 <b>다 맞히고 완주</b>하면 <b>🏆 +' + TYPE_SET_BONUS + ' EXP</b> 축하 보너스 · <b>💎 수정 +1개</b>!</li>'
-    +   '<li>틀려도 <b>기회는 무제한</b>! 천천히 해도 돼</li>'
+    +   '<li>틀려도 <b>기회는 무제한</b>! 천천히 해도 돼 · 몬스터가 내려와도 <b>실패 없음</b></li>'
     + '</ul>'
     + (todaySets ? '<div class="tp-stat">오늘 ' + todaySets + '세트 완료</div>' : '')
-    + '<button class="btn primary tp-start" data-act="tpStart">시작! ⌨️</button>'
+    + '<button class="btn primary tp-start" data-act="tpStart">🚀 출격!</button>'
     + '</div>';
 }function tpDotsHTML(){
   var s = "";
@@ -1242,6 +1304,34 @@ function tpPillsHTML(){
     s += '<i class="' + (i < TP.i ? "on" : (i === TP.i ? "cur" : "")) + '"></i>';
   }
   return '<div class="tp-dots" aria-hidden="true">' + s + '</div>';
+}function tpSpaceHTML(){
+  /* 🚀 v3.6.84 — 타자 우주 방어 무대: 위에서 단어 몬스터가 내려오고, 래현 호가 아래 중앙에서 막아 섬 */
+  var it = tpItem(), v = tpSpaceVer();
+  var foe = tpFoeObj(TP.i);
+  var dur = tpDur(it);
+  var fx = (TP.locked && TP.fx && TP.fx.kind === "hit") ? TP.fx : null;
+  var p = fx ? Math.max(0.05, Math.min(1, Number(fx.p) || 0.5)) : 0;
+  var combo = Math.max(0, Number(TP.combo) || 0);
+  var sub = "";
+  if(fx) sub = fx.boss ? "🏆 STAGE CLEAR!" : (fx.combo >= 2 ? "🔥 " + fx.combo + " COMBO!" : "");
+  var wlen = String(it.w || "").length;
+  return '<div class="tp-space' + (foe.boss ? " boss" : "") + (fx ? " hit" : "") + '" id="tpSpace"'
+    + ' data-i="' + TP.i + '" data-kind="' + foe.key + '" data-boss="' + (foe.boss ? "1" : "0") + '"'
+    + ' data-fx="' + (fx ? "hit" : "") + '" data-dur="' + dur.toFixed(1) + '"'
+    + (fx ? ' data-prog="' + p.toFixed(2) + '"' : '')
+    + ' style="--dur:' + dur.toFixed(1) + 's' + (fx ? ';--p:' + p.toFixed(3) : '') + '">'
+    + (foe.boss ? '<span class="tp-sboss">👑 BOSS</span>' : '')
+    + (combo >= 2 && !fx ? '<span class="tp-scombo">🔥 ' + combo + ' COMBO!</span>' : '')
+    + '<div class="tp-sfoe">'
+    +   '<img class="tp-salien" src="' + foe.file + '?v=' + v + '" alt="' + esc(foe.name) + '" draggable="false">'
+    +   '<span class="tp-sword' + (wlen > 7 ? " long" : "") + '">' + esc(it.w) + '</span>'
+    +   (fx ? '<span class="tp-sboom" aria-hidden="true">💥</span>' : '')
+    + '</div>'
+    + (fx ? '<span class="tp-slaser" aria-hidden="true"></span>' : '')
+    + '<span class="tp-sshield" aria-hidden="true"></span>'
+    + '<div class="tp-sship"><img class="tp-sship-img" src="assets/space/ship.webp?v=' + v + '" alt="래현 호" draggable="false"><span class="tp-sship-lb">래현 호</span></div>'
+    + (fx ? '<div class="tp-shitpop"><b>⚡ HIT! +' + (Number(fx.gain) || 0) + ' EXP</b>' + (sub ? '<i>' + esc(sub) + '</i>' : '') + '</div>' : '')
+    + '</div>';
 }function tpPlayHTML(){
   var M = tpModeObj(TP.mode), it = tpItem();
   var body;
@@ -1254,7 +1344,7 @@ function tpPillsHTML(){
       + '<div class="tp-fb ' + (TP.fbOk ? "ok" : (TP.fb ? "no" : "")) + '">' + esc(TP.fb || "") + '</div>'
       + '<button class="tp-go" data-act="tpSubmit">확인</button>';
   }
-  return '<div class="stcard tp' + (M.cls ? " " + M.cls : "") + '" id="tpCard">'
+  return tpSpaceHTML() + '<div class="stcard tp tp-hud' + (M.cls ? " " + M.cls : "") + '" id="tpCard">'
     + '<div class="tp-top">'
     +   '<span class="tp-badge tp-flag" aria-label="' + esc(M.name) + '">' + M.emoji + '</span>'
     +   '<span class="tp-coin" id="tyPts">⚡ +' + tpWordPts(it) + ' EXP</span>'
@@ -1268,7 +1358,13 @@ function tpPillsHTML(){
 }function tpDoneHTML(){
   var M = tpModeObj(TP.mode), perfect = TP.ok >= TYPE_SET_N;
   var gain = Number(TP.gain) || 0;
-  return '<div class="stcard tp tp-done' + (M.cls ? " " + M.cls : "") + '">'
+  var v = tpSpaceVer();
+  return '<div class="stcard tp tp-done tp-done-space' + (M.cls ? " " + M.cls : "") + '">'
+    + '<div class="tp-done-art" aria-hidden="true">'
+    +   '<img class="tp-da-a" src="assets/space/alien_3.webp?v=' + v + '" alt="">'
+    +   '<img class="tp-da-ship" src="assets/space/ship.webp?v=' + v + '" alt="">'
+    +   '<img class="tp-da-b" src="assets/space/alien_2.webp?v=' + v + '" alt="">'
+    + '</div>'
     + '<div class="tp-em" aria-hidden="true">' + (perfect ? "🏆" : "🎉") + '</div>'
     + '<div class="tp-ttl">세트 완주!</div>'
     + '<div class="tp-sub">' + M.emoji + " " + esc(M.name) + ' · 정답 ' + TP.ok + ' / ' + TYPE_SET_N

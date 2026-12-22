@@ -831,7 +831,7 @@ const LOBBY_FX = [
   {id:"royal",   name:"황금 룬 마법진",  icon:"👑", price:10, desc:"황금빛 별 마법진",           file:"fx_royal.webp"},
   {id:"galaxy",  name:"은하 소용돌이",   icon:"🌌", price:10, desc:"우주를 닮은 은하 회오리",     file:"fx_galaxy.webp"}
 ];
-/* 🗣️ v3.6.88 — 💎 상점 목소리: 기본 TTS(무료) + 진짜 사람 목소리 녹음 팩 3종 (v3.6.93 🎀 피피 6수정 · 나머지 각 10수정)
+/* 🗣️ v3.6.88 — 💎 상점 목소리: 기본 TTS(무료) + 진짜 사람 목소리 녹음 팩 3종 (v3.6.94 🎀 피피 6수정 · 나머지 각 10수정)
    · 구매한 목소리는 S.ownedVoices 에 쌓이고, 상점 소모량 crystalSpent() = 보유 배경 + 이펙트 + 합성 + 우주선 + 목소리 가격 합 (중복 차감 없음)
    · speak(text, lang) 는 장착한 목소리(S.voiceId) 설정대로 영어를 읽어 줍니다 — 한자 훈음(ko-KR)은 기본 그대로.
    · dir: 실제 사람 목소리로 녹음한 MP3 팩 폴더 (assets/voices/{dir}/{단어slug}.mp3 · VOICE_RECORDED 32단어)

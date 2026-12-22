@@ -1,6 +1,7 @@
-<!-- 래현 퀘스트 v3.6.93 (2026-12-22) — 🗣️ 상점 피피 선생님 목소리 가격 10수정 → 6수정 (영국 신사·밝은 원어민 쌤은 10수정 그대로) -->
-<!-- 래현 퀘스트 v3.6.93 (2026-12-22) — 🀄 한자 복습 카드 보상 배지 직관화 (고르기 10개당 💎💎 · 훈음 쓰기 5개당 💎💎) -->
-<!-- 래현 퀘스트 v3.6.93 (2026-12-22) — 👑 왕실 금박 용사의 상장 (금박 양피지 프레임 · 3D 밀랍 인장 · 궁중 명조체/왕실 세리프 · A4 1장 인쇄) -->
+<!-- 래현 퀘스트 v3.6.94 (2026-12-22) — 📱 태블릿 글씨 확대 (Reading Planet 풀 배틀 HUD · 한자 봉인 해제 수련장) · ⌨️ 영어·한자·타자 키보드 입력 화면 열면 바로 키보드(동기 자동 포커스) · 🐉 한자 기운 1·2·3 각성 화려한 연출 -->
+<!-- 래현 퀘스트 v3.6.94 (2026-12-22) — 🗣️ 상점 피피 선생님 목소리 가격 10수정 → 6수정 (영국 신사·밝은 원어민 쌤은 10수정 그대로) -->
+<!-- 래현 퀘스트 v3.6.94 (2026-12-22) — 🀄 한자 복습 카드 보상 배지 직관화 (고르기 10개당 💎💎 · 훈음 쓰기 5개당 💎💎) -->
+<!-- 래현 퀘스트 v3.6.94 (2026-12-22) — 👑 왕실 금박 용사의 상장 (금박 양피지 프레임 · 3D 밀랍 인장 · 궁중 명조체/왕실 세리프 · A4 1장 인쇄) -->
 <html lang="ko">
 <head>
 <meta charset="utf-8">
@@ -17,9 +18,9 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<!-- 👑 v3.6.93 — 왕실 금박 상장 글씨체: Cinzel(영문 왕실 세리프) · Gowun Batang(본문) · Noto Serif KR(제목·강조) -->
+<!-- 👑 v3.6.94 — 왕실 금박 상장 글씨체: Cinzel(영문 왕실 세리프) · Gowun Batang(본문) · Noto Serif KR(제목·강조) -->
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&family=Gowun+Batang:wght@400;700&family=Noto+Serif+KR:wght@700;900&display=swap">
-<link rel="stylesheet" href="styles.css?v=3.6.93">
+<link rel="stylesheet" href="styles.css?v=3.6.94">
 </head>
 <body>
 <!-- 🔒 로그인 게이트 (v3.6.31) — 로그인하기 전에는 퀘스트 화면·이름·포인트가 보이지 않습니다 -->
@@ -133,7 +134,7 @@
             <div class="lb-aura2" id="lobbyAuraFx" aria-hidden="true"><span class="ax-halo"></span><span class="ax-core"></span><span class="ax-ring r1"></span><span class="ax-ring r2"></span><span class="ax-ring r3"></span></div>
             <div class="lb-wglow" id="lobbyWglow" aria-hidden="true"></div>
             <div class="lb-motes" id="lobbyMotes" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
-            <img class="lb-weapon" id="lobbyWeapon" src="assets/weapons/w01.webp?v=3.6.93" alt="나무 막대" width="365" height="480" data-act="armoryOpen" role="button" tabindex="0" aria-label="무기고 열기">
+            <img class="lb-weapon" id="lobbyWeapon" src="assets/weapons/w01.webp?v=3.6.94" alt="나무 막대" width="365" height="480" data-act="armoryOpen" role="button" tabindex="0" aria-label="무기고 열기">
             <div class="lb-podium"></div>
             <button class="lb-wtag" id="lobbyWtag" type="button" data-act="armoryOpen" aria-label="무기고 열기">Lv.1 나무 막대 +1강</button>
             <button class="lb-armhint" id="lobbyArmHint" type="button" data-act="armoryOpen" aria-label="무기고 열기"><span>⚔️</span> 무기고 <i>▸</i></button>
@@ -188,7 +189,7 @@
             <span class="lb-orbwrap">
               <span class="lb-ev3" id="pathEv" hidden>💎 ×3</span>
               <span class="lb-new" id="pathNew" hidden>NEW</span>
-              <span class="lb-di"><img src="assets/icon_pathways.webp?v=3.6.93" alt=""></span>
+              <span class="lb-di"><img src="assets/icon_pathways.webp?v=3.6.94" alt=""></span>
             </span>
             <b>Pathways</b><i id="pathProg">오늘 0개</i>
             <span class="lb-dtbar" hidden><i id="pathBar"></i></span>
@@ -197,7 +198,7 @@
             <span class="lb-orbwrap">
               <span class="lb-new" id="rpNew" hidden>NEW</span>
               <span class="lb-ev3" id="rpEv" hidden>💎 ×3</span>
-              <span class="lb-di"><img src="assets/icon_rp.webp?v=3.6.93" alt=""></span>
+              <span class="lb-di"><img src="assets/icon_rp.webp?v=3.6.94" alt=""></span>
             </span>
             <b>Reading Planet</b><i id="rpProg">오늘 0개</i>
             <span class="lb-dtbar" hidden><i id="rpBar"></i></span>
@@ -211,7 +212,7 @@
           </button>
           <button class="lb-dt lb-orb typing" type="button" data-act="go" data-view="typing" aria-label="타자 도전">
             <span class="lb-orbwrap">
-              <span class="lb-di"><img class="ty-orb-ship" id="tyOrbImg" src="assets/space/ship.webp?v=3.6.93" alt=""></span>
+              <span class="lb-di"><img class="ty-orb-ship" id="tyOrbImg" src="assets/space/ship.webp?v=3.6.94" alt=""></span>
             </span>
             <b>타자 도전</b><i id="tyProg">오늘 0개</i>
             <span class="lb-dtbar" hidden><i id="tyGoBar"></i></span>
@@ -392,8 +393,8 @@
         <i class="chest-sp s2" aria-hidden="true">⭐</i>
         <i class="chest-sp s3" aria-hidden="true">✨</i>
         <i class="chest-sp s4" aria-hidden="true">🌟</i>
-        <img class="chest-img chest-img-closed" id="chestImgClosed" src="box_gift.webp?v=3.6.93" alt="">
-        <img class="chest-img chest-img-open" id="chestImgOpen" src="box_gift_open.webp?v=3.6.93" alt="">
+        <img class="chest-img chest-img-closed" id="chestImgClosed" src="box_gift.webp?v=3.6.94" alt="">
+        <img class="chest-img chest-img-open" id="chestImgOpen" src="box_gift_open.webp?v=3.6.94" alt="">
         <span class="chest-burst" id="chestBurst" aria-hidden="true"></span>
       </button>
       <div class="chest-title" id="chestTitle">🎁 선물상자가 도착했어!</div>
@@ -553,11 +554,11 @@
 <input type="file" id="importFile" accept="application/json,.json" hidden>
 
 
-<script defer src="js/data.js?v=3.6.93"></script>
-<script defer src="js/sync.js?v=3.6.93"></script>
-<script defer src="js/study.js?v=3.6.93"></script>
-<script defer src="js/missions.js?v=3.6.93"></script>
-<script defer src="js/badges.js?v=3.6.93"></script>
-<script defer src="js/app.js?v=3.6.93"></script>
+<script defer src="js/data.js?v=3.6.94"></script>
+<script defer src="js/sync.js?v=3.6.94"></script>
+<script defer src="js/study.js?v=3.6.94"></script>
+<script defer src="js/missions.js?v=3.6.94"></script>
+<script defer src="js/badges.js?v=3.6.94"></script>
+<script defer src="js/app.js?v=3.6.94"></script>
 </body>
 </html>

@@ -211,7 +211,7 @@ function voiceMp3URL(text, pack){
   try{
     if(typeof VOICE_RECORDED !== "undefined" && Array.isArray(VOICE_RECORDED) && VOICE_RECORDED.indexOf(k) < 0) return "";
   }catch(e){ return ""; }
-  return "assets/voices/" + pack.dir + "/" + k + ".mp3?v=" + ((typeof window !== "undefined" && window.__questVersion) || "3.6.93");
+  return "assets/voices/" + pack.dir + "/" + k + ".mp3?v=" + ((typeof window !== "undefined" && window.__questVersion) || "3.6.94");
 }
 function voiceAudioStop(){
   try{ if(RQ_VOICE_AUDIO){ RQ_VOICE_AUDIO.pause(); RQ_VOICE_AUDIO = null; } }catch(e){}
@@ -406,6 +406,30 @@ function battleBaseClass(el){
   if(el && el.id === "quizBattle") return "battle-stage quiz-battle";
   return "battle-stage";
 }
+/* ⌨️ v3.6.94 — 키보드 입력 화면 자동 포커스 도우미 (류류님: "원래부터 열면 키보드 열려있게 해주라" · "그게 늦게 인식돼서 잘 안되더라구" · "키보드 써서 하는 것들은 다 키보드 올린 채로")
+   · 사용자 탭(클릭) 제스처 스택 안에서 **동기적으로** focus() 해야 모바일·태블릿에서 가상 키보드가 바로 올라옵니다.
+   · setTimeout·Promise 뒤의 focus() 는 안드로이드 크롬·iOS 사파리에서 키보드로 이어지지 않습니다(그래서 예전 60ms 지연 포커스를 없앴습니다).
+   · 입력칸이 잠깐 사라지는 순간(정답 표시·다음 문제 준비)에는 화면 밖 보관 입력칸(#kbKeeper)에 포커스를 붙들어
+     키보드가 닫히지 않게 하고, 실제 입력칸이 다시 그려지면 그 칸으로 포커스를 옮깁니다. */
+function kbFocus(el){
+  if(!el) return false;
+  try{ el.focus({preventScroll:true}); }
+  catch(e){ try{ el.focus(); }catch(e2){} }
+  try{ return document.activeElement === el; }catch(e){ return false; }
+}function kbKeeper(){
+  var k = document.getElementById("kbKeeper");
+  if(!k){
+    k = document.createElement("input");
+    k.id = "kbKeeper"; k.type = "text"; k.className = "kb-keeper";
+    k.setAttribute("aria-hidden", "true"); k.setAttribute("tabindex", "-1");
+    k.setAttribute("autocomplete", "off"); k.setAttribute("autocorrect", "off");
+    k.setAttribute("autocapitalize", "off"); k.setAttribute("spellcheck", "false");
+    k.setAttribute("inputmode", "text");
+    try{ k.addEventListener("input", function(){ try{ k.value = ""; }catch(e){} }); }catch(e){}
+    (document.body || document.documentElement).appendChild(k);
+  }
+  return k;
+}function kbHold(){ return kbFocus(kbKeeper()); }   /* 입력칸이 없는 잠깐 동안 키보드 유지 */
 /* ⚔️ v3.6.87 — Reading Planet 「풀 배틀 RPG HUD」 아레나 마크업
    · 오른쪽 몬스터 말풍선 = 영어 뜻(w.d) + 🔊 sayDef · 왼쪽 장착 무기 말풍선 = 입력칸에 치는 말을 실시간 대답(rpBubbleSync)
    · 상점에서 산 배경(data-bg)과 회전 마법진(S.fx · .rp-arena-fx.lb-fx)을 아레나에 함께 달고 다님
@@ -1034,7 +1058,12 @@ function stResetBtn(book){
   tools.innerHTML = stResetBtn("reading_planet");           /* 평소엔 작게 · 키보드 열리면 CSS 로 숨김 · 순서 섞기 없음 */
   /* 입력칸에 값이 남아 있으면(힌트 펼침 등) 무기 말풍선도 맞춰 둡니다 */
   const inp0 = $("#rpin-" + w.id);
-  if(inp0) rpBubbleSync(inp0);
+  if(inp0){
+    rpBubbleSync(inp0);
+    kbFocus(inp0);                                        /* ⌨️ v3.6.94 — 화면을 여는 탭 제스처 안에서 동기 포커스 → 키보드가 바로 올라옴 */
+  }else if(!listening){
+    kbHold();                                             /* 정답·공략·포기 표시처럼 입력칸이 잠깐 없는 순간에도 키보드 유지 → 다음 단어에서 입력칸으로 복귀 */
+  }
   tpViewportFit();
 }
 /* 💡 v3.6.44 — Reading Planet 한글 힌트 (류류님: "한글해석은 힌트로 달아줘. 힌트는 그냥 무한제공 … 힌트폰다고 점수깎이는거 없음. 근데 내가 힌트 끌수도 있음 좋겠다")
@@ -2028,7 +2057,24 @@ var NH_RESET360 = false;      /* 이번 부팅에서 1회 초기화가 돌았는
 /* ── 읽기(음성인식) 상태 ── */
 /* v3.6.4 — parts: 확정(final)된 결과마다의 후보들(최대 maxAlternatives개), inter: 아직 확정 전인 말 */
 var NHV = {on:false, heard:"", inter:"", parts:[], err:"", sent:false, startAt:0, sr:null, restarts:0, fatal:false,
-           timer:null, android:null, pass:false, writeVal:"", wrOpen:false};   /* ✍️ v3.6.89 — wrOpen: 여의주 자리에 훈음 쓰기 입력칸 펼침 *//* v3.6.4 — 안드로이드 STT가 "공 공"을 숫자 "00"으로 적어 보내기도 해서, 숫자를 한자음으로 바꿔 놓고 봅니다
+           timer:null, android:null, pass:false, writeVal:"", wrOpen:false, aw:null, awT:null};   /* ✍️ v3.6.89 — wrOpen: 여의주 자리에 훈음 쓰기 입력칸 펼침 · 🐉 v3.6.94 — aw: 기운 각성 연출 {step, ch} */
+/* 🐉 v3.6.94 — 기운 각성 연출(0→1 비취 · 1→2 청록+금빛 · 2→3 봉인 해제 대폭발) 표시 예약.
+   renderNewCard 가 .dj.aw1~3 · .dj-fx · .dj-rise 를 그리고, 1.5초 뒤 조용히 정리합니다. */
+function nhAwClear(){
+  if(NHV.awT){ clearTimeout(NHV.awT); NHV.awT = null; }
+  NHV.aw = null;
+  try{
+    var d = document.querySelector("#stBody .dj");
+    if(d) d.classList.remove("aw", "aw1", "aw2", "aw3");
+    var fx = document.querySelector("#stBody .dj-fx"); if(fx && fx.parentNode) fx.parentNode.removeChild(fx);
+    var rs = document.querySelector("#stBody .dj-rise"); if(rs && rs.parentNode) rs.parentNode.removeChild(rs);
+  }catch(e){}
+}function nhAwFx(step, ch){
+  var x = nhCardEntry();
+  NHV.aw = {step: Math.max(1, Math.min(3, Number(step) || 1)), ch: ch || (x ? x.ch : "")};
+  if(NHV.awT) clearTimeout(NHV.awT);
+  NHV.awT = setTimeout(function(){ NHV.awT = null; if(NHV.aw) nhAwClear(); }, 1400);
+}/* v3.6.4 — 안드로이드 STT가 "공 공"을 숫자 "00"으로 적어 보내기도 해서, 숫자를 한자음으로 바꿔 놓고 봅니다
    "00" → "공공"(공 공 한 번) · "000000" → "공공공공공공"(공 공 세 번) */
 var NH_DIGIT = {"0":"공","1":"일","2":"이","3":"삼","4":"사","5":"오","6":"육","7":"칠","8":"팔","9":"구"};function nhSayNorm(s){
   return String(s == null ? "" : s).toLowerCase()
@@ -2211,6 +2257,7 @@ function nhHeardBest(x){
 }function nhListenStart(){
   var x = nhCardEntry();
   if(!x || HJ.peek || NHV.wrOpen) return;      /* 🐉 v3.6.89 — 쓰기 입력칸이 열려 있으면 여의주는 숨김 */
+  nhAwClear();                                 /* 🐉 v3.6.94 — 다시 여의주를 누르면 지난 각성 연출은 정리 */
   var wIn = $("#nhwIn"); if(wIn) NHV.writeVal = wIn.value;   /* v3.6.15 — 다시 그려도 쓰던 글자는 남김 */
   var SR = srCtor();
   NHV.heard = ""; NHV.inter = ""; NHV.parts = []; NHV.err = ""; NHV.pass = false; NHV.restarts = 0; NHV.fatal = false;
@@ -2364,6 +2411,7 @@ function nhShowCard(setNo, ci, peek){
   try{ if(NHV.on) nhListenStop(); }catch(e){}
   NHV.on = false; NHV.heard = ""; NHV.inter = ""; NHV.parts = []; NHV.err = ""; NHV.pass = false; NHV.sent = false;
   NHV.writeVal = ""; NHV.wrOpen = false;
+  if(NHV.awT){ clearTimeout(NHV.awT); NHV.awT = null; } NHV.aw = null;   /* 🐉 v3.6.94 — 새 카드에서는 각성 연출 지움 */
   ci = Math.max(0, Math.min(4, ci));
   HJ.mode = "newcard"; HJ.set = setNo; HJ.ci = ci; HJ.peek = !!peek;
   HJ.c = null; HJ.picked = null; HJ.inp = "";
@@ -2387,8 +2435,9 @@ function nhRewardNext(no){                  /* 이 세트의 다음 20문제 완
   if(!x || nhCardDone(x.ch)) return;
   try{ if(NHV.on) nhListenStop(); }catch(e){}
   NHV.on = false; NHV.err = ""; NHV.wrOpen = true;
+  if(NHV.awT){ clearTimeout(NHV.awT); NHV.awT = null; } NHV.aw = null;
   renderStudy();
-  setTimeout(function(){ var i = $("#nhwIn"); if(i) try{ i.focus(); }catch(e){} }, 60);
+  kbFocus($("#nhwIn"));                      /* ⌨️ v3.6.94 — 60ms 지연 대신 같은 탭 제스처 안에서 동기 포커스 → 키보드 바로 올라옴 */
 }function nhwClose(){                        /* 여의주로 돌아가기 */
   if(HJ.mode !== "newcard") return;
   NHV.wrOpen = false; NHV.writeVal = ""; NHV.err = "";
@@ -2408,6 +2457,8 @@ function nhRewardNext(no){                  /* 이 세트의 다음 20문제 완
   const wrOpen = !peel && !done && !aplSent && !!NHV.wrOpen;      /* ✍️ 훈음 쓰기 입력칸 (여의주 자리) */
   const sealOn = done && !appealed && !peel;                        /* 3/3 — 봉인 해제 반짝임 */
   const ver = window.__questVersion || "3.6.90";
+  /* 🐉 v3.6.94 — 기운 각성 연출: 새로 읽은 단계(0→1 · 1→2 · 2→3)가 이 카드에 걸려 있으면 화려한 빛·링·파티클 */
+  const aw = (NHV.aw && NHV.aw.ch === card.ch) ? Math.max(0, Math.min(3, Number(NHV.aw.step) || 0)) : 0;
   /* 상단 바 아래 서브 바: N세트 · K번째 수련 | 💎 봉인 풀면 +5/+3 (현재 세트 회차 보상 동적 표시) */
   stPills('<div class="dj-subbar"><span class="dj-sub-l">' + (peel ? "도감에서 본 카드" : s.no + "세트 · " + (ci + 1) + "번째 수련") + '</span>'
     + '<span class="dj-sub-r">💎 봉인 풀면 +' + nhRewardNext(s.no) + '</span></div>', "");
@@ -2417,6 +2468,34 @@ function nhRewardNext(no){                  /* 이 세트의 다음 20문제 완
   /* 봉인 구슬 1(12시) · 2(4시) · 3(8시) — 읽은 횟수만큼 (.on) 황금빛 점등 */
   let orbs = "";
   for(let i=0;i<NH_READ_NEED;i++) orbs += '<span class="dj-orb o' + (i+1) + (i < got ? " on" : "") + '" aria-hidden="true">' + (i+1) + '</span>';
+  /* 🐉 v3.6.94 — 원 테두리 1/3 아크 3조각(12시 → 4시 → 8시 → 12시) · 읽은 단계만큼 켜짐 */
+  const arcs = '<svg class="dj-arcs" viewBox="0 0 100 100" aria-hidden="true">'
+    + '<circle class="dj-arc a1' + (got > 0 ? " on" : "") + '" cx="50" cy="50" r="49" pathLength="100" stroke-dasharray="30 70" stroke-dashoffset="0"/>'
+    + '<circle class="dj-arc a2' + (got > 1 ? " on" : "") + '" cx="50" cy="50" r="49" pathLength="100" stroke-dasharray="30 70" stroke-dashoffset="66.67"/>'
+    + '<circle class="dj-arc a3' + (got > 2 ? " on" : "") + '" cx="50" cy="50" r="49" pathLength="100" stroke-dasharray="30 70" stroke-dashoffset="33.33"/>'
+    + '</svg>';
+  /* 🐉 v3.6.94 — 각성 단계별 폭발 레이어: 충격파 링 · 플래시 · 회전 오라 · 금빛/비취빛 스파크 */
+  let fxHtml = "";
+  if(aw){
+    const awCols = aw >= 3 ? ["#FFE066","#5CE2B8","#FFF3B0","#78F2CB","#FFD24A"]
+                 : (aw === 2 ? ["#5CE2B8","#FFD24A","#A8FFEE"] : ["#5CE2B8","#A8FFEE","#78F2CB"]);
+    const nSp = aw >= 3 ? 18 : (aw === 2 ? 11 : 6);
+    let sp = "";
+    for(let i=0;i<nSp;i++){
+      const ang = Math.round((360 / nSp) * i + (i % 2 ? 9 : -4));
+      const dist = 122 + ((i * 37) % 64) + aw * 14;
+      sp += '<i class="dj-spark" style="--a:' + ang + 'deg;--d:' + dist + 'px;--c:' + awCols[i % awCols.length] + ';--dl:' + ((i % 5) * 0.04).toFixed(2) + 's"></i>';
+    }
+    fxHtml = '<div class="dj-fx f' + aw + '" aria-hidden="true">'
+      + '<i class="dj-ripple r1"></i>'
+      + (aw >= 2 ? '<i class="dj-ripple r2"></i>' : '')
+      + (aw >= 3 ? '<i class="dj-ripple r3"></i><i class="dj-ripple r4"></i>' : '')
+      + (aw >= 2 ? '<i class="dj-aura"></i>' : '')
+      + (aw >= 3 ? '<i class="dj-rays"></i>' : '')
+      + '<i class="dj-flash"></i>'
+      + sp
+      + '</div>';
+  }
   const tip = '💡 ' + esc(card.tip || "");
   const words = (card.words || []).map(function(w){ return '<span>' + esc(w) + '</span>'; }).join('<i aria-hidden="true">·</i>');
   const heardLine = (NHV.on || NHV.heard)
@@ -2460,16 +2539,18 @@ function nhRewardNext(no){                  /* 이 세트의 다음 20문제 완
       + (appealed && !done ? '<div class="dj-note">🙋 이의제기 보냄 · 이 카드는 넘어갈 수 있어 (0 EXP)</div>' : '')
       + '</div>' + menu;
   }
-  body.innerHTML = '<div class="dj' + (sealOn ? " seal" : "") + '">'
+  body.innerHTML = '<div class="dj' + (sealOn ? " seal" : "") + (aw ? " aw aw" + aw : "") + '">'
     + '<div class="dj-stage">'
     +   '<div class="dj-circle">'
     +     '<div class="dj-ring" aria-hidden="true"></div>'
+    +     arcs
     +     orbs
     +     '<button type="button" class="dj-disc" data-act="nhSay" data-ch="' + esc(card.ch) + '" aria-label="' + esc(card.ch + " " + nhHun(card) + " 듣기") + '">'
     +       '<span class="dj-hanja">' + esc(card.ch) + '</span>'
     +       '<span class="dj-hun">' + esc(nhHun(card)) + '</span>'
     +       '<span class="dj-seal">✨ 기운 ' + got + ' / ' + NH_READ_NEED + ' 각성 중</span>'
     +     '</button>'
+    +     fxHtml
     +   '</div>'
     +   '<div class="dj-lore">'
     +     '<div class="dj-tip">' + tip + '</div>'
@@ -2477,16 +2558,20 @@ function nhRewardNext(no){                  /* 이 세트의 다음 20문제 완
     +   '</div>'
     + '</div>'
     + '<div class="dj-ctrl' + (wrOpen ? " wr" : "") + '">' + ctrl + '</div>'
+    + (aw ? '<div class="dj-rise f' + aw + '" aria-hidden="true"></div>' : '')
     + '</div>';
   tools.innerHTML = "";
   body.classList.remove("scroll");
   /* ✍️ 쓰기 입력칸 — 쓰던 글자는 그대로 두고, 다시 치기 시작하면 빨간 표시·안내를 지웁니다 */
   const wIn = $("#nhwIn");
-  if(wIn) wIn.addEventListener("input", function(){
-    NHV.writeVal = wIn.value;
-    const r = $("#nhwRow"); if(r) r.classList.remove("bad", "shake", "ok");
-    const m = $("#nhwMsg"); if(m){ m.className = "dj-wmsg nhw-msg"; m.textContent = ""; }
-  });
+  if(wIn){
+    wIn.addEventListener("input", function(){
+      NHV.writeVal = wIn.value;
+      const r = $("#nhwRow"); if(r) r.classList.remove("bad", "shake", "ok");
+      const m = $("#nhwMsg"); if(m){ m.className = "dj-wmsg nhw-msg"; m.textContent = ""; }
+    });
+    kbFocus(wIn);                         /* ⌨️ v3.6.94 — 쓰기 모드로 그려지면 입력칸으로 동기 포커스 */
+  }
 }function nhErrText(code, heard){
   if(code === "unsupported") return "이 브라우저엔 음성인식이 없어요 · 한자를 눌러 소리를 들어 보세요!";
   if(code === "not-allowed" || code === "service-not-allowed") return "마이크를 허락해 주세요 (브라우저 주소창 옆 🔒 → 마이크)";
@@ -2532,7 +2617,7 @@ var NH_WRITE_PTS = 10;function nhwNorm(s){
     row.classList.add("shake");
   }
   var inp = $("#nhwIn");
-  if(inp) try{ inp.focus(); }catch(e){}
+  kbFocus(inp);
 }/* 확인 / 엔터 */
 function nhwCheck(){
   if(HJ.mode !== "newcard" || HJ.peek) return;
@@ -2558,11 +2643,13 @@ function nhWritePass(ch){
   var x = nhEntry(ch), n = newHanjaObj();
   if(!x) return;
   var wasDone = nhCardDone(ch);
+  var curWr = nhReadCount(ch);
   var first = !n.paid[ch];
   n.seen[ch] = true;
   n.read[ch] = NH_READ_NEED;
   n.paid[ch] = true;
   NHV.writeVal = ""; NHV.wrOpen = false;
+  if(curWr < NH_READ_NEED) nhAwFx(NH_READ_NEED, ch);      /* 🐉 v3.6.94 — 글로 통과 = 기운 3/3 봉인 해제 연출 */
   save();
   if(first) addPoints(NH_WRITE_PTS, "🌱 새 한자 쓰기 · " + x.ch + " (" + nhHun(x) + ") 통과");
   hanjaSndGood(); burst(first ? 14 : 8, ["🌱","✍️","⭐","✨"]);
@@ -2579,6 +2666,7 @@ function nhReadPass(ch, times){
   if(add > 0) n.read[ch] = Math.min(NH_READ_NEED, cur + add);
   const got = nhReadCount(ch);
   n.seen[ch] = true;
+  if(got > cur) nhAwFx(got, ch);                     /* 🐉 v3.6.94 — 기운이 오른 단계만큼 화려한 각성 연출 (0→1 비취 · 1→2 청록+금빛 · 2→3 봉인 해제) */
   if(got >= NH_READ_NEED){ NHV.wrOpen = false; NHV.on = false; }     /* 🐉 v3.6.89 — 봉인 해제 → 여의주로 (쓰기 칸 닫기) */
   if(got >= NH_READ_NEED && !n.paid[ch]){
     n.paid[ch] = true;
@@ -2634,6 +2722,7 @@ function nhPassCard(){
   if(HJ.mode !== "newcard" || HJ.peek) return;
   try{ if(NHV.on) nhListenStop(); }catch(e){}
   NHV.on = false; NHV.heard = ""; NHV.err = ""; NHV.pass = false; NHV.writeVal = ""; NHV.wrOpen = false;
+  nhAwClear();
   nhNextSoon(160);
 }function nhPassOrHome(){
   const s = NEW_HANJA_SETS[HJ.set-1];
@@ -3122,10 +3211,10 @@ function renderStudyHanjaWrite(){
     + stTool("hjwPass", "", "⏭️ 패스")
     + stTool("hanjaList", "", "📚 " + st.total + "자")
     + stResetBtn("hanja_write");
-  if(!HJ.picked){
-    const inp = $("#hjwIn");
-    if(inp) setTimeout(function(){ try{ inp.focus(); }catch(e){} }, 60);
-  }
+  /* ⌨️ v3.6.94 — 입력칸이 있으면 같은 탭 제스처 안에서 동기 포커스 · 정답/오답 표시 동안엔 보관 입력칸(#kbKeeper)으로 키보드 유지 */
+  const inp = $("#hjwIn");
+  if(!HJ.picked){ kbFocus(inp); }
+  else kbHold();
 }/* 입장 화면 → 고르기/쓰기 (뒤로가기로 입장 화면에 돌아옵니다) */
 function hjGo(mode){
   if(mode !== "pick" && mode !== "write") return;
@@ -4156,7 +4245,7 @@ const RPH = {};                                     /* 힌트를 본 단어 (id 
   if(RPV.phase === "rec") rpVoiceAbort();        /* 쓰기로 바꾸면 듣기는 끕니다 */
   const inp = $("#rpin-" + id);
   const raw = inp ? inp.value : "";
-  if(!normWord(raw)){ toast("단어를 써 봐!"); if(inp) inp.focus(); return; }
+  if(!normWord(raw)){ toast("단어를 써 봐!"); kbFocus(inp); return; }
   if(normWord(raw) === normWord(w.w)){
     const first = !w.wroteAt;
     w.wroteAt = w.wroteAt || new Date().toISOString();
@@ -4202,7 +4291,7 @@ const RPH = {};                                     /* 힌트를 본 단어 (id 
     ST.pin = {id:id, ok:false, wrote:raw, aplSent:false};     /* v3.4.5 — 이의제기에 내가 쓴 답을 보여 주려고 남겨 둡니다 */
     renderWordPane("reading_planet");
     const inp2 = $("#rpin-" + id);
-    if(inp2){ inp2.value = ""; rpBubbleSync(inp2); inp2.focus(); }
+    if(inp2){ inp2.value = ""; rpBubbleSync(inp2); kbFocus(inp2); }   /* ⌨️ v3.6.94 — 오답 뒤에도 같은 탭 안에서 바로 다시 포커스(키보드 유지) */
     /* v3.6.5 — 오답은 토스트 없이 카드 안 '다시 해 봐' 안내로만 (기회 무제한) */
   }
 }/* 2번 다 틀렸을 때: 이번 바퀴 통과 표시는 하지 않고(아직 못 외운 단어) 정답만 보여 주고
@@ -4234,7 +4323,7 @@ function rpGiveUp(w){
   if(RPV.phase === "rec") rpVoiceAbort();
   renderWordPane("reading_planet");
   const inp = $("#rpin-" + id);
-  if(inp) setTimeout(function(){ try{ inp.focus(); }catch(e){} }, 30);
+  if(inp) kbFocus(inp);
 }
 /* ══════════════ ✍️ 뜻 보고 단어 쓰기 (Reading Planet) — 예시 체험용 ══════════════ */
 const TY = { items:[], i:0, ok:0, earned:0, sample:false, phase:"ask", hinted:false, tok:0, lastAward:0 };
@@ -4289,7 +4378,7 @@ function startTyping(items, opts){
       + '<input class="tyinput" id="tyInput" type="text" inputmode="text" autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false" enterkeyhint="done" placeholder="단어를 써 봐">'
       + '<div class="tybtns"><button class="btn green" data-act="tyCheck">확인</button></div>'
       + '<div class="tyask">뜻을 보고 <b>영어 단어</b>를 써 봐. 맞히면 <b>+' + rpPts() + ' EXP</b>!</div>';
-    setTimeout(()=>{ const i2 = $("#tyInput"); if(i2) i2.focus(); }, 60);
+    kbFocus($("#tyInput"));          /* ⌨️ v3.6.94 — 지연(setTimeout 60ms) 없이 같은 제스처 안에서 바로 포커스 */
   }
   else if(TY.phase === "ok"){
     el.innerHTML = '<div class="quz-hint">정답!</div>'
@@ -4297,6 +4386,7 @@ function startTyping(items, opts){
       + '<div class="defbox" style="margin-top:10px">뜻: ' + esc(it.d) + '</div>'
       + '<div class="quz-fb"><div class="fb ok">+' + TY.lastAward + ' EXP 🎉</div>'
       + '<button class="fb-next" style="background:linear-gradient(135deg,#12b981,#0f9d7a)" data-act="tyNext">다음 문제 →</button></div>';
+    kbHold();                          /* 정답 표시→다음 문제(1.6초 뒤) 사이에도 키보드 유지 */
   }
   else if(TY.phase === "no"){
     el.innerHTML = '<div class="quz-hint">조금 아쉬워!</div>'
@@ -4324,7 +4414,7 @@ function startTyping(items, opts){
   const inp = $("#tyInput");
   const raw = inp ? inp.value : "";
   TY.wrote = raw.trim();
-  if(!normWord(raw)){ toast("단어를 써 봐!"); if(inp) inp.focus(); return; }
+  if(!normWord(raw)){ toast("단어를 써 봐!"); kbFocus(inp); return; }
   if(normWord(raw) === normWord(it.w)){
     TY.ok++;
     TY.phase = "ok";

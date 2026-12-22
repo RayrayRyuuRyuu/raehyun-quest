@@ -113,6 +113,7 @@ function mkWord(src, book){
     newHanja: {seen:{}, master:{}, wrong:{}, cardRewarded:{}},
     day: todayStr(), dayOk:0, dayNo:0, dayReview:0,
     sound:true,
+    bgm:false,                        /* 🎵 v3.6.103 — 배경음(BGM)만 따로 켜기/끄기 · 기본 꺼짐 */
     pointRequests:[],                 /* 💌 포인트 신청 (아이가 보내고 엄마가 승인) */
     appeals:[],                       /* 🛡️ 항의 (녹음은 이 기기에만, 목록만 엄마와 공유) */
     /* v3.4.5 — 아이가 누른 💖 확인과 스와이프로 숨긴 편지를 서버에도 (다른 폰과 합집합) */
@@ -182,7 +183,7 @@ function mkWord(src, book){
   /* 👑🌟 v3.6.47 — 보너스 선물상자를 받은 날(문자열 YYYY-MM-DD) — 옛 저장값에는 빈 문자열로 채움 */
   if(typeof st.questAllClearDate !== "string") st.questAllClearDate = "";
   if(typeof st.life10Date !== "string") st.life10Date = "";
-  /* ⚔️ v3.6.49 → v3.6.102 — 장착 무기(0~19 또는 null) · 수정 오라(기본 오라) */
+  /* ⚔️ v3.6.49 → v3.6.103 — 장착 무기(0~19 또는 null) · 수정 오라(기본 오라) */
   if(!(typeof st.equippedWeapon === "number" && isFinite(st.equippedWeapon) && st.equippedWeapon >= 0 && st.equippedWeapon < WEAPON_TIERS && Math.floor(st.equippedWeapon) === st.equippedWeapon)) st.equippedWeapon = null;
   if(!st.crystalAura || !WEAPON_AURAS.some(function(a){ return a.id === st.crystalAura; })) st.crystalAura = "basic";
   /* 💎 v3.6.57 — 보너스 상자 수정 키("YYYY-MM-DD:allclear|life10") — 옛 저장값에는 빈 목록 */
@@ -220,8 +221,10 @@ function mkWord(src, book){
     return out;
   })(st.ownedShips);
   if(typeof st.shipId !== "string" || st.ownedShips.indexOf(st.shipId) < 0) st.shipId = "default";
-  /* 🚀 v3.6.102 — 우주선 격납고(넣기/꺼내기): 기본 false(보임) */
+  /* 🚀 v3.6.103 — 우주선 격납고(넣기/꺼내기): 기본 false(보임) */
   if(typeof st.shipsHidden !== "boolean") st.shipsHidden = false;
+  /* 🎵 v3.6.103 — 배경음만 따로 켜기/끄기: 기본 꺼짐(false) */
+  if(typeof st.bgm !== "boolean") st.bgm = false;
   /* ⚔️ v3.6.67 — 무기 합성: 만든 합성 무기 목록(아는 id 만) · 장착 합성 무기(보유한 것만, 아니면 null) */
   if(!Array.isArray(st.ownedFusions)) st.ownedFusions = [];
   st.ownedFusions = (function(a){
@@ -361,7 +364,7 @@ function guestMissionSeed(){
   if(typeof st.equippedFusion !== "string" || st.ownedFusions.indexOf(st.equippedFusion) < 0) st.equippedFusion = null;
   if(typeof st.voiceId !== "string" || st.ownedVoices.indexOf(st.voiceId) < 0) st.voiceId = "default";
   if(typeof st.shipId !== "string" || st.ownedShips.indexOf(st.shipId) < 0) st.shipId = "default";
-  /* 🚀 v3.6.102 — 우주선 격납고(넣기/꺼내기): 기본 false(보임) */
+  /* 🚀 v3.6.103 — 우주선 격납고(넣기/꺼내기): 기본 false(보임) */
   if(typeof st.shipsHidden !== "boolean") st.shipsHidden = false;   /* 🚀 v3.6.88 */
   if(!st.hanjaRound || typeof st.hanjaRound !== "object") st.hanjaRound = {round:1, done:{}};
   var old = (st.hanjaRound.shop && typeof st.hanjaRound.shop === "object") ? st.hanjaRound.shop : {};
@@ -481,7 +484,7 @@ function mirrorExtras(){
     /* 👑🌟 v3.6.47 — 보너스 선물상자 받은 날도 hanjaRound 에 실어 다른 폰에서 이어받습니다 */
     S.hanjaRound.qa = String(S.questAllClearDate || "");
     S.hanjaRound.l10 = String(S.life10Date || "");
-    /* 🚀 v3.6.102 — 우주선 격납고 상태(넣기=true)도 다른 폰에서 이어받도록 hanjaRound.sh 로 미러 */
+    /* 🚀 v3.6.103 — 우주선 격납고 상태(넣기=true)도 다른 폰에서 이어받도록 hanjaRound.sh 로 미러 */
     S.hanjaRound.sh = !!(S && S.shipsHidden === true);
     /* ⚔️ v3.6.49 — 장착 무기·수정 오라도 hanjaRound 에 실어 다른 폰에서 이어받습니다 */
     S.hanjaRound.eq = {w:(typeof S.equippedWeapon === "number" ? S.equippedWeapon : null), a:String(S.crystalAura || "basic")};
@@ -873,7 +876,7 @@ var cheerAt = 0;function maybeCheer(prob){
 /* ══════════ ⚔️ v3.6.49 레벨·무기 100단계 · 수정 오라 · ⚡ EXP 로드 ══════════
    · 1,000 EXP = 1레벨 (lv = max(1, floor(points/1000)))
    · ⚔️ v3.6.60 steering — 무기 진화는 5,000 EXP마다(WEAPON_EVO_LV = 5레벨) · 강화(enh) = 구간 안 1,000 EXP마다 +1강 → +0~+4강(lv % 5, Lv.100 이상 +4강)
-   · ⚔️ v3.6.102 — 무기 진화 20단계(Lv.51~100 새 창 10종) · WEAPON_TIERS = 20 · 티어 = floor(lv / 5) (0~19)
+   · ⚔️ v3.6.103 — 무기 진화 20단계(Lv.51~100 새 창 10종) · WEAPON_TIERS = 20 · 티어 = floor(lv / 5) (0~19)
    · 한자 수정(🔮) = 기존 새 한자 데이터에서 통과(master)한 글자 수 (최대 75자) */
 function weaponLvFor(pts){ return Math.max(1, Math.floor((Number(pts) || 0) / WEAPON_LV_UNIT)); }
 function weaponTierForLv(lv){ return Math.max(0, Math.min(WEAPON_TIERS - 1, Math.floor((Number(lv) || 1) / WEAPON_EVO_LV))); }
@@ -978,14 +981,14 @@ function equippedShipId(){
 function equippedShipObj(){ return lobbyShipOf(equippedShipId()); }
 function shipFileURL(id){
   var s = lobbyShipOf(id);
-  return "assets/space/" + s.file + "?v=" + (window.__questVersion || "3.6.102");
+  return "assets/space/" + s.file + "?v=" + (window.__questVersion || "3.6.103");
 }
 function shipSpentCrystals(){ var n = 0; ownedShipList().forEach(function(id){ n += Number(lobbyShipOf(id).price) || 0; }); return n; }
 function shipParkedURL(id){
   var s = lobbyShipOf(id);
-  return "assets/space/" + (s.parked || s.file) + "?v=" + (window.__questVersion || "3.6.102");
+  return "assets/space/" + (s.parked || s.file) + "?v=" + (window.__questVersion || "3.6.103");
 }
-/* 🚀 v3.6.102 — 로비 주차장: 보유 우주선 전부(최대 4대) 주차 · 우주선마다 독립 버튼 · id별 곡선 궤적 4종 · 비행 크기 1.5배 · 격납고 넣기/꺼내기 */
+/* 🚀 v3.6.103 — 로비 주차장: 보유 우주선 전부(최대 4대) 주차 · 우주선마다 독립 버튼 · id별 곡선 궤적 4종 · 비행 크기 1.5배 · 격납고 넣기/꺼내기 */
 var LB_SHIP_TRAJ = {
   default: {ms:3200, a:0.10, sb:300, wmax:560},   /* 래현 호 — 큰 반시계 루프 */
   plasma:  {ms:2700, a:0.06, sb:240, wmax:620},   /* 플라즈마 팔콘 — 번개 지그재그 */
@@ -1057,7 +1060,7 @@ function lobbyShipPaint(){
     var tx = $("#lobbyShipToggleTx"); if(tx) tx.textContent = hid ? "꺼내기" : "넣기";
   }
 }
-/* 🔒🚀 v3.6.102 — 우주선 격납고에 넣기 / 다시 꺼내기 (S.shipsHidden · save() 로 서버 동기화 · 비행 중이면 정리) */
+/* 🔒🚀 v3.6.103 — 우주선 격납고에 넣기 / 다시 꺼내기 (S.shipsHidden · save() 로 서버 동기화 · 비행 중이면 정리) */
 function lobbyShipStopAll(){
   var els = document.querySelectorAll("#lobbyShips .lb-ship");
   for(var i = 0; i < els.length; i++){
@@ -1561,7 +1564,7 @@ function buyLobbyBg(id){
    · 그림이 없는 star(기본 별빛 궤도)는 기존 CSS 궤도(.fx-glow / .fx-ring r1~r3 / .fx-orb o1~o6) 그대로 */
 function fxLayerInnerHTML(fx){
   if(fx && fx.file){
-    var fsrc = "assets/fx/" + fx.file + "?v=" + (window.__questVersion || "3.6.102");
+    var fsrc = "assets/fx/" + fx.file + "?v=" + (window.__questVersion || "3.6.103");
     return '<span class="fx-halo"></span>'
       + '<span class="fx-ringimg"><img src="' + esc(fsrc) + '" alt="" draggable="false"></span>'
       + '<span class="fx-spark s1"></span><span class="fx-spark s2"></span><span class="fx-spark s3"></span><span class="fx-spark s4"></span>';
@@ -1642,7 +1645,7 @@ function previewLobbyVoice(id){
   id = String(id || "");
   if(!VOICE_PACKS.some(function(v){ return v.id === id; })) id = "default";
   var v = lobbyVoiceOf(id);
-  /* 🎙️ v3.6.102 — 미리 듣기는 녹음 단어 treasure 가 아니라 영어 문장 샘플(VOICE_SAMPLE_SENTENCE)
+  /* 🎙️ v3.6.103 — 미리 듣기는 녹음 단어 treasure 가 아니라 영어 문장 샘플(VOICE_SAMPLE_SENTENCE)
      · 녹음 팩(pack1/2/3) → assets/voices/{dir}/sample.mp3 (실패 시 speakTts 문장 폴백) · 기본 목소리 → speakTts 문장
      · 장착 상태(S.voiceId)는 바꾸지 않음 */
   try{
@@ -1694,7 +1697,7 @@ function buyLobbyShip(id){
 function crystalStudyKey(kind, scopeKey, round){
   return String(kind || "st") + ":" + String(scopeKey || "ALL") + ":r" + Math.max(1, Math.round(Number(round) || 1));
 }
-/* 💎 v3.6.102 — 완주 키 접두 매칭: tail(":pw:ALL|A:r1") 끝이거나, tail 뒤에 ':ev2'(옛 이벤트 키) · ':x1'(완주 회차)
+/* 💎 v3.6.103 — 완주 키 접두 매칭: tail(":pw:ALL|A:r1") 끝이거나, tail 뒤에 ':ev2'(옛 이벤트 키) · ':x1'(완주 회차)
    · ':x1:ev2' · ':bonus1' 같은 접미사가 붙은 키를 같은 바퀴로 봅니다. 접미사는 ':' 로 시작해야만 인정해
    ':r10' 이 ':r1' 로 잘못 잡히지 않습니다. 옛 키(접미사 없음 · :evN)도 그대로 호환됩니다. */
 function crystalRoundKeyRest(k, tail){
@@ -1724,7 +1727,7 @@ function crystalRoundDone(kind, scopeKey, round){
   return crystalGiftKeys().some(function(k){ return crystalRoundKeyRest(k, tail) !== null; });
 }
 /* 💎 v3.6.75 — 그 바퀴의 수정 키 개수(기본 + 이벤트 :ev2 · :ev3) — 완주 화면에 "+3개" 를 정확히 보여 줄 때 씁니다
-   💎 v3.6.102 — 같은 바퀴를 여러 번 완주했으면(:x1 · :x2 …) **가장 마지막 완주 회차**에서 받은 개수를 셉니다
+   💎 v3.6.103 — 같은 바퀴를 여러 번 완주했으면(:x1 · :x2 …) **가장 마지막 완주 회차**에서 받은 개수를 셉니다
    (완주 화면에 그 회차에 받은 "+N개" 그대로 · 옛 키만 있으면 옛 방식 그대로) */
 function crystalRoundCryN(kind, scopeKey, round){
   var tail = ":" + crystalStudyKey(kind, scopeKey, round);
@@ -1836,7 +1839,7 @@ function crystalGiftAward(kind, label){
   try{ renderHome(); updatePtsBadge(); }catch(e){}
   return n;
 }
-/* ══════════ 💎 v3.6.102 — Pathways 완주 보상 반복 지급 (류류님 #81848 · #81859)
+/* ══════════ 💎 v3.6.103 — Pathways 완주 보상 반복 지급 (류류님 #81848 · #81859)
    "같은 바퀴여도 나는 줘야한다고 생각해" · "a세트 10번해도 10번 다 3개 줘 ㅎㅎ"
    · 같은 라운드·같은 날에 같은 세트를 다시 완주해도 완주할 때마다 💎 수정을 매번 지급합니다.
    · 완주 회차 키 = 기존 바퀴 키 "YYYY-MM-DD:pw:<세트>:r<바퀴>" + ":x1" · ":x2" … (그 바퀴에서 이미 받은 최대 회차 +1)
@@ -1933,7 +1936,7 @@ function renderWeekEventUI(){
   var pe = $("#pathEv"), re = $("#rpEv");
   if(pb) pb.classList.toggle("evday", hasPw);
   if(rb) rb.classList.toggle("evday", hasRp);
-  /* 💎 v3.6.102 — 배지 표시를 ×3/×6 대신 수정 아이콘 3개 나란히(💎💎💎)로 직관적으로 (보상 수치·로직은 그대로) */
+  /* 💎 v3.6.103 — 배지 표시를 ×3/×6 대신 수정 아이콘 3개 나란히(💎💎💎)로 직관적으로 (보상 수치·로직은 그대로) */
   if(pe){
     pe.hidden = !hasPw;
     if(hasPw){
@@ -2019,7 +2022,7 @@ function renderLobbyHud(sp){
   var img = $("#lobbyWeapon");
   if(img){
     var wKey = eqFus ? eqFus.id : String(eqTier);
-    var src = "assets/weapons/" + w.file + "?v=" + (window.__questVersion || "3.6.102");   /* ⚔️ v3.6.59 — 무기 일러스트 교체분이 캐시에 묶이지 않게 버전 쿼리 */
+    var src = "assets/weapons/" + w.file + "?v=" + (window.__questVersion || "3.6.103");   /* ⚔️ v3.6.59 — 무기 일러스트 교체분이 캐시에 묶이지 않게 버전 쿼리 */
     if(img.getAttribute("data-w") !== wKey){ img.setAttribute("src", src); img.setAttribute("data-w", wKey); }
     img.alt = w.name;
   }
@@ -2198,11 +2201,12 @@ function toast(msg, anchor){
   clearTimeout(toastTimer);
   toastTimer = setTimeout(()=>t.classList.remove("on"), 2100);
 }
-/* 🎵 v3.6.102 — 배경음(BGM): 잔잔하고 몽환적인 신비 분위기 루프(assets/audio/bgm.mp3 · 약 90초 · 112kbps) · 🔊 소리 토글(효과음·배경음 함께) 연동
-   · 자동재생 정책 → 로드 직후·off 상태에서는 재생 금지, 첫 사용자 제스처(pointerdown·touchstart·keydown, once)에서 SOUND 일 때만 play
-   · 탭 숨김(visibilitychange hidden)=pause / 다시 보이면(SOUND & 이미 열림) resume · 말소리(TTS·녹음 mp3) 중에는 볼륨을 살짝 낮췄다가(bgmDuck) 돌아옴 */
+/* 🎵 v3.6.103 — 배경음(BGM): 잔잔하고 몽환적인 신비 분위기 루프(assets/audio/bgm.mp3 · 약 90초 · 112kbps)
+   · 🎵 v3.6.103 — 배경음만 따로 켜고 끄기(#btnBgm · S.bgm + localStorage tkey("rq_bgm") · 기본 꺼짐 false) · 🔊 마스터(SOUND) 아래에서만 재생
+   · 자동재생 정책 → 로드 직후·꺼짐 상태에서는 재생 금지, 첫 사용자 제스처(pointerdown·touchstart·keydown, once)에서 SOUND && bgmOn() 일 때만 play
+   · 탭 숨김(visibilitychange hidden)=pause / 다시 보이면(SOUND && bgmOn() & 이미 열림) resume · 말소리(TTS·녹음 mp3) 중에는 볼륨을 살짝 낮췄다가(bgmDuck) 돌아옴 */
 var RQ_BGM = null, RQ_BGM_VOL = 0.30, RQ_BGM_DUCK = 1, RQ_BGM_PLAYING = false, RQ_BGM_GESTURED = false, RQ_BGM_FADE = null, RQ_BGM_FADE_TO = 0;
-function bgmURL(){ return "assets/audio/bgm.mp3?v=" + ((typeof window !== "undefined" && window.__questVersion) || "3.6.102"); }
+function bgmURL(){ return "assets/audio/bgm.mp3?v=" + ((typeof window !== "undefined" && window.__questVersion) || "3.6.103"); }
 function bgmEnsure(){
   if(RQ_BGM) return RQ_BGM;
   try{
@@ -2232,7 +2236,7 @@ function bgmFadeTo(target, ms){
 }
 function bgmTargetVol(){ return Math.max(0, Math.min(1, RQ_BGM_VOL * RQ_BGM_DUCK)); }
 function bgmStart(fade){
-  if(!SOUND) return false;
+  if(!SOUND || !bgmOn()) return false;
   if(typeof document !== "undefined" && document.hidden) return false;
   if(RQ_BGM_PLAYING) return true;
   var a = bgmEnsure(); if(!a) return false;
@@ -2252,7 +2256,7 @@ function bgmStop(){
   try{ if(RQ_BGM) RQ_BGM.volume = 0; }catch(e){}
 }
 function bgmSync(){
-  if(SOUND && RQ_BGM_GESTURED && !(typeof document !== "undefined" && document.hidden)) bgmStart(true);
+  if(SOUND && bgmOn() && RQ_BGM_GESTURED && !(typeof document !== "undefined" && document.hidden)) bgmStart(true);
   else bgmStop();
 }
 function bgmDuck(on){
@@ -2265,19 +2269,49 @@ function bgmUserGesture(){
   bgmSync();
 }
 function bgmInit(){
-  var a = bgmEnsure();
+  if(SOUND && bgmOn()){ try{ bgmEnsure(); }catch(e){} }   /* 🎵 v3.6.103 — 꺼져 있으면 소리 파일도 미리 받지 않고, 켤 때(또는 켜 둔 채 부팅할 때) 만듦 */
   ["pointerdown","touchstart","keydown"].forEach(function(ev){
     try{ document.addEventListener(ev, bgmUserGesture, {once:true, passive:true}); }catch(e){}
   });
   try{
     document.addEventListener("visibilitychange", function(){
       if(document.hidden) bgmStop();
-      else if(SOUND && RQ_BGM_GESTURED) bgmStart(false);
+      else if(SOUND && bgmOn() && RQ_BGM_GESTURED) bgmStart(false);
     });
   }catch(e){}
-  return !!a;
+  return !!RQ_BGM;
 }
-/* 🔊 v3.6.95 — 소리 ON/OFF 토글(효과음+배경음 함께 · v3.6.102) · 기존 S.sound 설정 연동 + localStorage(tkey) 저장 · 첫 클릭에서 AudioContext resume */
+/* 🎵 v3.6.103 — 배경음만 따로 켜기/끄기: S.bgm(기본 false) + localStorage(tkey("rq_bgm")) · 🔊 마스터(SOUND)와 별개 */
+function bgmPrefKey(){ return tkey("rq_bgm"); }
+function bgmOn(){
+  try{
+    if(typeof S !== "undefined" && S && typeof S.bgm === "boolean") return S.bgm;
+    var v = localStorage.getItem(bgmPrefKey());
+    if(v === "1") return true;
+    if(v === "0") return false;
+  }catch(e){}
+  return false;
+}
+function bgmSet(on, opts){
+  on = !!on;
+  if(typeof S !== "undefined" && S){ S.bgm = on; try{ save(); }catch(e){} }
+  try{ localStorage.setItem(bgmPrefKey(), on ? "1" : "0"); }catch(e){}
+  if(on) RQ_BGM_GESTURED = true;                   /* 🎵 버튼 클릭 자체가 사용자 제스처 → 바로 재생 */
+  renderBgmBtn();
+  try{ bgmSync(); }catch(e){}
+  if(!(opts && opts.silent)) toast(on ? "🎵 배경음 켜짐" : "🎵 배경음 꺼짐");
+  return on;
+}
+function bgmToggle(){ bgmSet(!bgmOn()); }
+function renderBgmBtn(){
+  var b = $("#btnBgm"); if(!b) return;
+  var on = bgmOn();
+  b.classList.toggle("off", !on);
+  b.setAttribute("aria-pressed", on ? "true" : "false");
+  b.setAttribute("aria-label", on ? "배경음 끄기" : "배경음 켜기");
+  b.title = on ? "배경음 끄기" : "배경음 켜기";
+}
+/* 🔊 v3.6.95 — 소리 ON/OFF 토글(효과음+배경음 함께 · v3.6.103) · 기존 S.sound 설정 연동 + localStorage(tkey) 저장 · 첫 클릭에서 AudioContext resume */
 function soundPrefKey(){ return tkey("rq_sfx"); }
 function soundSet(on, opts){
   on = !!on;
@@ -2298,8 +2332,8 @@ function renderSndBtn(){
   b.classList.toggle("off", !SOUND);
   b.textContent = SOUND ? "🔊" : "🔇";
   b.setAttribute("aria-pressed", SOUND ? "true" : "false");
-  b.setAttribute("aria-label", SOUND ? "소리 끄기 (효과음·배경음)" : "소리 켜기");
-  b.title = SOUND ? "소리 끄기 (효과음·배경음)" : "소리 켜기";
+  b.setAttribute("aria-label", SOUND ? "소리 끄기 (효과음·배경음 전체)" : "소리 켜기");
+  b.title = SOUND ? "소리 끄기 (효과음·배경음 전체)" : "소리 켜기";
 }
 /* ── 홈 ─────────────────────────────── */
 /* 📊 v3.6.45 — 홈 카드 하단 '오늘 N개'
@@ -2389,6 +2423,7 @@ function hasNewUnit(book){
   return Object.keys(seen).some(function(u){ return !seen[u]; });
 }function renderHome(){
   try{ renderSndBtn(); }catch(e){}     /* 🔊 v3.6.95 — 효과음 토글 상태(🔊/🔇) 반영 */
+  try{ renderBgmBtn(); }catch(e){}     /* 🎵 v3.6.103 — 배경음 토글 상태(🎵 on/off) 반영 */
   /* 🎉 v3.6.73 — 홈을 그릴 때마다 새로 해금된 뱃지가 있는지 확인(저장을 거치지 않은 변화까지) */
   try{ if(typeof badgeCheckUnlocks === "function") badgeCheckUnlocks(); }catch(e){}
   try{ renderWeekEventUI(); }catch(e){}      /* 💎 v3.6.75 — 오늘 요일 이벤트 배지 */
@@ -2405,7 +2440,7 @@ function hasNewUnit(book){
       if(shOrb) tyOrb.setAttribute("alt", shOrb.name);
     }
   }catch(e){}
-  try{ lobbyShipPaint(); }catch(e){}   /* 🚀 v3.6.102 — 로비 하늘에 장착 우주선 스킨 */
+  try{ lobbyShipPaint(); }catch(e){}   /* 🚀 v3.6.103 — 로비 하늘에 장착 우주선 스킨 */
   /* 📊 v3.6.45 — 홈 카드 하단 '오늘 N개' (0이면 '오늘 0개') */
   const pathProg = $("#pathProg"); if(pathProg) pathProg.textContent = "오늘 " + todayWordCount("pathways") + "개";
   const pathBar = $("#pathBar"); if(pathBar) pathBar.style.width = pct(ps.done, ps.total) + "%";
@@ -2522,7 +2557,7 @@ function armoryCardHTML(w, i, lv, eqTier, cry){
             : '<button class="arm-btn" type="button" data-act="armoryEquip" data-tier="' + i + '" aria-label="' + esc(w.name) + ' 장착하기">장착하기</button>')
       : '<span class="arm-lock">' + lockTxt + '</span>');
   return '<div class="arm-w' + (unlocked ? " on" : " lock") + (used ? " used" : "") + (on ? " equipped" : "") + '" data-tier="' + i + '" data-unlocked="' + (unlocked ? "1" : "0") + '" data-used="' + (used ? "1" : "0") + '">'
-    + '<div class="arm-imgwrap"><img src="assets/weapons/' + w.file + '?v=' + (window.__questVersion || "3.6.102") + '" alt="' + esc(w.name) + '"></div>'
+    + '<div class="arm-imgwrap"><img src="assets/weapons/' + w.file + '?v=' + (window.__questVersion || "3.6.103") + '" alt="' + esc(w.name) + '"></div>'
     + '<div class="arm-name">' + esc(w.name) + '</div>'
     + '<div class="arm-lv">' + lvTxt + '</div>'
     + foot
@@ -2537,7 +2572,7 @@ function armoryAuraHTML(a, cry, cur){
     + '<span class="aa-ic">' + a.icon + '</span><span class="aa-tx"><b>' + esc(a.name) + '</b><i>' + need + '</i></span>'
     + (on ? '<span class="aa-on">장착 중</span>' : '') + '</button>';
 }
-/* ⚔️ v3.6.102 — 무기고 20칸을 Lv.1~50 · Lv.51~100 두 구역으로 나눠 보여 준다 */
+/* ⚔️ v3.6.103 — 무기고 20칸을 Lv.1~50 · Lv.51~100 두 구역으로 나눠 보여 준다 */
 function armorySectionsHTML(lv, eq, avail){
   var mid = Math.ceil(WEAPON_TIERS / 2);            /* 10 — 앞 10단계(Lv.1~49) / 뒤 10단계(Lv.50~100) */
   var half = mid * WEAPON_EVO_LV;                    /* 50 */
@@ -2584,7 +2619,7 @@ function closeArmory(){
 /* ══════════ 🖼️ v3.6.65 — 💎 상점 모달 (로비 배경 4종 미리보기 · 구매 · 장착) + ✨ v3.6.66 회전 이펙트 8종 ══════════ */
 function shopItemHTML(b, avail, eq){
   var own = ownedBg(b.id), on = own && eq === b.id;
-  var thumb = 'assets/bg/' + b.file + '?v=' + (window.__questVersion || "3.6.102");
+  var thumb = 'assets/bg/' + b.file + '?v=' + (window.__questVersion || "3.6.103");
   var foot;
   if(on) foot = '<span class="shop-btn on" aria-current="true">장착 중</span>';
   else if(own) foot = '<button class="shop-btn equip" type="button" data-act="shopEquip" data-bg="' + b.id + '" aria-label="' + esc(b.name) + ' 장착하기">장착하기</button>';
@@ -2681,7 +2716,7 @@ function closeShop(){
 }
 /* ══════════ ⚔️ v3.6.67 — 무기 합성 모달 (해금한 무기 2개 + 💎 수정 10개 → 합성 무기) ══════════ */
 function fusionMatHTML(w, unlocked, used){
-  var src = 'assets/weapons/' + w.file + '?v=' + (window.__questVersion || "3.6.102");
+  var src = 'assets/weapons/' + w.file + '?v=' + (window.__questVersion || "3.6.103");
   var locked = !unlocked && !used;   /* 소모된 재료는 🔒 대신 '사용됨' 표시 */
   return '<span class="fus-mat' + (locked ? " lock" : "") + (used ? " used" : "") + '"><img src="' + src + '" alt=""><i>' + (locked ? "🔒 " : "") + esc(w.name) + '</i>' + (used ? '<em class="fus-mat-used">사용됨</em>' : '') + '</span>';
 }
@@ -2699,7 +2734,7 @@ function fusionCardHTML(f, lv, avail, eqFus){
   var blockedByUse = !own && usedNames.length > 0;
   var craftable = lvOk && !aUsed && !bUsed;
   var unlocked = own || craftable;
-  var img = 'assets/weapons/' + f.file + '?v=' + (window.__questVersion || "3.6.102");
+  var img = 'assets/weapons/' + f.file + '?v=' + (window.__questVersion || "3.6.103");
   var foot;
   /* 만든 합성 무기는 영구 보유 — 지금 레벨과 관계없이 언제든 장착/재장착(무료) · ♻️ 분해로 재료 무기 2개 되돌리기 */
   if(own){
@@ -2980,7 +3015,7 @@ async function handleAct(act, el){
     case "go": {
       var gv = el.dataset.view || "home";
       go(gv);
-      /* ⌨️ v3.6.102 — 타자 도전은 중간 시작 카드를 건너뛰고 같은 클릭 제스처 안에서 바로 출격 + #tyin 즉시 포커스 */
+      /* ⌨️ v3.6.103 — 타자 도전은 중간 시작 카드를 건너뛰고 같은 클릭 제스처 안에서 바로 출격 + #tyin 즉시 포커스 */
       if(gv === "typing"){ try{ if(typeof typingEnterDirect === "function") typingEnterDirect(); }catch(e){} }
       break;
     }
@@ -3043,8 +3078,9 @@ async function handleAct(act, el){
     case "shopShipBuy": buyLobbyShip(el.dataset.ship); break;
     case "shopShipEquip": equipLobbyShip(el.dataset.ship); break;
     case "soundToggle": soundToggle(); break;   /* 🔊 v3.6.95 — 효과음 ON/OFF 토글 */
-    case "lobbyShipTap": lobbyShipTakeoff(el); break;   /* 🚀 v3.6.102 — 누른 우주선(el)만 자기 궤적으로 이륙 */
-    case "lobbyShipToggle": lobbyShipToggle(); break;   /* 🔒🚀 v3.6.102 — 우주선 격납고에 넣기 / 꺼내기 */
+    case "bgmToggle": bgmToggle(); break;       /* 🎵 v3.6.103 — 배경음만 따로 ON/OFF 토글 (기본 꺼짐) */
+    case "lobbyShipTap": lobbyShipTakeoff(el); break;   /* 🚀 v3.6.103 — 누른 우주선(el)만 자기 궤적으로 이륙 */
+    case "lobbyShipToggle": lobbyShipToggle(); break;   /* 🔒🚀 v3.6.103 — 우주선 격납고에 넣기 / 꺼내기 */
     case "armoryEquip": equipWeapon(el.dataset.tier); break;
     case "armoryAura": setWeaponAura(el.dataset.aura); break;
     /* 🏅 v3.6.50 — 용사의 뱃지 100종 도감 · 🖨️ A4 상장 */
@@ -3294,7 +3330,7 @@ async function handleAct(act, el){
         roundMark(w.id);
         const stK = roundStat();
         if(stK.all){
-          /* 💎 v3.6.64 — 처치로 한 세트를 다 채운 순간에도 💎 수정 지급 (v3.6.75 — 요일 이벤트 +3개 · v3.6.102 같은 바퀴도 완주할 때마다 매번) */
+          /* 💎 v3.6.64 — 처치로 한 세트를 다 채운 순간에도 💎 수정 지급 (v3.6.75 — 요일 이벤트 +3개 · v3.6.103 같은 바퀴도 완주할 때마다 매번) */
           const cryK = crystalPathwaysAward(crystalStudyKey("pw", stK.key, stK.round), "🎉 " + pathSetName(stK.sc) + " 한 바퀴 완주");
           const bK = setBonusAward("pathways|" + stK.key, pathSetName(stK.sc), cryK);   /* v3.6.14 */
           if(cryK && !bK){
@@ -3698,8 +3734,8 @@ showView(bootView, false);
 navSeedHome(bootView);
 swPaint();
 syncBoot();
-window.__questVersion = "3.6.102";
-try{ bgmInit(); }catch(e){}          /* 🎵 v3.6.102 — 배경음(BGM) 준비 · 첫 사용자 제스처에서 SOUND 일 때만 재생 */
+window.__questVersion = "3.6.103";
+try{ bgmInit(); }catch(e){}          /* 🎵 v3.6.103 — 배경음(BGM) 준비 · 기본 꺼짐 · 🎵 켠 상태에서만 첫 제스처 뒤 SOUND && bgmOn() 일 때 재생 */
 /* 🧪 테스트 모드 · 👀 v3.6.76~77 구경 모드 — 상단 바를 띄우고, 첫 진입이면 서버 사본으로 한 번 채웁니다(읽기 1회·쓰기 0회) */
 if(TEST_MODE || GUEST_MODE){
   document.body.classList.add("tm");

@@ -1,3 +1,4 @@
+<!-- 래현 퀘스트 v3.6.95 (2026-12-22) — ⚔️ 한자 고르기 배틀 태블릿 그림·글씨 확대 · 가운데 정렬 직사각형 퀴즈 카드(max-width) · 전투 무기(칼) 확대+슬래시 궤적 · 전체 전투 효과음(Web Audio) · 🔊 효과음 ON/OFF 토글 · 목소리 팩 3종 전부 6수정 통일 · RP 태블릿 몬스터 이름/HP 라벨 겹침 수정 -->
 <!-- 래현 퀘스트 v3.6.94 (2026-12-22) — 📱 태블릿 글씨 확대 (Reading Planet 풀 배틀 HUD · 한자 봉인 해제 수련장) · ⌨️ 영어·한자·타자 키보드 입력 화면 열면 바로 키보드(동기 자동 포커스) · 🐉 한자 기운 1·2·3 각성 화려한 연출 -->
 <!-- 래현 퀘스트 v3.6.94 (2026-12-22) — 🗣️ 상점 피피 선생님 목소리 가격 10수정 → 6수정 (영국 신사·밝은 원어민 쌤은 10수정 그대로) -->
 <!-- 래현 퀘스트 v3.6.94 (2026-12-22) — 🀄 한자 복습 카드 보상 배지 직관화 (고르기 10개당 💎💎 · 훈음 쓰기 5개당 💎💎) -->
@@ -20,7 +21,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <!-- 👑 v3.6.94 — 왕실 금박 상장 글씨체: Cinzel(영문 왕실 세리프) · Gowun Batang(본문) · Noto Serif KR(제목·강조) -->
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&family=Gowun+Batang:wght@400;700&family=Noto+Serif+KR:wght@700;900&display=swap">
-<link rel="stylesheet" href="styles.css?v=3.6.94">
+<link rel="stylesheet" href="styles.css?v=3.6.95">
 </head>
 <body>
 <!-- 🔒 로그인 게이트 (v3.6.31) — 로그인하기 전에는 퀘스트 화면·이름·포인트가 보이지 않습니다 -->
@@ -83,6 +84,7 @@
             <div class="lb-pill lb-exp" id="hudExpPill" aria-label="총 경험치"><span class="e">⚡</span><b id="hudPts">0</b><i>EXP</i></div>
             <div class="lb-pill lb-crys" id="hudCrysPill" aria-label="수정"><span class="e">💎</span><b id="hudCrys">0</b><i>개</i></div>
             <button class="lb-hist" id="btnHist" type="button" aria-label="포인트 내역"><span class="e">📜</span>내역</button>
+            <button class="lb-snd" id="btnSnd" type="button" data-act="soundToggle" aria-label="효과음 끄기" aria-pressed="true" title="효과음 끄기">🔊</button>
           </div>
           <div class="lb-road">
             <span class="lb-rdlbl"><span class="e">⚡</span> EXP <b id="expCur">0</b> <span class="of">/ <span id="expMax">5,000 EXP</span></span></span>
@@ -134,7 +136,7 @@
             <div class="lb-aura2" id="lobbyAuraFx" aria-hidden="true"><span class="ax-halo"></span><span class="ax-core"></span><span class="ax-ring r1"></span><span class="ax-ring r2"></span><span class="ax-ring r3"></span></div>
             <div class="lb-wglow" id="lobbyWglow" aria-hidden="true"></div>
             <div class="lb-motes" id="lobbyMotes" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
-            <img class="lb-weapon" id="lobbyWeapon" src="assets/weapons/w01.webp?v=3.6.94" alt="나무 막대" width="365" height="480" data-act="armoryOpen" role="button" tabindex="0" aria-label="무기고 열기">
+            <img class="lb-weapon" id="lobbyWeapon" src="assets/weapons/w01.webp?v=3.6.95" alt="나무 막대" width="365" height="480" data-act="armoryOpen" role="button" tabindex="0" aria-label="무기고 열기">
             <div class="lb-podium"></div>
             <button class="lb-wtag" id="lobbyWtag" type="button" data-act="armoryOpen" aria-label="무기고 열기">Lv.1 나무 막대 +1강</button>
             <button class="lb-armhint" id="lobbyArmHint" type="button" data-act="armoryOpen" aria-label="무기고 열기"><span>⚔️</span> 무기고 <i>▸</i></button>
@@ -189,7 +191,7 @@
             <span class="lb-orbwrap">
               <span class="lb-ev3" id="pathEv" hidden>💎 ×3</span>
               <span class="lb-new" id="pathNew" hidden>NEW</span>
-              <span class="lb-di"><img src="assets/icon_pathways.webp?v=3.6.94" alt=""></span>
+              <span class="lb-di"><img src="assets/icon_pathways.webp?v=3.6.95" alt=""></span>
             </span>
             <b>Pathways</b><i id="pathProg">오늘 0개</i>
             <span class="lb-dtbar" hidden><i id="pathBar"></i></span>
@@ -198,7 +200,7 @@
             <span class="lb-orbwrap">
               <span class="lb-new" id="rpNew" hidden>NEW</span>
               <span class="lb-ev3" id="rpEv" hidden>💎 ×3</span>
-              <span class="lb-di"><img src="assets/icon_rp.webp?v=3.6.94" alt=""></span>
+              <span class="lb-di"><img src="assets/icon_rp.webp?v=3.6.95" alt=""></span>
             </span>
             <b>Reading Planet</b><i id="rpProg">오늘 0개</i>
             <span class="lb-dtbar" hidden><i id="rpBar"></i></span>
@@ -212,7 +214,7 @@
           </button>
           <button class="lb-dt lb-orb typing" type="button" data-act="go" data-view="typing" aria-label="타자 도전">
             <span class="lb-orbwrap">
-              <span class="lb-di"><img class="ty-orb-ship" id="tyOrbImg" src="assets/space/ship.webp?v=3.6.94" alt=""></span>
+              <span class="lb-di"><img class="ty-orb-ship" id="tyOrbImg" src="assets/space/ship.webp?v=3.6.95" alt=""></span>
             </span>
             <b>타자 도전</b><i id="tyProg">오늘 0개</i>
             <span class="lb-dtbar" hidden><i id="tyGoBar"></i></span>
@@ -393,8 +395,8 @@
         <i class="chest-sp s2" aria-hidden="true">⭐</i>
         <i class="chest-sp s3" aria-hidden="true">✨</i>
         <i class="chest-sp s4" aria-hidden="true">🌟</i>
-        <img class="chest-img chest-img-closed" id="chestImgClosed" src="box_gift.webp?v=3.6.94" alt="">
-        <img class="chest-img chest-img-open" id="chestImgOpen" src="box_gift_open.webp?v=3.6.94" alt="">
+        <img class="chest-img chest-img-closed" id="chestImgClosed" src="box_gift.webp?v=3.6.95" alt="">
+        <img class="chest-img chest-img-open" id="chestImgOpen" src="box_gift_open.webp?v=3.6.95" alt="">
         <span class="chest-burst" id="chestBurst" aria-hidden="true"></span>
       </button>
       <div class="chest-title" id="chestTitle">🎁 선물상자가 도착했어!</div>
@@ -554,11 +556,11 @@
 <input type="file" id="importFile" accept="application/json,.json" hidden>
 
 
-<script defer src="js/data.js?v=3.6.94"></script>
-<script defer src="js/sync.js?v=3.6.94"></script>
-<script defer src="js/study.js?v=3.6.94"></script>
-<script defer src="js/missions.js?v=3.6.94"></script>
-<script defer src="js/badges.js?v=3.6.94"></script>
-<script defer src="js/app.js?v=3.6.94"></script>
+<script defer src="js/data.js?v=3.6.95"></script>
+<script defer src="js/sync.js?v=3.6.95"></script>
+<script defer src="js/study.js?v=3.6.95"></script>
+<script defer src="js/missions.js?v=3.6.95"></script>
+<script defer src="js/badges.js?v=3.6.95"></script>
+<script defer src="js/app.js?v=3.6.95"></script>
 </body>
 </html>

@@ -8056,3 +8056,281 @@ body.dojo-open .ptsbadge{display:none !important}
   .overlay.study.dojo .dj.aw1 .dj-pearl-img, .overlay.study.dojo .dj.aw2 .dj-pearl-img, .overlay.study.dojo .dj.aw3 .dj-pearl-img,
   .overlay.study.dojo .dj.aw1 .dj-arc.on, .overlay.study.dojo .dj.aw2 .dj-arc.on, .overlay.study.dojo .dj.aw3 .dj-arc.on{animation:none !important}
 }
+
+/* ═══════════════════════════════════════════════════════════════════
+   ⚔️🔊 v3.6.95 (2026-12-22)
+   ① 한자 고르기 배틀(4지선다) 태블릿 그림·글씨 확대 — 배틀 아레나 · HP · 전투 문구 · 한자 카드 · 보기 · 해설 · 다음 버튼
+   ② 한자 퀴즈 카드 좌우 여백 + 단정한 직사각형 (max-width 580px · margin 0 auto)
+   ③ 전투 무기(칼) 크기 확대 + 휘두르는/날아가는 슬래시 궤적 (모바일·태블릿 공통)
+   ④ RP 태블릿 몬스터 이름 ↔ MONSTER HP 라벨 겹침 수정
+   ═══════════════════════════════════════════════════════════════════ */
+
+/* 🔊 효과음 ON/OFF 토글 (로비 상단 HUD · 내역 옆) */
+.lb-snd{margin-left:4px; display:flex; align-items:center; justify-content:center; width:34px; height:34px; padding:0; flex:0 0 auto; border-radius:10px; line-height:1; font-size:16px;
+  background:linear-gradient(180deg,#262C66,#12153E); border:1.5px solid #7FE6FF; color:#EAF6FF;
+  box-shadow:0 2.5px 0 #04051A, 0 0 10px rgba(80,200,255,.28), inset 0 1px 0 rgba(210,240,255,.25)}
+.lb-snd:active{transform:scale(.94)}
+.lb-snd.off{border-color:#6E7CE0; color:#9AA4CC; background:linear-gradient(180deg,#20244F,#101233); box-shadow:0 2.5px 0 #04051A, inset 0 1px 0 rgba(210,220,255,.14)}
+@media (min-width:600px){ .lb-snd{width:38px; height:38px; font-size:18px; border-radius:11px; margin-left:5px} }
+@media (max-width:380px){ .lb-snd{width:30px; height:30px; font-size:15px; border-radius:9px; margin-left:2px} }
+
+/* ── ③ 전투 무기(칼) 확대 + 슬래시 궤적 — 모바일 공통 (layout 높이 변경 없음) ── */
+.battle-stage{--bs-dash:24px}
+.battle-stage:not(.rp-arena) .bs-weapon{height:102px}
+.battle-stage:not(.rp-arena) .bs-mon{height:90px}
+.bs-ally{will-change:transform}
+.bs-ally::before{content:""; position:absolute; left:50%; top:50%; width:142px; height:142px; margin:-71px 0 0 -71px; border-radius:50%;
+  border:5px solid transparent; border-top-color:#F2FDFF; border-right-color:#8FD8FF; pointer-events:none; z-index:2; opacity:0;
+  filter:drop-shadow(0 0 9px #7FE6FF) drop-shadow(0 0 18px rgba(120,200,255,.7));
+  transform:rotate(-70deg) scale(.4)}
+.bs-ally::after{content:""; position:absolute; left:50%; top:50%; width:112px; height:112px; margin:-56px 0 0 -56px; border-radius:50%;
+  border:3px solid transparent; border-bottom-color:#FFE885; border-left-color:#FFF3C4; pointer-events:none; z-index:2; opacity:0;
+  filter:drop-shadow(0 0 8px rgba(255,220,110,.95)); transform:rotate(-40deg) scale(.4)}
+.battle-stage.hit .bs-ally{animation:bsAllyDash .52s cubic-bezier(.2,.8,.2,1) both}
+.battle-stage.hit .bs-ally::before{animation:bsSlashArc .55s cubic-bezier(.2,.8,.2,1) both}
+.battle-stage.crit .bs-ally::after{animation:bsSlashArc2 .55s cubic-bezier(.2,.8,.2,1) .06s both}
+@keyframes bsAllyDash{
+  0%{transform:translate(0,0)}
+  26%{transform:translate(var(--bs-dash), -3px)}
+  52%{transform:translate(calc(var(--bs-dash) * 1.25), -2px)}
+  100%{transform:translate(0,0)}
+}
+@keyframes bsSlashArc{
+  0%{opacity:0; transform:rotate(-95deg) scale(.35)}
+  16%{opacity:1}
+  44%{opacity:.95; transform:rotate(58deg) scale(1.1)}
+  100%{opacity:0; transform:rotate(138deg) scale(1.24)}
+}
+@keyframes bsSlashArc2{
+  0%{opacity:0; transform:rotate(20deg) scale(.35)}
+  18%{opacity:1}
+  50%{opacity:.9; transform:rotate(-120deg) scale(1.16)}
+  100%{opacity:0; transform:rotate(-190deg) scale(1.3)}
+}
+.bs-foe::after{content:""; position:absolute; left:4%; right:4%; top:50%; height:5px; border-radius:99px; pointer-events:none; z-index:6; opacity:0;
+  background:linear-gradient(90deg, rgba(255,255,255,0) 0%, #FFFFFF 18%, #C8F8FF 48%, #FFFFFF 78%, rgba(255,255,255,0) 100%);
+  transform:rotate(-24deg) scaleX(.2);
+  filter:drop-shadow(0 0 8px #9FE8FF) drop-shadow(0 0 16px rgba(150,220,255,.8))}
+.battle-stage.hit .bs-foe::after{animation:bsSlashCut .5s ease-out both}
+.battle-stage.crit .bs-foe::after{height:7px;
+  background:linear-gradient(90deg, rgba(255,243,176,0) 0%, #FFF8D0 16%, #FFE066 48%, #FFF8D0 80%, rgba(255,243,176,0) 100%);
+  filter:drop-shadow(0 0 9px #FFE066) drop-shadow(0 0 18px rgba(255,190,60,.9))}
+@keyframes bsSlashCut{
+  0%{opacity:0; transform:rotate(-24deg) scaleX(.12)}
+  14%{opacity:1; transform:rotate(-24deg) scaleX(1.02)}
+  42%{opacity:.95}
+  100%{opacity:0; transform:rotate(-24deg) scaleX(1.16)}
+}
+@keyframes bsLunge{
+  0%{transform:rotate(22deg) translate(0,1px) scale(1)}
+  24%{transform:rotate(68deg) translate(20px,-6px) scale(1.16)}
+  52%{transform:rotate(56deg) translate(28px,-3px) scale(1.22)}
+  100%{transform:rotate(22deg) translate(0,1px) scale(1)}
+}
+
+/* ── ④ RP 몬스터 이름 ↔ MONSTER HP 라벨 겹침 수정 ── */
+.battle-stage.rp-arena .bs-ftop{line-height:1.2}
+.battle-stage.rp-arena .bs-mname{line-height:1.2}
+.battle-stage.rp-arena .bs-ftop{bottom:24px}
+
+/* ── ①·② 태블릿(≥600px) — 한자 고르기 배틀 확대 · 단정한 직사각형 카드 ── */
+@media (min-width: 600px){
+  .battle-stage{--bs-dash:30px}
+  .battle-stage:not(.rp-arena){height:168px; grid-template-columns:minmax(0,1fr) 62px minmax(0,1.24fr); column-gap:6px; padding:0 6px; border-radius:24px}
+  .battle-stage:not(.rp-arena) .bs-weapon{height:150px}
+  .battle-stage:not(.rp-arena) .bs-mon{height:126px}
+  .battle-stage:not(.rp-arena) .bs-who{bottom:5px; padding:2px 10px 2px 11px; font-size:14px; gap:5px}
+  .battle-stage:not(.rp-arena) .bs-who b{font-size:15.5px}
+  .battle-stage:not(.rp-arena) .bs-lv{font-size:13.5px}
+  .battle-stage:not(.rp-arena) .bs-combo{top:5px; padding:3px 11px; font-size:15px; border-width:2px}
+  .battle-stage:not(.rp-arena) .bs-vs{font-size:34px}
+  .battle-stage:not(.rp-arena) .bs-pop b{font-size:26px}
+  .battle-stage:not(.rp-arena) .bs-pop i{font-size:18.5px; margin-top:3px}
+  .battle-stage:not(.rp-arena) .bs-ftop{left:2px; top:3px; gap:6px}
+  .battle-stage:not(.rp-arena) .bs-boss{font-size:14.5px; padding:2px 10px}
+  .battle-stage:not(.rp-arena) .bs-mname{font-size:14.5px}
+  .battle-stage:not(.rp-arena) .bs-hpwrap{bottom:3px}
+  .battle-stage:not(.rp-arena) .bs-hprow{font-size:13px; margin-bottom:4px}
+  .battle-stage:not(.rp-arena) .bs-hp{height:14px; border-width:2px}
+
+  /* ② 한자 카드 — 좌우 여백 + 가운데 정렬 직사각형 (max-width 580px) */
+  .overlay.study.hanja .stcard.hjc{max-width:580px; margin-left:auto; margin-right:auto; padding:22px 24px 20px; border-radius:28px}
+  #quiz .quz{max-width:560px; margin-left:auto; margin-right:auto; gap:12px}
+
+  /* ① 한자 카드 안 글씨 — 1차 확대 */
+  .overlay.study.hanja .stcard.hjc .sthint{font-size:13.5px}
+  .overlay.study.hanja .stcard.hjc .hjchar2{font-size:124px; line-height:1.02; margin:2px 0 4px}
+  .overlay.study.hanja .stcard.hjc .hjask2{font-size:17px}
+  .overlay.study.hanja .stcard.hjc .hjopt2{gap:10px}
+  .overlay.study.hanja .stcard.hjc .qopt2{font-size:22px; min-height:68px; padding:15px 8px; border-radius:17px}
+  .overlay.study.hanja .stcard.hjc .stfb{font-size:16px; padding:11px 12px; margin-top:10px}
+  .overlay.study.hanja .stcard.hjc .nhtip.q{font-size:15.5px; padding:10px 13px; line-height:1.35}
+  .overlay.study.hanja .stcard.hjc .aplbtn{font-size:17px; min-height:54px; padding:13px 12px; margin-top:9px}
+  .overlay.study.hanja .stcard.hjc .aplnext{font-size:18px; min-height:56px; padding:14px 12px; margin-top:9px}
+  .overlay.study.hanja .stcard.hjc .hjw-in{font-size:25px; padding:15px 12px}
+  .overlay.study.hanja .stcard.hjc .hjw-go{font-size:23px; padding:16px; min-height:58px}
+  .overlay.study.hanja .stcard.hjc .hjw-ans{font-size:24px}
+  .overlay.study.hanja .stcard.hjc .hjw-note{font-size:14px}
+  .overlay.study.hanja:not(.dojo) .st-head .quz-close{width:46px; height:46px; border-radius:15px; font-size:20px}
+  .overlay.study.hanja:not(.dojo) .st-head .quz-prog{height:15px}
+  .overlay.study.hanja:not(.dojo) .st-head .quz-count{font-size:17px; min-width:64px}
+  .overlay.study:not(.typing) .st-tools:not(.big2) .sttool{font-size:17px; padding:12px 20px; min-height:46px}
+
+  /* #quiz(한자 복습 고르기 · 단어 복습) — 1차 확대 */
+  #quiz .quz-card{padding:22px 24px 20px; border-radius:30px}
+  #quiz .quz-hint{font-size:16px; margin-bottom:10px}
+  #quiz .hchar{font-size:120px}
+  #quiz .qgtag{font-size:14px; padding:4px 12px}
+  #quiz .quz-main{min-height:120px; gap:8px}
+  #quiz .qopt{font-size:22px; min-height:68px; padding:14px 12px; border-radius:18px}
+  #quiz .quz-opts{gap:10px; margin-top:14px}
+  #quiz .fb{font-size:16px; padding:11px 13px; border-radius:16px}
+  #quiz .fb-next{font-size:18px; min-height:56px; padding:14px 12px; margin-top:9px}
+  #quiz .qdef{font-size:22px}
+  #quiz .quz-count{font-size:17px; min-width:64px}
+  #quiz .quz-close{width:46px; height:46px; border-radius:15px; font-size:20px}
+  #quiz .quz-prog{height:15px}
+  #quiz .quz-sum h3{font-size:28px}
+  #quiz .quz-sum p{font-size:18px}
+  #quiz .quz-sum .em{font-size:72px}
+  #quiz .quz-sum .btn{font-size:19px; min-height:58px}
+}
+
+/* ── ①·② 태블릿(≥700px) — 시원한 확대 ── */
+@media (min-width: 700px){
+  .battle-stage{--bs-dash:38px}
+  .battle-stage:not(.rp-arena){height:192px; grid-template-columns:minmax(0,1fr) 68px minmax(0,1.22fr); column-gap:8px; padding:0 8px; border-radius:26px}
+  .battle-stage:not(.rp-arena) .bs-weapon{height:188px}
+  .battle-stage:not(.rp-arena) .bs-mon{height:154px}
+  .battle-stage:not(.rp-arena) .bs-who{bottom:6px; padding:3px 12px 3px 13px; font-size:16px; gap:6px}
+  .battle-stage:not(.rp-arena) .bs-who b{font-size:18px}
+  .battle-stage:not(.rp-arena) .bs-lv{font-size:15.5px}
+  .battle-stage:not(.rp-arena) .bs-combo{top:6px; padding:4px 13px; font-size:17px; border-width:2px}
+  .battle-stage:not(.rp-arena) .bs-vs{font-size:42px}
+  .battle-stage:not(.rp-arena) .bs-pop b{font-size:32px}
+  .battle-stage:not(.rp-arena) .bs-pop i{font-size:21px; margin-top:4px}
+  .battle-stage:not(.rp-arena) .bs-ftop{left:3px; top:4px; gap:7px}
+  .battle-stage:not(.rp-arena) .bs-boss{font-size:17px; padding:3px 12px}
+  .battle-stage:not(.rp-arena) .bs-mname{font-size:17px}
+  .battle-stage:not(.rp-arena) .bs-hpwrap{bottom:4px}
+  .battle-stage:not(.rp-arena) .bs-hprow{font-size:16px; margin-bottom:5px}
+  .battle-stage:not(.rp-arena) .bs-hp{height:17px; border-width:2px}
+  .bs-ally::before{width:190px; height:190px; margin:-95px 0 0 -95px; border-width:6px}
+  .bs-ally::after{width:150px; height:150px; margin:-75px 0 0 -75px; border-width:4px}
+  .bs-foe::after{height:7px}
+  .battle-stage.crit .bs-foe::after{height:9px}
+
+  body:not(.tm) .overlay.study.hanja:not(.dojo):not(.gate){padding-top:max(22px, calc(env(safe-area-inset-top) + 14px))}
+  .overlay.study.hanja:not(.dojo) .st-head{gap:12px; min-height:44px}
+  .overlay.study.hanja:not(.dojo) .st-head .quz-close{width:44px; height:44px; border-radius:15px; font-size:20px}
+  .overlay.study.hanja:not(.dojo) .st-head .quz-prog{height:15px}
+  .overlay.study.hanja:not(.dojo) .st-head .quz-count{font-size:19px; min-width:70px}
+  .overlay.study.hanja .stcard.hjc{max-width:580px; padding:18px 24px 16px; border-radius:28px}
+  .overlay.study.hanja .stcard.hjc .sthint{font-size:15px; margin-bottom:5px}
+  .overlay.study.hanja .stcard.hjc .hjchar2{font-size:148px; line-height:1; margin:0}
+  .overlay.study.hanja .stcard.hjc .hjask2{font-size:19px; margin-bottom:8px}
+  .overlay.study.hanja .stcard.hjc .hjopt2{gap:10px}
+  .overlay.study.hanja .stcard.hjc .qopt2{font-size:25px; min-height:72px; padding:14px 8px; border-radius:20px}
+  .overlay.study.hanja .stcard.hjc .stfb{font-size:17.5px; padding:9px 13px; margin-top:8px}
+  .overlay.study.hanja .stcard.hjc .nhtip.q{font-size:17px; padding:9px 14px; margin-top:8px; line-height:1.32; border-radius:16px}
+  .overlay.study.hanja .stcard.hjc .aplbtn{font-size:19px; min-height:52px; padding:11px 12px; margin-top:8px; border-radius:17px}
+  .overlay.study.hanja .stcard.hjc .aplnext{font-size:20px; min-height:54px; padding:12px 12px; margin-top:8px; border-radius:17px}
+  .overlay.study.hanja .stcard.hjc .hjw-in{font-size:28px; padding:16px 14px}
+  .overlay.study.hanja .stcard.hjc .hjw-go{font-size:26px; padding:18px; min-height:62px}
+  .overlay.study.hanja .stcard.hjc .hjw-ans{font-size:26px}
+  .overlay.study.hanja .stcard.hjc .hjw-note{font-size:15px}
+  .overlay.study:not(.typing) .st-tools:not(.big2) .sttool{font-size:18px; padding:11px 22px; min-height:46px}
+
+  #quiz .quz{max-width:560px; gap:13px}
+  #quiz .quz-card{padding:22px 26px 20px; border-radius:30px}
+  #quiz .quz-hint{font-size:19px; margin-bottom:12px}
+  #quiz .hchar{font-size:150px}
+  #quiz .qgtag{font-size:16px; padding:4px 13px}
+  #quiz .quz-main{min-height:168px; gap:10px}
+  #quiz .qopt{font-size:26px; min-height:80px; padding:16px 14px; border-radius:20px}
+  #quiz .quz-opts{gap:12px; margin-top:16px}
+  #quiz .fb{font-size:19px; padding:12px 14px; border-radius:16px}
+  #quiz .fb-next{font-size:22px; min-height:62px; padding:15px 14px; margin-top:10px; border-radius:18px}
+  #quiz .qdef{font-size:25px}
+  #quiz .quz-count{font-size:19px; min-width:70px}
+  #quiz .quz-sum h3{font-size:32px}
+  #quiz .quz-sum p{font-size:20px}
+  #quiz .quz-sum .em{font-size:82px}
+  #quiz .quz-sum .btn{font-size:21px; min-height:62px}
+}
+
+/* ── ①·② 태블릿 가로(1024×640 · 1180×820 등) — 높이를 아끼며 확대 · 카드 2단 ── */
+@media (min-width: 900px) and (orientation: landscape){
+  .battle-stage{--bs-dash:32px}
+  .battle-stage:not(.rp-arena){max-width:min(94vw, 1040px); height:152px}
+  .battle-stage:not(.rp-arena) .bs-weapon{height:148px}
+  .battle-stage:not(.rp-arena) .bs-mon{height:130px}
+  .battle-stage:not(.rp-arena) .bs-who{bottom:5px; padding:2px 10px 2px 11px; font-size:14px; gap:5px}
+  .battle-stage:not(.rp-arena) .bs-who b{font-size:16px}
+  .battle-stage:not(.rp-arena) .bs-lv{font-size:13.5px}
+  .battle-stage:not(.rp-arena) .bs-combo{top:4px; padding:3px 11px; font-size:14.5px}
+  .battle-stage:not(.rp-arena) .bs-vs{font-size:34px}
+  .battle-stage:not(.rp-arena) .bs-pop b{font-size:28px}
+  .battle-stage:not(.rp-arena) .bs-pop i{font-size:18.5px; margin-top:3px}
+  .battle-stage:not(.rp-arena) .bs-ftop{top:3px; gap:6px}
+  .battle-stage:not(.rp-arena) .bs-boss{font-size:15px; padding:2px 10px}
+  .battle-stage:not(.rp-arena) .bs-mname{font-size:15px}
+  .battle-stage:not(.rp-arena) .bs-hpwrap{bottom:3px}
+  .battle-stage:not(.rp-arena) .bs-hprow{font-size:14px; margin-bottom:4px}
+  .battle-stage:not(.rp-arena) .bs-hp{height:15px}
+  .bs-ally::before{width:166px; height:166px; margin:-83px 0 0 -83px; border-width:5px}
+  .bs-ally::after{width:128px; height:128px; margin:-64px 0 0 -64px; border-width:4px}
+  .bs-foe::after{height:6px}
+  .battle-stage.crit .bs-foe::after{height:8px}
+
+  body:not(.tm) .overlay.study.hanja:not(.dojo):not(.gate){padding-top:max(16px, calc(env(safe-area-inset-top) + 8px)); padding-bottom:max(4px, env(safe-area-inset-bottom))}
+  .overlay.study.hanja:not(.dojo) .st-head{min-height:40px; gap:10px}
+  .overlay.study.hanja:not(.dojo) .st-head .quz-close{width:40px; height:40px; border-radius:13px; font-size:18px}
+  .overlay.study.hanja:not(.dojo) .st-head .quz-prog{height:13px}
+  .overlay.study.hanja:not(.dojo) .st-head .quz-count{font-size:16px; min-width:58px}
+  .overlay.study.hanja .stcard.hjc{max-width:580px; padding:12px 20px 12px; border-radius:24px; grid-template-columns:minmax(0,.78fr) minmax(0,1.22fr); column-gap:16px; row-gap:4px}
+  .overlay.study.hanja .stcard.hjc::before{display:none}
+  .overlay.study.hanja .stcard.hjc .sthint{font-size:14px; margin-bottom:0}
+  .overlay.study.hanja .stcard.hjc .hjchar2{font-size:132px; margin:0}
+  .overlay.study.hanja .stcard.hjc .hjask2{font-size:17px; margin-bottom:0}
+  .overlay.study.hanja .stcard.hjc .hjopt2{gap:8px}
+  .overlay.study.hanja .stcard.hjc .qopt2{font-size:25px; min-height:62px; padding:8px 6px; border-radius:15px}
+  .overlay.study.hanja .stcard.hjc .stfb{font-size:16.5px; padding:7px 11px}
+  .overlay.study.hanja .stcard.hjc .nhtip.q{font-size:15.5px; padding:7px 12px; line-height:1.28; border-radius:13px}
+  .overlay.study.hanja .stcard.hjc .aplbtn{font-size:17.5px; min-height:46px; padding:8px 10px; border-radius:14px}
+  .overlay.study.hanja .stcard.hjc .aplnext{font-size:18.5px; min-height:48px; padding:9px 12px; border-radius:14px}
+  .overlay.study.hanja .stcard.hjc .hjw-in{font-size:23px; padding:10px 14px}
+  .overlay.study.hanja .stcard.hjc .hjw-go{font-size:21px; padding:10px; min-height:44px}
+  .overlay.study.hanja .stcard.hjc .hjw-ans{font-size:21px}
+  .overlay.study:not(.typing) .st-tools:not(.big2) .sttool{font-size:16px; padding:6px 18px; min-height:36px}
+
+  #quiz .quz{max-width:560px; gap:7px}
+  #quiz .quz-card{padding:10px 20px 10px; border-radius:24px}
+  #quiz .quz-hint{font-size:15px; margin-bottom:6px}
+  #quiz .quz-main{min-height:92px; gap:4px}
+  #quiz .hchar{font-size:120px}
+  #quiz .qgtag{font-size:13px}
+  #quiz .quz-opts{grid-template-columns:1fr 1fr; gap:8px; margin-top:10px}
+  #quiz .qopt{font-size:23px; min-height:56px; padding:9px 8px; border-radius:15px}
+  #quiz .fb{font-size:15px; padding:7px 11px}
+  #quiz .fb-next{font-size:17px; min-height:44px; padding:8px 12px; margin-top:6px}
+  #quiz .qdef{font-size:20px}
+  #quiz .quz-count{font-size:15px}
+  #quiz .quz-sum h3{font-size:25px}
+  #quiz .quz-sum p{font-size:16px}
+  #quiz .quz-sum .em{font-size:58px}
+  #quiz .quz-sum .btn{font-size:17px; min-height:46px}
+}
+
+/* ── ④ RP 태블릿 — MONSTER HP 위 여유 (겹침 0) ── */
+@media (min-width: 600px){
+  .battle-stage.rp-arena .bs-ftop{bottom:42px}
+}
+@media (min-width: 700px){
+  .battle-stage.rp-arena .bs-ftop{bottom:44px}
+  .overlay.study.rp.rp-play.kb-open .battle-stage.rp-arena .bs-ftop{bottom:36px}
+}
+
+@media (prefers-reduced-motion: reduce){
+  .battle-stage.hit .bs-ally, .battle-stage.hit .bs-ally::before, .battle-stage.crit .bs-ally::after, .battle-stage.hit .bs-foe::after{animation:none !important}
+}

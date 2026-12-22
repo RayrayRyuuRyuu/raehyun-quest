@@ -490,6 +490,7 @@ function misAckBox(){
   ["points","earned","redeemed","hp","dayOk","dayNo","dayReview","sound","day"].forEach(function(k){
     if(typeof st[k] !== "undefined" && st[k] !== null) S[k] = st[k];
   });
+  try{ SOUND = (S.sound !== false); if(typeof renderSndBtn === "function") renderSndBtn(); }catch(e){}   /* 🔊 v3.6.95 — 서버 사본의 sound 설정을 효과음 토글에 반영 */
   /* v3.6.22 — 아직 서버에 못 올린 최근 포인트는 서버 값에 다시 더해 지킵니다 */
   if(keepHist && (keepHist.add || keepHist.addEarn)){
     S.points = Math.max(0, Math.round((Number(S.points) || 0) + keepHist.add));

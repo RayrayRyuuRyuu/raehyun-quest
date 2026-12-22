@@ -165,6 +165,165 @@ function enSndGood(){
     [523.25, 659.25, 783.99, 1046.50].forEach(function(f){ tpTone(ac, f, t + 0.68, 0.5, "triangle", 0.06); });
   }catch(e){}
 }
+/* ⚔️🔊 v3.6.95 — 전체 전투 효과음 모듈 (Web Audio 합성 · 외부 파일 0 · 즉시 재생)
+   · bsSndHit(crit, combo): 정답/공격 — 경쾌한 슬래시 + 타격음 (크리티컬·콤보일수록 더 밝고 찰지게)
+   · bsSndHurt(): 몬스터 반격/오답 — 낮고 묵직한 피격·덜컹
+   · bsSndClear(): 몬스터 처치 · 스테이지 클리어 · 승리 — 시원한 RPG 팡파르
+   · bsSndAwaken(step): 한자 봉인 해제 수련장 기운 1→2→3 각성 — 단계별 상승 화음/종소리 (3단계 맑은 피날레 차임)
+   · 첫 사용자 제스처에서 AudioContext.resume() · SOUND(S.sound · localStorage) 와 연동 — 끄면 조용 */
+var SFX = {noise:null, lastHitAt:0};
+function sfxCtx(){
+  if(typeof SOUND !== "undefined" && !SOUND) return null;
+  try{
+    var Ctor = window.AudioContext || window.webkitAudioContext; if(!Ctor) return null;
+    if(!AC) AC = new Ctor();
+    if(AC.state === "suspended" && AC.resume){ try{ AC.resume(); }catch(e){} }
+    return AC;
+  }catch(e){ return null; }
+}
+function sfxUnlock(){
+  try{
+    if(typeof SOUND !== "undefined" && !SOUND) return;
+    var Ctor = window.AudioContext || window.webkitAudioContext; if(!Ctor) return;
+    if(!AC) AC = new Ctor();
+    if(AC && AC.state === "suspended" && AC.resume){ try{ AC.resume(); }catch(e){} }
+  }catch(e){}
+}
+(function(){
+  try{
+    ["pointerdown","touchstart","mousedown","keydown"].forEach(function(ev){
+      document.addEventListener(ev, sfxUnlock, {passive:true});
+    });
+  }catch(e){}
+})();
+function sfxNoiseBuf(ac){
+  try{
+    if(SFX.noise && SFX.noise.sampleRate === ac.sampleRate) return SFX.noise;
+    var len = Math.max(1, Math.floor(ac.sampleRate * 0.6));
+    var buf = ac.createBuffer(1, len, ac.sampleRate);
+    var d = buf.getChannelData(0);
+    for(var i=0;i<len;i++) d[i] = Math.random() * 2 - 1;
+    SFX.noise = buf; return buf;
+  }catch(e){ return null; }
+}
+function sfxNoise(ac, t0, dur, vol, f0, f1, q){
+  try{
+    var buf = sfxNoiseBuf(ac); if(!buf || !ac.createBufferSource) return;
+    var src = ac.createBufferSource(); src.buffer = buf;
+    var flt = ac.createBiquadFilter(); flt.type = "bandpass"; flt.Q.value = q || 1.1;
+    flt.frequency.setValueAtTime(Math.max(40, f0), t0);
+    if(f1 && f1 !== f0) flt.frequency.exponentialRampToValueAtTime(Math.max(40, f1), t0 + dur);
+    var g = ac.createGain();
+    g.gain.setValueAtTime(0.0001, t0);
+    g.gain.exponentialRampToValueAtTime(Math.max(0.0002, vol), t0 + 0.008);
+    g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+    src.connect(flt); flt.connect(g); g.connect(ac.destination);
+    src.start(t0, Math.random() * 0.2); src.stop(t0 + dur + 0.02);
+  }catch(e){}
+}
+function bsSndHit(crit, combo){
+  var ac = sfxCtx(); if(!ac) return;
+  try{
+    var now = (window.performance && performance.now) ? performance.now() : Date.now();
+    if(now - SFX.lastHitAt < 60) return;      /* 한 번의 클릭에 렌더가 겹쳐 두 번 울리지 않게 */
+    SFX.lastHitAt = now;
+    var t = ac.currentTime;
+    var c = Math.max(0, Math.min(8, (Number(combo) || 1) - 1));
+    var up = 1 + c * 0.035 + (crit ? 0.05 : 0);
+    /* ① 경쾌한 슬래시 — 공기를 가르는 노이즈 스윕 */
+    sfxNoise(ac, t, crit ? 0.19 : 0.15, crit ? 0.15 : 0.11, 4600 * up, 1300 * up, 1.0);
+    /* ② 번쩍 — 칼날이 빛나는 금속성 글라이드 */
+    tpTone(ac, 2300 * up, t + 0.005, 0.09, "triangle", crit ? 0.06 : 0.045, 1050 * up);
+    /* ③ 탁! — 묵직한 타격 바디 */
+    tpTone(ac, 170, t + 0.045, 0.16, "sine", crit ? 0.2 : 0.15, 52);
+    tpTone(ac, 340, t + 0.045, 0.07, "triangle", crit ? 0.09 : 0.06, 120);
+    sfxNoise(ac, t + 0.042, 0.07, crit ? 0.09 : 0.06, 900, 220, 0.9);
+    if(crit){
+      /* ④ 크리티컬 — 쨍한 금속 핑 + 반짝이는 화음 */
+      [1760, 2637, 3520].forEach(function(f, i){
+        tpTone(ac, f * up, t + 0.06 + i * 0.025, 0.34, "sine", 0.055 - i * 0.012);
+      });
+      tpTone(ac, 1046.5 * up, t + 0.02, 0.08, "square", 0.045);
+      tpTone(ac, 1568 * up, t + 0.07, 0.1, "square", 0.04);
+      tpTone(ac, 2093 * up, t + 0.12, 0.16, "triangle", 0.05);
+    } else if((Number(combo) || 0) >= 2){
+      tpTone(ac, 1318.5 * up, t + 0.07, 0.1, "triangle", 0.04);
+      tpTone(ac, 1760 * up, t + 0.11, 0.14, "triangle", 0.04);
+    }
+  }catch(e){}
+}
+function bsSndHurt(){
+  var ac = sfxCtx(); if(!ac) return;
+  try{
+    var t = ac.currentTime;
+    /* 낮고 묵직한 덜컹 — 몬스터 반격/오답 피격 */
+    tpTone(ac, 120, t, 0.26, "sine", 0.2, 42);
+    tpTone(ac, 82, t, 0.22, "square", 0.065, 48);
+    tpTone(ac, 190, t + 0.03, 0.12, "triangle", 0.075, 90);
+    sfxNoise(ac, t, 0.12, 0.1, 520, 160, 0.8);
+    sfxNoise(ac, t + 0.07, 0.09, 0.06, 260, 120, 1.3);
+    tpTone(ac, 330, t + 0.05, 0.16, "triangle", 0.055, 220);
+  }catch(e){}
+}
+function bsSndClear(){
+  var ac = sfxCtx(); if(!ac) return;
+  try{
+    var t = ac.currentTime;
+    /* 시원한 RPG 스테이지 클리어 팡파르 — 도-미-솔-도 상승 + 화려한 종결 화음 */
+    var seq = [[523.25, 0], [659.25, 0.085], [783.99, 0.17], [1046.50, 0.255], [1318.51, 0.35]];
+    seq.forEach(function(n, i){
+      tpTone(ac, n[0], t + n[1], 0.22, "square", 0.075 + i * 0.006);
+      tpTone(ac, n[0], t + n[1], 0.2, "triangle", 0.065);
+      tpTone(ac, n[0] * 2, t + n[1], 0.12, "sine", 0.03);
+    });
+    [523.25, 659.25, 783.99, 1046.50, 1318.51, 1567.98].forEach(function(f){
+      tpTone(ac, f, t + 0.46, 0.8, "triangle", 0.065);
+      tpTone(ac, f * 2, t + 0.46, 0.5, "sine", 0.022);
+    });
+    tpTone(ac, 2093, t + 0.52, 0.5, "sine", 0.05);
+    tpTone(ac, 3135.96, t + 0.6, 0.36, "sine", 0.035);
+    tpTone(ac, 84, t + 0.46, 0.34, "sine", 0.16, 46);     /* 팀파니 바닥 */
+    sfxNoise(ac, t + 0.48, 0.28, 0.045, 5200, 2200, 0.9);   /* 반짝 여운 */
+  }catch(e){}
+}
+function bsSndAwaken(step){
+  var ac = sfxCtx(); if(!ac) return;
+  try{
+    step = Math.max(1, Math.min(3, Number(step) || 1));
+    var t = ac.currentTime;
+    if(step === 1){
+      /* 0→1 비취: 맑은 두 음 종소리 */
+      tpTone(ac, 659.25, t, 0.5, "sine", 0.085); tpTone(ac, 1318.51, t, 0.3, "sine", 0.03);
+      tpTone(ac, 880.0, t + 0.11, 0.55, "sine", 0.08); tpTone(ac, 1760.0, t + 0.11, 0.32, "sine", 0.028);
+      sfxNoise(ac, t, 0.2, 0.035, 5200, 3000, 1.2);
+    } else if(step === 2){
+      /* 1→2 청록+금빛: 세 음 상승 화음 + 반짝 */
+      [659.25, 830.61, 987.77].forEach(function(f, i){
+        tpTone(ac, f, t + i * 0.085, 0.45, "sine", 0.085);
+        tpTone(ac, f * 2, t + i * 0.085, 0.26, "sine", 0.03);
+        tpTone(ac, f, t + i * 0.085, 0.22, "triangle", 0.045);
+      });
+      tpTone(ac, 1318.51, t + 0.26, 0.5, "sine", 0.05);
+      sfxNoise(ac, t + 0.02, 0.26, 0.045, 5600, 3000, 1.1);
+    } else {
+      /* 2→3 봉인 해제: 상승 아르페지오 + 맑은 피날레 차임 + 낮은 울림 */
+      var upn = [523.25, 659.25, 783.99, 1046.50, 1318.51, 1567.98, 2093.0];
+      upn.forEach(function(f, i){
+        tpTone(ac, f, t + i * 0.06, 0.42, "triangle", 0.07);
+        tpTone(ac, f, t + i * 0.06, 0.3, "sine", 0.075);
+        tpTone(ac, f * 2, t + i * 0.06, 0.2, "sine", 0.025);
+      });
+      [1046.50, 1318.51, 1567.98, 2093.0, 2637.02].forEach(function(f){
+        tpTone(ac, f, t + 0.46, 1.0, "sine", 0.06);
+        tpTone(ac, f * 1.5, t + 0.46, 0.55, "sine", 0.02);
+      });
+      tpTone(ac, 3135.96, t + 0.56, 0.62, "sine", 0.045);
+      tpTone(ac, 4186.01, t + 0.68, 0.5, "sine", 0.03);
+      tpTone(ac, 130.81, t + 0.46, 0.42, "sine", 0.15, 65.41);
+      sfxNoise(ac, t + 0.44, 0.34, 0.05, 6000, 2600, 1.0);
+    }
+  }catch(e){}
+}
 /* ── 음성(TTS) ───────────────────────── */
 let voices = [];function loadVoices(){ try{ voices = window.speechSynthesis ? speechSynthesis.getVoices() : []; }catch(e){ voices = []; } }if(window.speechSynthesis){ loadVoices(); try{ speechSynthesis.onvoiceschanged = loadVoices; }catch(e){} }
 /* 🗣️ v3.6.81 — 💎 상점 목소리 고르기 — 기기 voice 목록에서 장착한 목소리(VOICE_PACKS)에 맞는 것을 고릅니다.
@@ -211,7 +370,7 @@ function voiceMp3URL(text, pack){
   try{
     if(typeof VOICE_RECORDED !== "undefined" && Array.isArray(VOICE_RECORDED) && VOICE_RECORDED.indexOf(k) < 0) return "";
   }catch(e){ return ""; }
-  return "assets/voices/" + pack.dir + "/" + k + ".mp3?v=" + ((typeof window !== "undefined" && window.__questVersion) || "3.6.94");
+  return "assets/voices/" + pack.dir + "/" + k + ".mp3?v=" + ((typeof window !== "undefined" && window.__questVersion) || "3.6.95");
 }
 function voiceAudioStop(){
   try{ if(RQ_VOICE_AUDIO){ RQ_VOICE_AUDIO.pause(); RQ_VOICE_AUDIO = null; } }catch(e){}
@@ -381,10 +540,12 @@ function battleHit(exp, crit, tag){
   var tagTxt = tag ? String(tag) : "";   /* ✍️ v3.6.85 — 노힌트 크리티컬 전용 문구 (없으면 기존 CRITICAL/HIT) */
   BATTLE_PENDING = {kind:"hit", crit:isCrit, combo:BATTLE_COMBO, exp:exp, critTag:tagTxt,
                     main:(tagTxt ? tagTxt : (isCrit ? "💥 CRITICAL!" : "⚡ HIT!")) + (exp ? " +" + exp + " EXP" : "")};
+  try{ bsSndHit(isCrit, BATTLE_COMBO); }catch(e){}      /* ⚔️🔊 v3.6.95 — 경쾌한 슬래시·타격음 (크리티컬·콤보일수록 밝고 강하게) */
 }
 function battleHurt(){
   BATTLE_COMBO = 0;
   BATTLE_PENDING = {kind:"hurt", combo:0, exp:0, main:"💢 몬스터 반격!"};
+  try{ bsSndHurt(); }catch(e){}                         /* ⚔️🔊 v3.6.95 — 낮고 묵직한 피격·덜컹 */
 }
 function battleWeapon(){
   var pts = 0, lv = 1, w = null;
@@ -529,11 +690,12 @@ function battleStagePaint(el, o){
   var mkey = battlePickMonster(scene, boss, o.idx != null ? o.idx : done);
   var mon = BATTLE_MONS[mkey] || BATTLE_MONS.m3;
   var w = battleWeapon();
-  var ver = window.__questVersion || "3.6.90";
+  var ver = window.__questVersion || "3.6.95";
   var fx = BATTLE_PENDING; BATTLE_PENDING = null;
   var hit = !!(fx && fx.kind === "hit"), hurt = !!(fx && fx.kind === "hurt");
   var combo = Math.max(0, BATTLE_COMBO | 0);
-  var cls = base + (boss ? " boss" : "") + (hp <= 0 ? " clear" : "") + (hit ? " hit" : "") + (hurt ? " hurt shake" : "");
+  if(hit && hp <= 0 && total > 0){ try{ bsSndClear(); }catch(e){} }   /* ⚔️🔊 v3.6.95 — 몬스터 처치 · 스테이지 클리어 팡파르 */
+  var cls = base + (boss ? " boss" : "") + (hp <= 0 ? " clear" : "") + (hit ? " hit" : "") + (hit && fx && fx.crit ? " crit" : "") + (hurt ? " hurt shake" : "");   /* ⚔️ v3.6.95 — 크리티컬 .crit(금빛 슬래시) */
   el.className = cls;
   el.hidden = false;
   el.dataset.scene = scene;
@@ -571,6 +733,7 @@ function battleStagePaint(el, o){
 /* 렌더 없이 바로 반격 연출만 (새 한자 카드 글자 쓰기 오답 — 입력칸·안내는 그대로 두고 무대만 반응) */
 function battleLiveHurt(){
   BATTLE_COMBO = 0; BATTLE_PENDING = null;
+  try{ bsSndHurt(); }catch(e){}                         /* ⚔️🔊 v3.6.95 — 몬스터 반격 피격음 */
   var el = $("#battleStage");
   if(!el || el.hidden) return;
   var bar = el.querySelector(".bs-hp i");
@@ -1148,7 +1311,7 @@ var TP_SPACE_ALIENS = [
   {file:"assets/space/alien_3.webp", name:"수정 딱정벌레"}
 ];
 var TP_SPACE_BOSS = {file:"assets/space/alien_boss.webp", name:"왕관 모함"};
-function tpSpaceVer(){ return (typeof window !== "undefined" && window.__questVersion) || "3.6.90"; }
+function tpSpaceVer(){ return (typeof window !== "undefined" && window.__questVersion) || "3.6.95"; }
 function tpFoeObj(i){
   i = Math.abs(Number(i) || 0);
   if(i >= TYPE_SET_N - 1) return {file:TP_SPACE_BOSS.file, name:TP_SPACE_BOSS.name, boss:true, key:"boss"};
@@ -2072,6 +2235,7 @@ function nhAwClear(){
 }function nhAwFx(step, ch){
   var x = nhCardEntry();
   NHV.aw = {step: Math.max(1, Math.min(3, Number(step) || 1)), ch: ch || (x ? x.ch : "")};
+  try{ bsSndAwaken(NHV.aw.step); }catch(e){}    /* ⚔️🔊 v3.6.95 — 기운 1→2→3 각성 상승 화음/종소리 (3단계 피날레 차임) */
   if(NHV.awT) clearTimeout(NHV.awT);
   NHV.awT = setTimeout(function(){ NHV.awT = null; if(NHV.aw) nhAwClear(); }, 1400);
 }/* v3.6.4 — 안드로이드 STT가 "공 공"을 숫자 "00"으로 적어 보내기도 해서, 숫자를 한자음으로 바꿔 놓고 봅니다
@@ -2456,7 +2620,7 @@ function nhRewardNext(no){                  /* 이 세트의 다음 20문제 완
   const aplSent = NHV.sent || appealed;
   const wrOpen = !peel && !done && !aplSent && !!NHV.wrOpen;      /* ✍️ 훈음 쓰기 입력칸 (여의주 자리) */
   const sealOn = done && !appealed && !peel;                        /* 3/3 — 봉인 해제 반짝임 */
-  const ver = window.__questVersion || "3.6.90";
+  const ver = window.__questVersion || "3.6.95";
   /* 🐉 v3.6.94 — 기운 각성 연출: 새로 읽은 단계(0→1 · 1→2 · 2→3)가 이 카드에 걸려 있으면 화려한 빛·링·파티클 */
   const aw = (NHV.aw && NHV.aw.ch === card.ch) ? Math.max(0, Math.min(3, Number(NHV.aw.step) || 0)) : 0;
   /* 상단 바 아래 서브 바: N세트 · K번째 수련 | 💎 봉인 풀면 +5/+3 (현재 세트 회차 보상 동적 표시) */
@@ -3440,7 +3604,7 @@ function makeHanjaOptions(entry){
     + '<p>' + Q.items.length + '문제 중 ' + Q.ok + '개 정답 · +' + Q.earned + ' EXP 획득</p>'
     + '<div class="row"><button class="btn ghost" data-act="again">한 번 더</button>'
     + '<button class="btn blue" data-act="closeQuiz">닫기</button></div></div>';
-  if(Q.ok > 0){ burst(18); if(Q.kind === "wordReview") enSndWin(); else hanjaSndWin(); }
+  if(Q.ok > 0){ burst(18); if(Q.kind === "wordReview") enSndWin(); else hanjaSndWin(); try{ bsSndClear(); }catch(e){} }   /* ⚔️🔊 v3.6.95 — 승리 팡파르 */
 }function answer(choice){
   if(!Q || Q.answered) return;
   const it = Q.items[Q.i];

@@ -971,30 +971,96 @@ function equippedShipId(){
 function equippedShipObj(){ return lobbyShipOf(equippedShipId()); }
 function shipFileURL(id){
   var s = lobbyShipOf(id);
-  return "assets/space/" + s.file + "?v=" + (window.__questVersion || "3.6.96");
+  return "assets/space/" + s.file + "?v=" + (window.__questVersion || "3.6.97");
 }
 function shipSpentCrystals(){ var n = 0; ownedShipList().forEach(function(id){ n += Number(lobbyShipOf(id).price) || 0; }); return n; }
-/* 🚀 v3.6.96 — 메인 로비 하늘에 장착한 우주선 스킨 반영 · 탭하면 짧은 부스트 반짝 */
+function shipParkedURL(id){
+  var s = lobbyShipOf(id);
+  return "assets/space/" + (s.parked || s.file) + "?v=" + (window.__questVersion || "3.6.97");
+}
+/* 🚀 v3.6.97 — 메인 로비 오른쪽 아래 착륙 패드에 정면 주차(스킨 반영) · 탭하면 정면→탑뷰 전환 + 이륙·곡선 비행·착륙 */
 function lobbyShipPaint(){
   var el = $("#lobbyShip"); if(!el) return;
   var sh = equippedShipObj();
   var img = $("#lobbyShipImg");
   if(img){
-    var src = shipFileURL(sh.id);
+    var src = shipParkedURL(sh.id);
     if(img.getAttribute("src") !== src) img.setAttribute("src", src);
     img.alt = sh.name;
   }
+  var fimg = $("#lobbyShipFlyImg");
+  if(fimg){
+    var fsrc = shipFileURL(sh.id);
+    if(fimg.getAttribute("src") !== fsrc) fimg.setAttribute("src", fsrc);
+  }
   el.style.setProperty("--sglow", sh.glow || "#8fd8ff");
   el.setAttribute("data-ship", sh.id);
-  el.setAttribute("aria-label", "장착한 우주선 " + sh.name + " · 탭하면 부스트!");
+  el.setAttribute("aria-label", "장착한 우주선 " + sh.name + " · 탭하면 이륙!");
 }
-function lobbyShipBoost(){
+var LB_SHIP_FLY_MS = 3200;   /* 이륙→비행→착륙 전체 길이(3.2초) */
+/* 비행 궤적 키프레임에 쓸 목표 좌표(주차 위치 기준 상대 px)를 로비 크기에 맞춰 계산 */
+function lobbyShipFlyVars(){
+  var el = $("#lobbyShip"), lobby = $("#lobby"); if(!el || !lobby) return false;
+  var b = el.getBoundingClientRect(), L = lobby.getBoundingClientRect();
+  if(!b.width || !L.width) return false;
+  var px = b.left + b.width / 2, py = b.top + b.height / 2, s = Math.max(40, b.height);
+  var W = L.width, H = L.height, hx = s / 2 + 4;
+  function clx(x){ return Math.min(Math.max(x, L.left + hx), L.left + W - hx); }
+  function cly(y){ return Math.min(Math.max(y, L.top + hx), L.top + H - hx); }
+  var f4 = [L.left + 0.635 * W, L.top + 0.365 * H];
+  var f3 = [px + (f4[0] - px) * 0.32, py + (f4[1] - py) * 0.32];   /* f3 — 주차 자리에서 f4 방향으로 32% 지점(짧은 화면 주차 위치도 궤적이 자연스럽게) */
+  var pts = [
+    [px, py + s * 0.05],                             /* f0 점화 웅크림 */
+    [px - 1, py - s * 0.05],                         /* f1 떨림 */
+    [px, py - s * 0.18],                             /* f2 살짝 이륙 */
+    f3,                                              /* f3 왼쪽 위로 상승 시작 */
+    f4,                                              /* f4 상승 커브 */
+    [L.left + 0.455 * W, L.top + 0.255 * H],         /* f5 */
+    [L.left + 0.300 * W, L.top + 0.165 * H],         /* f6 */
+    [L.left + 0.175 * W, L.top + 0.132 * H],         /* f7 하늘 상단 — 앞코 왼쪽 */
+    [L.left + 0.108 * W, L.top + 0.165 * H],         /* f8 왼쪽 끝 턴 */
+    [L.left + 0.108 * W, L.top + 0.235 * H],         /* f9 */
+    [L.left + 0.150 * W, L.top + 0.350 * H],         /* f10 */
+    [L.left + 0.300 * W, L.top + 0.450 * H],         /* f11 */
+    [L.left + 0.520 * W, L.top + 0.530 * H],         /* f12 */
+    [L.left + 0.720 * W, L.top + 0.557 * H],         /* f13 하강 */
+    [L.left + 0.845 * W, L.top + 0.550 * H],         /* f14 오른쪽으로 돌아 상승 */
+    [px, py - s * 1.10],                             /* f15 주차 자리 바로 위 (기수 세움) */
+    [px, py - s * 0.66],                             /* f16 감속 하강 */
+    [px, py - s * 0.24]                              /* f17 착륙 직전 */
+  ];
+  pts.forEach(function(p, i){
+    var x = clx(p[0]), y = cly(p[1]);
+    el.style.setProperty("--f" + i + "x", (x - px).toFixed(1) + "px");
+    el.style.setProperty("--f" + i + "y", (y - py).toFixed(1) + "px");
+  });
+  return true;
+}
+/* 🚀 탭 → 이륙! (비행 중 중복 탭 무시 · reduced-motion 은 이동 없이 반짝만) */
+function lobbyShipTakeoff(){
   var el = $("#lobbyShip"); if(!el) return;
-  el.classList.remove("boost"); void el.offsetWidth; el.classList.add("boost");
-  try{ if(typeof bsSndHit === "function" && typeof SOUND !== "undefined" && SOUND) bsSndHit(false, 2); }catch(e){}   /* 🔊 짧은 추진 반짝 효과음(효과음 ON 일 때만) */
-  clearTimeout(lobbyShipBoost._t);
-  lobbyShipBoost._t = setTimeout(function(){ try{ el.classList.remove("boost"); }catch(e){} }, 760);
+  if(el.classList.contains("flying")) return;   /* 이미 비행 중이면 무시 */
+  var reduced = false;
+  try{ reduced = !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches); }catch(e){}
+  if(reduced){
+    el.classList.remove("boost"); void el.offsetWidth; el.classList.add("boost");
+    try{ if(typeof bsSndTakeoff === "function" && typeof SOUND !== "undefined" && SOUND) bsSndTakeoff(true); }catch(e){}
+    clearTimeout(lobbyShipTakeoff._bt);
+    lobbyShipTakeoff._bt = setTimeout(function(){ try{ el.classList.remove("boost"); }catch(e){} }, 760);
+    return;
+  }
+  if(!lobbyShipFlyVars()) return;
+  el.classList.remove("flying"); void el.offsetWidth; el.classList.add("flying");
+  var lobby = $("#lobby"); if(lobby) lobby.classList.add("ship-flying");
+  try{ if(typeof bsSndTakeoff === "function" && typeof SOUND !== "undefined" && SOUND) bsSndTakeoff(false); }catch(e){}   /* 🔊 이륙 "슈웅~!" (효과음 ON 일 때만) */
+  clearTimeout(lobbyShipTakeoff._t);
+  lobbyShipTakeoff._t = setTimeout(function(){
+    try{ el.classList.remove("flying"); }catch(e){}
+    try{ if(lobby) lobby.classList.remove("ship-flying"); }catch(e){}
+  }, LB_SHIP_FLY_MS + 80);
 }
+/* 예전 부스트(반짝) — reduced-motion·호환용으로 이름 유지 */
+function lobbyShipBoost(){ lobbyShipTakeoff(); }
 /* 💎 v3.6.73 — 회전 이펙트를 실제로 낸 수정 기록(S.fxPaid = {id: 가격})
    v3.6.71 에서 7종 가격을 모두 10으로 올렸는데, 보유 이펙트 가격 합으로 소모량을 다시 계산하다 보니
    v3.6.71 이전에 3~8개로 산 이펙트까지 10개로 소급 과금돼 잔여 수정이 0(음수 clamp)으로 굳었습니다!
@@ -1263,7 +1329,7 @@ function buyLobbyBg(id){
    · 그림이 없는 star(기본 별빛 궤도)는 기존 CSS 궤도(.fx-glow / .fx-ring r1~r3 / .fx-orb o1~o6) 그대로 */
 function fxLayerInnerHTML(fx){
   if(fx && fx.file){
-    var fsrc = "assets/fx/" + fx.file + "?v=" + (window.__questVersion || "3.6.96");
+    var fsrc = "assets/fx/" + fx.file + "?v=" + (window.__questVersion || "3.6.97");
     return '<span class="fx-halo"></span>'
       + '<span class="fx-ringimg"><img src="' + esc(fsrc) + '" alt="" draggable="false"></span>'
       + '<span class="fx-spark s1"></span><span class="fx-spark s2"></span><span class="fx-spark s3"></span><span class="fx-spark s4"></span>';
@@ -1570,7 +1636,7 @@ function renderWeekEventUI(){
   var pe = $("#pathEv"), re = $("#rpEv");
   if(pb) pb.classList.toggle("evday", hasPw);
   if(rb) rb.classList.toggle("evday", hasRp);
-  /* 💎 v3.6.96 — 배지 표시를 ×3/×6 대신 수정 아이콘 3개 나란히(💎💎💎)로 직관적으로 (보상 수치·로직은 그대로) */
+  /* 💎 v3.6.97 — 배지 표시를 ×3/×6 대신 수정 아이콘 3개 나란히(💎💎💎)로 직관적으로 (보상 수치·로직은 그대로) */
   if(pe){
     pe.hidden = !hasPw;
     if(hasPw){
@@ -1656,7 +1722,7 @@ function renderLobbyHud(sp){
   var img = $("#lobbyWeapon");
   if(img){
     var wKey = eqFus ? eqFus.id : String(eqTier);
-    var src = "assets/weapons/" + w.file + "?v=" + (window.__questVersion || "3.6.96");   /* ⚔️ v3.6.59 — 무기 일러스트 교체분이 캐시에 묶이지 않게 버전 쿼리 */
+    var src = "assets/weapons/" + w.file + "?v=" + (window.__questVersion || "3.6.97");   /* ⚔️ v3.6.59 — 무기 일러스트 교체분이 캐시에 묶이지 않게 버전 쿼리 */
     if(img.getAttribute("data-w") !== wKey){ img.setAttribute("src", src); img.setAttribute("data-w", wKey); }
     img.alt = w.name;
   }
@@ -1962,7 +2028,7 @@ function hasNewUnit(book){
       if(shOrb) tyOrb.setAttribute("alt", shOrb.name);
     }
   }catch(e){}
-  try{ lobbyShipPaint(); }catch(e){}   /* 🚀 v3.6.96 — 로비 하늘에 장착 우주선 스킨 */
+  try{ lobbyShipPaint(); }catch(e){}   /* 🚀 v3.6.97 — 로비 하늘에 장착 우주선 스킨 */
   /* 📊 v3.6.45 — 홈 카드 하단 '오늘 N개' (0이면 '오늘 0개') */
   const pathProg = $("#pathProg"); if(pathProg) pathProg.textContent = "오늘 " + todayWordCount("pathways") + "개";
   const pathBar = $("#pathBar"); if(pathBar) pathBar.style.width = pct(ps.done, ps.total) + "%";
@@ -2079,7 +2145,7 @@ function armoryCardHTML(w, i, lv, eqTier, cry){
             : '<button class="arm-btn" type="button" data-act="armoryEquip" data-tier="' + i + '" aria-label="' + esc(w.name) + ' 장착하기">장착하기</button>')
       : '<span class="arm-lock">' + lockTxt + '</span>');
   return '<div class="arm-w' + (unlocked ? " on" : " lock") + (used ? " used" : "") + (on ? " equipped" : "") + '" data-tier="' + i + '" data-unlocked="' + (unlocked ? "1" : "0") + '" data-used="' + (used ? "1" : "0") + '">'
-    + '<div class="arm-imgwrap"><img src="assets/weapons/' + w.file + '?v=' + (window.__questVersion || "3.6.96") + '" alt="' + esc(w.name) + '"></div>'
+    + '<div class="arm-imgwrap"><img src="assets/weapons/' + w.file + '?v=' + (window.__questVersion || "3.6.97") + '" alt="' + esc(w.name) + '"></div>'
     + '<div class="arm-name">' + esc(w.name) + '</div>'
     + '<div class="arm-lv">' + lvTxt + '</div>'
     + foot
@@ -2127,7 +2193,7 @@ function closeArmory(){
 /* ══════════ 🖼️ v3.6.65 — 💎 상점 모달 (로비 배경 4종 미리보기 · 구매 · 장착) + ✨ v3.6.66 회전 이펙트 8종 ══════════ */
 function shopItemHTML(b, avail, eq){
   var own = ownedBg(b.id), on = own && eq === b.id;
-  var thumb = 'assets/bg/' + b.file + '?v=' + (window.__questVersion || "3.6.96");
+  var thumb = 'assets/bg/' + b.file + '?v=' + (window.__questVersion || "3.6.97");
   var foot;
   if(on) foot = '<span class="shop-btn on" aria-current="true">장착 중</span>';
   else if(own) foot = '<button class="shop-btn equip" type="button" data-act="shopEquip" data-bg="' + b.id + '" aria-label="' + esc(b.name) + ' 장착하기">장착하기</button>';
@@ -2224,7 +2290,7 @@ function closeShop(){
 }
 /* ══════════ ⚔️ v3.6.67 — 무기 합성 모달 (해금한 무기 2개 + 💎 수정 10개 → 합성 무기) ══════════ */
 function fusionMatHTML(w, unlocked, used){
-  var src = 'assets/weapons/' + w.file + '?v=' + (window.__questVersion || "3.6.96");
+  var src = 'assets/weapons/' + w.file + '?v=' + (window.__questVersion || "3.6.97");
   var locked = !unlocked && !used;   /* 소모된 재료는 🔒 대신 '사용됨' 표시 */
   return '<span class="fus-mat' + (locked ? " lock" : "") + (used ? " used" : "") + '"><img src="' + src + '" alt=""><i>' + (locked ? "🔒 " : "") + esc(w.name) + '</i>' + (used ? '<em class="fus-mat-used">사용됨</em>' : '') + '</span>';
 }
@@ -2242,7 +2308,7 @@ function fusionCardHTML(f, lv, avail, eqFus){
   var blockedByUse = !own && usedNames.length > 0;
   var craftable = lvOk && !aUsed && !bUsed;
   var unlocked = own || craftable;
-  var img = 'assets/weapons/' + f.file + '?v=' + (window.__questVersion || "3.6.96");
+  var img = 'assets/weapons/' + f.file + '?v=' + (window.__questVersion || "3.6.97");
   var foot;
   /* 만든 합성 무기는 영구 보유 — 지금 레벨과 관계없이 언제든 장착/재장착(무료) · ♻️ 분해로 재료 무기 2개 되돌리기 */
   if(own){
@@ -2523,7 +2589,7 @@ async function handleAct(act, el){
     case "go": {
       var gv = el.dataset.view || "home";
       go(gv);
-      /* ⌨️ v3.6.96 — 타자 도전은 중간 시작 카드를 건너뛰고 같은 클릭 제스처 안에서 바로 출격 + #tyin 즉시 포커스 */
+      /* ⌨️ v3.6.97 — 타자 도전은 중간 시작 카드를 건너뛰고 같은 클릭 제스처 안에서 바로 출격 + #tyin 즉시 포커스 */
       if(gv === "typing"){ try{ if(typeof typingEnterDirect === "function") typingEnterDirect(); }catch(e){} }
       break;
     }
@@ -2586,7 +2652,7 @@ async function handleAct(act, el){
     case "shopShipBuy": buyLobbyShip(el.dataset.ship); break;
     case "shopShipEquip": equipLobbyShip(el.dataset.ship); break;
     case "soundToggle": soundToggle(); break;   /* 🔊 v3.6.95 — 효과음 ON/OFF 토글 */
-    case "lobbyShipTap": lobbyShipBoost(); break;   /* 🚀 v3.6.96 — 로비 우주선 탭 → 부스트 반짝 */
+    case "lobbyShipTap": lobbyShipTakeoff(); break;   /* 🚀 v3.6.97 — 로비 우주선 탭 → 이륙·비행·착륙 */
     case "armoryEquip": equipWeapon(el.dataset.tier); break;
     case "armoryAura": setWeaponAura(el.dataset.aura); break;
     /* 🏅 v3.6.50 — 용사의 뱃지 100종 도감 · 🖨️ A4 상장 */
@@ -3240,7 +3306,7 @@ showView(bootView, false);
 navSeedHome(bootView);
 swPaint();
 syncBoot();
-window.__questVersion = "3.6.96";
+window.__questVersion = "3.6.97";
 /* 🧪 테스트 모드 · 👀 v3.6.76~77 구경 모드 — 상단 바를 띄우고, 첫 진입이면 서버 사본으로 한 번 채웁니다(읽기 1회·쓰기 0회) */
 if(TEST_MODE || GUEST_MODE){
   document.body.classList.add("tm");

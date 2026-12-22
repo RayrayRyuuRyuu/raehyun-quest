@@ -324,6 +324,35 @@ function bsSndAwaken(step){
     }
   }catch(e){}
 }
+/* 🚀🔊 v3.6.97 — 로비 우주선 이륙·비행 "슈웅~!" (짧은 이륙 점화 + 상승 휘익 + 착륙 톡 · SOUND 끄면 무음)
+   · short=true → reduced-motion용 짧은 점화 반짝 소리만 */
+function bsSndTakeoff(short){
+  var ac = sfxCtx(); if(!ac) return;
+  try{
+    var t = ac.currentTime;
+    /* ① 점화 — 낮게 부풀어 오르는 추진 굉음 + 주변 공기 흔들림 */
+    tpTone(ac, 62, t, 0.34, "sine", 0.2, 128);
+    tpTone(ac, 124, t + 0.02, 0.26, "triangle", 0.065, 210);
+    sfxNoise(ac, t, 0.30, 0.12, 260, 900, 0.8);
+    if(short) return;
+    /* ② 상승 "슈웅~!" — 밴드패스 노이즈가 위로 휘익 솟구쳤다가 멀어짐 */
+    sfxNoise(ac, t + 0.26, 0.62, 0.16, 520, 2600, 1.4);
+    sfxNoise(ac, t + 0.52, 0.66, 0.10, 2400, 700, 0.9);
+    tpTone(ac, 190, t + 0.24, 0.5, "sawtooth", 0.042, 620);
+    tpTone(ac, 330, t + 0.42, 0.42, "triangle", 0.048, 990);
+    /* ③ 비행 반짝 — 높은 사인 핑 + 잔광 */
+    tpTone(ac, 1568, t + 0.72, 0.32, "sine", 0.04);
+    tpTone(ac, 2093, t + 0.84, 0.4, "sine", 0.036);
+    tpTone(ac, 2637, t + 0.98, 0.36, "sine", 0.028);
+    sfxNoise(ac, t + 1.0, 0.5, 0.045, 4200, 2200, 1.2);
+    /* ④ 감속·착륙 — 부드러운 하강 바람 + 톡 */
+    sfxNoise(ac, t + 2.2, 0.5, 0.065, 1200, 380, 0.9);
+    tpTone(ac, 150, t + 2.82, 0.2, "sine", 0.15, 58);
+    tpTone(ac, 72, t + 2.82, 0.24, "sine", 0.11, 44);
+    sfxNoise(ac, t + 2.82, 0.08, 0.065, 700, 240, 0.9);
+    tpTone(ac, 1318.5, t + 2.90, 0.3, "sine", 0.028);
+  }catch(e){}
+}
 /* ── 음성(TTS) ───────────────────────── */
 let voices = [];function loadVoices(){ try{ voices = window.speechSynthesis ? speechSynthesis.getVoices() : []; }catch(e){ voices = []; } }if(window.speechSynthesis){ loadVoices(); try{ speechSynthesis.onvoiceschanged = loadVoices; }catch(e){} }
 /* 🗣️ v3.6.81 — 💎 상점 목소리 고르기 — 기기 voice 목록에서 장착한 목소리(VOICE_PACKS)에 맞는 것을 고릅니다.
@@ -370,7 +399,7 @@ function voiceMp3URL(text, pack){
   try{
     if(typeof VOICE_RECORDED !== "undefined" && Array.isArray(VOICE_RECORDED) && VOICE_RECORDED.indexOf(k) < 0) return "";
   }catch(e){ return ""; }
-  return "assets/voices/" + pack.dir + "/" + k + ".mp3?v=" + ((typeof window !== "undefined" && window.__questVersion) || "3.6.96");
+  return "assets/voices/" + pack.dir + "/" + k + ".mp3?v=" + ((typeof window !== "undefined" && window.__questVersion) || "3.6.97");
 }
 function voiceAudioStop(){
   try{ if(RQ_VOICE_AUDIO){ RQ_VOICE_AUDIO.pause(); RQ_VOICE_AUDIO = null; } }catch(e){}
@@ -690,7 +719,7 @@ function battleStagePaint(el, o){
   var mkey = battlePickMonster(scene, boss, o.idx != null ? o.idx : done);
   var mon = BATTLE_MONS[mkey] || BATTLE_MONS.m3;
   var w = battleWeapon();
-  var ver = window.__questVersion || "3.6.96";
+  var ver = window.__questVersion || "3.6.97";
   var fx = BATTLE_PENDING; BATTLE_PENDING = null;
   var hit = !!(fx && fx.kind === "hit"), hurt = !!(fx && fx.kind === "hurt");
   var combo = Math.max(0, BATTLE_COMBO | 0);
@@ -1311,7 +1340,7 @@ var TP_SPACE_ALIENS = [
   {file:"assets/space/alien_3.webp", name:"수정 딱정벌레"}
 ];
 var TP_SPACE_BOSS = {file:"assets/space/alien_boss.webp", name:"왕관 모함"};
-function tpSpaceVer(){ return (typeof window !== "undefined" && window.__questVersion) || "3.6.96"; }
+function tpSpaceVer(){ return (typeof window !== "undefined" && window.__questVersion) || "3.6.97"; }
 function tpFoeObj(i){
   i = Math.abs(Number(i) || 0);
   if(i >= TYPE_SET_N - 1) return {file:TP_SPACE_BOSS.file, name:TP_SPACE_BOSS.name, boss:true, key:"boss"};
@@ -1441,7 +1470,7 @@ function tpFitSpace(){
   window.addEventListener("resize", onV);
 })();
 /* ── 시작 · 다음 · 채점 ─────────────────────────── */
-/* ⌨️ v3.6.96 — 로비 타자 도전 포탈을 누르면 중간 시작 카드 없이 바로 출격.
+/* ⌨️ v3.6.97 — 로비 타자 도전 포탈을 누르면 중간 시작 카드 없이 바로 출격.
    같은 클릭 제스처(동기 스택) 안에서 tpStart → renderStudyTyping → tpFocus 로 키보드까지 즉시 열립니다.
    이미 하던 세트가 있으면(중간에 ✕ 로 나왔던 경우) 그 세트를 그대로 이어서 포커스만 잡습니다. */
 function typingEnterDirect(){
@@ -2627,7 +2656,7 @@ function nhRewardNext(no){                  /* 이 세트의 다음 20문제 완
   const aplSent = NHV.sent || appealed;
   const wrOpen = !peel && !done && !aplSent && !!NHV.wrOpen;      /* ✍️ 훈음 쓰기 입력칸 (여의주 자리) */
   const sealOn = done && !appealed && !peel;                        /* 3/3 — 봉인 해제 반짝임 */
-  const ver = window.__questVersion || "3.6.96";
+  const ver = window.__questVersion || "3.6.97";
   /* 🐉 v3.6.94 — 기운 각성 연출: 새로 읽은 단계(0→1 · 1→2 · 2→3)가 이 카드에 걸려 있으면 화려한 빛·링·파티클 */
   const aw = (NHV.aw && NHV.aw.ch === card.ch) ? Math.max(0, Math.min(3, Number(NHV.aw.step) || 0)) : 0;
   /* 상단 바 아래 서브 바: N세트 · K번째 수련 | 💎 봉인 풀면 +5/+3 (현재 세트 회차 보상 동적 표시) */

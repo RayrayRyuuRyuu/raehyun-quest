@@ -857,8 +857,8 @@ const VOICE_RECORDED = [
    · 구매한 스킨은 S.ownedShips · 장착은 S.shipId · 상점 소모량 crystalSpent() = ... + 보유 우주선 가격 합
    · 장착한 스킨은 타자 도전 우주 슈팅(#tpSpace 플레이어 우주선)과 로비 타자 도전 수정구에 그대로 반영됩니다 */
 const SHIP_SKINS = [
-  {id:"default", name:"래현 호",        icon:"🚀", price:0,  file:"ship.webp",   glow:"#8fd8ff", desc:"하늘빛 쌍발 전투기 · 기본 우주선"},
-  {id:"plasma",  name:"플라즈마 팔콘", icon:"⚡", price:10, file:"ship_2.webp", glow:"#ff5cf0", desc:"보랏빛 기체에 마젠타 플라즈마 날개"},
-  {id:"phoenix", name:"피닉스 파이터", icon:"🔥", price:15, file:"ship_3.webp", glow:"#ff8a3d", desc:"불꽃 깃털 날개를 활짝 편 붉은 전투기"},
-  {id:"gold",    name:"골드 크라운쉽", icon:"👑", price:20, file:"ship_4.webp", glow:"#ffd24a", desc:"왕관을 이고 빛나는 황금 왕실 기함"}
+  {id:"default", name:"래현 호",        icon:"🚀", price:0,  file:"ship.webp",   parked:"ship_parked.webp",   glow:"#8fd8ff", desc:"하늘빛 쌍발 전투기 · 기본 우주선"},
+  {id:"plasma",  name:"플라즈마 팔콘", icon:"⚡", price:10, file:"ship_2.webp", parked:"ship_parked_2.webp", glow:"#ff5cf0", desc:"보랏빛 기체에 마젠타 플라즈마 날개"},
+  {id:"phoenix", name:"피닉스 파이터", icon:"🔥", price:15, file:"ship_3.webp", parked:"ship_parked_3.webp", glow:"#ff8a3d", desc:"불꽃 깃털 날개를 활짝 편 붉은 전투기"},
+  {id:"gold",    name:"골드 크라운쉽", icon:"👑", price:20, file:"ship_4.webp", parked:"ship_parked_4.webp", glow:"#ffd24a", desc:"왕관을 이고 빛나는 황금 왕실 기함"}
 ];

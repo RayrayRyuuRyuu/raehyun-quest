@@ -211,7 +211,7 @@ function voiceMp3URL(text, pack){
   try{
     if(typeof VOICE_RECORDED !== "undefined" && Array.isArray(VOICE_RECORDED) && VOICE_RECORDED.indexOf(k) < 0) return "";
   }catch(e){ return ""; }
-  return "assets/voices/" + pack.dir + "/" + k + ".mp3?v=" + ((typeof window !== "undefined" && window.__questVersion) || "3.6.89");
+  return "assets/voices/" + pack.dir + "/" + k + ".mp3?v=" + ((typeof window !== "undefined" && window.__questVersion) || "3.6.90");
 }
 function voiceAudioStop(){
   try{ if(RQ_VOICE_AUDIO){ RQ_VOICE_AUDIO.pause(); RQ_VOICE_AUDIO = null; } }catch(e){}
@@ -505,7 +505,7 @@ function battleStagePaint(el, o){
   var mkey = battlePickMonster(scene, boss, o.idx != null ? o.idx : done);
   var mon = BATTLE_MONS[mkey] || BATTLE_MONS.m3;
   var w = battleWeapon();
-  var ver = window.__questVersion || "3.6.89";
+  var ver = window.__questVersion || "3.6.90";
   var fx = BATTLE_PENDING; BATTLE_PENDING = null;
   var hit = !!(fx && fx.kind === "hit"), hurt = !!(fx && fx.kind === "hurt");
   var combo = Math.max(0, BATTLE_COMBO | 0);
@@ -1119,7 +1119,7 @@ var TP_SPACE_ALIENS = [
   {file:"assets/space/alien_3.webp", name:"수정 딱정벌레"}
 ];
 var TP_SPACE_BOSS = {file:"assets/space/alien_boss.webp", name:"왕관 모함"};
-function tpSpaceVer(){ return (typeof window !== "undefined" && window.__questVersion) || "3.6.89"; }
+function tpSpaceVer(){ return (typeof window !== "undefined" && window.__questVersion) || "3.6.90"; }
 function tpFoeObj(i){
   i = Math.abs(Number(i) || 0);
   if(i >= TYPE_SET_N - 1) return {file:TP_SPACE_BOSS.file, name:TP_SPACE_BOSS.name, boss:true, key:"boss"};
@@ -2407,7 +2407,7 @@ function nhRewardNext(no){                  /* 이 세트의 다음 20문제 완
   const aplSent = NHV.sent || appealed;
   const wrOpen = !peel && !done && !aplSent && !!NHV.wrOpen;      /* ✍️ 훈음 쓰기 입력칸 (여의주 자리) */
   const sealOn = done && !appealed && !peel;                        /* 3/3 — 봉인 해제 반짝임 */
-  const ver = window.__questVersion || "3.6.89";
+  const ver = window.__questVersion || "3.6.90";
   /* 상단 바 아래 서브 바: N세트 · K번째 수련 | 💎 봉인 풀면 +5/+3 (현재 세트 회차 보상 동적 표시) */
   stPills('<div class="dj-subbar"><span class="dj-sub-l">' + (peel ? "도감에서 본 카드" : s.no + "세트 · " + (ci + 1) + "번째 수련") + '</span>'
     + '<span class="dj-sub-r">💎 봉인 풀면 +' + nhRewardNext(s.no) + '</span></div>', "");
@@ -3012,14 +3012,14 @@ function hjTabsHTML(){
   body.innerHTML = '<div class="hgate">'
     + '<button class="hbig pick" data-act="hjGo" data-mode="pick">'
     +   '<span class="hbig-em">🎯</span>'
-    +   '<span class="hbig-tx"><b>한자 고르기 <em>+3 EXP</em></b>'
+    +   '<span class="hbig-tx"><b>한자 고르기 <em>+3 EXP</em><span class="hbig-cry">💎 10개당 +2</span></b>'
     +     '<span>네 개 중에 골라요</span>'
     +     '<span>이번 바퀴 ' + st.done + ' / ' + st.total + '</span></span>'
     +   '<span class="hbig-arr">→</span>'
     + '</button>'
     + '<button class="hbig write" data-act="hjGo" data-mode="write">'
     +   '<span class="hbig-em">✍️</span>'
-    +   '<span class="hbig-tx"><b>훈음 직접 쓰기 <em>+10 EXP</em></b>'
+    +   '<span class="hbig-tx"><b>훈음 직접 쓰기 <em>+10 EXP</em><span class="hbig-cry">💎 5개당 +2</span></b>'
     +     '<span>한글로 써 봐요 (띄어쓰기 괜찮아요)</span>'
     +     '<span>이번 바퀴 ' + w.done + ' / ' + w.total + '</span></span>'
     +   '<span class="hbig-arr">→</span>'
@@ -3137,6 +3137,24 @@ function hjGo(mode){
   if(history.state && history.state.hj){ try{ history.back(); return; }catch(e){} }
   HJ.mode = "gate"; HJ.c = null;
   renderStudy();
+}
+/* 🀄 v3.6.90 — 한자 복습(🎯 복습 150자) 수정 보상: 고르기 10개마다 💎 수정 +2 · 훈음 쓰기 5개마다 💎 수정 +2
+   · 이번 바퀴(round)에서 맞힌 개수가 10/5의 배수가 되는 순간 한 번만 지급 · 키 "hjr:pick:r<바퀴>:<개수>" / "hjr:write:r<바퀴>:<개수>"
+   · 같은 바퀴의 같은 개수는 crystalGiftKeys 로 한 번만(다시 시작·재열람으로 중복되지 않음) · 새 한자 규칙(nh:...)은 그대로 */
+var HJ_REVIEW_STEP = {pick:10, write:5};
+function hanjaReviewCry(mode){
+  var isW = (mode === "write"), step = isW ? HJ_REVIEW_STEP.write : HJ_REVIEW_STEP.pick;
+  var done = isW ? hanjaWStat().done : hanjaStat().done;
+  var round = isW ? hanjaWriteObj().round : hanjaRoundObj().round;
+  if(!done || (done % step) !== 0) return 0;
+  if(typeof crystalGiftAward !== "function") return 0;
+  var got = crystalGiftAward("hjr:" + (isW ? "write" : "pick") + ":r" + round + ":" + done,
+    "🀄 한자 복습 " + (isW ? "훈음 쓰기" : "고르기") + " " + done + "자 (" + step + "개마다)");
+  var n = crystalAwardN(got);
+  if(!n) return 0;
+  toast("💎 수정 +" + n + "개! 한자 복습 " + done + "자 달성 🎉");
+  burst(22, ["💎","🀄","✨","⭐"]);
+  return n;
 }function hanjaAnswer(opt){
   /* 채점은 화면에 보이는 한자(HJ.c) 기준 — 큐 머리와 어긋나도 다른 글자를 채점하지 않습니다 (v3.4.5) */
   let cur = hanjaCurrent();
@@ -3158,6 +3176,7 @@ function hjGo(mode){
     hanjaMarkDone(cur.c);
     save();
     addPoints(pts, "🀄 한자 " + cur.c + " (" + cur.h + ")" + (first ? " 첫 정답" : " 복습"));
+    hanjaReviewCry("pick");                 /* 🀄 v3.6.90 — 복습 고르기 10개마다 💎 수정 +2 */
     hanjaSndGood(); burst(10, ["🀄","⭐","✨"]);
     battleHit(pts);                                    /* ⚔️ v3.6.82 — 한자 정답 타격! */
     maybeCheer(0.4);   /* v3.6.21 — 한자 정답 칭찬 */
@@ -3192,6 +3211,7 @@ function hjGo(mode){
     HJ.picked = {ok:true};
     save();
     addPoints(10, "✍️ 한자 쓰기 · " + cur.c + " (" + cur.h + ")");
+    hanjaReviewCry("write");                 /* 🀄 v3.6.90 — 복습 훈음 쓰기 5개마다 💎 수정 +2 */
     hanjaSndGood(); burst(14, ["🀄","✍️","⭐","✨"]);
     battleHit(10);                                     /* ⚔️ v3.6.82 — 한자 쓰기 정답 타격! */
     renderHanja(); renderHome();

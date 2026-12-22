@@ -525,8 +525,16 @@ function showView(view, push){
     var _prev = history.state || null;
     var keep = {view:view, rq:1};
     if(_prev && _prev.view === view && _prev.hj) keep.hj = _prev.hj;
-    if(_prev && _prev.base) keep.base = 1;      /* v3.6.26 — 앱의 바닥 칸은 바닥으로 남긴다 */
-    history.replaceState(keep, "", "#" + view);
+    if(push && view !== "home" && !(_prev && _prev.view === view && !_prev.modal)){
+      /* 🧭 v3.6.90 — 화면을 열 때는 기록을 한 칸 **쌓는다**(pushState). 이 pushState 는 탭(사용자 제스처) 안에서
+         일어나므로 안드로이드 크롬이 뒤로가기에서 이 칸을 건너뛰지 않습니다(History Manipulation Intervention).
+         v3.6.26 은 replaceState 만 써서, 부팅 때 제스처 없이 쌓인 칸이 그대로 미션 화면이 되어
+         폰 뒤로가기가 앱을 닫았습니다. 같은 화면이 이미 적혀 있으면 겹쳐 쌓지 않습니다. */
+      history.pushState(keep, "", "#" + view);
+    }else{
+      if(_prev && _prev.base) keep.base = 1;      /* v3.6.26 — 앱의 바닥 칸은 바닥으로 남긴다 */
+      history.replaceState(keep, "", "#" + view);
+    }
   }catch(e){}
   $("#brandname").textContent = "래현 퀘스트";
   $$(".pane").forEach(p=>{ p.hidden = p.id !== "pane-" + view; });
@@ -560,14 +568,26 @@ function studyBack(){
   }
   if(VIEW === "hanja" && (HJ.mode === "pick" || HJ.mode === "write")
      && history.state && history.state.hj){ try{ history.back(); return; }catch(e){} }
-  showView("home", false);   /* v3.6.26 — ✕ 도 기록을 되돌리지 않고 바로 홈(앱이 꺼지지 않는다) */
+  backHome();   /* 🧭 v3.6.90 — 화면을 열며 쌓은 칸이면 그 한 칸을 되돌려 홈으로(기록이 쌓이지 않는다) */
 }/* 앱 안 ← 버튼 · 학습 화면 밖으로 — **기록을 되돌리지 않고 바로 홈** (v3.6.26)
    v3.6.25 까지는 history.state.view 가 홈이 아니면 history.back() 으로 돌아갔는데,
    안드로이드 크롬은 **손대기 전에 쌓인 칸을 뒤로가기에서 건너뛰기** 때문에(History Manipulation
    Intervention) 그 한 번이 앱을 닫아 버렸습니다(류류님 "여기에서 뒤로 가면 자꾸 꺼져", #58505).
-   이제 ← 는 기록을 건드리지 않고 화면만 홈으로 바꾸므로, 어떤 경우에도 앱이 꺼지지 않습니다. */
+   🧭 v3.6.90 — 이제 화면은 열 때 탭 제스처 안에서 pushState 로 한 칸 쌓고(showView),
+   ← 는 그 쌓은 칸이 있으면 history.back() 으로 **그 한 칸만** 되돌립니다(겹침 방지 플래그 HOME_CLOSING).
+   쌓은 칸이 없으면 그대로 화면만 홈으로 바꿉니다. */
+var HOME_CLOSING = false;               /* ← 로 history.back() 한 칸을 되돌리는 중 — 연달아 눌러도 한 번만 */
 function backHome(){
   if(closeTopOverlay()) return;             /* 팝업이 있었으면 팝업만 닫는다 */
+  if(HOME_CLOSING) return;                  /* 두 번 눌러도 두 칸이 빠지지 않게 */
+  try{
+    var st = history.state;
+    if(st && st.rq && st.view === VIEW && !st.base && !st.modal && !st.hj){
+      HOME_CLOSING = true;
+      history.back();
+      return;
+    }
+  }catch(e){}
   showView("home", false);
 }/* 열려 있는 팝업이 있으면 뒤로가기로 닫는다 */
 function closeTopOverlay(){
@@ -615,6 +635,7 @@ var NAV_SEEDED = false;function navSeedHome(v){
      ③ 학습 하위 화면이면 그 위 화면 ④ 바닥 칸·모르는 칸이면 **홈**으로(앱은 꺼지지 않는다)
      ⑤ 그 밖에는 화면 하나 뒤로. */
   if(POP_SELF){ POP_SELF = false; return; }
+  HOME_CLOSING = false;                      /* 🧭 v3.6.90 — ← 로 되돌린 칸에 도착(또는 어떤 뒤로가기든) 잠금 해제 */
   if(overlayOpen()){                         /* 이 칸은 방금 뒤로가기로 사라졌다 — 겹친 팝업은 하나씩만 닫는다 */
     if(MODAL_PUSH > 0) MODAL_PUSH -= 1;
     MODAL_POP_CLOSING = true;
@@ -950,7 +971,7 @@ function equippedShipId(){
 function equippedShipObj(){ return lobbyShipOf(equippedShipId()); }
 function shipFileURL(id){
   var s = lobbyShipOf(id);
-  return "assets/space/" + s.file + "?v=" + (window.__questVersion || "3.6.89");
+  return "assets/space/" + s.file + "?v=" + (window.__questVersion || "3.6.90");
 }
 function shipSpentCrystals(){ var n = 0; ownedShipList().forEach(function(id){ n += Number(lobbyShipOf(id).price) || 0; }); return n; }
 /* 💎 v3.6.73 — 회전 이펙트를 실제로 낸 수정 기록(S.fxPaid = {id: 가격})
@@ -1221,7 +1242,7 @@ function buyLobbyBg(id){
    · 그림이 없는 star(기본 별빛 궤도)는 기존 CSS 궤도(.fx-glow / .fx-ring r1~r3 / .fx-orb o1~o6) 그대로 */
 function fxLayerInnerHTML(fx){
   if(fx && fx.file){
-    var fsrc = "assets/fx/" + fx.file + "?v=" + (window.__questVersion || "3.6.89");
+    var fsrc = "assets/fx/" + fx.file + "?v=" + (window.__questVersion || "3.6.90");
     return '<span class="fx-halo"></span>'
       + '<span class="fx-ringimg"><img src="' + esc(fsrc) + '" alt="" draggable="false"></span>'
       + '<span class="fx-spark s1"></span><span class="fx-spark s2"></span><span class="fx-spark s3"></span><span class="fx-spark s4"></span>';
@@ -1422,6 +1443,8 @@ function weekEventAwardN(kind){
     if(nhM){ var nhRound = Number(nhM[2]) || 1; return (nhRound === 1 || nhRound >= 5) ? 5 : 3; }
     return 5;
   }
+  /* 🀄 v3.6.90 — 한자 복습(복습 150자) 수정 보상: 고르기 10개마다 +2 · 훈음 쓰기 5개마다 +2 (키 hjr:pick|write:r<바퀴>:<개수>) */
+  if(kind.indexOf("hjr:") === 0) return 2;
   var ev = weekEventKindNow();
   var pwOn = (ev === "pw" || ev === "both");
   var rpOn = (ev === "rp" || ev === "both");
@@ -1518,14 +1541,8 @@ function weekEventPwDockN(){
   }catch(e){}
   return 3;
 }
-function weekEventPwRuleHTML(){
-  /* 오늘의 미션 띠에 쓰는 Pathways 규칙 문구 (Pathways 전체 단어 수 기준 — 10개 이하라 세트가 없으면 3개) */
-  var total = 0;
-  try{ if(typeof bookWords === "function") total = bookWords("pathways").length; }catch(e){}
-  if(total > 10) return 'A·B세트 완주 💎 <em>3개</em> · 전체 완주 <em>6개</em>';
-  return '완주하면 💎 수정 <em>3개</em>';
-}
 function renderWeekEventUI(){
+  /* 🧹 v3.6.90 — 오늘의 미션 화면 요일 이벤트 띠(#missionEvStrip) 삭제 · 로비 던전 독 배지(.evday·#pathEv·#rpEv)와 요일별 💎 수정 ×3 보상 로직은 그대로 */
   var ev = weekEventKindNow();
   var hasPw = (ev === "pw" || ev === "both"), hasRp = (ev === "rp" || ev === "both");
   var pb = document.querySelector(".lb-dt.path"), rb = document.querySelector(".lb-dt.rp");
@@ -1534,24 +1551,6 @@ function renderWeekEventUI(){
   if(rb) rb.classList.toggle("evday", hasRp);
   if(pe){ pe.hidden = !hasPw; if(hasPw) pe.textContent = "💎 ×" + weekEventPwDockN(); }
   if(re){ re.hidden = !hasRp; if(hasRp) re.textContent = "💎 ×3"; }
-  var st = $("#missionEvStrip");
-  if(st){
-    if(!ev){ st.hidden = true; st.innerHTML = ""; }
-    else {
-      var tx;
-      if(ev === "both"){
-        tx = '<b>오늘은 Pathways·Reading Planet 날!</b> Pathways ' + weekEventPwRuleHTML() + ' · Reading Planet <em>3개</em>';
-      } else if(ev === "pw"){
-        tx = '<b>오늘은 Pathways 날!</b> ' + weekEventPwRuleHTML();
-      } else {
-        tx = '<b>오늘은 Reading Planet 날!</b> 완주하면 💎 수정 <em>3개</em>';
-      }
-      st.hidden = false;
-      st.innerHTML = '<span class="evstrip-ic" aria-hidden="true">💎</span>'
-        + '<span class="evstrip-tx">' + tx + '</span>'
-        + '<span class="evstrip-go">도전 ▸</span>';
-    }
-  }
 }
 function auraOf(id){ return WEAPON_AURAS.filter(function(a){ return a.id === id; })[0] || WEAPON_AURAS[0]; }
 function activeAura(){ var a = auraOf(S && S.crystalAura); return crystalCount() >= a.need ? a : WEAPON_AURAS[0]; }
@@ -1621,7 +1620,7 @@ function renderLobbyHud(sp){
   var img = $("#lobbyWeapon");
   if(img){
     var wKey = eqFus ? eqFus.id : String(eqTier);
-    var src = "assets/weapons/" + w.file + "?v=" + (window.__questVersion || "3.6.89");   /* ⚔️ v3.6.59 — 무기 일러스트 교체분이 캐시에 묶이지 않게 버전 쿼리 */
+    var src = "assets/weapons/" + w.file + "?v=" + (window.__questVersion || "3.6.90");   /* ⚔️ v3.6.59 — 무기 일러스트 교체분이 캐시에 묶이지 않게 버전 쿼리 */
     if(img.getAttribute("data-w") !== wKey){ img.setAttribute("src", src); img.setAttribute("data-w", wKey); }
     img.alt = w.name;
   }
@@ -2019,7 +2018,7 @@ function armoryCardHTML(w, i, lv, eqTier, cry){
             : '<button class="arm-btn" type="button" data-act="armoryEquip" data-tier="' + i + '" aria-label="' + esc(w.name) + ' 장착하기">장착하기</button>')
       : '<span class="arm-lock">' + lockTxt + '</span>');
   return '<div class="arm-w' + (unlocked ? " on" : " lock") + (used ? " used" : "") + (on ? " equipped" : "") + '" data-tier="' + i + '" data-unlocked="' + (unlocked ? "1" : "0") + '" data-used="' + (used ? "1" : "0") + '">'
-    + '<div class="arm-imgwrap"><img src="assets/weapons/' + w.file + '?v=' + (window.__questVersion || "3.6.89") + '" alt="' + esc(w.name) + '"></div>'
+    + '<div class="arm-imgwrap"><img src="assets/weapons/' + w.file + '?v=' + (window.__questVersion || "3.6.90") + '" alt="' + esc(w.name) + '"></div>'
     + '<div class="arm-name">' + esc(w.name) + '</div>'
     + '<div class="arm-lv">' + lvTxt + '</div>'
     + foot
@@ -2067,7 +2066,7 @@ function closeArmory(){
 /* ══════════ 🖼️ v3.6.65 — 💎 상점 모달 (로비 배경 4종 미리보기 · 구매 · 장착) + ✨ v3.6.66 회전 이펙트 8종 ══════════ */
 function shopItemHTML(b, avail, eq){
   var own = ownedBg(b.id), on = own && eq === b.id;
-  var thumb = 'assets/bg/' + b.file + '?v=' + (window.__questVersion || "3.6.89");
+  var thumb = 'assets/bg/' + b.file + '?v=' + (window.__questVersion || "3.6.90");
   var foot;
   if(on) foot = '<span class="shop-btn on" aria-current="true">장착 중</span>';
   else if(own) foot = '<button class="shop-btn equip" type="button" data-act="shopEquip" data-bg="' + b.id + '" aria-label="' + esc(b.name) + ' 장착하기">장착하기</button>';
@@ -2164,7 +2163,7 @@ function closeShop(){
 }
 /* ══════════ ⚔️ v3.6.67 — 무기 합성 모달 (해금한 무기 2개 + 💎 수정 10개 → 합성 무기) ══════════ */
 function fusionMatHTML(w, unlocked, used){
-  var src = 'assets/weapons/' + w.file + '?v=' + (window.__questVersion || "3.6.89");
+  var src = 'assets/weapons/' + w.file + '?v=' + (window.__questVersion || "3.6.90");
   var locked = !unlocked && !used;   /* 소모된 재료는 🔒 대신 '사용됨' 표시 */
   return '<span class="fus-mat' + (locked ? " lock" : "") + (used ? " used" : "") + '"><img src="' + src + '" alt=""><i>' + (locked ? "🔒 " : "") + esc(w.name) + '</i>' + (used ? '<em class="fus-mat-used">사용됨</em>' : '') + '</span>';
 }
@@ -2182,7 +2181,7 @@ function fusionCardHTML(f, lv, avail, eqFus){
   var blockedByUse = !own && usedNames.length > 0;
   var craftable = lvOk && !aUsed && !bUsed;
   var unlocked = own || craftable;
-  var img = 'assets/weapons/' + f.file + '?v=' + (window.__questVersion || "3.6.89");
+  var img = 'assets/weapons/' + f.file + '?v=' + (window.__questVersion || "3.6.90");
   var foot;
   /* 만든 합성 무기는 영구 보유 — 지금 레벨과 관계없이 언제든 장착/재장착(무료) · ♻️ 분해로 재료 무기 2개 되돌리기 */
   if(own){
@@ -3158,7 +3157,7 @@ showView(bootView, false);
 navSeedHome(bootView);
 swPaint();
 syncBoot();
-window.__questVersion = "3.6.89";
+window.__questVersion = "3.6.90";
 /* 🧪 테스트 모드 · 👀 v3.6.76~77 구경 모드 — 상단 바를 띄우고, 첫 진입이면 서버 사본으로 한 번 채웁니다(읽기 1회·쓰기 0회) */
 if(TEST_MODE || GUEST_MODE){
   document.body.classList.add("tm");

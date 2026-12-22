@@ -3176,10 +3176,10 @@ function hanjaReviewCry(mode){
     hanjaMarkDone(cur.c);
     save();
     addPoints(pts, "🀄 한자 " + cur.c + " (" + cur.h + ")" + (first ? " 첫 정답" : " 복습"));
-    hanjaReviewCry("pick");                 /* 🀄 v3.6.90 — 복습 고르기 10개마다 💎 수정 +2 */
     hanjaSndGood(); burst(10, ["🀄","⭐","✨"]);
     battleHit(pts);                                    /* ⚔️ v3.6.82 — 한자 정답 타격! */
     maybeCheer(0.4);   /* v3.6.21 — 한자 정답 칭찬 */
+    hanjaReviewCry("pick");                 /* 🀄 v3.6.90 — 복습 고르기 10개마다 💎 수정 +2 (칭찬 토스트 뒤 — 보상 토스트가 보이게) */
     renderHanja(); renderHome();
     const tok = ++ST.q;
     setTimeout(function(){ if(ST.q === tok){ HJ.c = null; HJ.picked = null; renderHanja(); } }, 950);

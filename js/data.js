@@ -831,7 +831,7 @@ const LOBBY_FX = [
   {id:"royal",   name:"황금 룬 마법진",  icon:"👑", price:10, desc:"황금빛 별 마법진",           file:"fx_royal.webp"},
   {id:"galaxy",  name:"은하 소용돌이",   icon:"🌌", price:10, desc:"우주를 닮은 은하 회오리",     file:"fx_galaxy.webp"}
 ];
-/* 🗣️ v3.6.88 — 💎 상점 목소리: 기본 TTS(무료) + 진짜 사람 목소리 녹음 팩 3종 (각 10수정)
+/* 🗣️ v3.6.88 — 💎 상점 목소리: 기본 TTS(무료) + 진짜 사람 목소리 녹음 팩 3종 (v3.6.93 🎀 피피 6수정 · 나머지 각 10수정)
    · 구매한 목소리는 S.ownedVoices 에 쌓이고, 상점 소모량 crystalSpent() = 보유 배경 + 이펙트 + 합성 + 우주선 + 목소리 가격 합 (중복 차감 없음)
    · speak(text, lang) 는 장착한 목소리(S.voiceId) 설정대로 영어를 읽어 줍니다 — 한자 훈음(ko-KR)은 기본 그대로.
    · dir: 실제 사람 목소리로 녹음한 MP3 팩 폴더 (assets/voices/{dir}/{단어slug}.mp3 · VOICE_RECORDED 32단어)
@@ -840,7 +840,7 @@ const LOBBY_FX = [
    · pitch·rate: 말하기 설정 (default 는 예전 그대로 en 0.82 · 1.05) */
 const VOICE_PACKS = [
   {id:"default", icon:"🔊", name:"기본 목소리",     desc:"지금까지 듣던 또박또박한 기본 목소리", price:0,  lang:"en-US", pitch:1.05, rate:0.82, hints:[]},
-  {id:"pipi",    icon:"🎀", name:"피피 선생님",     desc:"전화할 때 들리는 피피의 진짜 목소리", price:10, lang:"en-US", pitch:1.05, rate:0.85, hints:[], dir:"pack1"},
+  {id:"pipi",    icon:"🎀", name:"피피 선생님",     desc:"전화할 때 들리는 피피의 진짜 목소리", price:6, lang:"en-US", pitch:1.05, rate:0.85, hints:[], dir:"pack1"},
   {id:"uk",      icon:"🤵", name:"영국 신사",       desc:"차분하고 묵직한 영국 신사 목소리",   price:10, lang:"en-GB", pitch:0.95, rate:0.82, hints:["google uk english male", "google uk english", "daniel", "arthur", "oliver"], dir:"pack2"},
   {id:"bright",  icon:"🌟", name:"밝은 원어민 쌤",   desc:"밝고 환하게 읽어 주는 원어민 선생님", price:10, lang:"en-US", pitch:1.20, rate:0.92, hints:["google us english", "samantha", "aria", "zira", "victoria"], dir:"pack3"}
 ];

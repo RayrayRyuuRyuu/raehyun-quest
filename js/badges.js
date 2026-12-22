@@ -657,7 +657,7 @@ function selectBadge(id){
   renderBadges();
 }
 
-/* ══════════ 🖨️ A4 용사의 상장 — 👑 v3.6.92 왕실 금박 상장 ══════════ */
+/* ══════════ 🖨️ A4 용사의 상장 — 👑 v3.6.93 왕실 금박 상장 ══════════ */
 function bdgCertCrownSVG(){
   return '<svg class="bdg-ccrown" viewBox="0 0 80 52" aria-hidden="true" focusable="false">'
     + '<defs>'
@@ -693,7 +693,7 @@ function bdgCertHTML(){
     : gotN >= 30 ? "씩씩한 용사의 반열에 오른 자"
     : gotN >= 10 ? "첫 뱃지를 빛낸 새싹 용사"
     : "모험을 막 시작한 예비 용사";
-  var ver = (typeof window !== "undefined" && window.__questVersion) || "3.6.92";
+  var ver = (typeof window !== "undefined" && window.__questVersion) || "3.6.93";
   return ''
     + '<div class="bdg-certinner">'
     +   '<img class="bdg-cframe" src="assets/cert/frame.webp?v=' + ver + '" alt="" aria-hidden="true">'

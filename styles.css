@@ -3236,46 +3236,70 @@ body.mail-mode #pane-request .swdel{background:linear-gradient(135deg,#c0392b,#7
   .bdg-cond{font-size:7px}
 }
 
-/* ⑥ 🖨️ A4 용사의 상장 */
+/* ⑥ 🖨️ A4 용사의 상장 — 👑 v3.6.91 왕실 금박 상장 (금박 프레임 · 3D 밀랍 인장 · 궁중 명조체) */
 .bdgcertpop{position:fixed;inset:0;z-index:140;display:flex;align-items:center;justify-content:center;padding:10px}
-.bdg-certwrap{position:relative;display:flex;flex-direction:column;align-items:center;gap:8px;max-height:94dvh;width:min(96vw,440px)}
-.bdg-cert{width:100%;aspect-ratio:210/297;max-height:calc(94dvh - 54px);overflow-y:auto;border-radius:10px;font-size:10.5px;
-  background:linear-gradient(160deg,#fff8e6 0%,#f6e7c4 45%,#eed7a6 100%);border:1px solid #b8904e;box-shadow:0 20px 50px rgba(0,0,0,.65)}
-.bdg-certinner{position:relative;width:100%;min-height:100%;padding:9px;display:flex}
-.bdg-cborder{flex:1 1 auto;display:flex;flex-direction:column;align-items:center;text-align:center;gap:.3em;
-  border:2.5px double #9b1c26;border-radius:4px;padding:.9em .7em;background:radial-gradient(120% 60% at 50% 0%, rgba(255,255,255,.55), rgba(255,255,255,0) 70%)}
-.bdg-ckick{font-size:.68em;font-weight:900;letter-spacing:.24em;color:#8a5a1c}
-.bdg-cttl{font-size:2.15em;font-weight:900;letter-spacing:-.5px;color:#4a1f0e;margin:.12em 0 0;line-height:1.1;text-shadow:0 .06em 0 rgba(255,255,255,.6)}
-.bdg-csub{font-size:.66em;font-weight:900;letter-spacing:.3em;color:#a67c3c}
-.bdg-csealrow{margin:.25em 0 .1em}
-.bdg-wax{width:5.2em;height:5.2em;display:block;filter:drop-shadow(0 .25em .35em rgba(80,10,20,.45))}
-.bdg-cto{font-size:1.22em;font-weight:900;color:#4a1f0e;letter-spacing:-.3px}
-.bdg-cbody{font-size:.86em;line-height:1.62;color:#3d2712;margin:.45em 0 .3em;word-break:keep-all;font-weight:700}
-.bdg-crank{font-size:.95em;font-weight:900;color:#9b1c26;letter-spacing:-.2px}
-.bdg-cstats{display:grid;grid-template-columns:1fr 1fr;gap:.4em;width:100%;max-width:24em;margin-top:.6em}
-.bdg-cstat{display:flex;flex-direction:column;align-items:center;padding:.32em .3em;border:1px solid #c9a25c;border-radius:.45em;background:rgba(255,250,235,.62)}
-.bdg-cstat i{font-style:normal;font-size:.66em;font-weight:900;color:#8a6a3c;letter-spacing:.05em}
-.bdg-cstat b{font-size:.92em;font-weight:900;color:#3a1c0a;white-space:nowrap}
-.bdg-ctitles-h{font-size:.8em;font-weight:900;color:#8a5a1c;margin-top:.55em;letter-spacing:.02em}
-.bdg-ctitles{display:flex;flex-wrap:wrap;gap:.3em;justify-content:center;margin-top:.25em}
-.bdg-ctitle{font-size:.75em;font-weight:900;color:#4a1f0e;background:linear-gradient(180deg,#ffe9a8,#ecc36a);border:1px solid #b98a3a;border-radius:99px;padding:.14em .55em;white-space:nowrap}
-.bdg-ctitle.none{background:none;border-style:dashed;color:#8a6a3c}
-.bdg-cdate{font-size:.9em;font-weight:900;color:#3a1c0a;margin-top:.6em}
-.bdg-cby{font-size:.64em;font-weight:800;color:#8a6a3c;letter-spacing:-.1px}
+.bdg-certwrap{--cw:min(96vw,480px,calc((94dvh - 66px) * 0.7071));position:relative;display:flex;flex-direction:column;align-items:center;gap:10px;width:var(--cw);max-height:96dvh}
+.bdg-cert{position:relative;width:100%;aspect-ratio:210/297;overflow:hidden;border-radius:6px;font-size:calc(var(--cw) * .0281);
+  color:#3a2412;background:#f6ead1;font-family:"Gowun Batang","Noto Serif KR","Nanum Myeongjo","Batang",serif;
+  box-shadow:0 .1em .5em rgba(40,20,0,.6), 0 0 0 .085em #d9b25c, 0 0 .12em .16em rgba(255,236,170,.5), 0 0 1.7em .3em rgba(228,184,92,.36)}
+.bdg-certinner{position:relative;width:100%;height:100%;padding:0;display:block}
+.bdg-certinner::before{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;
+  background:linear-gradient(115deg, rgba(255,242,190,.36) 0%, rgba(255,242,190,.08) 11%, rgba(255,242,190,0) 24%, rgba(255,242,190,0) 76%, rgba(255,236,170,.22) 100%)}
+.bdg-cframe{position:absolute;inset:0;z-index:0;width:100%;height:100%;display:block;object-fit:fill;pointer-events:none;user-select:none;-webkit-user-drag:none}
+.bdg-cpanel{position:absolute;left:15.8%;right:15.8%;top:15%;bottom:14.7%;z-index:2;display:flex;border-radius:.3em;
+  border:1.5px solid #b0853c;
+  background-color:rgba(252,247,234,.9);
+  background-image:url("data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .55 0 0 0 0 .42 0 0 0 0 .22 0 0 0 .085 0'/%3E%3C/filter%3E%3Crect width='140' height='140' filter='url(%23n)'/%3E%3C/svg%3E"),
+    radial-gradient(115% 68% at 50% 0%, rgba(255,254,246,.97) 0%, rgba(252,247,234,.87) 52%, rgba(249,238,214,.92) 100%);
+  box-shadow:inset 0 0 0 1px rgba(255,250,230,.75), inset 0 0 .9em rgba(190,150,70,.2), 0 0 0 1px rgba(255,246,214,.45), 0 .12em .4em rgba(120,80,25,.28)}
+.bdg-cpanel::before{content:"";position:absolute;inset:.26em;border:1px solid rgba(170,124,48,.62);border-radius:.2em;pointer-events:none}
+.bdg-cin{position:relative;z-index:1;display:flex;flex-direction:column;align-items:center;justify-content:space-between;width:100%;height:100%;padding:.75em 1.05em .66em;text-align:center}
+.bdg-cno{font-family:"Cinzel","Noto Serif KR",serif;font-weight:700;font-size:.62em;letter-spacing:.26em;color:#8a6632;line-height:1.2;margin-right:-.26em}
+.bdg-ccrownwrap{display:flex;justify-content:center;line-height:0;margin-top:.08em}
+.bdg-ccrown{width:2.2em;height:1.43em;display:block;filter:drop-shadow(0 .045em .06em rgba(110,70,15,.35))}
+.bdg-ckick{font-family:"Cinzel","Noto Serif KR",serif;font-weight:600;font-size:.6em;letter-spacing:.27em;color:#8a6632;line-height:1.25;margin-top:.16em;margin-right:-.27em}
+.bdg-cttl{position:relative;font-family:"Noto Serif KR","Nanum Myeongjo","Batang",serif;font-weight:900;font-size:2.46em;line-height:1.12;letter-spacing:.09em;margin:.06em 0 0;padding-left:.09em;
+  color:#5a2f10;
+  text-shadow:0 -.03em 0 rgba(255,232,166,.55), 0 .035em 0 rgba(255,240,190,.92), 0 .075em 0 rgba(197,146,60,.8), 0 .115em .13em rgba(70,32,8,.38), 0 0 .5em rgba(224,180,90,.28)}
+.bdg-csub{font-family:"Cinzel","Noto Serif KR",serif;font-weight:800;font-size:.62em;letter-spacing:.3em;color:#a2793a;line-height:1.3;margin-top:.2em;margin-right:-.3em}
+.bdg-crule{display:flex;align-items:center;justify-content:center;gap:.45em;width:66%;margin:.3em 0 .2em}
+.bdg-crule i{flex:1 1 auto;height:1px;background:linear-gradient(90deg,rgba(170,125,50,0),#b58a3e)}
+.bdg-crule i:last-child{background:linear-gradient(90deg,#b58a3e,rgba(170,125,50,0))}
+.bdg-crule b{flex:0 0 auto;width:.42em;height:.42em;background:linear-gradient(135deg,#f3d379,#b07f28);transform:rotate(45deg);box-shadow:0 0 0 .09em rgba(246,230,190,.9)}
+.bdg-cto{font-family:"Noto Serif KR","Nanum Myeongjo","Batang",serif;font-weight:900;font-size:1.3em;letter-spacing:.03em;color:#4a2410;line-height:1.25}
+.bdg-cbody{font-family:"Gowun Batang","Noto Serif KR","Nanum Myeongjo",serif;font-weight:400;font-size:.82em;line-height:1.55;color:#3b2612;margin:.26em 0 .2em;word-break:keep-all;letter-spacing:.005em}
+.bdg-crank{font-family:"Noto Serif KR","Nanum Myeongjo","Batang",serif;font-weight:700;font-size:.96em;letter-spacing:.04em;color:#9b1c26;line-height:1.3}
+.bdg-cstats{display:grid;grid-template-columns:1fr 1fr;gap:.36em;width:100%;max-width:23em;margin-top:.4em}
+.bdg-cstat{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.03em;padding:.22em .32em .26em;border:1px solid #c1964a;border-radius:.42em;
+  background:linear-gradient(180deg,#fffdf5 0%,#fbf2da 52%,#f3e3bd 100%);
+  box-shadow:inset 0 .07em 0 rgba(255,255,255,.95), inset 0 -.12em .18em rgba(150,105,40,.16), 0 .09em .16em rgba(110,70,20,.2)}
+.bdg-cstat i{font-style:normal;font-family:"Noto Serif KR",serif;font-weight:700;font-size:.6em;letter-spacing:.16em;color:#8a6a38;line-height:1.25;margin-right:-.16em}
+.bdg-cstat b{font-family:"Cinzel","Noto Serif KR","Nanum Myeongjo",serif;font-weight:700;font-size:.9em;line-height:1.24;color:#3a1c0a;white-space:nowrap;letter-spacing:.01em}
+.bdg-ctitles-h{font-family:"Noto Serif KR","Nanum Myeongjo",serif;font-weight:700;font-size:.72em;letter-spacing:.18em;color:#8a5f28;line-height:1.25;margin-top:.4em;margin-right:-.18em}
+.bdg-ctitles{display:flex;flex-wrap:wrap;gap:.26em;justify-content:center;margin-top:.22em;max-width:100%}
+.bdg-ctitle{display:inline-flex;align-items:center;font-family:"Noto Serif KR","Nanum Myeongjo",serif;font-weight:700;font-size:.66em;line-height:1.2;letter-spacing:.01em;color:#452508;
+  background:linear-gradient(180deg,#fff2c0 0%,#f5d680 46%,#dfb355 100%);border:1px solid #a97a2e;border-radius:99px;padding:.17em .55em .19em;white-space:nowrap;
+  box-shadow:inset 0 .06em 0 rgba(255,255,255,.8), inset 0 -.08em .1em rgba(150,95,20,.22), 0 .06em .12em rgba(100,60,15,.28)}
+.bdg-ctitle.none{background:none;border-style:dashed;color:#8a6a3c;box-shadow:none}
+.bdg-cbottom{display:flex;align-items:center;justify-content:space-between;gap:.5em;width:100%;margin-top:.2em;padding-top:.36em;border-top:1px dashed rgba(160,118,48,.55);text-align:left}
+.bdg-cissue{display:flex;flex-direction:column;align-items:flex-start;gap:.06em;min-width:0;padding-left:.15em}
+.bdg-cdate{font-family:"Noto Serif KR","Nanum Myeongjo",serif;font-weight:900;font-size:1em;color:#3a1c0a;letter-spacing:.02em;line-height:1.25}
+.bdg-chall{font-family:"Noto Serif KR","Nanum Myeongjo",serif;font-weight:700;font-size:.66em;color:#7a5a28;letter-spacing:.08em;line-height:1.3}
+.bdg-cby{font-family:"Gowun Batang","Noto Serif KR",serif;font-weight:700;font-size:.66em;color:#8a6a38;letter-spacing:.01em;line-height:1.3}
+.bdg-cseal{flex:0 0 auto;width:5em;height:5em;object-fit:contain;transform:rotate(-5deg);filter:drop-shadow(0 .26em .3em rgba(70,10,20,.42));margin:-.1em .08em -.12em 0}
 .bdg-certfoot{display:flex;gap:8px;justify-content:center;width:100%}
 .bdg-print{flex:1 1 auto;padding:11px 14px;border-radius:14px;font-size:14px;font-weight:900;color:#3F2100;
   background:linear-gradient(180deg,#FFE066,#FFB31E);border:2px solid #FFF3C4;box-shadow:0 4px 0 #5E3600}
 .bdg-certclose{flex:0 0 auto;padding:11px 16px;border-radius:14px;font-size:14px;font-weight:900;color:#E4DEFF;
   background:#23275F;border:1.5px solid #7F86D8;box-shadow:0 3px 0 #05061A}
+@page{size:A4 portrait;margin:8mm}
 @media print{
-  @page{size:A4;margin:8mm}
+  html,body{height:auto !important;overflow:visible !important;background:#fff !important}
   body > *{display:none !important}
-  body > #badgeCert{display:block !important;position:static;inset:auto;padding:0;background:#fff}
+  body > #badgeCert{display:block !important;position:static;inset:auto;padding:0;margin:0;background:#fff}
   #badgeCert .bdg-dim,#badgeCert .bdg-certfoot{display:none !important}
-  #badgeCert .bdg-certwrap{display:block;width:100%;max-height:none;max-width:none}
-  #badgeCert .bdg-cert{width:100%;height:auto;aspect-ratio:auto;max-height:none;overflow:visible;border:0;border-radius:0;box-shadow:none;font-size:21px}
-  #badgeCert .bdg-certinner{min-height:268mm;padding:8mm}
-  #badgeCert .bdg-cborder{background:none}
+  #badgeCert .bdg-certwrap{display:block;width:194mm;max-width:none;max-height:none}
+  #badgeCert .bdg-cert{width:100%;height:auto;aspect-ratio:210/297;max-height:none;overflow:hidden;border:0;border-radius:0;box-shadow:none;font-size:20.6px}
   *{-webkit-print-color-adjust:exact !important;print-color-adjust:exact !important}
 }
 

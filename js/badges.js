@@ -657,16 +657,21 @@ function selectBadge(id){
   renderBadges();
 }
 
-/* ══════════ 🖨️ A4 용사의 상장 ══════════ */
-function bdgWaxSealSVG(){
-  return '<svg class="bdg-wax" viewBox="0 0 100 100" aria-hidden="true" focusable="false">'
+/* ══════════ 🖨️ A4 용사의 상장 — 👑 v3.6.91 왕실 금박 상장 ══════════ */
+function bdgCertCrownSVG(){
+  return '<svg class="bdg-ccrown" viewBox="0 0 80 52" aria-hidden="true" focusable="false">'
     + '<defs>'
-    +   '<radialGradient id="bdgWaxG" cx=".36" cy=".3" r=".8"><stop offset="0" stop-color="#ff8a7a"/><stop offset=".45" stop-color="#d62839"/><stop offset="1" stop-color="#7a0c1e"/></radialGradient>'
+    +   '<linearGradient id="bdgCrG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff0b0"/><stop offset=".45" stop-color="#e6b64e"/><stop offset=".78" stop-color="#b27a1c"/><stop offset="1" stop-color="#f3cd6a"/></linearGradient>'
+    +   '<linearGradient id="bdgCrG2" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#9c6412"/><stop offset=".5" stop-color="#f8dc80"/><stop offset="1" stop-color="#9c6412"/></linearGradient>'
     + '</defs>'
-    + '<circle cx="50" cy="50" r="45" fill="url(#bdgWaxG)" stroke="#5e0816" stroke-width="3"/>'
-    + '<circle cx="50" cy="50" r="38" fill="none" stroke="#ffd9d0" stroke-width="2.4" stroke-dasharray="3 5" opacity=".8"/>'
-    + '<circle cx="50" cy="50" r="30" fill="none" stroke="#8a1022" stroke-width="2" opacity=".7"/>'
-    + '<text x="50" y="51.5" text-anchor="middle" dominant-baseline="central" font-size="30">🏅</text>'
+    + '<path d="M11 40 L5 13 L24 28 L40 6 L56 28 L75 13 L69 40 Z" fill="url(#bdgCrG)" stroke="#7d4f12" stroke-width="2.4" stroke-linejoin="round"/>'
+    + '<rect x="9" y="39" width="62" height="9" rx="3.2" fill="url(#bdgCrG2)" stroke="#7d4f12" stroke-width="2"/>'
+    + '<circle cx="5" cy="12" r="4" fill="#ffe07a" stroke="#7d4f12" stroke-width="1.8"/>'
+    + '<circle cx="40" cy="5.5" r="4.4" fill="#ffe07a" stroke="#7d4f12" stroke-width="1.8"/>'
+    + '<circle cx="75" cy="12" r="4" fill="#ffe07a" stroke="#7d4f12" stroke-width="1.8"/>'
+    + '<circle cx="40" cy="32.5" r="3.1" fill="#b81c2a" stroke="#7d4f12" stroke-width="1.3"/>'
+    + '<circle cx="25" cy="35" r="2.2" fill="#215fa8" stroke="#7d4f12" stroke-width="1.1"/>'
+    + '<circle cx="55" cy="35" r="2.2" fill="#215fa8" stroke="#7d4f12" stroke-width="1.1"/>'
     + '</svg>';
 }
 
@@ -678,37 +683,52 @@ function bdgCertHTML(){
   var gotN = got.length;
   var top = got.slice().sort(function(a, b){ return (b.grade - a.grade) || (a.idx - b.idx); }).slice(0, 6);
   var titles = top.length
-    ? top.map(function(b){ return '<span class="bdg-ctitle">' + b.em + " " + esc(b.name) + '</span>'; }).join("")
+    ? top.map(function(b){ return '<span class="bdg-ctitle">' + esc(b.name) + '</span>'; }).join("")
     : '<span class="bdg-ctitle none">아직 칭호를 향해 출정 준비 중!</span>';
   var now = new Date();
   var dateTxt = now.getFullYear() + "년 " + (now.getMonth() + 1) + "월 " + now.getDate() + "일";
+  var certNo = "NO. RQ-" + now.getFullYear() + "-" + ("0000" + Math.max(1, lv)).slice(-4);
   var heroLine = gotN >= 90 ? "온 세상이 우러러보는 전설의 대용사"
     : gotN >= 60 ? "용감한 모험가들의 대장"
     : gotN >= 30 ? "씩씩한 용사의 반열에 오른 자"
     : gotN >= 10 ? "첫 뱃지를 빛낸 새싹 용사"
     : "모험을 막 시작한 예비 용사";
+  var ver = (typeof window !== "undefined" && window.__questVersion) || "3.6.91";
   return ''
     + '<div class="bdg-certinner">'
-    +   '<div class="bdg-cborder">'
-    +     '<div class="bdg-ckick">RAEHYUN QUEST · HALL OF HEROES</div>'
-    +     '<h2 id="bdgCertTitle" class="bdg-cttl">🏅 용사의 상장</h2>'
-    +     '<div class="bdg-csub">CERTIFICATE OF THE HERO</div>'
-    +     '<div class="bdg-csealrow">' + bdgWaxSealSVG() + '</div>'
-    +     '<div class="bdg-cto">래현 용사님께</div>'
-    +     '<p class="bdg-cbody">그동안 래현 퀘스트의 모험을 꾸준히 이어가며<br>'
-    +       '단어 · 한자 · 타자 · 퀘스트 · 생활 루틴을 하나씩 정복해 왔습니다.<br>'
-    +       '그 놀라운 용기와 끈기를 기리며 이 상장을 드립니다.</p>'
-    +     '<div class="bdg-crank">— ' + esc(heroLine) + ' —</div>'
-    +     '<div class="bdg-cstats">'
-    +       '<div class="bdg-cstat"><i>레벨</i><b>Lv.' + lv + '</b></div>'
-    +       '<div class="bdg-cstat"><i>무기</i><b>' + esc(w ? w.name : "") + ' +' + enh + '강</b></div>'
-    +       '<div class="bdg-cstat"><i>총 경험치</i><b>⚡ ' + fmtP(pts) + ' EXP</b></div>'
-    +       '<div class="bdg-cstat"><i>해금 뱃지</i><b>' + gotN + ' / ' + list.length + '</b></div>'
+    +   '<img class="bdg-cframe" src="assets/cert/frame.webp?v=' + ver + '" alt="" aria-hidden="true">'
+    +   '<div class="bdg-cpanel">'
+    +     '<div class="bdg-cin">'
+    +       '<div class="bdg-cno">' + certNo + '</div>'
+    +       '<div class="bdg-ccrownwrap">' + bdgCertCrownSVG() + '</div>'
+    +       '<div class="bdg-ckick">RAEHYUN QUEST · HALL OF HEROES</div>'
+    +       '<h2 id="bdgCertTitle" class="bdg-cttl">용사의 상장</h2>'
+    +       '<div class="bdg-csub">CERTIFICATE OF THE HERO</div>'
+    +       '<div class="bdg-crule" aria-hidden="true"><i></i><b></b><i></i></div>'
+    +       '<div class="bdg-cto">래현 용사님께</div>'
+    +       '<p class="bdg-cbody">그동안 래현 퀘스트의 모험을 꾸준히 이어가며<br>'
+    +         '단어 · 한자 · 타자 · 퀘스트 · 생활 루틴을<br>'
+    +         '하나씩 정복해 왔습니다.<br>'
+    +         '그 놀라운 용기와 끈기를 기리며<br>'
+    +         '이 상장을 드립니다.</p>'
+    +       '<div class="bdg-crank">— ' + esc(heroLine) + ' —</div>'
+    +       '<div class="bdg-cstats">'
+    +         '<div class="bdg-cstat"><i>레벨</i><b>Lv.' + lv + '</b></div>'
+    +         '<div class="bdg-cstat"><i>무기</i><b>' + esc(w ? w.name : "") + ' +' + enh + '강</b></div>'
+    +         '<div class="bdg-cstat"><i>총 경험치</i><b>' + fmtP(pts) + ' EXP</b></div>'
+    +         '<div class="bdg-cstat"><i>해금 뱃지</i><b>' + gotN + ' / ' + list.length + '</b></div>'
+    +       '</div>'
+    +       '<div class="bdg-ctitles-h">대표 칭호</div>'
+    +       '<div class="bdg-ctitles">' + titles + '</div>'
+    +       '<div class="bdg-cbottom">'
+    +         '<div class="bdg-cissue">'
+    +           '<div class="bdg-cdate">' + dateTxt + '</div>'
+    +           '<div class="bdg-chall">래현 퀘스트 · 명예의 전당</div>'
+    +           '<div class="bdg-cby">여왕 폐하의 이름으로 발급</div>'
+    +         '</div>'
+    +         '<img class="bdg-cseal" src="assets/cert/seal.webp?v=' + ver + '" alt="" aria-hidden="true">'
+    +       '</div>'
     +     '</div>'
-    +     '<div class="bdg-ctitles-h">🏆 대표 칭호</div>'
-    +     '<div class="bdg-ctitles">' + titles + '</div>'
-    +     '<div class="bdg-cdate">' + dateTxt + '</div>'
-    +     '<div class="bdg-cby">래현 퀘스트 · 여왕 폐하의 이름으로 발급</div>'
     +   '</div>'
     + '</div>';
 }

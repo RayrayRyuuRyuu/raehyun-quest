@@ -971,9 +971,30 @@ function equippedShipId(){
 function equippedShipObj(){ return lobbyShipOf(equippedShipId()); }
 function shipFileURL(id){
   var s = lobbyShipOf(id);
-  return "assets/space/" + s.file + "?v=" + (window.__questVersion || "3.6.95");
+  return "assets/space/" + s.file + "?v=" + (window.__questVersion || "3.6.96");
 }
 function shipSpentCrystals(){ var n = 0; ownedShipList().forEach(function(id){ n += Number(lobbyShipOf(id).price) || 0; }); return n; }
+/* 🚀 v3.6.96 — 메인 로비 하늘에 장착한 우주선 스킨 반영 · 탭하면 짧은 부스트 반짝 */
+function lobbyShipPaint(){
+  var el = $("#lobbyShip"); if(!el) return;
+  var sh = equippedShipObj();
+  var img = $("#lobbyShipImg");
+  if(img){
+    var src = shipFileURL(sh.id);
+    if(img.getAttribute("src") !== src) img.setAttribute("src", src);
+    img.alt = sh.name;
+  }
+  el.style.setProperty("--sglow", sh.glow || "#8fd8ff");
+  el.setAttribute("data-ship", sh.id);
+  el.setAttribute("aria-label", "장착한 우주선 " + sh.name + " · 탭하면 부스트!");
+}
+function lobbyShipBoost(){
+  var el = $("#lobbyShip"); if(!el) return;
+  el.classList.remove("boost"); void el.offsetWidth; el.classList.add("boost");
+  try{ if(typeof bsSndHit === "function" && typeof SOUND !== "undefined" && SOUND) bsSndHit(false, 2); }catch(e){}   /* 🔊 짧은 추진 반짝 효과음(효과음 ON 일 때만) */
+  clearTimeout(lobbyShipBoost._t);
+  lobbyShipBoost._t = setTimeout(function(){ try{ el.classList.remove("boost"); }catch(e){} }, 760);
+}
 /* 💎 v3.6.73 — 회전 이펙트를 실제로 낸 수정 기록(S.fxPaid = {id: 가격})
    v3.6.71 에서 7종 가격을 모두 10으로 올렸는데, 보유 이펙트 가격 합으로 소모량을 다시 계산하다 보니
    v3.6.71 이전에 3~8개로 산 이펙트까지 10개로 소급 과금돼 잔여 수정이 0(음수 clamp)으로 굳었습니다!
@@ -1242,7 +1263,7 @@ function buyLobbyBg(id){
    · 그림이 없는 star(기본 별빛 궤도)는 기존 CSS 궤도(.fx-glow / .fx-ring r1~r3 / .fx-orb o1~o6) 그대로 */
 function fxLayerInnerHTML(fx){
   if(fx && fx.file){
-    var fsrc = "assets/fx/" + fx.file + "?v=" + (window.__questVersion || "3.6.95");
+    var fsrc = "assets/fx/" + fx.file + "?v=" + (window.__questVersion || "3.6.96");
     return '<span class="fx-halo"></span>'
       + '<span class="fx-ringimg"><img src="' + esc(fsrc) + '" alt="" draggable="false"></span>'
       + '<span class="fx-spark s1"></span><span class="fx-spark s2"></span><span class="fx-spark s3"></span><span class="fx-spark s4"></span>';
@@ -1549,8 +1570,23 @@ function renderWeekEventUI(){
   var pe = $("#pathEv"), re = $("#rpEv");
   if(pb) pb.classList.toggle("evday", hasPw);
   if(rb) rb.classList.toggle("evday", hasRp);
-  if(pe){ pe.hidden = !hasPw; if(hasPw) pe.textContent = "💎 ×" + weekEventPwDockN(); }
-  if(re){ re.hidden = !hasRp; if(hasRp) re.textContent = "💎 ×3"; }
+  /* 💎 v3.6.96 — 배지 표시를 ×3/×6 대신 수정 아이콘 3개 나란히(💎💎💎)로 직관적으로 (보상 수치·로직은 그대로) */
+  if(pe){
+    pe.hidden = !hasPw;
+    if(hasPw){
+      pe.textContent = "💎💎💎";
+      pe.setAttribute("aria-label", "오늘 Pathways 완주 보상 · 수정 " + weekEventPwDockN() + "개");
+      pe.title = "완주하면 💎 수정 " + weekEventPwDockN() + "개!";
+    }
+  }
+  if(re){
+    re.hidden = !hasRp;
+    if(hasRp){
+      re.textContent = "💎💎💎";
+      re.setAttribute("aria-label", "오늘 Reading Planet 완주 보상 · 수정 3개");
+      re.title = "완주하면 💎 수정 3개!";
+    }
+  }
 }
 function auraOf(id){ return WEAPON_AURAS.filter(function(a){ return a.id === id; })[0] || WEAPON_AURAS[0]; }
 function activeAura(){ var a = auraOf(S && S.crystalAura); return crystalCount() >= a.need ? a : WEAPON_AURAS[0]; }
@@ -1620,7 +1656,7 @@ function renderLobbyHud(sp){
   var img = $("#lobbyWeapon");
   if(img){
     var wKey = eqFus ? eqFus.id : String(eqTier);
-    var src = "assets/weapons/" + w.file + "?v=" + (window.__questVersion || "3.6.95");   /* ⚔️ v3.6.59 — 무기 일러스트 교체분이 캐시에 묶이지 않게 버전 쿼리 */
+    var src = "assets/weapons/" + w.file + "?v=" + (window.__questVersion || "3.6.96");   /* ⚔️ v3.6.59 — 무기 일러스트 교체분이 캐시에 묶이지 않게 버전 쿼리 */
     if(img.getAttribute("data-w") !== wKey){ img.setAttribute("src", src); img.setAttribute("data-w", wKey); }
     img.alt = w.name;
   }
@@ -1926,6 +1962,7 @@ function hasNewUnit(book){
       if(shOrb) tyOrb.setAttribute("alt", shOrb.name);
     }
   }catch(e){}
+  try{ lobbyShipPaint(); }catch(e){}   /* 🚀 v3.6.96 — 로비 하늘에 장착 우주선 스킨 */
   /* 📊 v3.6.45 — 홈 카드 하단 '오늘 N개' (0이면 '오늘 0개') */
   const pathProg = $("#pathProg"); if(pathProg) pathProg.textContent = "오늘 " + todayWordCount("pathways") + "개";
   const pathBar = $("#pathBar"); if(pathBar) pathBar.style.width = pct(ps.done, ps.total) + "%";
@@ -2042,7 +2079,7 @@ function armoryCardHTML(w, i, lv, eqTier, cry){
             : '<button class="arm-btn" type="button" data-act="armoryEquip" data-tier="' + i + '" aria-label="' + esc(w.name) + ' 장착하기">장착하기</button>')
       : '<span class="arm-lock">' + lockTxt + '</span>');
   return '<div class="arm-w' + (unlocked ? " on" : " lock") + (used ? " used" : "") + (on ? " equipped" : "") + '" data-tier="' + i + '" data-unlocked="' + (unlocked ? "1" : "0") + '" data-used="' + (used ? "1" : "0") + '">'
-    + '<div class="arm-imgwrap"><img src="assets/weapons/' + w.file + '?v=' + (window.__questVersion || "3.6.95") + '" alt="' + esc(w.name) + '"></div>'
+    + '<div class="arm-imgwrap"><img src="assets/weapons/' + w.file + '?v=' + (window.__questVersion || "3.6.96") + '" alt="' + esc(w.name) + '"></div>'
     + '<div class="arm-name">' + esc(w.name) + '</div>'
     + '<div class="arm-lv">' + lvTxt + '</div>'
     + foot
@@ -2090,7 +2127,7 @@ function closeArmory(){
 /* ══════════ 🖼️ v3.6.65 — 💎 상점 모달 (로비 배경 4종 미리보기 · 구매 · 장착) + ✨ v3.6.66 회전 이펙트 8종 ══════════ */
 function shopItemHTML(b, avail, eq){
   var own = ownedBg(b.id), on = own && eq === b.id;
-  var thumb = 'assets/bg/' + b.file + '?v=' + (window.__questVersion || "3.6.95");
+  var thumb = 'assets/bg/' + b.file + '?v=' + (window.__questVersion || "3.6.96");
   var foot;
   if(on) foot = '<span class="shop-btn on" aria-current="true">장착 중</span>';
   else if(own) foot = '<button class="shop-btn equip" type="button" data-act="shopEquip" data-bg="' + b.id + '" aria-label="' + esc(b.name) + ' 장착하기">장착하기</button>';
@@ -2187,7 +2224,7 @@ function closeShop(){
 }
 /* ══════════ ⚔️ v3.6.67 — 무기 합성 모달 (해금한 무기 2개 + 💎 수정 10개 → 합성 무기) ══════════ */
 function fusionMatHTML(w, unlocked, used){
-  var src = 'assets/weapons/' + w.file + '?v=' + (window.__questVersion || "3.6.95");
+  var src = 'assets/weapons/' + w.file + '?v=' + (window.__questVersion || "3.6.96");
   var locked = !unlocked && !used;   /* 소모된 재료는 🔒 대신 '사용됨' 표시 */
   return '<span class="fus-mat' + (locked ? " lock" : "") + (used ? " used" : "") + '"><img src="' + src + '" alt=""><i>' + (locked ? "🔒 " : "") + esc(w.name) + '</i>' + (used ? '<em class="fus-mat-used">사용됨</em>' : '') + '</span>';
 }
@@ -2205,7 +2242,7 @@ function fusionCardHTML(f, lv, avail, eqFus){
   var blockedByUse = !own && usedNames.length > 0;
   var craftable = lvOk && !aUsed && !bUsed;
   var unlocked = own || craftable;
-  var img = 'assets/weapons/' + f.file + '?v=' + (window.__questVersion || "3.6.95");
+  var img = 'assets/weapons/' + f.file + '?v=' + (window.__questVersion || "3.6.96");
   var foot;
   /* 만든 합성 무기는 영구 보유 — 지금 레벨과 관계없이 언제든 장착/재장착(무료) · ♻️ 분해로 재료 무기 2개 되돌리기 */
   if(own){
@@ -2483,7 +2520,13 @@ function modalConsume(){
 async function handleAct(act, el){
   const id = el.dataset.id;
   switch(act){
-    case "go": go(el.dataset.view || "home"); break;
+    case "go": {
+      var gv = el.dataset.view || "home";
+      go(gv);
+      /* ⌨️ v3.6.96 — 타자 도전은 중간 시작 카드를 건너뛰고 같은 클릭 제스처 안에서 바로 출격 + #tyin 즉시 포커스 */
+      if(gv === "typing"){ try{ if(typeof typingEnterDirect === "function") typingEnterDirect(); }catch(e){} }
+      break;
+    }
     /* 💌 포인트 신청 — +10P 같은 버튼은 누를 때마다 더해집니다(최대 999P) */
     case "rqWant": {
       const v = Number(el.dataset.v);
@@ -2543,6 +2586,7 @@ async function handleAct(act, el){
     case "shopShipBuy": buyLobbyShip(el.dataset.ship); break;
     case "shopShipEquip": equipLobbyShip(el.dataset.ship); break;
     case "soundToggle": soundToggle(); break;   /* 🔊 v3.6.95 — 효과음 ON/OFF 토글 */
+    case "lobbyShipTap": lobbyShipBoost(); break;   /* 🚀 v3.6.96 — 로비 우주선 탭 → 부스트 반짝 */
     case "armoryEquip": equipWeapon(el.dataset.tier); break;
     case "armoryAura": setWeaponAura(el.dataset.aura); break;
     /* 🏅 v3.6.50 — 용사의 뱃지 100종 도감 · 🖨️ A4 상장 */
@@ -3196,7 +3240,7 @@ showView(bootView, false);
 navSeedHome(bootView);
 swPaint();
 syncBoot();
-window.__questVersion = "3.6.95";
+window.__questVersion = "3.6.96";
 /* 🧪 테스트 모드 · 👀 v3.6.76~77 구경 모드 — 상단 바를 띄우고, 첫 진입이면 서버 사본으로 한 번 채웁니다(읽기 1회·쓰기 0회) */
 if(TEST_MODE || GUEST_MODE){
   document.body.classList.add("tm");

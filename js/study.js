@@ -370,7 +370,7 @@ function voiceMp3URL(text, pack){
   try{
     if(typeof VOICE_RECORDED !== "undefined" && Array.isArray(VOICE_RECORDED) && VOICE_RECORDED.indexOf(k) < 0) return "";
   }catch(e){ return ""; }
-  return "assets/voices/" + pack.dir + "/" + k + ".mp3?v=" + ((typeof window !== "undefined" && window.__questVersion) || "3.6.95");
+  return "assets/voices/" + pack.dir + "/" + k + ".mp3?v=" + ((typeof window !== "undefined" && window.__questVersion) || "3.6.96");
 }
 function voiceAudioStop(){
   try{ if(RQ_VOICE_AUDIO){ RQ_VOICE_AUDIO.pause(); RQ_VOICE_AUDIO = null; } }catch(e){}
@@ -690,7 +690,7 @@ function battleStagePaint(el, o){
   var mkey = battlePickMonster(scene, boss, o.idx != null ? o.idx : done);
   var mon = BATTLE_MONS[mkey] || BATTLE_MONS.m3;
   var w = battleWeapon();
-  var ver = window.__questVersion || "3.6.95";
+  var ver = window.__questVersion || "3.6.96";
   var fx = BATTLE_PENDING; BATTLE_PENDING = null;
   var hit = !!(fx && fx.kind === "hit"), hurt = !!(fx && fx.kind === "hurt");
   var combo = Math.max(0, BATTLE_COMBO | 0);
@@ -1311,7 +1311,7 @@ var TP_SPACE_ALIENS = [
   {file:"assets/space/alien_3.webp", name:"수정 딱정벌레"}
 ];
 var TP_SPACE_BOSS = {file:"assets/space/alien_boss.webp", name:"왕관 모함"};
-function tpSpaceVer(){ return (typeof window !== "undefined" && window.__questVersion) || "3.6.95"; }
+function tpSpaceVer(){ return (typeof window !== "undefined" && window.__questVersion) || "3.6.96"; }
 function tpFoeObj(i){
   i = Math.abs(Number(i) || 0);
   if(i >= TYPE_SET_N - 1) return {file:TP_SPACE_BOSS.file, name:TP_SPACE_BOSS.name, boss:true, key:"boss"};
@@ -1441,7 +1441,14 @@ function tpFitSpace(){
   window.addEventListener("resize", onV);
 })();
 /* ── 시작 · 다음 · 채점 ─────────────────────────── */
-function tpStart(mode){
+/* ⌨️ v3.6.96 — 로비 타자 도전 포탈을 누르면 중간 시작 카드 없이 바로 출격.
+   같은 클릭 제스처(동기 스택) 안에서 tpStart → renderStudyTyping → tpFocus 로 키보드까지 즉시 열립니다.
+   이미 하던 세트가 있으면(중간에 ✕ 로 나왔던 경우) 그 세트를 그대로 이어서 포커스만 잡습니다. */
+function typingEnterDirect(){
+  if(typeof TP === "undefined") return;
+  if(!TP.started || TP.done) tpStart(TP.mode || "ko");
+  else tpFocus();
+}function tpStart(mode){
   if(mode !== "ko" && mode !== "en") mode = TP.mode || "ko";
   var st = tpStatObj();
   TP.mode = mode; st.mode = mode;
@@ -2620,7 +2627,7 @@ function nhRewardNext(no){                  /* 이 세트의 다음 20문제 완
   const aplSent = NHV.sent || appealed;
   const wrOpen = !peel && !done && !aplSent && !!NHV.wrOpen;      /* ✍️ 훈음 쓰기 입력칸 (여의주 자리) */
   const sealOn = done && !appealed && !peel;                        /* 3/3 — 봉인 해제 반짝임 */
-  const ver = window.__questVersion || "3.6.95";
+  const ver = window.__questVersion || "3.6.96";
   /* 🐉 v3.6.94 — 기운 각성 연출: 새로 읽은 단계(0→1 · 1→2 · 2→3)가 이 카드에 걸려 있으면 화려한 빛·링·파티클 */
   const aw = (NHV.aw && NHV.aw.ch === card.ch) ? Math.max(0, Math.min(3, Number(NHV.aw.step) || 0)) : 0;
   /* 상단 바 아래 서브 바: N세트 · K번째 수련 | 💎 봉인 풀면 +5/+3 (현재 세트 회차 보상 동적 표시) */

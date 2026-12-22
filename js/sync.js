@@ -490,7 +490,7 @@ function misAckBox(){
   ["points","earned","redeemed","hp","dayOk","dayNo","dayReview","sound","day"].forEach(function(k){
     if(typeof st[k] !== "undefined" && st[k] !== null) S[k] = st[k];
   });
-  try{ SOUND = (S.sound !== false); if(typeof renderSndBtn === "function") renderSndBtn(); if(typeof bgmSync === "function") bgmSync(); }catch(e){}   /* 🔊 v3.6.95 — 서버 사본의 sound 설정을 효과음·배경음 토글에 반영 (v3.6.99 bgmSync) */
+  try{ SOUND = (S.sound !== false); if(typeof renderSndBtn === "function") renderSndBtn(); if(typeof bgmSync === "function") bgmSync(); }catch(e){}   /* 🔊 v3.6.95 — 서버 사본의 sound 설정을 효과음·배경음 토글에 반영 (v3.6.100 bgmSync) */
   /* v3.6.22 — 아직 서버에 못 올린 최근 포인트는 서버 값에 다시 더해 지킵니다 */
   if(keepHist && (keepHist.add || keepHist.addEarn)){
     S.points = Math.max(0, Math.round((Number(S.points) || 0) + keepHist.add));
@@ -499,7 +499,7 @@ function misAckBox(){
   /* v3.6.13 — 바퀴·한자 진도는 서버 사본과 '합쳐서' 받습니다(이 폰의 아직 못 올린 진도 보호) */
   if(st.rounds && typeof st.rounds === "object") S.rounds = mergeRounds(S.rounds, st.rounds);
   if(st.hanjaRound && typeof st.hanjaRound === "object") S.hanjaRound = mergeHanjaRound(S.hanjaRound, st.hanjaRound);
-  /* 🚀 v3.6.99 — 우주선 격납고(넣기=true) 상태: 서버 정식 키(shipsHidden) 또는 hanjaRound.sh 미러에서 이어받음 */
+  /* 🚀 v3.6.100 — 우주선 격납고(넣기=true) 상태: 서버 정식 키(shipsHidden) 또는 hanjaRound.sh 미러에서 이어받음 */
   if(typeof st.shipsHidden === "boolean") S.shipsHidden = st.shipsHidden;
   else if(st.hanjaRound && typeof st.hanjaRound.sh === "boolean") S.shipsHidden = st.hanjaRound.sh;
   if(S.hanjaRound && typeof S.hanjaRound === "object") S.hanjaRound.sh = !!(S && S.shipsHidden === true);

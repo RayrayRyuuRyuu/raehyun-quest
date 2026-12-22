@@ -803,7 +803,10 @@ const WEAPON_AURAS = [
   {id:"basic",    name:"기본 오라",      icon:"✨", need:0,  color:"#8fd8ff", color2:"#b59bff"},
   {id:"sapphire", name:"사파이어 오라",  icon:"💎", need:10, color:"#3fa8ff", color2:"#6ff0ff"},
   {id:"ruby",     name:"루비 오라",      icon:"🔥", need:30, color:"#ff3d5e", color2:"#ff9a3d"},
-  {id:"gold",     name:"골드 오라",      icon:"🌟", need:50, color:"#ffcf3d", color2:"#fff6c2"}
+  {id:"gold",     name:"골드 오라",      icon:"🌟", need:50, color:"#ffcf3d", color2:"#fff6c2"},
+  /* 🔥🌌 v3.6.100 — 새 무기 오라 2종(기존 4종 불변): 화염 오라(수정 70개) · 전설 오라(수정 100개) */
+  {id:"flame",    name:"화염 오라",      icon:"🔥", need:70, color:"#ff5a2a", color2:"#ffd166"},
+  {id:"myth",     name:"전설 오라",      icon:"🌌", need:100, color:"#a78bff", color2:"#ffe98a"}
 ];
 /* 🖼️ v3.6.65 — 💎 상점 로비 배경 테마 4종 (가격 = 수정 소모량, 기본 altar 는 무료 · 기본 해금)
    · 구매한 배경은 S.ownedBgs 에 쌓이고, 상점 소모량 crystalSpent() = 보유 배경 가격의 합 (중복 차감 없음)
@@ -838,7 +841,7 @@ const LOBBY_FX = [
      → 그 단어가 있으면 <audio> 로 MP3 재생, 없으면 기존 speechSynthesis + 아래 lang·hints·pitch·rate 로 폴백
    · lang: 우선 고를 voice 언어(예: en-GB) · hints: 그 목소리로 우선 고를 기기 voice 이름 힌트(소문자 부분 일치, 앞에 있을수록 우선)
    · pitch·rate: 말하기 설정 (default 는 예전 그대로 en 0.82 · 1.05) */
-/* 🎙️ v3.6.99 — 목소리 미리 듣기(상점 🔊 미리 듣기) 영어 문장 샘플 — 3팩 녹음 sample.mp3 와 기본 TTS 모두 이 한 문장 */
+/* 🎙️ v3.6.100 — 목소리 미리 듣기(상점 🔊 미리 듣기) 영어 문장 샘플 — 3팩 녹음 sample.mp3 와 기본 TTS 모두 이 한 문장 */
 const VOICE_SAMPLE_SENTENCE = "Hello, young hero! Are you ready for today's adventure? Let's learn English together!";
 const VOICE_PACKS = [
   {id:"default", icon:"🔊", name:"기본 목소리",     desc:"지금까지 듣던 또박또박한 기본 목소리", price:0,  lang:"en-US", pitch:1.05, rate:0.82, hints:[]},

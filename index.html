@@ -1,4 +1,4 @@
-<!-- 래현 퀘스트 v3.6.99 (2026-12-22) — 🎵 배경음(BGM) 추가: 웅장+잔잔한 판타지 오케스트라 루프(첫 제스처에 재생 · 탭 숨김 정지 · 말소리 중 살짝 낮춤) · 🔊 소리 토글이 효과음+배경음 함께 켜고 끄기 · 🗣️ 상점 목소리 미리 듣기를 영어 문장 샘플로(3팩 sample.mp3 · 기본 TTS 문장) -->
+<!-- 래현 퀘스트 v3.6.100 (2026-12-22) — 🔥🌌 새 무기 오라 2종: 화염 오라(수정 70개 · 불꽃 혀 7+불티 10) · 전설 오라(수정 100개 · 별가루 궤도 3겹+회전 광선) · 💎 Pathways 완주 보상 반복 지급(같은 바퀴·같은 날에도 완주할 때마다 매번 · :xN 회차 키) -->
 <!-- 래현 퀘스트 v3.6.95 (2026-12-22) — ⚔️ 한자 고르기 배틀 태블릿 그림·글씨 확대 · 가운데 정렬 직사각형 퀴즈 카드(max-width) · 전투 무기(칼) 확대+슬래시 궤적 · 전체 전투 효과음(Web Audio) · 🔊 효과음 ON/OFF 토글 · 목소리 팩 3종 전부 6수정 통일 · RP 태블릿 몬스터 이름/HP 라벨 겹침 수정 -->
 <!-- 래현 퀘스트 v3.6.94 (2026-12-22) — 📱 태블릿 글씨 확대 (Reading Planet 풀 배틀 HUD · 한자 봉인 해제 수련장) · ⌨️ 영어·한자·타자 키보드 입력 화면 열면 바로 키보드(동기 자동 포커스) · 🐉 한자 기운 1·2·3 각성 화려한 연출 -->
 <!-- 래현 퀘스트 v3.6.94 (2026-12-22) — 🗣️ 상점 피피 선생님 목소리 가격 10수정 → 6수정 (영국 신사·밝은 원어민 쌤은 10수정 그대로) -->
@@ -22,7 +22,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <!-- 👑 v3.6.94 — 왕실 금박 상장 글씨체: Cinzel(영문 왕실 세리프) · Gowun Batang(본문) · Noto Serif KR(제목·강조) -->
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&family=Gowun+Batang:wght@400;700&family=Noto+Serif+KR:wght@700;900&display=swap">
-<link rel="stylesheet" href="styles.css?v=3.6.99">
+<link rel="stylesheet" href="styles.css?v=3.6.100">
 </head>
 <body>
 <!-- 🔒 로그인 게이트 (v3.6.31) — 로그인하기 전에는 퀘스트 화면·이름·포인트가 보이지 않습니다 -->
@@ -133,15 +133,15 @@
             <button class="bb-ok" id="affirmBtn" type="button" data-act="affirmRead" aria-label="오늘의 한 마디 읽음 확인 (10 EXP · 💎 +1)" title="오늘의 한 마디 읽음 확인">확인<span>⚡+10 · 💎+1</span></button>
           </div>
           <div class="lb-show">
-          <!-- 🚀 v3.6.99 — 보유 우주선 전부(최대 4대) 로비 주차: 1번 자리(오른쪽 아래)=장착 우주선 · 나머지는 보조 자리 · 누른 우주선만 자기 궤적으로 이륙 -->
+          <!-- 🚀 v3.6.100 — 보유 우주선 전부(최대 4대) 로비 주차: 1번 자리(오른쪽 아래)=장착 우주선 · 나머지는 보조 자리 · 누른 우주선만 자기 궤적으로 이륙 -->
           <div class="lb-ships" id="lobbyShips" data-n="1" data-sig="" aria-label="주차한 우주선">
             <button class="lb-ship" id="lobbyShip" type="button" data-act="lobbyShipTap" data-ship-id="default" data-slot="1" aria-label="우주선 래현 호 · 탭하면 이륙!" style="--sglow:#8fd8ff">
               <span class="lb-ship-pad" aria-hidden="true"></span>
               <span class="lb-ship-glow" aria-hidden="true"></span>
               <span class="lb-ship-body">
                 <span class="lb-ship-models" aria-hidden="true">
-                  <img class="lb-ship-img lb-ship-parked-img" src="assets/space/ship_parked.webp?v=3.6.99" alt="래현 호" draggable="false">
-                  <img class="lb-ship-img lb-ship-fly-img" src="assets/space/ship.webp?v=3.6.99" alt="" draggable="false">
+                  <img class="lb-ship-img lb-ship-parked-img" src="assets/space/ship_parked.webp?v=3.6.100" alt="래현 호" draggable="false">
+                  <img class="lb-ship-img lb-ship-fly-img" src="assets/space/ship.webp?v=3.6.100" alt="" draggable="false">
                 </span>
                 <span class="lb-ship-jets" aria-hidden="true"><i></i><i></i></span>
                 <span class="lb-ship-trail" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></span>
@@ -149,16 +149,31 @@
               <span class="lb-ship-spks" aria-hidden="true"><i>✦</i><i>✧</i><i>✦</i><i>✨</i></span>
             </button>
           </div>
-          <!-- 🔒🚀 v3.6.99 — 우주선 격납고 넣기/꺼내기 토글 (주차 버튼과 겹치지 않는 왼쪽 빈 자리 · 숨겨도 항상 보임) -->
+          <!-- 🔒🚀 v3.6.100 — 우주선 격납고 넣기/꺼내기 토글 (주차 버튼과 겹치지 않는 왼쪽 빈 자리 · 숨겨도 항상 보임) -->
           <button class="lb-ship-toggle" id="lobbyShipToggle" type="button" data-act="lobbyShipToggle" aria-label="우주선 넣기" title="우주선 넣기" aria-pressed="false">
             <span class="lst-ico" aria-hidden="true">🚀</span>
             <span class="lst-tx" id="lobbyShipToggleTx" aria-hidden="true">넣기</span>
           </button>
+            <!-- 🔥🌌 v3.6.100 — 새 무기 오라 전용 레이어: 화염 오라(불꽃 혀 7개 + 불티 10개) · 전설 오라(회전 별빛 광선 + 별가루 궤도 3겹 12개) — data-aura 가 flame/myth 일 때만 보임 -->
+            <div class="lb-aura3" id="lobbyAura3" aria-hidden="true">
+              <div class="a3-fire">
+                <div class="a3f"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+                <div class="a3e"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+              </div>
+              <div class="a3-myth">
+                <div class="a3m">
+                  <span class="a3ray"></span>
+                  <div class="a3orb" style="--od:112%;--ot:15s"><i>✦</i><i>✧</i><i>✦</i><i>✧</i></div>
+                  <div class="a3orb rev" style="--od:88%;--ot:11s;--osz:15px"><i>✧</i><i>✦</i><i>✧</i><i>✦</i><i>✦</i></div>
+                  <div class="a3orb" style="--od:140%;--ot:23s;--osz:14px"><i>✦</i><i>✦</i><i>✧</i></div>
+                </div>
+              </div>
+            </div>
             <!-- ✨ v3.6.60 — 움직이는 무기 오라: 다층 발광 코어·회전 마법진·무기 실루엣 글로우·피어오르는 빛 입자 -->
             <div class="lb-aura2" id="lobbyAuraFx" aria-hidden="true"><span class="ax-halo"></span><span class="ax-core"></span><span class="ax-ring r1"></span><span class="ax-ring r2"></span><span class="ax-ring r3"></span></div>
             <div class="lb-wglow" id="lobbyWglow" aria-hidden="true"></div>
             <div class="lb-motes" id="lobbyMotes" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
-            <img class="lb-weapon" id="lobbyWeapon" src="assets/weapons/w01.webp?v=3.6.99" alt="나무 막대" width="365" height="480" data-act="armoryOpen" role="button" tabindex="0" aria-label="무기고 열기">
+            <img class="lb-weapon" id="lobbyWeapon" src="assets/weapons/w01.webp?v=3.6.100" alt="나무 막대" width="365" height="480" data-act="armoryOpen" role="button" tabindex="0" aria-label="무기고 열기">
             <div class="lb-podium"></div>
             <button class="lb-wtag" id="lobbyWtag" type="button" data-act="armoryOpen" aria-label="무기고 열기">Lv.1 나무 막대 +1강</button>
             <button class="lb-armhint" id="lobbyArmHint" type="button" data-act="armoryOpen" aria-label="무기고 열기"><span>⚔️</span> 무기고 <i>▸</i></button>
@@ -213,7 +228,7 @@
             <span class="lb-orbwrap">
               <span class="lb-ev3" id="pathEv" hidden>💎💎💎</span>
               <span class="lb-new" id="pathNew" hidden>NEW</span>
-              <span class="lb-di"><img src="assets/icon_pathways.webp?v=3.6.99" alt=""></span>
+              <span class="lb-di"><img src="assets/icon_pathways.webp?v=3.6.100" alt=""></span>
             </span>
             <b>Pathways</b><i id="pathProg">오늘 0개</i>
             <span class="lb-dtbar" hidden><i id="pathBar"></i></span>
@@ -222,7 +237,7 @@
             <span class="lb-orbwrap">
               <span class="lb-new" id="rpNew" hidden>NEW</span>
               <span class="lb-ev3" id="rpEv" hidden>💎💎💎</span>
-              <span class="lb-di"><img src="assets/icon_rp.webp?v=3.6.99" alt=""></span>
+              <span class="lb-di"><img src="assets/icon_rp.webp?v=3.6.100" alt=""></span>
             </span>
             <b>Reading Planet</b><i id="rpProg">오늘 0개</i>
             <span class="lb-dtbar" hidden><i id="rpBar"></i></span>
@@ -236,7 +251,7 @@
           </button>
           <button class="lb-dt lb-orb typing" type="button" data-act="go" data-view="typing" aria-label="타자 도전">
             <span class="lb-orbwrap">
-              <span class="lb-di"><img class="ty-orb-ship" id="tyOrbImg" src="assets/space/ship.webp?v=3.6.99" alt=""></span>
+              <span class="lb-di"><img class="ty-orb-ship" id="tyOrbImg" src="assets/space/ship.webp?v=3.6.100" alt=""></span>
             </span>
             <b>타자 도전</b><i id="tyProg">오늘 0개</i>
             <span class="lb-dtbar" hidden><i id="tyGoBar"></i></span>
@@ -417,8 +432,8 @@
         <i class="chest-sp s2" aria-hidden="true">⭐</i>
         <i class="chest-sp s3" aria-hidden="true">✨</i>
         <i class="chest-sp s4" aria-hidden="true">🌟</i>
-        <img class="chest-img chest-img-closed" id="chestImgClosed" src="box_gift.webp?v=3.6.99" alt="">
-        <img class="chest-img chest-img-open" id="chestImgOpen" src="box_gift_open.webp?v=3.6.99" alt="">
+        <img class="chest-img chest-img-closed" id="chestImgClosed" src="box_gift.webp?v=3.6.100" alt="">
+        <img class="chest-img chest-img-open" id="chestImgOpen" src="box_gift_open.webp?v=3.6.100" alt="">
         <span class="chest-burst" id="chestBurst" aria-hidden="true"></span>
       </button>
       <div class="chest-title" id="chestTitle">🎁 선물상자가 도착했어!</div>
@@ -578,11 +593,11 @@
 <input type="file" id="importFile" accept="application/json,.json" hidden>
 
 
-<script defer src="js/data.js?v=3.6.99"></script>
-<script defer src="js/sync.js?v=3.6.99"></script>
-<script defer src="js/study.js?v=3.6.99"></script>
-<script defer src="js/missions.js?v=3.6.99"></script>
-<script defer src="js/badges.js?v=3.6.99"></script>
-<script defer src="js/app.js?v=3.6.99"></script>
+<script defer src="js/data.js?v=3.6.100"></script>
+<script defer src="js/sync.js?v=3.6.100"></script>
+<script defer src="js/study.js?v=3.6.100"></script>
+<script defer src="js/missions.js?v=3.6.100"></script>
+<script defer src="js/badges.js?v=3.6.100"></script>
+<script defer src="js/app.js?v=3.6.100"></script>
 </body>
 </html>

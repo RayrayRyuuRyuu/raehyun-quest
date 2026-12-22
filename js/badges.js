@@ -1,8 +1,8 @@
 "use strict";
 /* ═══════════════════════════════════════════════════════════════════
-   🏅 래현 퀘스트 — js/badges.js (v3.6.50 · 2026-12-19 → v3.6.101)
+   🏅 래현 퀘스트 — js/badges.js (v3.6.50 · 2026-12-19 → v3.6.102)
    용사의 뱃지 110종 도감 + 🖨️ A4 용사의 상장
-   · 110종 = 티어 뱃지 85 + 무기 20 (v3.6.101 창 20단계) + 1회성/히든 5 = 정확히 110종
+   · 110종 = 티어 뱃지 85 + 무기 20 (v3.6.102 창 20단계) + 1회성/히든 5 = 정확히 110종
    · 모든 뱃지는 실제 S(저장된 진도) · 누적 기록(포인트 내역·단어 진도·hp·새 한자)에서 자동 판정
      — 뱃지 전용 저장값 없음(새로 생긴 타자 누적 ts·tw·pf 는 S.typing 안에 쌓임)
    · 카테고리 6가지: word(📘 영어) · hanja(🀄 한자) · typing(⌨️ 타자) · quest(⚔️ 퀘스트) · life(🌿 생활) · legend(🏆 전설/히든)
@@ -117,7 +117,7 @@ var BDG_SERIES = [
    needs:[1,3]}
 ];
 
-/* 🏆 무기 20단계 해금 뱃지 20종 (나무 막대 ~ ★ 초월의 창 ★ · v3.6.101 10종 추가) */
+/* 🏆 무기 20단계 해금 뱃지 20종 (나무 막대 ~ ★ 초월의 창 ★ · v3.6.102 10종 추가) */
 var BDG_WEAPON_NAMES = ["나무 막대 전사","돌창 수련생","철 장창 기사","할버드 대장","룬 창 마도사",
                         "화염의 창 용사","번개의 창 군주","드래곤 슬레이어","천상의 성기사","전설의 계승자",
                         "용암의 창 투사","뇌전의 지배자","흑염의 각성자","마왕의 계승자","전쟁신의 화신",
@@ -155,7 +155,7 @@ var BDG_DEFS = [];
       });
     }
   });
-  var WT = (typeof WEAPON_TIERS !== "undefined") ? WEAPON_TIERS : 20;   /* ⚔️ v3.6.101 — 무기 20단계 */
+  var WT = (typeof WEAPON_TIERS !== "undefined") ? WEAPON_TIERS : 20;   /* ⚔️ v3.6.102 — 무기 20단계 */
   for(var w = 0; w < WT; w++){
     var W = (typeof WEAPONS !== "undefined" && WEAPONS[w]) ? WEAPONS[w] : {name:"무기" + (w + 1)};
     var WEVO = (typeof WEAPON_EVO_LV !== "undefined") ? WEAPON_EVO_LV : 5;   /* ⚔️ v3.6.60 — 5레벨(5,000 EXP)마다 무기 해금 */
@@ -697,7 +697,7 @@ function bdgCertHTML(){
     : gotN >= 30 ? "씩씩한 용사의 반열에 오른 자"
     : gotN >= 10 ? "첫 뱃지를 빛낸 새싹 용사"
     : "모험을 막 시작한 예비 용사";
-  var ver = (typeof window !== "undefined" && window.__questVersion) || "3.6.101";
+  var ver = (typeof window !== "undefined" && window.__questVersion) || "3.6.102";
   return ''
     + '<div class="bdg-certinner">'
     +   '<img class="bdg-cframe" src="assets/cert/frame.webp?v=' + ver + '" alt="" aria-hidden="true">'

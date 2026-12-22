@@ -755,12 +755,12 @@ var TYPE_EN = [
 "responsibility"
 ];
 
-/* ══════════ ⚔️ v3.6.49 무기 진화 20단계 (v3.6.101 Lv.51~100 확장) · 수정 오라 ══════════
-   · v3.6.101 — 창 계열을 Lv.100까지 연장: 10~19단계 새 창 10종(용암의 창 … ★ 초월의 창 ★) · 이미지 고화질 1024px(alpha 크롭)
+/* ══════════ ⚔️ v3.6.49 무기 진화 20단계 (v3.6.102 Lv.51~100 확장) · 수정 오라 ══════════
+   · v3.6.102 — 창 계열을 Lv.100까지 연장: 10~19단계 새 창 10종(용암의 창 … ★ 초월의 창 ★) · 이미지 고화질 1024px(alpha 크롭)
      · 0: Lv.1~4 나무 막대(0~4,999) … 9: Lv.45~49 ★ 전설의 창 ★(45,000~49,999) … 10: Lv.50~54 용암의 창(50,000~) … 19: Lv.95~100 ★ 초월의 창 ★(95,000~ · 100,000 EXP = Lv.100)
      · 티어 = floor(lv / 5) (0~19 클램프) — 5,000 EXP마다 진화 · Lv.55 → 11단계 뇌제의 창 · Lv.100 → 19단계 초월의 창
    · v3.6.59 — body:[L,R] = 일러스트 캔버스에서 실제로 보이는 몸통의 왼쪽/오른쪽 비율(하단 78~98% 구간, 알파≥64).
-     v3.6.101 부터는 alpha 크롭 캔버스 기준으로 재측정한 값.
+     v3.6.102 부터는 alpha 크롭 캔버스 기준으로 재측정한 값.
    · v3.6.60 (steering 확정) — 1,000 EXP = 1레벨은 그대로, **무기 진화는 5,000 EXP마다**(WEAPON_EVO_EXP = 5000 = 5레벨)
      · 강화(enh) = 해당 무기 구간 안에서 1,000 EXP마다 +1강 → +0강 ~ +4강 (lv % 5, Lv.100 이상은 +4강)
    · v3.6.60 — 오라 색 보조(color2: 광륜·마법진 두 번째 색) 추가 */
@@ -768,7 +768,7 @@ const WEAPON_LV_UNIT = 1000;
 const WEAPON_EVO_EXP = 5000;        /* ⚔️ v3.6.60 — 무기 진화 단위 (10,000 → 5,000 EXP) */
 const WEAPON_EVO_LV = 5;             /* = WEAPON_EVO_EXP / WEAPON_LV_UNIT — 5레벨마다 다음 무기 */
 const WEAPON_MAX_ENH = 4;            /* 구간 안 1,000 EXP마다 +1강 → +0 ~ +4강 */
-const WEAPON_TIERS = 20;             /* ⚔️ v3.6.101 — 10 → 20 (Lv.51~100 새 창 10종) */
+const WEAPON_TIERS = 20;             /* ⚔️ v3.6.102 — 10 → 20 (Lv.51~100 새 창 10종) */
 const WEAPONS = [
   {idx:0, file:"w01.webp", name:"나무 막대",    from:1,  to:4,   color:"#d9a066", body:[0.065, 0.909]},
   {idx:1, file:"w02.webp", name:"돌창",        from:5,  to:9,   color:"#c2b8a8", body:[0.343, 0.771]},
@@ -794,7 +794,7 @@ const WEAPONS = [
 /* ⚔️ v3.6.67 — 무기 합성 7종 (해금한 무기 2개 + 💎 수정 10개 → 더 멋진 합성 무기 · v3.6.74 🔥 화염 강철 할버드 f7 추가)
    · a·b = 재료가 되는 기존 WEAPONS 의 0-based idx · 최소 레벨 = max(a,b) * WEAPON_EVO_LV (두 재료 무기를 모두 해금)
    · 만든 합성 무기는 S.ownedFusions 에 쌓여 영구 보유 · S.equippedFusion 으로 언제든 무료 재장착
-   · file = assets/weapons/f1~f7.webp (v3.6.101 고화질 1024px RGBA · body = 몸통 좌우 비율 [L,R] · color = 로비 무기 빛깔) */
+   · file = assets/weapons/f1~f7.webp (v3.6.102 고화질 1024px RGBA · body = 몸통 좌우 비율 [L,R] · color = 로비 무기 빛깔) */
 const WEAPON_FUSIONS = [
   {id:"f1", file:"f1.webp", name:"룬 화염창",      icon:"🔥", a:4, b:5, price:10, color:"#ff7a3d", body:[0.362, 0.611],
    desc:"흑요석 창날에 주황 용암맥과 푸른 룬 문양, 청록 수정 코어와 금빛 용린 가드가 빛나는 불꽃의 창"},
@@ -816,7 +816,7 @@ const WEAPON_AURAS = [
   {id:"sapphire", name:"사파이어 오라",  icon:"💎", need:10, color:"#3fa8ff", color2:"#6ff0ff"},
   {id:"ruby",     name:"루비 오라",      icon:"🔥", need:30, color:"#ff3d5e", color2:"#ff9a3d"},
   {id:"gold",     name:"골드 오라",      icon:"🌟", need:50, color:"#ffcf3d", color2:"#fff6c2"},
-  /* 🔥🌌 v3.6.101 — 새 무기 오라 2종(기존 4종 불변): 화염 오라(수정 70개) · 전설 오라(수정 100개) */
+  /* 🔥🌌 v3.6.102 — 새 무기 오라 2종(기존 4종 불변): 화염 오라(수정 70개) · 전설 오라(수정 100개) */
   {id:"flame",    name:"화염 오라",      icon:"🔥", need:70, color:"#ff5a2a", color2:"#ffd166"},
   {id:"myth",     name:"전설 오라",      icon:"🌌", need:100, color:"#a78bff", color2:"#ffe98a"}
 ];
@@ -853,7 +853,7 @@ const LOBBY_FX = [
      → 그 단어가 있으면 <audio> 로 MP3 재생, 없으면 기존 speechSynthesis + 아래 lang·hints·pitch·rate 로 폴백
    · lang: 우선 고를 voice 언어(예: en-GB) · hints: 그 목소리로 우선 고를 기기 voice 이름 힌트(소문자 부분 일치, 앞에 있을수록 우선)
    · pitch·rate: 말하기 설정 (default 는 예전 그대로 en 0.82 · 1.05) */
-/* 🎙️ v3.6.101 — 목소리 미리 듣기(상점 🔊 미리 듣기) 영어 문장 샘플 — 3팩 녹음 sample.mp3 와 기본 TTS 모두 이 한 문장 */
+/* 🎙️ v3.6.102 — 목소리 미리 듣기(상점 🔊 미리 듣기) 영어 문장 샘플 — 3팩 녹음 sample.mp3 와 기본 TTS 모두 이 한 문장 */
 const VOICE_SAMPLE_SENTENCE = "Hello, young hero! Are you ready for today's adventure? Let's learn English together!";
 const VOICE_PACKS = [
   {id:"default", icon:"🔊", name:"기본 목소리",     desc:"지금까지 듣던 또박또박한 기본 목소리", price:0,  lang:"en-US", pitch:1.05, rate:0.82, hints:[]},

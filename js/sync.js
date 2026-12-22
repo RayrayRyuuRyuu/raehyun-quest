@@ -499,6 +499,10 @@ function misAckBox(){
   /* v3.6.13 — 바퀴·한자 진도는 서버 사본과 '합쳐서' 받습니다(이 폰의 아직 못 올린 진도 보호) */
   if(st.rounds && typeof st.rounds === "object") S.rounds = mergeRounds(S.rounds, st.rounds);
   if(st.hanjaRound && typeof st.hanjaRound === "object") S.hanjaRound = mergeHanjaRound(S.hanjaRound, st.hanjaRound);
+  /* 🚀 v3.6.98 — 우주선 격납고(넣기=true) 상태: 서버 정식 키(shipsHidden) 또는 hanjaRound.sh 미러에서 이어받음 */
+  if(typeof st.shipsHidden === "boolean") S.shipsHidden = st.shipsHidden;
+  else if(st.hanjaRound && typeof st.hanjaRound.sh === "boolean") S.shipsHidden = st.hanjaRound.sh;
+  if(S.hanjaRound && typeof S.hanjaRound === "object") S.hanjaRound.sh = !!(S && S.shipsHidden === true);
   /* 👛 v3.6.17 — 축하 선물 수령 기록(hanjaRound.wg)도 서버 사본과 합칩니다
      v3.6.29 — DB 가 정식 키(walletGifts·afRead)로 실어 줘도 받도록 함께 봅니다 */
   if(st.hanjaRound && Array.isArray(st.hanjaRound.wg)) walletMergeServer(st.hanjaRound.wg);

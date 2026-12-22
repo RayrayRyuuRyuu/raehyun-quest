@@ -220,6 +220,8 @@ function mkWord(src, book){
     return out;
   })(st.ownedShips);
   if(typeof st.shipId !== "string" || st.ownedShips.indexOf(st.shipId) < 0) st.shipId = "default";
+  /* 🚀 v3.6.98 — 우주선 격납고(넣기/꺼내기): 기본 false(보임) */
+  if(typeof st.shipsHidden !== "boolean") st.shipsHidden = false;
   /* ⚔️ v3.6.67 — 무기 합성: 만든 합성 무기 목록(아는 id 만) · 장착 합성 무기(보유한 것만, 아니면 null) */
   if(!Array.isArray(st.ownedFusions)) st.ownedFusions = [];
   st.ownedFusions = (function(a){
@@ -358,7 +360,9 @@ function guestMissionSeed(){
   if(typeof st.equippedFx !== "string" || st.ownedFx.indexOf(st.equippedFx) < 0) st.equippedFx = "star";
   if(typeof st.equippedFusion !== "string" || st.ownedFusions.indexOf(st.equippedFusion) < 0) st.equippedFusion = null;
   if(typeof st.voiceId !== "string" || st.ownedVoices.indexOf(st.voiceId) < 0) st.voiceId = "default";
-  if(typeof st.shipId !== "string" || st.ownedShips.indexOf(st.shipId) < 0) st.shipId = "default";   /* 🚀 v3.6.88 */
+  if(typeof st.shipId !== "string" || st.ownedShips.indexOf(st.shipId) < 0) st.shipId = "default";
+  /* 🚀 v3.6.98 — 우주선 격납고(넣기/꺼내기): 기본 false(보임) */
+  if(typeof st.shipsHidden !== "boolean") st.shipsHidden = false;   /* 🚀 v3.6.88 */
   if(!st.hanjaRound || typeof st.hanjaRound !== "object") st.hanjaRound = {round:1, done:{}};
   var old = (st.hanjaRound.shop && typeof st.hanjaRound.shop === "object") ? st.hanjaRound.shop : {};
   /* 서버 사본의 상점 미러에 있던 장착 상태(배경 · 이펙트 · 합성 무기 · 목소리)가 아직 안 채워졌으면 이어받습니다 */
@@ -477,6 +481,8 @@ function mirrorExtras(){
     /* 👑🌟 v3.6.47 — 보너스 선물상자 받은 날도 hanjaRound 에 실어 다른 폰에서 이어받습니다 */
     S.hanjaRound.qa = String(S.questAllClearDate || "");
     S.hanjaRound.l10 = String(S.life10Date || "");
+    /* 🚀 v3.6.98 — 우주선 격납고 상태(넣기=true)도 다른 폰에서 이어받도록 hanjaRound.sh 로 미러 */
+    S.hanjaRound.sh = !!(S && S.shipsHidden === true);
     /* ⚔️ v3.6.49 — 장착 무기·수정 오라도 hanjaRound 에 실어 다른 폰에서 이어받습니다 */
     S.hanjaRound.eq = {w:(typeof S.equippedWeapon === "number" ? S.equippedWeapon : null), a:String(S.crystalAura || "basic")};
     /* 💎 v3.6.57 — 상자 보너스 수정 기록도 hanjaRound 에 실어 다른 폰에서 이어받습니다 */
@@ -971,96 +977,321 @@ function equippedShipId(){
 function equippedShipObj(){ return lobbyShipOf(equippedShipId()); }
 function shipFileURL(id){
   var s = lobbyShipOf(id);
-  return "assets/space/" + s.file + "?v=" + (window.__questVersion || "3.6.97");
+  return "assets/space/" + s.file + "?v=" + (window.__questVersion || "3.6.98");
 }
 function shipSpentCrystals(){ var n = 0; ownedShipList().forEach(function(id){ n += Number(lobbyShipOf(id).price) || 0; }); return n; }
 function shipParkedURL(id){
   var s = lobbyShipOf(id);
-  return "assets/space/" + (s.parked || s.file) + "?v=" + (window.__questVersion || "3.6.97");
+  return "assets/space/" + (s.parked || s.file) + "?v=" + (window.__questVersion || "3.6.98");
 }
-/* 🚀 v3.6.97 — 메인 로비 오른쪽 아래 착륙 패드에 정면 주차(스킨 반영) · 탭하면 정면→탑뷰 전환 + 이륙·곡선 비행·착륙 */
+/* 🚀 v3.6.98 — 로비 주차장: 보유 우주선 전부(최대 4대) 주차 · 우주선마다 독립 버튼 · id별 곡선 궤적 4종 · 비행 크기 1.5배 · 격납고 넣기/꺼내기 */
+var LB_SHIP_TRAJ = {
+  default: {ms:3200, a:0.10, sb:300, wmax:560},   /* 래현 호 — 큰 반시계 루프 */
+  plasma:  {ms:2700, a:0.06, sb:240, wmax:620},   /* 플라즈마 팔콘 — 번개 지그재그 */
+  phoenix: {ms:3500, a:0.10, sb:300, wmax:580},   /* 피닉스 파이터 — 상승 루프(스파이럴) */
+  gold:    {ms:3700, a:0.10, sb:320, wmax:560}    /* 골드 크라운쉽 — 시계 방향 대원 궤도 */
+};
+var LB_SHIP_T0 = 350, LB_SHIP_TAIL = 60;   /* 점화(웅크림·이륙) 0.35s · 착지 눌림 0.06s */
+/* 궤적 설계표 — 390×844 로비(주차 중심 329,510 · 여백 반지름 65) 기준. 실제 로비·주차 자리에 맞춰 균일 배율·좌우 반전[왼쪽 주차] */
+var LB_SHIP_DESIGN = {
+  default: {
+    v: [[329,510],[315.6,472.3],[249.3,306.2],[176.9,208.3],[114.6,131.7],[80.4,101.9],[63.1,131.7],[61,195.5],[78.4,285],[114.6,378.6],[203,446.8],[275.4,469.7],[311.9,459.8],[327.9,422.2],[329,390.3],[329,510]],
+    r: [0,20.4,61.2,71.4,71.4,40.8,40.8,61.2,61.2,61.2,61.2,61.2,40.8,32.6,0,0]
+  },
+  plasma: {
+    v: [[329,510],[315.6,480.8],[102.5,412.7],[307.6,327.5],[102.5,242.4],[114.6,106.1],[62.3,174.2],[61,267.9],[78.4,361.6],[130.7,438.2],[215.1,468],[311.9,459.8],[327.9,422.2],[329,390.3],[329,510]],
+    r: [0,14.3,59.1,59.1,50,45,38.8,40.8,51,56.1,61.2,36.7,32.6,0,0]
+  },
+  phoenix: {
+    v: [[329,510],[315.6,472.3],[267.4,361.6],[239.2,276.4],[225.1,204.1],[170.9,148.7],[114.6,225.3],[142.7,327.5],[195,323.3],[239.2,250.9],[249.3,199.8],[259.3,123.2],[203,80.6],[130.7,84.8],[78.4,148.7],[62.3,250.9],[70.4,353.1],[110.6,421.2],[178.9,455.3],[259.3,468],[311.9,459.8],[327.9,422.2],[329,390.3],[329,510]],
+    r: [0,20.4,61.2,61.2,56.1,56.1,51,42.8,40.8,44.9,34.7,34.7,44.9,51,51,56.1,56.1,56.1,56.1,61.2,40.8,32.6,0,0]
+  },
+  gold: {
+    v: [[329,510],[283.4,527.7],[187,553.2],[98.5,506.4],[61,387.1],[61,250.9],[90.5,140.2],[170.9,89.1],[251.3,101.9],[319.6,191.3],[329,319],[327.7,412.7],[283.4,493.6],[227.2,506.4],[219.1,421.2],[259.3,382.9],[299.5,387.1],[329,390.3],[329,510]],
+    r: [0,24.5,71.4,61.2,56.1,56.1,56.1,61.2,61.2,56.1,51,40.8,36.7,34.7,34.7,30.6,28.6,0,0]
+  }
+};
+function lobbyShipTraj(id){ return LB_SHIP_TRAJ[id] || LB_SHIP_TRAJ["default"]; }
+function lbShipSmooth(t){ t = t < 0 ? 0 : (t > 1 ? 1 : t); return t * t * (3 - 2 * t); }
+function lbShipClamp(v, a, b){ return Math.max(a, Math.min(b, v)); }
+/* 주차 순서: 1번 자리(대표·오른쪽 아래)=장착 우주선, 나머지는 SHIP_SKINS 순서로 보조 자리에 (최대 4대) */
+function lobbyShipSlots(){
+  var eq = equippedShipId(), out = [eq];
+  ownedShipList().forEach(function(x){ if(out.indexOf(x) < 0) out.push(x); });
+  return out.slice(0, 4);
+}
+function lobbyShipsHidden(){ return !!(S && S.shipsHidden === true); }
+function lobbyShipHTML(id, slot){
+  var s = lobbyShipOf(id);
+  return '<button class="lb-ship" type="button" data-act="lobbyShipTap" data-ship-id="' + s.id + '" data-slot="' + slot + '"'
+    + (slot === 1 ? ' id="lobbyShip"' : '')
+    + ' aria-label="우주선 ' + s.name + ' · 탭하면 이륙!" style="--sglow:' + (s.glow || "#8fd8ff") + '">'
+    + '<span class="lb-ship-pad" aria-hidden="true"></span>'
+    + '<span class="lb-ship-glow" aria-hidden="true"></span>'
+    + '<span class="lb-ship-body"><span class="lb-ship-models" aria-hidden="true">'
+    + '<img class="lb-ship-img lb-ship-parked-img" src="' + shipParkedURL(s.id) + '" alt="' + s.name + '" draggable="false">'
+    + '<img class="lb-ship-img lb-ship-fly-img" src="' + shipFileURL(s.id) + '" alt="" draggable="false">'
+    + '</span><span class="lb-ship-jets" aria-hidden="true"><i></i><i></i></span>'
+    + '<span class="lb-ship-trail" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></span></span>'
+    + '<span class="lb-ship-spks" aria-hidden="true"><i>✦</i><i>✧</i><i>✦</i><i>✨</i></span></button>';
+}
 function lobbyShipPaint(){
-  var el = $("#lobbyShip"); if(!el) return;
-  var sh = equippedShipObj();
-  var img = $("#lobbyShipImg");
-  if(img){
-    var src = shipParkedURL(sh.id);
-    if(img.getAttribute("src") !== src) img.setAttribute("src", src);
-    img.alt = sh.name;
+  var box = $("#lobbyShips"), lobby = $("#lobby"); if(!box || !lobby) return;
+  var ids = lobbyShipSlots();
+  var sig = ids.join(",");
+  if(box.getAttribute("data-sig") !== sig){
+    box.innerHTML = ids.map(function(id, i){ return lobbyShipHTML(id, i + 1); }).join("");
+    box.setAttribute("data-sig", sig);
+    box.setAttribute("data-n", String(ids.length));
+    lobby.classList.remove("ship-flying");
   }
-  var fimg = $("#lobbyShipFlyImg");
-  if(fimg){
-    var fsrc = shipFileURL(sh.id);
-    if(fimg.getAttribute("src") !== fsrc) fimg.setAttribute("src", fsrc);
+  var hid = lobbyShipsHidden();
+  lobby.classList.toggle("ships-hidden", hid);
+  var tg = $("#lobbyShipToggle");
+  if(tg){
+    var lab = hid ? "우주선 꺼내기" : "우주선 넣기";
+    tg.setAttribute("aria-label", lab); tg.title = lab;
+    tg.setAttribute("aria-pressed", hid ? "true" : "false");
+    tg.classList.toggle("on", hid);
+    var tx = $("#lobbyShipToggleTx"); if(tx) tx.textContent = hid ? "꺼내기" : "넣기";
   }
-  el.style.setProperty("--sglow", sh.glow || "#8fd8ff");
-  el.setAttribute("data-ship", sh.id);
-  el.setAttribute("aria-label", "장착한 우주선 " + sh.name + " · 탭하면 이륙!");
 }
-var LB_SHIP_FLY_MS = 3200;   /* 이륙→비행→착륙 전체 길이(3.2초) */
-/* 비행 궤적 키프레임에 쓸 목표 좌표(주차 위치 기준 상대 px)를 로비 크기에 맞춰 계산 */
-function lobbyShipFlyVars(){
-  var el = $("#lobbyShip"), lobby = $("#lobby"); if(!el || !lobby) return false;
-  var b = el.getBoundingClientRect(), L = lobby.getBoundingClientRect();
-  if(!b.width || !L.width) return false;
-  var px = b.left + b.width / 2, py = b.top + b.height / 2, s = Math.max(40, b.height);
-  var W = L.width, H = L.height, hx = s / 2 + 4;
-  function clx(x){ return Math.min(Math.max(x, L.left + hx), L.left + W - hx); }
-  function cly(y){ return Math.min(Math.max(y, L.top + hx), L.top + H - hx); }
-  var f4 = [L.left + 0.635 * W, L.top + 0.365 * H];
-  var f3 = [px + (f4[0] - px) * 0.32, py + (f4[1] - py) * 0.32];   /* f3 — 주차 자리에서 f4 방향으로 32% 지점(짧은 화면 주차 위치도 궤적이 자연스럽게) */
-  var pts = [
-    [px, py + s * 0.05],                             /* f0 점화 웅크림 */
-    [px - 1, py - s * 0.05],                         /* f1 떨림 */
-    [px, py - s * 0.18],                             /* f2 살짝 이륙 */
-    f3,                                              /* f3 왼쪽 위로 상승 시작 */
-    f4,                                              /* f4 상승 커브 */
-    [L.left + 0.455 * W, L.top + 0.255 * H],         /* f5 */
-    [L.left + 0.300 * W, L.top + 0.165 * H],         /* f6 */
-    [L.left + 0.175 * W, L.top + 0.132 * H],         /* f7 하늘 상단 — 앞코 왼쪽 */
-    [L.left + 0.108 * W, L.top + 0.165 * H],         /* f8 왼쪽 끝 턴 */
-    [L.left + 0.108 * W, L.top + 0.235 * H],         /* f9 */
-    [L.left + 0.150 * W, L.top + 0.350 * H],         /* f10 */
-    [L.left + 0.300 * W, L.top + 0.450 * H],         /* f11 */
-    [L.left + 0.520 * W, L.top + 0.530 * H],         /* f12 */
-    [L.left + 0.720 * W, L.top + 0.557 * H],         /* f13 하강 */
-    [L.left + 0.845 * W, L.top + 0.550 * H],         /* f14 오른쪽으로 돌아 상승 */
-    [px, py - s * 1.10],                             /* f15 주차 자리 바로 위 (기수 세움) */
-    [px, py - s * 0.66],                             /* f16 감속 하강 */
-    [px, py - s * 0.24]                              /* f17 착륙 직전 */
-  ];
-  pts.forEach(function(p, i){
-    var x = clx(p[0]), y = cly(p[1]);
-    el.style.setProperty("--f" + i + "x", (x - px).toFixed(1) + "px");
-    el.style.setProperty("--f" + i + "y", (y - py).toFixed(1) + "px");
-  });
-  return true;
+/* 🔒🚀 v3.6.98 — 우주선 격납고에 넣기 / 다시 꺼내기 (S.shipsHidden · save() 로 서버 동기화 · 비행 중이면 정리) */
+function lobbyShipStopAll(){
+  var els = document.querySelectorAll("#lobbyShips .lb-ship");
+  for(var i = 0; i < els.length; i++){
+    var el = els[i];
+    try{ clearTimeout(el._flyT); }catch(e){}
+    try{ if(el._flyAnim){ el._flyAnim.cancel(); el._flyAnim = null; } }catch(e){}
+    try{ el.classList.remove("flying", "boost"); }catch(e){}
+  }
+  var lobby = $("#lobby"); if(lobby) lobby.classList.remove("ship-flying");
 }
-/* 🚀 탭 → 이륙! (비행 중 중복 탭 무시 · reduced-motion 은 이동 없이 반짝만) */
-function lobbyShipTakeoff(){
-  var el = $("#lobbyShip"); if(!el) return;
-  if(el.classList.contains("flying")) return;   /* 이미 비행 중이면 무시 */
+function lobbyShipToggle(){
+  if(!S) return;
+  var hide = !lobbyShipsHidden();
+  S.shipsHidden = hide;
+  if(hide) lobbyShipStopAll();
+  try{ save(); }catch(e){}
+  lobbyShipPaint();
+  try{ toast(hide ? "🔒 우주선을 격납고에 넣었어요" : "🚀 우주선을 꺼냈어요!"); }catch(e){}
+}
+/* 꼭짓점 둥글리기(2차 베지어) → 촘촘한 폴리라인 */
+function lbShipRoundPath(verts, radii, step){
+  var dense = [[verts[0][0], verts[0][1]]];
+  var n = verts.length;
+  function pushSeg(to){
+    var fx = dense[dense.length - 1][0], fy = dense[dense.length - 1][1];
+    var dx = to[0] - fx, dy = to[1] - fy, L = Math.sqrt(dx * dx + dy * dy);
+    var k = Math.max(1, Math.floor(L / step));
+    for(var j = 1; j <= k; j++) dense.push([fx + dx * j / k, fy + dy * j / k]);
+  }
+  for(var i = 1; i < n - 1; i++){
+    var P = verts[i], A = verts[i - 1], B = verts[i + 1];
+    var d1x = P[0] - A[0], d1y = P[1] - A[1], l1 = Math.sqrt(d1x * d1x + d1y * d1y) || 1e-9;
+    var d2x = B[0] - P[0], d2y = B[1] - P[1], l2 = Math.sqrt(d2x * d2x + d2y * d2y) || 1e-9;
+    var u1x = d1x / l1, u1y = d1y / l1, u2x = d2x / l2, u2y = d2y / l2;
+    var r = Math.min(radii[i] || 0, l1 * 0.48, l2 * 0.48);
+    var C1 = [P[0] - u1x * r, P[1] - u1y * r], C2 = [P[0] + u2x * r, P[1] + u2y * r];
+    pushSeg(C1);
+    var qL = Math.sqrt((C2[0] - C1[0]) * (C2[0] - C1[0]) + (C2[1] - C1[1]) * (C2[1] - C1[1])) * 1.15;
+    var kq = Math.max(4, Math.floor(qL / step));
+    for(var j = 1; j <= kq; j++){
+      var t = j / kq, it = 1 - t;
+      dense.push([it * it * C1[0] + 2 * t * it * P[0] + t * t * C2[0], it * it * C1[1] + 2 * t * it * P[1] + t * t * C2[1]]);
+    }
+  }
+  pushSeg(verts[n - 1]);
+  return dense;
+}
+/* 이 우주선의 주차 위치 기준 로비 좌표 궤적 꼭짓점 */
+function lobbyShipVerts(id, px, py, W, H, fs){
+  var des = LB_SHIP_DESIGN[id] || LB_SHIP_DESIGN["default"];
+  var R = fs / 2 + 4;
+  var lft = R, rgt = W - R, top = R, bot = H - R;
+  var mirror = px < W / 2;
+  var dpx = mirror ? (W - px) : px;
+  var k = lbShipClamp(Math.min((rgt - lft) / 264, (py - top) / 445), 0.30, 1.60);
+  var dv = des.v, out = [], n = dv.length;
+  for(var i = 0; i < n; i++){
+    var X, Y;
+    if(i === 0 || i === n - 1){ X = dpx; Y = py; }
+    else {
+      X = lbShipClamp(dpx + (dv[i][0] - 329) * k, lft, rgt);
+      Y = lbShipClamp(py + (dv[i][1] - 510) * k, top, bot);
+    }
+    out.push([mirror ? (W - X) : X, Y]);
+  }
+  return {verts: out, radii: des.r.map(function(r0){ return r0 * k; })};
+}
+/* 🚀 이륙→비행→착륙 키프레임 생성: 곡률 비례 감속(빠른 회전 구간에서 천천히) · 기수=진행 접선(연속 unwrap) · 착지 직전 수직 하강 */
+function lobbyShipFlyBuild(el){
+  var lobby = $("#lobby"); if(!lobby) return null;
+  var box = el.getBoundingClientRect(), L = lobby.getBoundingClientRect();
+  if(!box.width || !L.width) return null;
+  var id = el.getAttribute("data-ship-id") || "default";
+  var cfg = lobbyShipTraj(id), T = cfg.ms;
+  var px = box.left + box.width / 2 - L.left, py = box.top + box.height / 2 - L.top;
+  var W = L.width, H = L.height;
+  var sz = Math.max(24, box.width);
+  var flysize = parseFloat(getComputedStyle(el).getPropertyValue("--flysize")) || (sz * 1.5);
+  if(!(flysize > 0)) flysize = sz * 1.5;
+  var flyScale = flysize / sz;
+  var geo = lobbyShipVerts(id, px, py, W, H, flysize);
+  var verts = geo.verts, radii = geo.radii;
+  var n = verts.length;
+  var curve = lbShipRoundPath(verts.slice(0, n - 1), radii.slice(0, n - 1), 2);
+  var Lp = curve[curve.length - 1], pad = verts[n - 1];
+  var dense = curve.slice();
+  (function(){
+    var dx = pad[0] - Lp[0], dy = pad[1] - Lp[1], LL = Math.sqrt(dx * dx + dy * dy);
+    var nl = Math.max(4, Math.floor(LL / 2));
+    for(var j = 1; j <= nl; j++) dense.push([Lp[0] + dx * j / nl, Lp[1] + dy * j / nl]);
+  })();
+  var N = dense.length, iLp = curve.length - 1, nC = curve.length;
+  var cum = [0], i;
+  for(i = 1; i < N; i++) cum.push(cum[i - 1] + Math.sqrt(Math.pow(dense[i][0] - dense[i - 1][0], 2) + Math.pow(dense[i][1] - dense[i - 1][1], 2)));
+  var tot = cum[N - 1] || 1;
+  /* 곡선부(착륙 수직 하강 제외) 접선 각도 — 연속 unwrap */
+  var ang = [], prevA = null;
+  for(i = 0; i < nC; i++){
+    var a = dense[i === nC - 1 ? i - 2 : Math.max(0, i - 1)], b = dense[i === nC - 1 ? i : i + 1];
+    var r0 = Math.atan2(b[0] - a[0], -(b[1] - a[1])) * 180 / Math.PI;
+    if(prevA !== null) r0 += 360 * Math.round((prevA - r0) / 360);
+    ang.push(r0); prevA = r0;
+  }
+  /* 곡률(°/px) — 곡선 구간은 각속도 상한(700°/s), 곧은 구간은 속도 상한(1900px/s px·s)으로 시간 배분 → 전체 시간 P 에 맞춰 균등 스케일 */
+  var kap = [0], i;
+  for(i = 1; i < nC; i++){
+    var ds = cum[i] - cum[i - 1];
+    kap.push(ds > 1e-6 ? Math.abs(ang[i] - ang[i - 1]) / ds : 0);
+  }
+  var P = (T - LB_SHIP_T0 - LB_SHIP_TAIL) / 1000;      /* 비행(궤적) 시간 s */
+  var Lc = cum[iLp] || 1;
+  var WMAX = 700 * Math.PI / 180, VMAX = 1900, LANDMIN = 0.08;
+  var nl2 = N - nC;
+  var dt = [0], q, Ttot = 0;
+  for(q = 1; q < nC; q++){
+    var kr = kap[q] * Math.PI / 180;
+    var al = kr <= 1e-9 ? VMAX : Math.min(VMAX, WMAX / kr);
+    var ramp = 0.10 + 0.90 * lbShipSmooth((cum[q] / Lc) / cfg.a);
+    dt.push((cum[q] - cum[q - 1]) / Math.max(al * ramp, 1e-6));
+  }
+  for(q = 1; q <= nl2; q++){
+    var f = 1 - (q - 0.5) / nl2;
+    var rl = LANDMIN + (1 - LANDMIN) * lbShipSmooth(f);
+    dt.push((cum[nC - 1 + q] - cum[nC - 2 + q]) / (VMAX * rl));
+  }
+  for(q = 0; q < dt.length; q++) Ttot += dt[q];
+  var lam = Ttot / P;                       /* >1 이면 상한을 넘어 빨라짐(궤적이 긴 경우), <1 이면 여유 */
+  var tt = [0];
+  for(q = 1; q < dt.length; q++) tt.push(tt[q - 1] + dt[q] / lam);
+  function uAt(t){
+    if(t <= LB_SHIP_T0) return 0;
+    if(t >= T - LB_SHIP_TAIL) return 1;
+    var tg = (t - LB_SHIP_T0) / 1000, lo2 = 0, hi2 = tt.length - 1;
+    while(hi2 - lo2 > 1){ var md = (lo2 + hi2) >> 1; if(tt[md] <= tg) lo2 = md; else hi2 = md; }
+    var seg = (tt[hi2] - tt[lo2]) || 1e-12, f = (tg - tt[lo2]) / seg;
+    return (cum[lo2] + (cum[hi2] - cum[lo2]) * f) / tot;
+  }
+  function posAt(u){
+    var tg = lbShipClamp(u, 0, 1) * tot, lo2 = 0, hi2 = N - 1;
+    while(hi2 - lo2 > 1){ var md = (lo2 + hi2) >> 1; if(cum[md] <= tg) lo2 = md; else hi2 = md; }
+    var seg = (cum[hi2] - cum[lo2]) || 1e-12, f = (tg - cum[lo2]) / seg;
+    return [dense[lo2][0] + (dense[hi2][0] - dense[lo2][0]) * f, dense[lo2][1] + (dense[hi2][1] - dense[lo2][1]) * f];
+  }
+  var uLp = cum[iLp] / tot, aLp = ang[iLp];
+  var target = Math.round(aLp / 360) * 360;
+  function angAtU(u){
+    var tg = Math.min(lbShipClamp(u, 0, 1) * tot, cum[iLp]), lo2 = 0, hi2 = iLp;
+    while(hi2 - lo2 > 1){ var md = (lo2 + hi2) >> 1; if(cum[md] <= tg) lo2 = md; else hi2 = md; }
+    var seg = (cum[hi2] - cum[lo2]) || 1e-12, f = lbShipClamp((tg - cum[lo2]) / seg, 0, 1);
+    return ang[lo2] + (ang[hi2] - ang[lo2]) * f;
+  }
+  var a0 = angAtU(0.002);
+  var tLp = LB_SHIP_T0 + tt[iLp] * 1000, tLand = (T - LB_SHIP_TAIL) - tLp;
+  /* 크기 타임라인: 웅크림(.955) → 살짝 솟음 → 비행 크기 flyScale → 착지 직전 원래 크기 → 착지 눌림(.94) → 1 */
+  var sKeys = [[0, 1], [120, 0.955], [240, 1.0], [LB_SHIP_T0, 1.05], [LB_SHIP_T0 + 180, flyScale], [T - LB_SHIP_TAIL - 300, flyScale], [T - LB_SHIP_TAIL, 1.0], [T - LB_SHIP_TAIL + 45, 0.94], [T, 1.0]];
+  function scaleAt(t){
+    if(t <= 0) return sKeys[0][1];
+    for(var q = 1; q < sKeys.length; q++){
+      if(t <= sKeys[q][0]){
+        var A = sKeys[q - 1], B = sKeys[q], f = (t - A[0]) / Math.max(1, B[0] - A[0]);
+        return A[1] + (B[1] - A[1]) * lbShipSmooth(f);
+      }
+    }
+    return 1;
+  }
+  var iKeys = [[0, 0], [120, 0.05 * sz], [240, -0.06 * sz], [LB_SHIP_T0, 0]];
+  function ignDy(t){
+    for(var q = 1; q < iKeys.length; q++){
+      if(t <= iKeys[q][0]){
+        var A = iKeys[q - 1], B = iKeys[q], f = (t - A[0]) / Math.max(1, B[0] - A[0]);
+        return A[1] + (B[1] - A[1]) * lbShipSmooth(f);
+      }
+    }
+    return 0;
+  }
+  var frames = [], prev = null;
+  var step = 1000 / 60, nf = Math.round(T / step);
+  for(var kf = 0; kf <= nf; kf++){
+    var t = kf * step, x, y, a3;
+    if(t <= LB_SHIP_T0){
+      x = 0; y = ignDy(t); a3 = 0;
+    } else if(t >= T - LB_SHIP_TAIL){
+      x = pad[0] - px; y = pad[1] - py; a3 = target;
+    } else {
+      var u = uAt(t), p2 = posAt(u);
+      x = p2[0] - px; y = p2[1] - py;
+      a3 = (t <= tLp) ? angAtU(u) : (aLp + (target - aLp) * lbShipSmooth((t - tLp) / Math.max(tLand, 1e-9)));
+      if(prev !== null) a3 += 360 * Math.round((prev - a3) / 360);
+      if(t - LB_SHIP_T0 < cfg.sb) a3 = a3 + (0 - a0) * (1 - lbShipSmooth((t - LB_SHIP_T0) / cfg.sb));
+    }
+    prev = a3;
+    var sc = scaleAt(t);
+    frames.push({offset: lbShipClamp(t / T, 0, 1), transform: "translate(" + x.toFixed(2) + "px, " + y.toFixed(2) + "px) rotate(" + a3.toFixed(2) + "deg) scale(" + sc.toFixed(4) + ")"});
+  }
+  if(frames[frames.length - 1].offset < 1) frames.push({offset: 1, transform: frames[frames.length - 1].transform});
+  return {T: T, frames: frames, flyScale: flyScale, flysize: flysize, id: id, target: target, aLp: aLp, tLp: tLp, tLand: tLand, lam: lam, uLp: uLp};
+}
+/* 🚀 우주선 탭 → 이륙! (누른 우주선만 · 비행 중 재탭 무시 · reduced-motion 은 이동 없이 반짝임만) */
+function lobbyShipTakeoff(el){
+  el = el || document.querySelector("#lobbyShips .lb-ship");
+  if(!el || el.classList.contains("flying")) return;
+  if(lobbyShipsHidden()) return;
   var reduced = false;
   try{ reduced = !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches); }catch(e){}
   if(reduced){
     el.classList.remove("boost"); void el.offsetWidth; el.classList.add("boost");
     try{ if(typeof bsSndTakeoff === "function" && typeof SOUND !== "undefined" && SOUND) bsSndTakeoff(true); }catch(e){}
-    clearTimeout(lobbyShipTakeoff._bt);
-    lobbyShipTakeoff._bt = setTimeout(function(){ try{ el.classList.remove("boost"); }catch(e){} }, 760);
+    clearTimeout(el._bt);
+    el._bt = setTimeout(function(){ try{ el.classList.remove("boost"); }catch(e){} }, 760);
     return;
   }
-  if(!lobbyShipFlyVars()) return;
-  el.classList.remove("flying"); void el.offsetWidth; el.classList.add("flying");
+  var built = null;
+  try{ built = lobbyShipFlyBuild(el); }catch(e){ built = null; }
+  if(!built) return;
+  var body = el.querySelector(".lb-ship-body"); if(!body || !body.animate) return;
+  el._flyInfo = built;   /* 검증용: tLp(착륙 하강 시작 ms)·target(끝 각도)·flyScale 등 */
+  clearTimeout(el._flyT);
+  try{ if(el._flyAnim){ el._flyAnim.cancel(); el._flyAnim = null; } }catch(e){}
+  el.style.setProperty("--flyT", built.T + "ms");
+  el.classList.remove("flying", "boost"); void el.offsetWidth; el.classList.add("flying");
   var lobby = $("#lobby"); if(lobby) lobby.classList.add("ship-flying");
-  try{ if(typeof bsSndTakeoff === "function" && typeof SOUND !== "undefined" && SOUND) bsSndTakeoff(false); }catch(e){}   /* 🔊 이륙 "슈웅~!" (효과음 ON 일 때만) */
-  clearTimeout(lobbyShipTakeoff._t);
-  lobbyShipTakeoff._t = setTimeout(function(){
+  try{
+    var an = body.animate(built.frames, {duration: built.T, easing: "linear", fill: "both"});
+    try{ an.id = "lbShipFly"; }catch(e){}
+    el._flyAnim = an;
+  }catch(e){}
+  try{ if(typeof bsSndTakeoff === "function" && typeof SOUND !== "undefined" && SOUND) bsSndTakeoff(false); }catch(e){}
+  el._flyT = setTimeout(function(){
+    try{ if(el._flyAnim){ el._flyAnim.cancel(); el._flyAnim = null; } }catch(e){}
     try{ el.classList.remove("flying"); }catch(e){}
-    try{ if(lobby) lobby.classList.remove("ship-flying"); }catch(e){}
-  }, LB_SHIP_FLY_MS + 80);
+    try{ var lb = $("#lobby"); if(lb && !document.querySelector("#lobbyShips .lb-ship.flying")) lb.classList.remove("ship-flying"); }catch(e){}
+  }, built.T + 80);
 }
 /* 예전 부스트(반짝) — reduced-motion·호환용으로 이름 유지 */
-function lobbyShipBoost(){ lobbyShipTakeoff(); }
+function lobbyShipBoost(el){ lobbyShipTakeoff(el); }
 /* 💎 v3.6.73 — 회전 이펙트를 실제로 낸 수정 기록(S.fxPaid = {id: 가격})
    v3.6.71 에서 7종 가격을 모두 10으로 올렸는데, 보유 이펙트 가격 합으로 소모량을 다시 계산하다 보니
    v3.6.71 이전에 3~8개로 산 이펙트까지 10개로 소급 과금돼 잔여 수정이 0(음수 clamp)으로 굳었습니다!
@@ -1329,7 +1560,7 @@ function buyLobbyBg(id){
    · 그림이 없는 star(기본 별빛 궤도)는 기존 CSS 궤도(.fx-glow / .fx-ring r1~r3 / .fx-orb o1~o6) 그대로 */
 function fxLayerInnerHTML(fx){
   if(fx && fx.file){
-    var fsrc = "assets/fx/" + fx.file + "?v=" + (window.__questVersion || "3.6.97");
+    var fsrc = "assets/fx/" + fx.file + "?v=" + (window.__questVersion || "3.6.98");
     return '<span class="fx-halo"></span>'
       + '<span class="fx-ringimg"><img src="' + esc(fsrc) + '" alt="" draggable="false"></span>'
       + '<span class="fx-spark s1"></span><span class="fx-spark s2"></span><span class="fx-spark s3"></span><span class="fx-spark s4"></span>';
@@ -1636,7 +1867,7 @@ function renderWeekEventUI(){
   var pe = $("#pathEv"), re = $("#rpEv");
   if(pb) pb.classList.toggle("evday", hasPw);
   if(rb) rb.classList.toggle("evday", hasRp);
-  /* 💎 v3.6.97 — 배지 표시를 ×3/×6 대신 수정 아이콘 3개 나란히(💎💎💎)로 직관적으로 (보상 수치·로직은 그대로) */
+  /* 💎 v3.6.98 — 배지 표시를 ×3/×6 대신 수정 아이콘 3개 나란히(💎💎💎)로 직관적으로 (보상 수치·로직은 그대로) */
   if(pe){
     pe.hidden = !hasPw;
     if(hasPw){
@@ -1722,7 +1953,7 @@ function renderLobbyHud(sp){
   var img = $("#lobbyWeapon");
   if(img){
     var wKey = eqFus ? eqFus.id : String(eqTier);
-    var src = "assets/weapons/" + w.file + "?v=" + (window.__questVersion || "3.6.97");   /* ⚔️ v3.6.59 — 무기 일러스트 교체분이 캐시에 묶이지 않게 버전 쿼리 */
+    var src = "assets/weapons/" + w.file + "?v=" + (window.__questVersion || "3.6.98");   /* ⚔️ v3.6.59 — 무기 일러스트 교체분이 캐시에 묶이지 않게 버전 쿼리 */
     if(img.getAttribute("data-w") !== wKey){ img.setAttribute("src", src); img.setAttribute("data-w", wKey); }
     img.alt = w.name;
   }
@@ -2028,7 +2259,7 @@ function hasNewUnit(book){
       if(shOrb) tyOrb.setAttribute("alt", shOrb.name);
     }
   }catch(e){}
-  try{ lobbyShipPaint(); }catch(e){}   /* 🚀 v3.6.97 — 로비 하늘에 장착 우주선 스킨 */
+  try{ lobbyShipPaint(); }catch(e){}   /* 🚀 v3.6.98 — 로비 하늘에 장착 우주선 스킨 */
   /* 📊 v3.6.45 — 홈 카드 하단 '오늘 N개' (0이면 '오늘 0개') */
   const pathProg = $("#pathProg"); if(pathProg) pathProg.textContent = "오늘 " + todayWordCount("pathways") + "개";
   const pathBar = $("#pathBar"); if(pathBar) pathBar.style.width = pct(ps.done, ps.total) + "%";
@@ -2145,7 +2376,7 @@ function armoryCardHTML(w, i, lv, eqTier, cry){
             : '<button class="arm-btn" type="button" data-act="armoryEquip" data-tier="' + i + '" aria-label="' + esc(w.name) + ' 장착하기">장착하기</button>')
       : '<span class="arm-lock">' + lockTxt + '</span>');
   return '<div class="arm-w' + (unlocked ? " on" : " lock") + (used ? " used" : "") + (on ? " equipped" : "") + '" data-tier="' + i + '" data-unlocked="' + (unlocked ? "1" : "0") + '" data-used="' + (used ? "1" : "0") + '">'
-    + '<div class="arm-imgwrap"><img src="assets/weapons/' + w.file + '?v=' + (window.__questVersion || "3.6.97") + '" alt="' + esc(w.name) + '"></div>'
+    + '<div class="arm-imgwrap"><img src="assets/weapons/' + w.file + '?v=' + (window.__questVersion || "3.6.98") + '" alt="' + esc(w.name) + '"></div>'
     + '<div class="arm-name">' + esc(w.name) + '</div>'
     + '<div class="arm-lv">' + lvTxt + '</div>'
     + foot
@@ -2193,7 +2424,7 @@ function closeArmory(){
 /* ══════════ 🖼️ v3.6.65 — 💎 상점 모달 (로비 배경 4종 미리보기 · 구매 · 장착) + ✨ v3.6.66 회전 이펙트 8종 ══════════ */
 function shopItemHTML(b, avail, eq){
   var own = ownedBg(b.id), on = own && eq === b.id;
-  var thumb = 'assets/bg/' + b.file + '?v=' + (window.__questVersion || "3.6.97");
+  var thumb = 'assets/bg/' + b.file + '?v=' + (window.__questVersion || "3.6.98");
   var foot;
   if(on) foot = '<span class="shop-btn on" aria-current="true">장착 중</span>';
   else if(own) foot = '<button class="shop-btn equip" type="button" data-act="shopEquip" data-bg="' + b.id + '" aria-label="' + esc(b.name) + ' 장착하기">장착하기</button>';
@@ -2290,7 +2521,7 @@ function closeShop(){
 }
 /* ══════════ ⚔️ v3.6.67 — 무기 합성 모달 (해금한 무기 2개 + 💎 수정 10개 → 합성 무기) ══════════ */
 function fusionMatHTML(w, unlocked, used){
-  var src = 'assets/weapons/' + w.file + '?v=' + (window.__questVersion || "3.6.97");
+  var src = 'assets/weapons/' + w.file + '?v=' + (window.__questVersion || "3.6.98");
   var locked = !unlocked && !used;   /* 소모된 재료는 🔒 대신 '사용됨' 표시 */
   return '<span class="fus-mat' + (locked ? " lock" : "") + (used ? " used" : "") + '"><img src="' + src + '" alt=""><i>' + (locked ? "🔒 " : "") + esc(w.name) + '</i>' + (used ? '<em class="fus-mat-used">사용됨</em>' : '') + '</span>';
 }
@@ -2308,7 +2539,7 @@ function fusionCardHTML(f, lv, avail, eqFus){
   var blockedByUse = !own && usedNames.length > 0;
   var craftable = lvOk && !aUsed && !bUsed;
   var unlocked = own || craftable;
-  var img = 'assets/weapons/' + f.file + '?v=' + (window.__questVersion || "3.6.97");
+  var img = 'assets/weapons/' + f.file + '?v=' + (window.__questVersion || "3.6.98");
   var foot;
   /* 만든 합성 무기는 영구 보유 — 지금 레벨과 관계없이 언제든 장착/재장착(무료) · ♻️ 분해로 재료 무기 2개 되돌리기 */
   if(own){
@@ -2589,7 +2820,7 @@ async function handleAct(act, el){
     case "go": {
       var gv = el.dataset.view || "home";
       go(gv);
-      /* ⌨️ v3.6.97 — 타자 도전은 중간 시작 카드를 건너뛰고 같은 클릭 제스처 안에서 바로 출격 + #tyin 즉시 포커스 */
+      /* ⌨️ v3.6.98 — 타자 도전은 중간 시작 카드를 건너뛰고 같은 클릭 제스처 안에서 바로 출격 + #tyin 즉시 포커스 */
       if(gv === "typing"){ try{ if(typeof typingEnterDirect === "function") typingEnterDirect(); }catch(e){} }
       break;
     }
@@ -2652,7 +2883,8 @@ async function handleAct(act, el){
     case "shopShipBuy": buyLobbyShip(el.dataset.ship); break;
     case "shopShipEquip": equipLobbyShip(el.dataset.ship); break;
     case "soundToggle": soundToggle(); break;   /* 🔊 v3.6.95 — 효과음 ON/OFF 토글 */
-    case "lobbyShipTap": lobbyShipTakeoff(); break;   /* 🚀 v3.6.97 — 로비 우주선 탭 → 이륙·비행·착륙 */
+    case "lobbyShipTap": lobbyShipTakeoff(el); break;   /* 🚀 v3.6.98 — 누른 우주선(el)만 자기 궤적으로 이륙 */
+    case "lobbyShipToggle": lobbyShipToggle(); break;   /* 🔒🚀 v3.6.98 — 우주선 격납고에 넣기 / 꺼내기 */
     case "armoryEquip": equipWeapon(el.dataset.tier); break;
     case "armoryAura": setWeaponAura(el.dataset.aura); break;
     /* 🏅 v3.6.50 — 용사의 뱃지 100종 도감 · 🖨️ A4 상장 */
@@ -3306,7 +3538,7 @@ showView(bootView, false);
 navSeedHome(bootView);
 swPaint();
 syncBoot();
-window.__questVersion = "3.6.97";
+window.__questVersion = "3.6.98";
 /* 🧪 테스트 모드 · 👀 v3.6.76~77 구경 모드 — 상단 바를 띄우고, 첫 진입이면 서버 사본으로 한 번 채웁니다(읽기 1회·쓰기 0회) */
 if(TEST_MODE || GUEST_MODE){
   document.body.classList.add("tm");

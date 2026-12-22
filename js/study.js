@@ -211,7 +211,7 @@ function voiceMp3URL(text, pack){
   try{
     if(typeof VOICE_RECORDED !== "undefined" && Array.isArray(VOICE_RECORDED) && VOICE_RECORDED.indexOf(k) < 0) return "";
   }catch(e){ return ""; }
-  return "assets/voices/" + pack.dir + "/" + k + ".mp3?v=" + ((typeof window !== "undefined" && window.__questVersion) || "3.6.91");
+  return "assets/voices/" + pack.dir + "/" + k + ".mp3?v=" + ((typeof window !== "undefined" && window.__questVersion) || "3.6.92");
 }
 function voiceAudioStop(){
   try{ if(RQ_VOICE_AUDIO){ RQ_VOICE_AUDIO.pause(); RQ_VOICE_AUDIO = null; } }catch(e){}
@@ -3012,14 +3012,14 @@ function hjTabsHTML(){
   body.innerHTML = '<div class="hgate">'
     + '<button class="hbig pick" data-act="hjGo" data-mode="pick">'
     +   '<span class="hbig-em">🎯</span>'
-    +   '<span class="hbig-tx"><b>한자 고르기 <em>+3 EXP</em><span class="hbig-cry">💎 10개당 +2</span></b>'
+    +   '<span class="hbig-tx"><b>한자 고르기 <em>+3 EXP</em><span class="hbig-cry">10개당 💎💎</span></b>'
     +     '<span>네 개 중에 골라요</span>'
     +     '<span>이번 바퀴 ' + st.done + ' / ' + st.total + '</span></span>'
     +   '<span class="hbig-arr">→</span>'
     + '</button>'
     + '<button class="hbig write" data-act="hjGo" data-mode="write">'
     +   '<span class="hbig-em">✍️</span>'
-    +   '<span class="hbig-tx"><b>훈음 직접 쓰기 <em>+10 EXP</em><span class="hbig-cry">💎 5개당 +2</span></b>'
+    +   '<span class="hbig-tx"><b>훈음 직접 쓰기 <em>+10 EXP</em><span class="hbig-cry">5개당 💎💎</span></b>'
     +     '<span>한글로 써 봐요 (띄어쓰기 괜찮아요)</span>'
     +     '<span>이번 바퀴 ' + w.done + ' / ' + w.total + '</span></span>'
     +   '<span class="hbig-arr">→</span>'

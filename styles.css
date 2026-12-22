@@ -3236,7 +3236,7 @@ body.mail-mode #pane-request .swdel{background:linear-gradient(135deg,#c0392b,#7
   .bdg-cond{font-size:7px}
 }
 
-/* ⑥ 🖨️ A4 용사의 상장 — 👑 v3.6.91 왕실 금박 상장 (금박 프레임 · 3D 밀랍 인장 · 궁중 명조체) */
+/* ⑥ 🖨️ A4 용사의 상장 — 👑 v3.6.92 왕실 금박 상장 (금박 프레임 · 3D 밀랍 인장 · 궁중 명조체) */
 .bdgcertpop{position:fixed;inset:0;z-index:140;display:flex;align-items:center;justify-content:center;padding:10px}
 .bdg-certwrap{--cw:min(96vw,480px,calc((94dvh - 66px) * 0.7071));position:relative;display:flex;flex-direction:column;align-items:center;gap:10px;width:var(--cw);max-height:96dvh}
 .bdg-cert{position:relative;width:100%;aspect-ratio:210/297;overflow:hidden;border-radius:6px;font-size:calc(var(--cw) * .0281);
@@ -5121,7 +5121,7 @@ body.gm .tbar .tb-b.tb-out{background:#8fe3ff;color:#062a3d}
   box-shadow:0 2px 0 #04051A, 0 0 8px rgba(255,200,70,.3), inset 0 1px 0 rgba(255,240,190,.26);font-weight:900;
 }
 .overlay.study:not(.typing) .hbig-arr{color:#FFE07A}
-/* 🀄 v3.6.90 — 한자 복습 수정 보상 배지 (한자 고르기 💎 10개당 +2 · 훈음 직접 쓰기 💎 5개당 +2) */
+/* 🀄 v3.6.90 — 한자 복습 수정 보상 배지 (v3.6.92 문구: 한자 고르기 10개당 💎💎 · 훈음 직접 쓰기 5개당 💎💎) */
 .hbig-tx span.hbig-cry{display:inline-flex;align-items:center;padding:2px 9px 3px;border-radius:99px;font-size:13px;font-weight:900;letter-spacing:-.2px;line-height:1.25;white-space:nowrap;color:#FFE07A;background:linear-gradient(180deg,#3A2A12 0%,#1E1408 100%);border:1.5px solid #FFD24A;box-shadow:0 2px 0 #04051A,0 0 8px rgba(255,200,70,.3),inset 0 1px 0 rgba(255,240,190,.26)}
 .overlay.study:not(.typing) .hbig-tx span.hbig-cry, .overlay.study:not(.typing) .hbig.write .hbig-tx span.hbig-cry{font-size:13px;font-weight:900;color:#FFE07A;background:linear-gradient(180deg,#3A2A12 0%,#1E1408 100%);border:1.5px solid #FFD24A}
 @media (min-width:600px){ .overlay.study:not(.typing) .hbig-tx span.hbig-cry{font-size:15px;padding:3px 11px 4px} }

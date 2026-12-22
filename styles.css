@@ -8336,8 +8336,8 @@ body.dojo-open .ptsbadge{display:none !important}
 }
 
 /* ═══════════════════════════════════════════════════════════════════
-   🚀 v3.6.96 → v3.6.100 (2026-12-22 · 이력)
-   ① v3.6.100 — 메인 로비 우주선: 오른쪽 아래 착륙 패드 정면 주차 → 탭하면 탑뷰로 전환 + 이륙·곡선 비행(앞코가 진행 방향)·착륙
+   🚀 v3.6.96 → v3.6.101 (2026-12-22 · 이력)
+   ① v3.6.101 — 메인 로비 우주선: 오른쪽 아래 착륙 패드 정면 주차 → 탭하면 탑뷰로 전환 + 이륙·곡선 비행(앞코가 진행 방향)·착륙
    ② 로비 세로 1화면 꽉 맞춤 (100svh + 무대 높이 상한 → PLAY! 버튼까지 여백 있게)
    ③ 로비 포탈 이벤트 배지 💎💎💎 (×3/×6 표기 대신 수정 아이콘 3개)
    ═══════════════════════════════════════════════════════════════════ */
@@ -8351,7 +8351,7 @@ body.dojo-open .ptsbadge{display:none !important}
   .lobby .lb-hero{max-height:max(190px, calc(100svh - 400px))}
 }
 
-/* ── ① 🚀 v3.6.100 — 로비 오른쪽 아래 착륙 패드에 정면 주차 → 탭하면 탑뷰로 전환해 이륙·곡선 비행(앞코가 진행 방향)·착륙 ── */
+/* ── ① 🚀 v3.6.101 — 로비 오른쪽 아래 착륙 패드에 정면 주차 → 탭하면 탑뷰로 전환해 이륙·곡선 비행(앞코가 진행 방향)·착륙 ── */
 .lobby .lb-ship{
   position:absolute; right:1px; bottom:2px; width:76px; height:76px; padding:0; margin:0; border:0; background:none;
   z-index:4; display:block; cursor:pointer; overflow:visible; -webkit-tap-highlight-color:transparent; touch-action:manipulation;
@@ -8448,7 +8448,7 @@ body.dojo-open .ptsbadge{display:none !important}
   100%{opacity:0; transform:translate(calc(-50% + var(--sx) * 1.55), calc(-50% + var(--sy) * 1.55)) scale(.7)}}
 @keyframes lbShipBoostGlow{0%{opacity:.34; transform:scale(1)} 20%{opacity:.95; transform:scale(1.4)} 100%{opacity:.34; transform:scale(1)}}
 
-/* 🔑 v3.6.100 — 이륙→비행→착륙 이동 키프레임은 js(app.js lobbyShipFlyBuild → Web Animations API · 곡률 비례 감속·접선 회전)가 만든다 */
+/* 🔑 v3.6.101 — 이륙→비행→착륙 이동 키프레임은 js(app.js lobbyShipFlyBuild → Web Animations API · 곡률 비례 감속·접선 회전)가 만든다 */
 
 /* 📱 반응형 주차 자리 — 좁은 폰은 조금 작게 · 아주 낮은 화면(375×667 등)은 뱃지 왼쪽 아래 빈 돌바닥에 작게 · 태블릿은 크게 */
 @media (min-width:400px) and (max-width:599.98px){
@@ -8488,7 +8488,7 @@ body.dojo-open .ptsbadge{display:none !important}
 @media (min-width:600px){ .lobby .lb-dt.lb-orb .lb-ev3{left:1px; top:-13px; font-size:12.5px; padding:3px 5px 4px; letter-spacing:-1.4px} }
 
 /* ═══════════════════════════════════════════════════════════════════
-   🚀 v3.6.100 (2026-12-22)
+   🚀 v3.6.101 (2026-12-22)
    ① 보유 우주선 전부 로비 주차(최대 4대) — .lb-ships 래퍼 · data-n/data-slot 자리별 크기·위치
    ② 비행 크기 1.5배(--flysize) · 궤적별 비행 시간(--flyT) · 이동 키프레임은 js(app.js lobbyShipFlyBuild → Web Animations)
    ③ 🔒🚀 우주선 격납고 넣기/꺼내기 토글(.lb-ship-toggle · 숨겨도 항상 보임 · .lobby.ships-hidden .lb-ship display:none)
@@ -8497,7 +8497,7 @@ body.dojo-open .ptsbadge{display:none !important}
 .lobby .lb-ships .lb-ship{pointer-events:auto}
 .lobby .lb-ship.flying{pointer-events:none}
 
-/* ✈️ 비행 중 크기(px) — v3.6.100 비행 크기의 1.5배 (390: 76→114 · 400~599: 62→93 · ≤380: 60→90 · 375×667: 44×1.28→84.5 · 768: 112→168 · 가로태블릿: 64→96) */
+/* ✈️ 비행 중 크기(px) — v3.6.101 비행 크기의 1.5배 (390: 76→114 · 400~599: 62→93 · ≤380: 60→90 · 375×667: 44×1.28→84.5 · 768: 112→168 · 가로태블릿: 64→96) */
 .lobby .lb-ship{--flysize:114px}
 @media (min-width:400px) and (max-width:599.98px){ .lobby .lb-ship{--flysize:93px} }
 @media (max-width:380px){ .lobby .lb-ship{--flysize:90px} }
@@ -8595,7 +8595,7 @@ body.dojo-open .ptsbadge{display:none !important}
 .lobby.ships-hidden .lb-ship{display:none}
 
 /* ═══════════════════════════════════════════════════════════════════
-   🔥🌌 v3.6.100 (2026-12-22) — 새 무기 오라 2종 전용 이펙트 레이어(.lb-aura3)
+   🔥🌌 v3.6.101 (2026-12-22) — 새 무기 오라 2종 전용 이펙트 레이어(.lb-aura3)
    ① 🔥 화염 오라(flame · 수정 70개): 살아 움직이는 불꽃 혀 7개(.a3f) + 피어오르는 불티 10개(.a3e)
    ② 🌌 전설 오라(myth  · 수정 100개): 보라·금 별가루 궤도 3겹 12개(.a3orb) + 회전 별빛 광선(.a3ray)
    · 사용자 승인 시안(work/aura_new_mock_all_390.png)의 CSS 그대로 — .lb-hero[data-aura] 가
@@ -8676,4 +8676,23 @@ body.dojo-open .ptsbadge{display:none !important}
 @media (prefers-reduced-motion: reduce){
   .lb-aura3 .a3f i, .lb-aura3 .a3e i, .lb-aura3 .a3ray, .lb-aura3 .a3orb, .lb-aura3 .a3orb i{animation:none !important}
   .lb-aura3 .a3e i{opacity:0 !important}
+}
+
+/* ══════════ ⚔️ v3.6.101 (2026-12-22) — 무기고 20칸: Lv.1~50 / Lv.51~100 두 구역 + 새 창 10종·고화질 1024px 무기 ══════════ */
+#armGrid{display:block}
+.arm-sec{min-width:0}
+.arm-sec + .arm-sec{margin-top:14px}
+.arm-sechead{display:flex;align-items:baseline;flex-wrap:wrap;gap:2px 7px;margin:0 2px 7px;padding:6px 9px;border-radius:11px;
+  background:linear-gradient(90deg, rgba(80,100,220,.30) 0%, rgba(40,50,130,.10) 100%);
+  border:1.5px solid rgba(120,140,255,.42)}
+.arm-sechead b{font-size:12.5px;font-weight:900;letter-spacing:-.3px;color:#FFF3C4;text-shadow:0 0 10px rgba(255,200,90,.35);white-space:nowrap}
+.arm-sechead i{font-style:normal;font-size:9.5px;font-weight:800;color:#A9B8FF;letter-spacing:-.2px}
+.arm-sec-high .arm-sechead{background:linear-gradient(90deg, rgba(255,140,60,.28) 0%, rgba(170,80,255,.12) 100%);border-color:rgba(255,180,90,.50)}
+.arm-sec-high .arm-sechead b{color:#FFE3A0;text-shadow:0 0 10px rgba(255,150,60,.4)}
+.arm-sec-high .arm-sechead i{color:#FFD2A8}
+@media (min-width:600px){
+  .arm-sechead{padding:7px 11px;border-radius:12px}
+  .arm-sechead b{font-size:14px}
+  .arm-sechead i{font-size:10.5px}
+  .arm-sec + .arm-sec{margin-top:16px}
 }

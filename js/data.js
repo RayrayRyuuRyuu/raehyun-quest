@@ -755,48 +755,60 @@ var TYPE_EN = [
 "responsibility"
 ];
 
-/* ══════════ ⚔️ v3.6.49 무기 진화 10단계 · 수정 오라 ══════════
-   · v3.6.59 — body:[L,R] = 새 v2 일러스트 캔버스에서 실제로 보이는 몸통의 왼쪽/오른쪽 비율(하단 78~98% 구간, 알파≥64).
-     캔버스 좌우가 투명 여백이라 무기고 ▶ 배지·궤도 충돌은 이 몸통 기준으로 계산한다.
+/* ══════════ ⚔️ v3.6.49 무기 진화 20단계 (v3.6.101 Lv.51~100 확장) · 수정 오라 ══════════
+   · v3.6.101 — 창 계열을 Lv.100까지 연장: 10~19단계 새 창 10종(용암의 창 … ★ 초월의 창 ★) · 이미지 고화질 1024px(alpha 크롭)
+     · 0: Lv.1~4 나무 막대(0~4,999) … 9: Lv.45~49 ★ 전설의 창 ★(45,000~49,999) … 10: Lv.50~54 용암의 창(50,000~) … 19: Lv.95~100 ★ 초월의 창 ★(95,000~ · 100,000 EXP = Lv.100)
+     · 티어 = floor(lv / 5) (0~19 클램프) — 5,000 EXP마다 진화 · Lv.55 → 11단계 뇌제의 창 · Lv.100 → 19단계 초월의 창
+   · v3.6.59 — body:[L,R] = 일러스트 캔버스에서 실제로 보이는 몸통의 왼쪽/오른쪽 비율(하단 78~98% 구간, 알파≥64).
+     v3.6.101 부터는 alpha 크롭 캔버스 기준으로 재측정한 값.
    · v3.6.60 (steering 확정) — 1,000 EXP = 1레벨은 그대로, **무기 진화는 5,000 EXP마다**(WEAPON_EVO_EXP = 5000 = 5레벨)
-     · 0: Lv.1~4 나무 막대(0~4,999) … 5: Lv.25~29 화염의 창(25,000~29,999) … 9: Lv.45~50 ★ 전설의 창 ★(45,000~)
-     · 강화(enh) = 해당 무기 구간 안에서 1,000 EXP마다 +1강 → +0강 ~ +4강 (lv % 5, Lv.50 이상은 +4강)
+     · 강화(enh) = 해당 무기 구간 안에서 1,000 EXP마다 +1강 → +0강 ~ +4강 (lv % 5, Lv.100 이상은 +4강)
    · v3.6.60 — 오라 색 보조(color2: 광륜·마법진 두 번째 색) 추가 */
 const WEAPON_LV_UNIT = 1000;
 const WEAPON_EVO_EXP = 5000;        /* ⚔️ v3.6.60 — 무기 진화 단위 (10,000 → 5,000 EXP) */
 const WEAPON_EVO_LV = 5;             /* = WEAPON_EVO_EXP / WEAPON_LV_UNIT — 5레벨마다 다음 무기 */
 const WEAPON_MAX_ENH = 4;            /* 구간 안 1,000 EXP마다 +1강 → +0 ~ +4강 */
-const WEAPON_TIERS = 10;
+const WEAPON_TIERS = 20;             /* ⚔️ v3.6.101 — 10 → 20 (Lv.51~100 새 창 10종) */
 const WEAPONS = [
-  {idx:0, file:"w01.webp", name:"나무 막대",    from:1,  to:4,   color:"#d9a066", body:[0.460, 0.534]},
-  {idx:1, file:"w02.webp", name:"돌창",        from:5,  to:9,   color:"#c2b8a8", body:[0.456, 0.542]},
-  {idx:2, file:"w03.webp", name:"철 장창",      from:10, to:14,  color:"#c7d3e3", body:[0.467, 0.531]},
-  {idx:3, file:"w04.webp", name:"강철 할버드",   from:15, to:19,  color:"#9fc3ff", body:[0.461, 0.536]},
-  {idx:4, file:"w05.webp", name:"마법 룬 창",    from:20, to:24,  color:"#7ed8ff", body:[0.464, 0.533]},
-  {idx:5, file:"w06.webp", name:"화염의 창",     from:25, to:29,  color:"#ff8a3d", body:[0.447, 0.550]},
-  {idx:6, file:"w07.webp", name:"번개의 창",     from:30, to:34,  color:"#ffd75e", body:[0.450, 0.547]},
-  {idx:7, file:"w08.webp", name:"드래곤 창",     from:35, to:39,  color:"#5fe08b", body:[0.447, 0.550]},
-  {idx:8, file:"w09.webp", name:"천상의 성창",   from:40, to:44,  color:"#ffe9a3", body:[0.431, 0.566]},
-  {idx:9, file:"w10.webp", name:"★ 전설의 창 ★", from:45, to:50,  color:"#b9a2ff", body:[0.302, 0.703]}
+  {idx:0, file:"w01.webp", name:"나무 막대",    from:1,  to:4,   color:"#d9a066", body:[0.065, 0.909]},
+  {idx:1, file:"w02.webp", name:"돌창",        from:5,  to:9,   color:"#c2b8a8", body:[0.343, 0.771]},
+  {idx:2, file:"w03.webp", name:"철 장창",      from:10, to:14,  color:"#c7d3e3", body:[0.438, 0.558]},
+  {idx:3, file:"w04.webp", name:"강철 할버드",   from:15, to:19,  color:"#9fc3ff", body:[0.396, 0.595]},
+  {idx:4, file:"w05.webp", name:"마법 룬 창",    from:20, to:24,  color:"#7ed8ff", body:[0.386, 0.614]},
+  {idx:5, file:"w06.webp", name:"화염의 창",     from:25, to:29,  color:"#ff8a3d", body:[0.247, 0.753]},
+  {idx:6, file:"w07.webp", name:"번개의 창",     from:30, to:34,  color:"#ffd75e", body:[0.358, 0.642]},
+  {idx:7, file:"w08.webp", name:"드래곤 창",     from:35, to:39,  color:"#5fe08b", body:[0.405, 0.595]},
+  {idx:8, file:"w09.webp", name:"천상의 성창",   from:40, to:44,  color:"#ffe9a3", body:[0.433, 0.569]},
+  {idx:9, file:"w10.webp", name:"★ 전설의 창 ★", from:45, to:50,  color:"#b9a2ff", body:[0.296, 0.729]},
+  {idx:10, file:"w11.webp", name:"용암의 창",    from:50, to:54,  color:"#ff7a2a", body:[0.250, 0.773]},
+  {idx:11, file:"w12.webp", name:"뇌제의 창",    from:55, to:59,  color:"#c9a6ff", body:[0.325, 0.701]},
+  {idx:12, file:"w13.webp", name:"흑염의 창",    from:60, to:64,  color:"#ff3d52", body:[0.312, 0.688]},
+  {idx:13, file:"w14.webp", name:"마왕의 창",    from:65, to:69,  color:"#e0304a", body:[0.293, 0.707]},
+  {idx:14, file:"w15.webp", name:"전쟁신의 창",  from:70, to:74,  color:"#d9483e", body:[0.370, 0.708]},
+  {idx:15, file:"w16.webp", name:"심연의 창",    from:75, to:79,  color:"#3fd9c9", body:[0.332, 0.726]},
+  {idx:16, file:"w17.webp", name:"용신의 창",    from:80, to:84,  color:"#ffd15a", body:[0.423, 0.590]},
+  {idx:17, file:"w18.webp", name:"신왕의 창",    from:85, to:89,  color:"#ffc63d", body:[0.330, 0.670]},
+  {idx:18, file:"w19.webp", name:"태초의 창",    from:90, to:94,  color:"#b06bff", body:[0.264, 0.809]},
+  {idx:19, file:"w20.webp", name:"★ 초월의 창 ★", from:95, to:100, color:"#ffb347", body:[0.379, 0.630]}
 ];
 /* ⚔️ v3.6.67 — 무기 합성 7종 (해금한 무기 2개 + 💎 수정 10개 → 더 멋진 합성 무기 · v3.6.74 🔥 화염 강철 할버드 f7 추가)
    · a·b = 재료가 되는 기존 WEAPONS 의 0-based idx · 최소 레벨 = max(a,b) * WEAPON_EVO_LV (두 재료 무기를 모두 해금)
    · 만든 합성 무기는 S.ownedFusions 에 쌓여 영구 보유 · S.equippedFusion 으로 언제든 무료 재장착
-   · file = assets/weapons/f1~f7.webp (높이 480 RGBA · body = 몸통 좌우 비율 [L,R] · color = 로비 무기 빛깔) */
+   · file = assets/weapons/f1~f7.webp (v3.6.101 고화질 1024px RGBA · body = 몸통 좌우 비율 [L,R] · color = 로비 무기 빛깔) */
 const WEAPON_FUSIONS = [
-  {id:"f1", file:"f1.webp", name:"룬 화염창",      icon:"🔥", a:4, b:5, price:10, color:"#ff7a3d", body:[0.438, 0.543],
+  {id:"f1", file:"f1.webp", name:"룬 화염창",      icon:"🔥", a:4, b:5, price:10, color:"#ff7a3d", body:[0.362, 0.611],
    desc:"흑요석 창날에 주황 용암맥과 푸른 룬 문양, 청록 수정 코어와 금빛 용린 가드가 빛나는 불꽃의 창"},
-  {id:"f2", file:"f2.webp", name:"룬 강철 할버드",  icon:"💠", a:3, b:4, price:10, color:"#6fb4ff", body:[0.464, 0.533],
+  {id:"f2", file:"f2.webp", name:"룬 강철 할버드",  icon:"💠", a:3, b:4, price:10, color:"#6fb4ff", body:[0.408, 0.578],
    desc:"초승달 강철 도끼날과 긴 창끝, 은빛 날개 가드·사파이어·빛나는 푸른 룬 문양의 할버드"},
-  {id:"f3", file:"f3.webp", name:"뇌염 폭풍창",     icon:"🌋", a:5, b:6, price:10, color:"#ffa43d", body:[0.381, 0.574],
+  {id:"f3", file:"f3.webp", name:"뇌염 폭풍창",     icon:"🌋", a:5, b:6, price:10, color:"#ffa43d", body:[0.314, 0.725],
    desc:"흑요석 마그마 창날에 황금 번개 가드·사파이어 코어, 번개 아크와 화염 소용돌이가 휘감는 창"},
-  {id:"f4", file:"f4.webp", name:"뇌룡창",          icon:"🐉", a:6, b:7, price:10, color:"#4fe0a8", body:[0.444, 0.553],
+  {id:"f4", file:"f4.webp", name:"뇌룡창",          icon:"🐉", a:6, b:7, price:10, color:"#4fe0a8", body:[0.408, 0.592],
    desc:"에메랄드 용 비늘 창날과 펼쳐진 용 날개·용머리 장식, 금빛 번개 가드를 갖춘 뇌룡창"},
-  {id:"f5", file:"f5.webp", name:"천룡성창",        icon:"🪽", a:7, b:8, price:10, color:"#ffe3a0", body:[0.405, 0.588],
+  {id:"f5", file:"f5.webp", name:"천룡성창",        icon:"🪽", a:7, b:8, price:10, color:"#ffe3a0", body:[0.401, 0.597],
    desc:"순백·황금 천사 날개와 빛나는 후광에 에메랄드 용 날개가 어우러진 신성한 성창"},
-  {id:"f6", file:"f6.webp", name:"신화의 창",       icon:"👑", a:8, b:9, price:10, color:"#c2a6ff", body:[0.406, 0.590],
+  {id:"f6", file:"f6.webp", name:"신화의 창",       icon:"👑", a:8, b:9, price:10, color:"#c2a6ff", body:[0.400, 0.600],
    desc:"순백 수정 창날에 황금 천사 날개·후광, 은하수 궤도 고리와 성운 사파이어 코어가 감도는 최종 합성 무기"},
-  {id:"f7", file:"f7.webp", name:"화염 강철 할버드",  icon:"🔥", a:3, b:5, price:10, color:"#ff8c3d", body:[0.420, 0.573],
+  {id:"f7", file:"f7.webp", name:"화염 강철 할버드",  icon:"🔥", a:3, b:5, price:10, color:"#ff8c3d", body:[0.421, 0.579],
    desc:"은빛 강철 초승달 도끼날과 창끝에 뜨거운 용암맥과 황금 불꽃 가드가 휘감긴 화염 할버드"}
 ];
 const WEAPON_AURAS = [
@@ -804,7 +816,7 @@ const WEAPON_AURAS = [
   {id:"sapphire", name:"사파이어 오라",  icon:"💎", need:10, color:"#3fa8ff", color2:"#6ff0ff"},
   {id:"ruby",     name:"루비 오라",      icon:"🔥", need:30, color:"#ff3d5e", color2:"#ff9a3d"},
   {id:"gold",     name:"골드 오라",      icon:"🌟", need:50, color:"#ffcf3d", color2:"#fff6c2"},
-  /* 🔥🌌 v3.6.100 — 새 무기 오라 2종(기존 4종 불변): 화염 오라(수정 70개) · 전설 오라(수정 100개) */
+  /* 🔥🌌 v3.6.101 — 새 무기 오라 2종(기존 4종 불변): 화염 오라(수정 70개) · 전설 오라(수정 100개) */
   {id:"flame",    name:"화염 오라",      icon:"🔥", need:70, color:"#ff5a2a", color2:"#ffd166"},
   {id:"myth",     name:"전설 오라",      icon:"🌌", need:100, color:"#a78bff", color2:"#ffe98a"}
 ];
@@ -841,7 +853,7 @@ const LOBBY_FX = [
      → 그 단어가 있으면 <audio> 로 MP3 재생, 없으면 기존 speechSynthesis + 아래 lang·hints·pitch·rate 로 폴백
    · lang: 우선 고를 voice 언어(예: en-GB) · hints: 그 목소리로 우선 고를 기기 voice 이름 힌트(소문자 부분 일치, 앞에 있을수록 우선)
    · pitch·rate: 말하기 설정 (default 는 예전 그대로 en 0.82 · 1.05) */
-/* 🎙️ v3.6.100 — 목소리 미리 듣기(상점 🔊 미리 듣기) 영어 문장 샘플 — 3팩 녹음 sample.mp3 와 기본 TTS 모두 이 한 문장 */
+/* 🎙️ v3.6.101 — 목소리 미리 듣기(상점 🔊 미리 듣기) 영어 문장 샘플 — 3팩 녹음 sample.mp3 와 기본 TTS 모두 이 한 문장 */
 const VOICE_SAMPLE_SENTENCE = "Hello, young hero! Are you ready for today's adventure? Let's learn English together!";
 const VOICE_PACKS = [
   {id:"default", icon:"🔊", name:"기본 목소리",     desc:"지금까지 듣던 또박또박한 기본 목소리", price:0,  lang:"en-US", pitch:1.05, rate:0.82, hints:[]},

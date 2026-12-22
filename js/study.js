@@ -324,7 +324,7 @@ function bsSndAwaken(step){
     }
   }catch(e){}
 }
-/* 🚀🔊 v3.6.98 — 로비 우주선 이륙·비행 "슈웅~!" (짧은 이륙 점화 + 상승 휘익 + 착륙 톡 · SOUND 끄면 무음)
+/* 🚀🔊 v3.6.99 — 로비 우주선 이륙·비행 "슈웅~!" (짧은 이륙 점화 + 상승 휘익 + 착륙 톡 · SOUND 끄면 무음)
    · short=true → reduced-motion용 짧은 점화 반짝 소리만 */
 function bsSndTakeoff(short){
   var ac = sfxCtx(); if(!ac) return;
@@ -399,10 +399,52 @@ function voiceMp3URL(text, pack){
   try{
     if(typeof VOICE_RECORDED !== "undefined" && Array.isArray(VOICE_RECORDED) && VOICE_RECORDED.indexOf(k) < 0) return "";
   }catch(e){ return ""; }
-  return "assets/voices/" + pack.dir + "/" + k + ".mp3?v=" + ((typeof window !== "undefined" && window.__questVersion) || "3.6.98");
+  return "assets/voices/" + pack.dir + "/" + k + ".mp3?v=" + ((typeof window !== "undefined" && window.__questVersion) || "3.6.99");
 }
 function voiceAudioStop(){
-  try{ if(RQ_VOICE_AUDIO){ RQ_VOICE_AUDIO.pause(); RQ_VOICE_AUDIO = null; } }catch(e){}
+  try{ if(RQ_VOICE_AUDIO){ RQ_VOICE_AUDIO.pause(); RQ_VOICE_AUDIO = null; try{ if(typeof bgmDuck === "function") bgmDuck(false); }catch(e){} } }catch(e){}
+}
+/* 🎙️ v3.6.99 — 목소리 미리 듣기용 영어 문장 샘플 (assets/voices/{dir}/sample.mp3) · 문장은 data.js VOICE_SAMPLE_SENTENCE 하나로 정의
+   · 녹음 팩(pack1/2/3)은 sample.mp3 재생, 실패(파일 오류·재생 차단)하면 speakTts(문장) 로 폴백 · 기본 팩(dir 없음)은 speakTts(문장) */
+var RQ_TTS_DUCK_TOK = 0;
+function voiceSampleSentence(){
+  return (typeof VOICE_SAMPLE_SENTENCE !== "undefined" && VOICE_SAMPLE_SENTENCE) ? VOICE_SAMPLE_SENTENCE : "Hello, young hero! Are you ready for today's adventure? Let's learn English together!";
+}
+function voiceSampleURL(pack){
+  if(!pack || !pack.dir) return "";
+  return "assets/voices/" + pack.dir + "/sample.mp3?v=" + ((typeof window !== "undefined" && window.__questVersion) || "3.6.99");
+}
+function speakVoiceSample(pack, lang){
+  var text = voiceSampleSentence();
+  var L = lang || (pack && pack.lang) || "en-US";
+  var url = voiceSampleURL(pack);
+  var undoDuck = function(){ try{ if(typeof bgmDuck === "function") bgmDuck(false); }catch(e){} };
+  if(url && typeof Audio === "function"){
+    try{
+      voiceAudioStop();
+      try{ if(window.speechSynthesis && speechSynthesis.cancel) speechSynthesis.cancel(); }catch(e){}
+      var a = new Audio(url);
+      a.preload = "auto";
+      RQ_VOICE_AUDIO = a;
+      try{ if(typeof bgmDuck === "function") bgmDuck(true); }catch(e){}
+      a.addEventListener("ended", undoDuck, {once:true});
+      a.addEventListener("error", function(){
+        if(RQ_VOICE_AUDIO === a) RQ_VOICE_AUDIO = null;
+        undoDuck();
+        try{ speakTts(text, L, pack.id); }catch(e){}
+      }, {once:true});
+      var pr = a.play();
+      if(pr && typeof pr.catch === "function"){
+        pr.catch(function(){
+          if(RQ_VOICE_AUDIO === a){ RQ_VOICE_AUDIO = null; undoDuck(); try{ speakTts(text, L, pack.id); }catch(e){} }
+        });
+      }
+      return true;
+    }catch(e){}
+  }
+  undoDuck();
+  try{ speakTts(text, L, (pack && pack.id) || "default"); }catch(e){}
+  return false;
 }
 function speakMp3(text, pack, lang){
   /* 녹음 MP3 재생을 시작하면 true · 파일이 없거나 재생 실패면 false → 부른 쪽이 speechSynthesis 로 폴백 */
@@ -415,14 +457,17 @@ function speakMp3(text, pack, lang){
     var a = new Audio(url);
     a.preload = "auto";
     RQ_VOICE_AUDIO = a;
+    try{ if(typeof bgmDuck === "function") bgmDuck(true); }catch(e){}
+    a.addEventListener("ended", function(){ try{ if(typeof bgmDuck === "function") bgmDuck(false); }catch(e){} }, { once:true });
     a.addEventListener("error", function(){
       if(RQ_VOICE_AUDIO === a) RQ_VOICE_AUDIO = null;
+      try{ if(typeof bgmDuck === "function") bgmDuck(false); }catch(e){}
       try{ speakTts(text, lang || "en-US", pack.id); }catch(e){}
     }, { once:true });
     var pr = a.play();
     if(pr && typeof pr.catch === "function"){
       pr.catch(function(){
-        if(RQ_VOICE_AUDIO === a){ RQ_VOICE_AUDIO = null; try{ speakTts(text, lang || "en-US", pack.id); }catch(e){} }
+        if(RQ_VOICE_AUDIO === a){ RQ_VOICE_AUDIO = null; try{ if(typeof bgmDuck === "function") bgmDuck(false); }catch(e){} try{ speakTts(text, lang || "en-US", pack.id); }catch(e){} }
       });
     }
     return true;
@@ -454,6 +499,15 @@ function speakTts(text, lang, wantId){
       else if(paid && pack.lang) u.lang = pack.lang;
     }
     speechSynthesis.speak(u);
+    try{
+      if(typeof bgmDuck === "function"){       /* 🎵 v3.6.99 — 말소리 중에는 배경음을 살짝 낮췄다가 끝나면 복귀 */
+        var duckTok = ++RQ_TTS_DUCK_TOK;
+        bgmDuck(true);
+        var un = function(){ if(duckTok === RQ_TTS_DUCK_TOK && typeof bgmDuck === "function") bgmDuck(false); };
+        try{ u.addEventListener("end", un); u.addEventListener("error", un); }catch(e){}
+        setTimeout(un, Math.min(15000, 1000 + String(text).length * 90));
+      }
+    }catch(e){}
   }catch(e){ console.warn("음성 오류", e); }
 }
 function speak(text, lang, voiceOverride){
@@ -719,7 +773,7 @@ function battleStagePaint(el, o){
   var mkey = battlePickMonster(scene, boss, o.idx != null ? o.idx : done);
   var mon = BATTLE_MONS[mkey] || BATTLE_MONS.m3;
   var w = battleWeapon();
-  var ver = window.__questVersion || "3.6.98";
+  var ver = window.__questVersion || "3.6.99";
   var fx = BATTLE_PENDING; BATTLE_PENDING = null;
   var hit = !!(fx && fx.kind === "hit"), hurt = !!(fx && fx.kind === "hurt");
   var combo = Math.max(0, BATTLE_COMBO | 0);
@@ -1340,7 +1394,7 @@ var TP_SPACE_ALIENS = [
   {file:"assets/space/alien_3.webp", name:"수정 딱정벌레"}
 ];
 var TP_SPACE_BOSS = {file:"assets/space/alien_boss.webp", name:"왕관 모함"};
-function tpSpaceVer(){ return (typeof window !== "undefined" && window.__questVersion) || "3.6.98"; }
+function tpSpaceVer(){ return (typeof window !== "undefined" && window.__questVersion) || "3.6.99"; }
 function tpFoeObj(i){
   i = Math.abs(Number(i) || 0);
   if(i >= TYPE_SET_N - 1) return {file:TP_SPACE_BOSS.file, name:TP_SPACE_BOSS.name, boss:true, key:"boss"};
@@ -1470,7 +1524,7 @@ function tpFitSpace(){
   window.addEventListener("resize", onV);
 })();
 /* ── 시작 · 다음 · 채점 ─────────────────────────── */
-/* ⌨️ v3.6.98 — 로비 타자 도전 포탈을 누르면 중간 시작 카드 없이 바로 출격.
+/* ⌨️ v3.6.99 — 로비 타자 도전 포탈을 누르면 중간 시작 카드 없이 바로 출격.
    같은 클릭 제스처(동기 스택) 안에서 tpStart → renderStudyTyping → tpFocus 로 키보드까지 즉시 열립니다.
    이미 하던 세트가 있으면(중간에 ✕ 로 나왔던 경우) 그 세트를 그대로 이어서 포커스만 잡습니다. */
 function typingEnterDirect(){
@@ -2656,7 +2710,7 @@ function nhRewardNext(no){                  /* 이 세트의 다음 20문제 완
   const aplSent = NHV.sent || appealed;
   const wrOpen = !peel && !done && !aplSent && !!NHV.wrOpen;      /* ✍️ 훈음 쓰기 입력칸 (여의주 자리) */
   const sealOn = done && !appealed && !peel;                        /* 3/3 — 봉인 해제 반짝임 */
-  const ver = window.__questVersion || "3.6.98";
+  const ver = window.__questVersion || "3.6.99";
   /* 🐉 v3.6.94 — 기운 각성 연출: 새로 읽은 단계(0→1 · 1→2 · 2→3)가 이 카드에 걸려 있으면 화려한 빛·링·파티클 */
   const aw = (NHV.aw && NHV.aw.ch === card.ch) ? Math.max(0, Math.min(3, Number(NHV.aw.step) || 0)) : 0;
   /* 상단 바 아래 서브 바: N세트 · K번째 수련 | 💎 봉인 풀면 +5/+3 (현재 세트 회차 보상 동적 표시) */

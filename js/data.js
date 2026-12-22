@@ -838,6 +838,8 @@ const LOBBY_FX = [
      → 그 단어가 있으면 <audio> 로 MP3 재생, 없으면 기존 speechSynthesis + 아래 lang·hints·pitch·rate 로 폴백
    · lang: 우선 고를 voice 언어(예: en-GB) · hints: 그 목소리로 우선 고를 기기 voice 이름 힌트(소문자 부분 일치, 앞에 있을수록 우선)
    · pitch·rate: 말하기 설정 (default 는 예전 그대로 en 0.82 · 1.05) */
+/* 🎙️ v3.6.99 — 목소리 미리 듣기(상점 🔊 미리 듣기) 영어 문장 샘플 — 3팩 녹음 sample.mp3 와 기본 TTS 모두 이 한 문장 */
+const VOICE_SAMPLE_SENTENCE = "Hello, young hero! Are you ready for today's adventure? Let's learn English together!";
 const VOICE_PACKS = [
   {id:"default", icon:"🔊", name:"기본 목소리",     desc:"지금까지 듣던 또박또박한 기본 목소리", price:0,  lang:"en-US", pitch:1.05, rate:0.82, hints:[]},
   {id:"pipi",    icon:"🎀", name:"피피 선생님",     desc:"전화할 때 들리는 피피의 진짜 목소리", price:6, lang:"en-US", pitch:1.05, rate:0.85, hints:[], dir:"pack1"},

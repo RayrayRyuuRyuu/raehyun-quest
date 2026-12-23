@@ -1,0 +1,1304 @@
+/* ═══════════════════════════════════════════════════════════════════
+   ⌨️🐉 v3.6.94 (2026-12-22)
+   ① 태블릿 글씨 확대 — Reading Planet · 단어 쓰기(풀 배틀 HUD) ≥700px + 키보드(.kb-open)
+      · 류류님 사진(#80580): "피피 태블릿에서 하니까 이렇게 글씨가 너무 작아" → 영어 뜻 말풍선·입력칸·버튼·HUD 시원하게 확대
+      · 폰 390·360 은 기존 크기 그대로
+   ② 태블릿 글씨 확대 — 한자 봉인 해제 수련장(.dojo) ≥700px + 키보드(.kb-open)
+      · 류류님 사진(#80619): "이것도 글씨가 넘 작아욤><" → 한자·훈음·마법진·풀이·여의주·메뉴 확대
+   ③ 🐉 기운 1·2·3 각성 연출 — 0→1 비취 · 1→2 청록+금빛 · 2→3 봉인 해제 대폭발 (.dj.aw1~3 · .dj-fx · .dj-rise)
+   ④ #kbKeeper — 입력칸이 잠깐 사라지는 순간에도 키보드를 붙들어 두는 화면 밖 1px 보관 입력칸
+   ═══════════════════════════════════════════════════════════════════ */
+.kb-keeper{position:fixed; left:0; top:0; width:1px; height:1px; margin:0; padding:0; border:0; opacity:0; font-size:16px; line-height:1; pointer-events:none; z-index:-1}
+
+/* ── ① Reading Planet · 단어 쓰기 — 태블릿·넓은 화면(≥700px) ── */
+@media (min-width: 700px){
+  .overlay.study.rp.rp-play{padding-left:14px; padding-right:14px}
+  .overlay.study.rp.rp-play .st-wrap{max-width:880px; gap:8px}
+  .overlay.study.rp.rp-play .st-head{gap:12px}
+  .overlay.study.rp.rp-play .quz-close{width:46px; height:46px; border-radius:15px; font-size:20px}
+  .overlay.study.rp.rp-play .quz-prog{height:15px}
+  .overlay.study.rp.rp-play .quz-count{font-size:18px; min-width:72px}
+
+  /* 상단 HUD 배지 (N글자 · ⚡ 노힌트 +20 · 💎 ×3 · Reading Planet · 단어 쓰기) */
+  .overlay.study.rp.rp-play .rp-hud{padding:10px 16px 0; min-height:40px; gap:10px}
+  .overlay.study.rp.rp-play .rp-hud .rpttl{font-size:19px; letter-spacing:.2px}
+  .overlay.study.rp.rp-play .rp-hud .rplen{font-size:15px; padding:4px 12px}
+  .overlay.study.rp.rp-play .rp-hud .rppts{font-size:16px; padding:5px 13px}
+  .overlay.study:not(.typing) .rp-hud .stevchip{font-size:15px; padding:4px 12px}
+
+  /* 아레나 — 영어 뜻 말풍선이 주인공 */
+  .overlay.study.rp.rp-play .rp-stage{grid-template-columns:minmax(0,.88fr) 44px minmax(0,1.34fr); column-gap:4px; padding:6px 16px 12px}
+  .overlay.study.rp.rp-play .rp-bub-foe{font-size:clamp(20px, 2.15vw, 24px); line-height:1.3; padding:11px 13px; border-radius:18px; gap:10px; border-width:2px}
+  .overlay.study.rp.rp-play .rp-bub-foe{flex:0 0 auto}   /* 뜻 말풍선은 절대 줄어들지 않고, 자리가 모자라면 몬스터 장식이 줄어듦 */
+  .battle-stage.rp-arena .rp-foe .bs-mon{min-height:0; flex:0 1 auto}
+  .battle-stage.rp-arena .bs-ally .bs-weapon{min-height:0; flex:0 1 auto}
+  .overlay.study.rp.rp-play .rp-bub-foe.mid{font-size:clamp(19px, 1.95vw, 22px)}
+  .overlay.study.rp.rp-play .rp-bub-foe.long{font-size:clamp(17px, 1.75vw, 20px); line-height:1.3}
+  .overlay.study.rp.rp-play .rp-bub-foe .rp-saydef{width:42px; height:42px; font-size:19px}
+  .overlay.study.rp.rp-play .rp-bub-ally{font-size:20px; padding:8px 14px; border-radius:16px}
+  .battle-stage.rp-arena .bs-mon{height:136px}
+  .battle-stage.rp-arena .bs-weapon{height:186px}
+  .battle-stage.rp-arena .bs-mname{font-size:15.5px}
+  .battle-stage.rp-arena .bs-boss{font-size:15.5px; padding:3px 10px}
+  .battle-stage.rp-arena .bs-hprow{font-size:14.5px; margin-bottom:4px}
+  .battle-stage.rp-arena .bs-hp{height:16px}
+  .battle-stage.rp-arena .bs-who{padding:3px 11px 3px 12px; gap:6px}
+  .battle-stage.rp-arena .bs-who b{font-size:16px}
+  .battle-stage.rp-arena .bs-lv{font-size:14px}
+  .battle-stage.rp-arena .bs-ftop{bottom:28px}
+  .battle-stage.rp-arena .rp-foe{padding:0 4px 32px 0}
+  .battle-stage.rp-arena .rp-arena-fx.lb-fx{width:280px; height:280px; --fxsz:280px}
+  .battle-stage.rp-arena .bs-vs{font-size:34px}
+  .battle-stage.rp-arena .bs-pop b{font-size:28px}
+  .battle-stage.rp-arena .bs-pop i{font-size:19px}
+
+  /* 하단 조종석 — 입력칸 · ⚔ 공격! · 스킬 버튼 */
+  .overlay.study.rp.rp-play .rp-cockpit{max-width:none; gap:10px}
+  .overlay.study.rp.rp-play .rp-inputrow{gap:12px}
+  .overlay.study.rp.rp-play .rp-inputrow .rpwrite{height:66px; font-size:28px; border-radius:16px; padding:0 14px}
+  .overlay.study.rp.rp-play .rp-inputrow .rpwrite::placeholder{font-size:21px}
+  .overlay.study.rp.rp-play .rp-inputrow .rpgo2{height:66px; font-size:23px; padding:0 22px; border-radius:16px}
+  .overlay.study.rp.rp-play .rp-skills{gap:10px}
+  .overlay.study.rp.rp-play .rp-skills .rpskill{height:56px; font-size:18px; border-radius:14px}
+  .overlay.study.rp.rp-play .rp-answer .rpdef.rpans{font-size:54px}
+  .overlay.study.rp.rp-play .rp-answer .rpanssub{font-size:19px}
+  .overlay.study.rp.rp-play .rp-answer .btn.wide{min-height:62px; font-size:22px}
+  .overlay.study.rp.rp-play .rp-answer .stanswer{font-size:48px}
+  .overlay.study.rp.rp-play .rp-answer .stfb{font-size:20px; padding:11px 14px}
+  .overlay.study.rp.rp-play .rp-answer .rpvfb{font-size:19px; padding:10px 14px}
+  .overlay.study.rp.rp-play .rp-cockpit .rphintbox{font-size:19px; padding:10px 14px}
+  .overlay.study.rp.rp-play .rp-cockpit .rpvfb{font-size:18px; padding:9px 12px}
+  .overlay.study.rp.rp-play .rp-cockpit .rpvfb .aplmini{font-size:14px; padding:5px 11px}
+  .overlay.study.rp.rp-play .rp-cockpit .rpvoice{padding:11px 12px}
+  .overlay.study.rp.rp-play .rp-cockpit .rpv-stop{min-height:48px; font-size:17px}
+  .overlay.study.rp .st-tools.rp-tools .sttool.streset{font-size:14px; padding:6px 16px; min-height:34px}
+}
+/* 패드 가로 2단(≥900px landscape) — 아레나·조종석 비율을 넓혀 확대 글씨가 여유롭게 */
+@media (min-width: 900px) and (orientation: landscape){
+  .overlay.study.rp.rp-play .st-wrap{max-width:min(95vw, 1160px); grid-template-columns:minmax(0,1.14fr) minmax(0,1fr); column-gap:14px}
+  .overlay.study.rp.rp-play .rp-stage{grid-template-columns:minmax(0,.62fr) 34px minmax(0,1.6fr); padding:6px 14px 12px}
+  .overlay.study.rp.rp-play .battle-stage.rp-arena .bs-vs{font-size:26px}
+  .battle-stage.rp-arena .bs-mon{height:148px}
+  .battle-stage.rp-arena .bs-weapon{height:168px}
+  .battle-stage.rp-arena .rp-arena-fx.lb-fx{width:270px; height:270px; --fxsz:270px}
+  .overlay.study.rp.rp-play .rp-skills .rpskill{font-size:17px}
+  .overlay.study.rp.rp-play .rp-cockpit{justify-content:center; align-self:stretch}
+}
+/* 단일 열 태블릿(700~899px)은 높이가 낮으면 장식(무기·몬스터)을 먼저 줄여 뜻·입력칸·버튼 자리를 지킨다 */
+@media (min-width: 700px) and (max-width: 899px){
+  .battle-stage.rp-arena .bs-mon{height:clamp(64px, 19vh, 136px)}
+  .battle-stage.rp-arena .bs-weapon{height:clamp(84px, 24vh, 186px)}
+  .overlay.study.rp.rp-play .rp-bub-foe{font-size:21px}
+  .overlay.study.rp.rp-play .rp-bub-foe.mid{font-size:19.5px}
+  .overlay.study.rp.rp-play .rp-bub-foe.long{font-size:18px}
+}
+/* Reading Planet 키보드 올라온 상태(.kb-open) — 장식은 줄이고 뜻·입력칸·버튼 글씨는 지킨다 */
+@media (min-width: 700px){
+  .overlay.study.rp.rp-play.kb-open .st-head{gap:10px}
+  .overlay.study.rp.rp-play.kb-open .quz-count{font-size:15px; min-width:60px}
+  .overlay.study.rp.rp-play.kb-open .quz-close{width:38px; height:38px; border-radius:12px; font-size:17px}
+  .overlay.study.rp.rp-play.kb-open .quz-prog{height:12px}
+  .overlay.study.rp.rp-play.kb-open .rp-hud{padding:5px 12px 0; min-height:30px; gap:8px}
+  .overlay.study.rp.rp-play.kb-open .rp-hud .rpttl{font-size:16.5px}
+  .overlay.study.rp.rp-play.kb-open .rp-hud .rplen{font-size:13px; padding:3px 10px}
+  .overlay.study.rp.rp-play.kb-open .rp-hud .rppts{font-size:14px; padding:4px 11px}
+  .overlay.study.rp.rp-play.kb-open .rp-stage{grid-template-columns:minmax(0,.72fr) 30px minmax(0,1.42fr); padding:2px 12px 6px}
+  .overlay.study.rp.rp-play.kb-open .rp-bub-foe{font-size:17px; line-height:1.26; padding:6px 9px; margin-bottom:4px; border-radius:14px; gap:8px; border-width:1.5px}
+  .overlay.study.rp.rp-play.kb-open .rp-bub-foe.mid{font-size:16px}
+  .overlay.study.rp.rp-play.kb-open .rp-bub-foe.long{font-size:15px; line-height:1.24}
+  .overlay.study.rp.rp-play.kb-open .rp-bub-foe .rp-saydef{width:32px; height:32px; font-size:14px}
+  .overlay.study.rp.rp-play.kb-open .rp-bub-ally{font-size:16px; padding:5px 10px}
+  .overlay.study.rp.rp-play.kb-open .battle-stage.rp-arena .bs-weapon{height:88px; margin-top:2px}
+  .overlay.study.rp.rp-play.kb-open .battle-stage.rp-arena .bs-mon{height:68px; margin-bottom:6px}
+  .overlay.study.rp.rp-play.kb-open .battle-stage.rp-arena .rp-arena-fx.lb-fx{width:150px; height:150px; --fxsz:150px}
+  .overlay.study.rp.rp-play.kb-open .battle-stage.rp-arena .bs-mname{font-size:13px}
+  .overlay.study.rp.rp-play.kb-open .battle-stage.rp-arena .bs-boss{font-size:13px}
+  .overlay.study.rp.rp-play.kb-open .battle-stage.rp-arena .bs-hprow{font-size:12.5px; margin-bottom:3px}
+  .overlay.study.rp.rp-play.kb-open .battle-stage.rp-arena .bs-hp{height:12px}
+  .overlay.study.rp.rp-play.kb-open .battle-stage.rp-arena .bs-who{padding:2px 9px; font-size:12px}
+  .overlay.study.rp.rp-play.kb-open .battle-stage.rp-arena .bs-who b{font-size:13px}
+  .overlay.study.rp.rp-play.kb-open .battle-stage.rp-arena .bs-lv{font-size:11.5px}
+  .overlay.study.rp.rp-play.kb-open .battle-stage.rp-arena .rp-foe{padding:0 2px 22px 0}
+  .overlay.study.rp.rp-play.kb-open .battle-stage.rp-arena .bs-ftop{bottom:20px}
+  .overlay.study.rp.rp-play.kb-open .battle-stage.rp-arena .bs-vs{font-size:24px}
+  .overlay.study.rp.rp-play.kb-open .rp-cockpit{gap:7px}
+  .overlay.study.rp.rp-play.kb-open .rp-inputrow{gap:9px}
+  .overlay.study.rp.rp-play.kb-open .rp-inputrow .rpwrite{height:54px; font-size:24px; border-radius:14px}
+  .overlay.study.rp.rp-play.kb-open .rp-inputrow .rpwrite::placeholder{font-size:17px}
+  .overlay.study.rp.rp-play.kb-open .rp-inputrow .rpgo2{height:54px; font-size:20px; padding:0 16px; border-radius:14px}
+  .overlay.study.rp.rp-play.kb-open .rp-skills{gap:8px}
+  .overlay.study.rp.rp-play.kb-open .rp-skills .rpskill{height:46px; font-size:16px}
+  .overlay.study.rp.rp-play.kb-open .rp-answer .rpdef.rpans{font-size:44px}
+  .overlay.study.rp.rp-play.kb-open .rp-answer .stanswer{font-size:38px}
+  .overlay.study.rp.rp-play.kb-open .rp-answer .btn.wide{min-height:52px; font-size:19px}
+  .overlay.study.rp.rp-play.kb-open .rp-answer .stfb{font-size:17px}
+  .overlay.study.rp.rp-play.kb-open .rp-cockpit .rphintbox{font-size:16px}
+}
+
+/* ── ② 한자 봉인 해제 수련장(.dojo) — 태블릿(≥700px) 확대 ── */
+@media (min-width: 700px){
+  .overlay.study.dojo .st-wrap{max-width:680px; gap:10px}
+  .overlay.study.dojo .st-head{gap:12px; min-height:46px}
+  .overlay.study.dojo .quz-close{width:46px; height:46px; font-size:20px}
+  .overlay.study.dojo .quz-prog{height:13px}
+  .overlay.study.dojo .quz-count{font-size:19px}
+  .overlay.study.dojo .st-exptot{padding:6px 14px 6px 11px; gap:4px}
+  .overlay.study.dojo .st-exptot .e{font-size:15px}
+  .overlay.study.dojo .st-exptot b{font-size:17px}
+  .overlay.study.dojo .st-pills{padding:2px 3px 0}
+  .overlay.study.dojo .dj-subbar{gap:10px; padding:0 3px}
+  .overlay.study.dojo .dj-sub-l, .overlay.study.dojo .dj-sub-r{font-size:17px}
+
+  .overlay.study.dojo .dj-lore{margin-top:20px; padding:0 10px}
+  .overlay.study.dojo .dj-tip{font-size:21px; line-height:1.38}
+  .overlay.study.dojo .dj-words{font-size:19px; gap:14px; margin-top:10px}
+
+  .overlay.study.dojo .dj-ctrl{gap:10px}
+  .overlay.study.dojo .dj-cap{font-size:18px}
+  .overlay.study.dojo .dj-heard{font-size:17px; max-width:520px}
+  .overlay.study.dojo .dj-note{font-size:15px}
+  .overlay.study.dojo .dj-quiz, .overlay.study.dojo .dj-next{font-size:19px; padding:6px 12px}
+  .overlay.study.dojo .dj-menu{gap:20px; margin-top:4px; font-size:17px}
+  .overlay.study.dojo .dj-m{font-size:17px; padding:8px 8px; min-height:44px}
+  .overlay.study.dojo .dj-pcnt{font-size:15px; padding:2px 12px; bottom:4px}
+  .overlay.study.dojo .dj-write{max-width:520px; gap:8px; padding:6px 0 0}
+  .overlay.study.dojo .dj-wline{gap:10px}
+  .overlay.study.dojo .dj-win{height:60px; font-size:22px; border-radius:16px; padding:0 16px}
+  .overlay.study.dojo .dj-win::placeholder{font-size:16px}
+  .overlay.study.dojo .dj-wgo{height:60px; font-size:19px; padding:0 24px; border-radius:16px}
+  .overlay.study.dojo .dj-wmsg{font-size:16px}
+  .overlay.study.dojo .dj-back{font-size:16px; padding:6px 12px}
+}
+/* 키보드가 올라온 한자 수련장(≥700px) — 마법진은 줄이고 입력칸·버튼·풀이 글씨는 지킨다 */
+@media (min-width: 700px){
+  .overlay.study.dojo.kb-open .st-head{min-height:34px; gap:8px}
+  .overlay.study.dojo.kb-open .quz-close{width:34px; height:34px; font-size:16px}
+  .overlay.study.dojo.kb-open .quz-count{font-size:15px}
+  .overlay.study.dojo.kb-open .st-exptot{padding:4px 10px 4px 8px}
+  .overlay.study.dojo.kb-open .st-exptot b{font-size:14px}
+  .overlay.study.dojo.kb-open .dj-lore{margin-top:8px}
+  .overlay.study.dojo.kb-open .dj-tip{font-size:16px}
+  .overlay.study.dojo.kb-open .dj-words{font-size:14.5px; margin-top:4px; gap:8px}
+  .overlay.study.dojo.kb-open .dj-win, .overlay.study.dojo.kb-open .dj-wgo{height:50px}
+  .overlay.study.dojo.kb-open .dj-win{font-size:19px}
+  .overlay.study.dojo.kb-open .dj-win::placeholder{font-size:14px}
+  .overlay.study.dojo.kb-open .dj-wgo{font-size:17px}
+  .overlay.study.dojo.kb-open .dj-wmsg{font-size:14px}
+  .overlay.study.dojo.kb-open .dj-back{font-size:14px}
+  .overlay.study.dojo.kb-open .dj-cap{font-size:15px}
+  .overlay.study.dojo.kb-open .dj-pcnt{font-size:13px}
+  .overlay.study.dojo.kb-open .dj-menu{font-size:15px; gap:12px}
+  .overlay.study.dojo.kb-open .dj-m{font-size:15px; padding:6px 6px; min-height:38px}
+  .overlay.study.dojo.kb-open .dj-quiz, .overlay.study.dojo.kb-open .dj-next{font-size:16px}
+  .overlay.study.dojo.kb-open .dj-heard{font-size:14px}
+  .overlay.study.dojo.kb-open .dj-write{max-width:440px; gap:5px; padding-top:2px}
+  .overlay.study.dojo.kb-open .dj-ctrl{gap:5px}
+}
+
+/* ── ②-b 한자 봉인 해제 수련장 — 태블릿 마법진 크기(화면 비율에 맞춰) ── */
+@media (min-width: 700px) and (min-height: 900px){
+  /* 세로 태블릿(768×1024 등) — 시원하게 크게 */
+  .overlay.study.dojo .dj-circle{width:408px; height:408px}
+  .overlay.study.dojo .dj-disc{width:342px; height:342px; padding:14px}
+  .overlay.study.dojo .dj-hanja{font-size:136px}
+  .overlay.study.dojo .dj-hun{font-size:36px; margin-top:6px}
+  .overlay.study.dojo .dj-seal{font-size:15px; margin-top:6px}
+  .overlay.study.dojo .dj-orb{width:60px; height:60px; font-size:21px}
+  .overlay.study.dojo .dj-orb.o1{top:-26px; margin-left:-30px}
+  .overlay.study.dojo .dj-orb.o2{bottom:36px; right:12px}
+  .overlay.study.dojo .dj-orb.o3{bottom:36px; left:12px}
+  .overlay.study.dojo .dj-pearl{width:206px; height:206px}
+  .overlay.study.dojo .dj-pearl-img{width:204px; height:204px}
+  .overlay.study.dojo .dj-halo{width:232px; height:232px}
+  .overlay.study.dojo.kb-open .dj-circle{width:250px; height:250px}
+  .overlay.study.dojo.kb-open .dj-disc{width:208px; height:208px; padding:10px}
+  .overlay.study.dojo.kb-open .dj-hanja{font-size:80px}
+  .overlay.study.dojo.kb-open .dj-hun{font-size:22px; margin-top:2px}
+  .overlay.study.dojo.kb-open .dj-seal{font-size:11px; margin-top:2px}
+  .overlay.study.dojo.kb-open .dj-orb{width:38px; height:38px; font-size:14px}
+  .overlay.study.dojo.kb-open .dj-orb.o1{top:-16px; margin-left:-19px}
+  .overlay.study.dojo.kb-open .dj-orb.o2{bottom:18px; right:6px}
+  .overlay.study.dojo.kb-open .dj-orb.o3{bottom:18px; left:6px}
+  .overlay.study.dojo.kb-open .dj-pearl{width:118px; height:118px}
+  .overlay.study.dojo.kb-open .dj-pearl-img{width:116px; height:116px}
+  .overlay.study.dojo.kb-open .dj-halo{width:136px; height:136px}
+}
+@media (min-width: 700px) and (max-height: 899px){
+  /* 가로 태블릿(1024×768 · 1180×820 등) — 높이에 맞춘 중간 크기 */
+  .overlay.study.dojo .dj-circle{width:clamp(250px, calc((100vh - 330px) / 1.5), 340px); height:clamp(250px, calc((100vh - 330px) / 1.5), 340px)}
+  .overlay.study.dojo .dj-disc{width:calc(clamp(250px, calc((100vh - 330px) / 1.5), 340px) * .84); height:calc(clamp(250px, calc((100vh - 330px) / 1.5), 340px) * .84); padding:12px}
+  .overlay.study.dojo .dj-hanja{font-size:calc(clamp(250px, calc((100vh - 330px) / 1.5), 340px) * .335)}
+  .overlay.study.dojo .dj-hun{font-size:calc(clamp(250px, calc((100vh - 330px) / 1.5), 340px) * .088); margin-top:4px}
+  .overlay.study.dojo .dj-seal{font-size:13.5px; margin-top:4px}
+  .overlay.study.dojo .dj-orb{width:48px; height:48px; font-size:17px}
+  .overlay.study.dojo .dj-orb.o1{top:-20px; margin-left:-24px}
+  .overlay.study.dojo .dj-orb.o2{bottom:28px; right:8px}
+  .overlay.study.dojo .dj-orb.o3{bottom:28px; left:8px}
+  .overlay.study.dojo .dj-pearl{width:calc(clamp(250px, calc((100vh - 330px) / 1.5), 340px) * .5); height:calc(clamp(250px, calc((100vh - 330px) / 1.5), 340px) * .5)}
+  .overlay.study.dojo .dj-pearl-img{width:100%; height:100%}
+  .overlay.study.dojo .dj-halo{width:calc(clamp(250px, calc((100vh - 330px) / 1.5), 340px) * .58); height:calc(clamp(250px, calc((100vh - 330px) / 1.5), 340px) * .58)}
+  .overlay.study.dojo .dj-lore{margin-top:12px}
+  .overlay.study.dojo .dj-tip{font-size:clamp(18px, 2.1vh, 22px)}
+  .overlay.study.dojo .dj-words{font-size:clamp(16px, 1.9vh, 19px)}
+  .overlay.study.dojo.kb-open .dj-circle{width:230px; height:230px}
+  .overlay.study.dojo.kb-open .dj-disc{width:192px; height:192px; padding:10px}
+  .overlay.study.dojo.kb-open .dj-hanja{font-size:74px}
+  .overlay.study.dojo.kb-open .dj-hun{font-size:20px; margin-top:2px}
+  .overlay.study.dojo.kb-open .dj-seal{font-size:10.5px; margin-top:2px}
+  .overlay.study.dojo.kb-open .dj-orb{width:34px; height:34px; font-size:13px}
+  .overlay.study.dojo.kb-open .dj-orb.o1{top:-15px; margin-left:-17px}
+  .overlay.study.dojo.kb-open .dj-orb.o2{bottom:16px; right:5px}
+  .overlay.study.dojo.kb-open .dj-orb.o3{bottom:16px; left:5px}
+  .overlay.study.dojo.kb-open .dj-pearl{width:104px; height:104px}
+  .overlay.study.dojo.kb-open .dj-pearl-img{width:102px; height:102px}
+  .overlay.study.dojo.kb-open .dj-halo{width:120px; height:120px}
+}
+
+/* ── ③ 🐉 한자 기운 각성 연출 (0→1 · 1→2 · 2→3) ── */
+.overlay.study.dojo .dj{position:relative}
+/* 봉인 해제(.dj.seal)가 미션 카드의 .seal 배경(흰 16%·둥근 상자)을 물려받지 않게 */
+.overlay.study.dojo .dj.seal{background:none; border-radius:0}
+.overlay.study.dojo .dj-arcs{position:absolute; inset:0; width:100%; height:100%; z-index:1; pointer-events:none; transform:rotate(-90deg); overflow:visible}
+.overlay.study.dojo .dj-arc{fill:none; stroke:#5CE2B8; stroke-width:2.2; stroke-linecap:round; opacity:0}
+.overlay.study.dojo .dj-arc.on{opacity:1; stroke-width:2.6}
+.overlay.study.dojo .dj-arc.a1.on{stroke:#5CE2B8; filter:drop-shadow(0 0 3px rgba(92,226,184,.95))}
+.overlay.study.dojo .dj-arc.a2.on{stroke:#7FF0D8; filter:drop-shadow(0 0 3px rgba(127,240,216,.95))}
+.overlay.study.dojo .dj-arc.a3.on{stroke:#FFD24A; filter:drop-shadow(0 0 3px rgba(255,210,74,.95))}
+.overlay.study.dojo .dj-fx{position:absolute; inset:0; z-index:4; pointer-events:none}
+.overlay.study.dojo .dj-fx i{position:absolute; left:50%; top:50%; display:block; font-style:normal}
+.overlay.study.dojo .dj-ripple{width:100%; height:100%; margin:-50% 0 0 -50%; border-radius:50%; border:3px solid #5CE2B8;
+  box-shadow:0 0 18px rgba(92,226,184,.85), inset 0 0 16px rgba(92,226,184,.45); opacity:0;
+  animation:djRipple .9s ease-out both}
+.overlay.study.dojo .dj-ripple.r2{border-color:#7FF0D8; animation-delay:.13s; animation-duration:1s}
+.overlay.study.dojo .dj-ripple.r3{border-color:#FFE066; box-shadow:0 0 22px rgba(255,224,102,.9), inset 0 0 18px rgba(255,224,102,.5); animation-delay:.2s; animation-duration:1.05s}
+.overlay.study.dojo .dj-ripple.r4{border-color:#FFD24A; animation-delay:.36s; animation-duration:1.1s}
+@keyframes djRipple{0%{transform:scale(.66); opacity:.95} 100%{transform:scale(1.7); opacity:0}}
+.overlay.study.dojo .dj-flash{width:118%; height:118%; margin:-59% 0 0 -59%; border-radius:50%; opacity:0;
+  background:radial-gradient(circle closest-side, rgba(255,255,255,.95) 0%, rgba(190,255,236,.72) 30%, rgba(92,226,184,.28) 52%, rgba(92,226,184,0) 76%);
+  animation:djFlash .55s ease-out both}
+.overlay.study.dojo .dj-fx.f2 .dj-flash{background:radial-gradient(circle closest-side, rgba(255,255,255,.95) 0%, rgba(255,236,150,.72) 30%, rgba(92,226,184,.34) 54%, rgba(92,226,184,0) 76%); animation-duration:.65s}
+.overlay.study.dojo .dj-fx.f3 .dj-flash{background:radial-gradient(circle closest-side, rgba(255,255,255,1) 0%, rgba(255,236,150,.88) 28%, rgba(92,226,184,.44) 52%, rgba(255,210,74,0) 76%); animation-duration:.8s}
+@keyframes djFlash{0%{opacity:0; transform:scale(.62)} 22%{opacity:.9; transform:scale(1.02)} 100%{opacity:0; transform:scale(1.26)}}
+.overlay.study.dojo .dj-aura{width:128%; height:128%; margin:-64% 0 0 -64%; border-radius:50%; filter:blur(10px); opacity:0;
+  background:conic-gradient(from 0deg, rgba(92,226,184,0) 0deg, rgba(92,226,184,.75) 70deg, rgba(255,210,74,.7) 150deg, rgba(92,226,184,0) 230deg, rgba(127,240,216,.7) 300deg, rgba(92,226,184,0) 360deg);
+  -webkit-mask-image:radial-gradient(circle closest-side, rgba(0,0,0,0) 34%, #000 50%, #000 60%, rgba(0,0,0,0) 70%);
+  mask-image:radial-gradient(circle closest-side, rgba(0,0,0,0) 34%, #000 50%, #000 60%, rgba(0,0,0,0) 70%);
+  animation:djAura 1.05s ease-out both}
+@keyframes djAura{0%{opacity:0; transform:rotate(0deg) scale(.78)} 28%{opacity:.95} 100%{opacity:0; transform:rotate(160deg) scale(1.14)}}
+.overlay.study.dojo .dj-rays{width:132%; height:132%; margin:-66% 0 0 -66%; border-radius:50%; opacity:0; filter:blur(2px);
+  background:repeating-conic-gradient(from 0deg, rgba(255,224,102,.62) 0deg 5deg, rgba(255,224,102,0) 5deg 15deg, rgba(92,226,184,.5) 15deg 20deg, rgba(92,226,184,0) 20deg 30deg);
+  -webkit-mask-image:radial-gradient(circle, rgba(0,0,0,0) 34%, #000 52%, rgba(0,0,0,0) 78%);
+  mask-image:radial-gradient(circle, rgba(0,0,0,0) 34%, #000 52%, rgba(0,0,0,0) 78%);
+  animation:djRays 1.15s ease-out both}
+@keyframes djRays{0%{opacity:0; transform:rotate(0deg) scale(.6)} 25%{opacity:1} 100%{opacity:0; transform:rotate(90deg) scale(1.22)}}
+.overlay.study.dojo .dj-spark{width:12px; height:12px; margin:-6px 0 0 -6px; border-radius:50%;
+  background:var(--c, #A8FFEE); box-shadow:0 0 10px var(--c, #A8FFEE), 0 0 20px rgba(255,255,255,.65);
+  opacity:0; animation:djSpark .95s cubic-bezier(.17,.72,.3,1) both; animation-delay:var(--dl, 0s)}
+@keyframes djSpark{0%{opacity:0; transform:rotate(var(--a, 0deg)) translateY(-16px) scale(.3)} 14%{opacity:1} 68%{opacity:1} 100%{opacity:0; transform:rotate(var(--a, 0deg)) translateY(calc(var(--d, 150px) * -1)) scale(.95)}}
+/* 새로 켜진 노드 · 아크 · 중앙 한자 */
+.overlay.study.dojo .dj.aw1 .dj-orb.o1.on,
+.overlay.study.dojo .dj.aw2 .dj-orb.o2.on,
+.overlay.study.dojo .dj.aw3 .dj-orb.o3.on{animation:djOrbBurst .72s cubic-bezier(.2,.9,.3,1.5) both}
+@keyframes djOrbBurst{0%{transform:scale(.45); filter:brightness(2.2)} 42%{transform:scale(1.55); filter:brightness(1.6)} 100%{transform:scale(1); filter:brightness(1)}}
+.overlay.study.dojo .dj.aw1 .dj-arc.a1.on,
+.overlay.study.dojo .dj.aw2 .dj-arc.a2.on,
+.overlay.study.dojo .dj.aw3 .dj-arc.a3.on{animation:djArcLit .8s ease-out both}
+@keyframes djArcLit{0%{opacity:0; stroke-width:7} 30%{opacity:1; stroke-width:4.4} 100%{opacity:1; stroke-width:2.6}}
+.overlay.study.dojo .dj.aw1 .dj-hanja{animation:djHanjaPop1 .62s cubic-bezier(.2,.9,.25,1.4) both}
+.overlay.study.dojo .dj.aw2 .dj-hanja{animation:djHanjaPop2 .72s cubic-bezier(.2,.9,.25,1.4) both}
+.overlay.study.dojo .dj.aw3 .dj-hanja{animation:djHanjaPop3 .95s ease-out both}
+@keyframes djHanjaPop1{0%{transform:scale(1)} 32%{transform:scale(1.13); text-shadow:0 5px 0 #4A2800, 0 0 46px rgba(92,226,184,.95), 0 0 72px rgba(92,226,184,.55)} 100%{transform:scale(1)}}
+@keyframes djHanjaPop2{0%{transform:scale(1)} 30%{transform:scale(1.17); text-shadow:0 5px 0 #4A2800, 0 0 52px rgba(255,224,102,.95), 0 0 84px rgba(92,226,184,.7)} 100%{transform:scale(1)}}
+@keyframes djHanjaPop3{0%{transform:scale(1)} 18%{transform:scale(1.24); color:#FFFBE0; text-shadow:0 5px 0 #4A2800, 0 0 60px rgba(255,232,150,1), 0 0 96px rgba(255,210,74,.85), 0 0 120px rgba(92,226,184,.7)} 55%{transform:scale(1.05); color:#FFE885} 100%{transform:scale(1)}}
+/* 배경·마법진 미세한 흔들림 (2단계부터) */
+.overlay.study.dojo .dj.aw2 .dj-stage{animation:djAweShake .42s ease}
+.overlay.study.dojo .dj.aw3 .dj-stage{animation:djAweShake2 .56s ease}
+@keyframes djAweShake{0%,100%{transform:translate(0,0)} 20%{transform:translate(-3px,2px)} 40%{transform:translate(3px,-2px)} 60%{transform:translate(-2px,-1px)} 80%{transform:translate(2px,1px)}}
+@keyframes djAweShake2{0%,100%{transform:translate(0,0) scale(1)} 15%{transform:translate(-5px,3px) scale(1.015)} 32%{transform:translate(5px,-3px) scale(1.02)} 50%{transform:translate(-4px,-2px)} 68%{transform:translate(3px,2px) scale(1.01)} 84%{transform:translate(-2px,1px)}}
+/* 아래 여의주에서 마법진으로 기운이 솟아오르는 빛기둥 */
+.overlay.study.dojo .dj-rise{position:absolute; left:50%; bottom:70px; width:44%; height:62%; transform:translateX(-50%); z-index:3; pointer-events:none; border-radius:50% 50% 40% 40%;
+  background:linear-gradient(to top, rgba(92,226,184,0) 0%, rgba(92,226,184,.42) 38%, rgba(255,224,102,.72) 72%, rgba(255,240,190,0) 100%);
+  filter:blur(10px); opacity:0; animation:djRise 1s ease-out both}
+.overlay.study.dojo .dj-rise.f2{background:linear-gradient(to top, rgba(92,226,184,0) 0%, rgba(127,240,216,.46) 36%, rgba(255,210,74,.78) 70%, rgba(255,240,190,0) 100%)}
+.overlay.study.dojo .dj-rise.f3{width:56%; background:linear-gradient(to top, rgba(92,226,184,0) 0%, rgba(92,226,184,.5) 30%, rgba(255,224,102,.88) 64%, rgba(255,246,210,0) 100%); filter:blur(12px)}
+@keyframes djRise{0%{opacity:0; transform:translateX(-50%) translateY(46%) scale(.72, .35)} 30%{opacity:.95} 100%{opacity:0; transform:translateX(-50%) translateY(-6%) scale(1.02, 1.08)}}
+/* 여의주도 각성 순간 함께 번쩍 */
+.overlay.study.dojo .dj.aw1 .dj-pearl-img, .overlay.study.dojo .dj.aw1 .dj-halo{animation:djPearlFlash .7s ease-out both}
+.overlay.study.dojo .dj.aw2 .dj-pearl-img, .overlay.study.dojo .dj.aw2 .dj-halo{animation:djPearlFlash .8s ease-out both}
+.overlay.study.dojo .dj.aw3 .dj-pearl-img, .overlay.study.dojo .dj.aw3 .dj-halo{animation:djPearlFlash .95s ease-out both}
+@keyframes djPearlFlash{0%{filter:brightness(1.9) drop-shadow(0 0 36px rgba(255,232,150,.95))} 100%{filter:brightness(1) drop-shadow(0 0 24px rgba(92,226,184,.72))}}
+@media (prefers-reduced-motion: reduce){
+  .overlay.study.dojo .dj-fx, .overlay.study.dojo .dj-rise{display:none !important}
+  .overlay.study.dojo .dj.aw1 .dj-orb.on, .overlay.study.dojo .dj.aw2 .dj-orb.on, .overlay.study.dojo .dj.aw3 .dj-orb.on,
+  .overlay.study.dojo .dj.aw1 .dj-hanja, .overlay.study.dojo .dj.aw2 .dj-hanja, .overlay.study.dojo .dj.aw3 .dj-hanja,
+  .overlay.study.dojo .dj.aw2 .dj-stage, .overlay.study.dojo .dj.aw3 .dj-stage,
+  .overlay.study.dojo .dj.aw1 .dj-pearl-img, .overlay.study.dojo .dj.aw2 .dj-pearl-img, .overlay.study.dojo .dj.aw3 .dj-pearl-img,
+  .overlay.study.dojo .dj.aw1 .dj-arc.on, .overlay.study.dojo .dj.aw2 .dj-arc.on, .overlay.study.dojo .dj.aw3 .dj-arc.on{animation:none !important}
+}
+
+/* ═══════════════════════════════════════════════════════════════════
+   ⚔️🔊 v3.6.95 (2026-12-22)
+   ① 한자 고르기 배틀(4지선다) 태블릿 그림·글씨 확대 — 배틀 아레나 · HP · 전투 문구 · 한자 카드 · 보기 · 해설 · 다음 버튼
+   ② 한자 퀴즈 카드 좌우 여백 + 단정한 직사각형 (max-width 580px · margin 0 auto)
+   ③ 전투 무기(칼) 크기 확대 + 휘두르는/날아가는 슬래시 궤적 (모바일·태블릿 공통)
+   ④ RP 태블릿 몬스터 이름 ↔ MONSTER HP 라벨 겹침 수정
+   ═══════════════════════════════════════════════════════════════════ */
+
+/* 🔊 효과음 ON/OFF 토글 (로비 상단 HUD · 내역 옆) */
+.lb-snd{margin-left:4px; display:flex; align-items:center; justify-content:center; width:34px; height:34px; padding:0; flex:0 0 auto; border-radius:10px; line-height:1; font-size:16px;
+  background:linear-gradient(180deg,#262C66,#12153E); border:1.5px solid #7FE6FF; color:#EAF6FF;
+  box-shadow:0 2.5px 0 #04051A, 0 0 10px rgba(80,200,255,.28), inset 0 1px 0 rgba(210,240,255,.25)}
+.lb-snd:active{transform:scale(.94)}
+.lb-snd.off{border-color:#6E7CE0; color:#9AA4CC; background:linear-gradient(180deg,#20244F,#101233); box-shadow:0 2.5px 0 #04051A, inset 0 1px 0 rgba(210,220,255,.14)}
+@media (min-width:600px){ .lb-snd{width:38px; height:38px; font-size:18px; border-radius:11px; margin-left:5px} }
+@media (max-width:380px){ .lb-snd{width:30px; height:30px; font-size:15px; border-radius:9px; margin-left:2px} }
+/* 🎵 v3.6.103 — 🔊 · 🎵 두 버튼이 390 폭 상단바에서도 넘치지 않게 (381~430px) */
+@media (min-width:381px) and (max-width:430px){ .lb-tr{gap:3px} .lb-hist{padding:5px 6px 5px 4px} .lb-snd{width:32px; height:32px; font-size:15px; border-radius:9px; margin-left:2px} }
+@media (max-width:340px){ .lb-tr{gap:2px} .lb-who{width:32px} .lb-pill{padding:4px 4px 3px} .lb-hist{padding:4px 5px 4px 4px; font-size:8px} .lb-snd{width:27px; height:27px; font-size:14px; margin-left:1px} }
+.lb-snd.lb-bgm{margin-left:2px}
+
+/* ── ③ 전투 무기(칼) 확대 + 슬래시 궤적 — 모바일 공통 (layout 높이 변경 없음) ── */
+.battle-stage{--bs-dash:24px}
+.battle-stage:not(.rp-arena) .bs-weapon{height:102px}
+.battle-stage:not(.rp-arena) .bs-mon{height:90px}
+.bs-ally{will-change:transform}
+.bs-ally::before{content:""; position:absolute; left:50%; top:50%; width:142px; height:142px; margin:-71px 0 0 -71px; border-radius:50%;
+  border:5px solid transparent; border-top-color:#F2FDFF; border-right-color:#8FD8FF; pointer-events:none; z-index:2; opacity:0;
+  filter:drop-shadow(0 0 9px #7FE6FF) drop-shadow(0 0 18px rgba(120,200,255,.7));
+  transform:rotate(-70deg) scale(.4)}
+.bs-ally::after{content:""; position:absolute; left:50%; top:50%; width:112px; height:112px; margin:-56px 0 0 -56px; border-radius:50%;
+  border:3px solid transparent; border-bottom-color:#FFE885; border-left-color:#FFF3C4; pointer-events:none; z-index:2; opacity:0;
+  filter:drop-shadow(0 0 8px rgba(255,220,110,.95)); transform:rotate(-40deg) scale(.4)}
+.battle-stage.hit .bs-ally{animation:bsAllyDash .52s cubic-bezier(.2,.8,.2,1) both}
+.battle-stage.hit .bs-ally::before{animation:bsSlashArc .55s cubic-bezier(.2,.8,.2,1) both}
+.battle-stage.crit .bs-ally::after{animation:bsSlashArc2 .55s cubic-bezier(.2,.8,.2,1) .06s both}
+@keyframes bsAllyDash{
+  0%{transform:translate(0,0)}
+  26%{transform:translate(var(--bs-dash), -3px)}
+  52%{transform:translate(calc(var(--bs-dash) * 1.25), -2px)}
+  100%{transform:translate(0,0)}
+}
+@keyframes bsSlashArc{
+  0%{opacity:0; transform:rotate(-95deg) scale(.35)}
+  16%{opacity:1}
+  44%{opacity:.95; transform:rotate(58deg) scale(1.1)}
+  100%{opacity:0; transform:rotate(138deg) scale(1.24)}
+}
+@keyframes bsSlashArc2{
+  0%{opacity:0; transform:rotate(20deg) scale(.35)}
+  18%{opacity:1}
+  50%{opacity:.9; transform:rotate(-120deg) scale(1.16)}
+  100%{opacity:0; transform:rotate(-190deg) scale(1.3)}
+}
+.bs-foe::after{content:""; position:absolute; left:4%; right:4%; top:50%; height:5px; border-radius:99px; pointer-events:none; z-index:6; opacity:0;
+  background:linear-gradient(90deg, rgba(255,255,255,0) 0%, #FFFFFF 18%, #C8F8FF 48%, #FFFFFF 78%, rgba(255,255,255,0) 100%);
+  transform:rotate(-24deg) scaleX(.2);
+  filter:drop-shadow(0 0 8px #9FE8FF) drop-shadow(0 0 16px rgba(150,220,255,.8))}
+.battle-stage.hit .bs-foe::after{animation:bsSlashCut .5s ease-out both}
+.battle-stage.crit .bs-foe::after{height:7px;
+  background:linear-gradient(90deg, rgba(255,243,176,0) 0%, #FFF8D0 16%, #FFE066 48%, #FFF8D0 80%, rgba(255,243,176,0) 100%);
+  filter:drop-shadow(0 0 9px #FFE066) drop-shadow(0 0 18px rgba(255,190,60,.9))}
+@keyframes bsSlashCut{
+  0%{opacity:0; transform:rotate(-24deg) scaleX(.12)}
+  14%{opacity:1; transform:rotate(-24deg) scaleX(1.02)}
+  42%{opacity:.95}
+  100%{opacity:0; transform:rotate(-24deg) scaleX(1.16)}
+}
+@keyframes bsLunge{
+  0%{transform:rotate(22deg) translate(0,1px) scale(1)}
+  24%{transform:rotate(68deg) translate(20px,-6px) scale(1.16)}
+  52%{transform:rotate(56deg) translate(28px,-3px) scale(1.22)}
+  100%{transform:rotate(22deg) translate(0,1px) scale(1)}
+}
+
+/* ── ④ RP 몬스터 이름 ↔ MONSTER HP 라벨 겹침 수정 ── */
+.battle-stage.rp-arena .bs-ftop{line-height:1.2}
+.battle-stage.rp-arena .bs-mname{line-height:1.2}
+.battle-stage.rp-arena .bs-ftop{bottom:24px}
+
+/* ── ①·② 태블릿(≥600px) — 한자 고르기 배틀 확대 · 단정한 직사각형 카드 ── */
+@media (min-width: 600px){
+  .battle-stage{--bs-dash:30px}
+  .battle-stage:not(.rp-arena){height:168px; grid-template-columns:minmax(0,1fr) 62px minmax(0,1.24fr); column-gap:6px; padding:0 6px; border-radius:24px}
+  .battle-stage:not(.rp-arena) .bs-weapon{height:150px}
+  .battle-stage:not(.rp-arena) .bs-mon{height:126px}
+  .battle-stage:not(.rp-arena) .bs-who{bottom:5px; padding:2px 10px 2px 11px; font-size:14px; gap:5px}
+  .battle-stage:not(.rp-arena) .bs-who b{font-size:15.5px}
+  .battle-stage:not(.rp-arena) .bs-lv{font-size:13.5px}
+  .battle-stage:not(.rp-arena) .bs-combo{top:5px; padding:3px 11px; font-size:15px; border-width:2px}
+  .battle-stage:not(.rp-arena) .bs-vs{font-size:34px}
+  .battle-stage:not(.rp-arena) .bs-pop b{font-size:26px}
+  .battle-stage:not(.rp-arena) .bs-pop i{font-size:18.5px; margin-top:3px}
+  .battle-stage:not(.rp-arena) .bs-ftop{left:2px; top:3px; gap:6px}
+  .battle-stage:not(.rp-arena) .bs-boss{font-size:14.5px; padding:2px 10px}
+  .battle-stage:not(.rp-arena) .bs-mname{font-size:14.5px}
+  .battle-stage:not(.rp-arena) .bs-hpwrap{bottom:3px}
+  .battle-stage:not(.rp-arena) .bs-hprow{font-size:13px; margin-bottom:4px}
+  .battle-stage:not(.rp-arena) .bs-hp{height:14px; border-width:2px}
+
+  /* ② 한자 카드 — 좌우 여백 + 가운데 정렬 직사각형 (max-width 580px) */
+  .overlay.study.hanja .stcard.hjc{max-width:580px; margin-left:auto; margin-right:auto; padding:22px 24px 20px; border-radius:28px}
+  #quiz .quz{max-width:560px; margin-left:auto; margin-right:auto; gap:12px}
+
+  /* ① 한자 카드 안 글씨 — 1차 확대 */
+  .overlay.study.hanja .stcard.hjc .sthint{font-size:13.5px}
+  .overlay.study.hanja .stcard.hjc .hjchar2{font-size:124px; line-height:1.02; margin:2px 0 4px}
+  .overlay.study.hanja .stcard.hjc .hjask2{font-size:17px}
+  .overlay.study.hanja .stcard.hjc .hjopt2{gap:10px}
+  .overlay.study.hanja .stcard.hjc .qopt2{font-size:22px; min-height:68px; padding:15px 8px; border-radius:17px}
+  .overlay.study.hanja .stcard.hjc .stfb{font-size:16px; padding:11px 12px; margin-top:10px}
+  .overlay.study.hanja .stcard.hjc .nhtip.q{font-size:15.5px; padding:10px 13px; line-height:1.35}
+  .overlay.study.hanja .stcard.hjc .aplbtn{font-size:17px; min-height:54px; padding:13px 12px; margin-top:9px}
+  .overlay.study.hanja .stcard.hjc .aplnext{font-size:18px; min-height:56px; padding:14px 12px; margin-top:9px}
+  .overlay.study.hanja .stcard.hjc .hjw-in{font-size:25px; padding:15px 12px}
+  .overlay.study.hanja .stcard.hjc .hjw-go{font-size:23px; padding:16px; min-height:58px}
+  .overlay.study.hanja .stcard.hjc .hjw-ans{font-size:24px}
+  .overlay.study.hanja .stcard.hjc .hjw-note{font-size:14px}
+  .overlay.study.hanja:not(.dojo) .st-head .quz-close{width:46px; height:46px; border-radius:15px; font-size:20px}
+  .overlay.study.hanja:not(.dojo) .st-head .quz-prog{height:15px}
+  .overlay.study.hanja:not(.dojo) .st-head .quz-count{font-size:17px; min-width:64px}
+  .overlay.study:not(.typing) .st-tools:not(.big2) .sttool{font-size:17px; padding:12px 20px; min-height:46px}
+
+  /* #quiz(한자 복습 고르기 · 단어 복습) — 1차 확대 */
+  #quiz .quz-card{padding:22px 24px 20px; border-radius:30px}
+  #quiz .quz-hint{font-size:16px; margin-bottom:10px}
+  #quiz .hchar{font-size:120px}
+  #quiz .qgtag{font-size:14px; padding:4px 12px}
+  #quiz .quz-main{min-height:120px; gap:8px}
+  #quiz .qopt{font-size:22px; min-height:68px; padding:14px 12px; border-radius:18px}
+  #quiz .quz-opts{gap:10px; margin-top:14px}
+  #quiz .fb{font-size:16px; padding:11px 13px; border-radius:16px}
+  #quiz .fb-next{font-size:18px; min-height:56px; padding:14px 12px; margin-top:9px}
+  #quiz .qdef{font-size:22px}
+  #quiz .quz-count{font-size:17px; min-width:64px}
+  #quiz .quz-close{width:46px; height:46px; border-radius:15px; font-size:20px}
+  #quiz .quz-prog{height:15px}
+  #quiz .quz-sum h3{font-size:28px}
+  #quiz .quz-sum p{font-size:18px}
+  #quiz .quz-sum .em{font-size:72px}
+  #quiz .quz-sum .btn{font-size:19px; min-height:58px}
+}
+
+/* ── ①·② 태블릿(≥700px) — 시원한 확대 ── */
+@media (min-width: 700px){
+  .battle-stage{--bs-dash:38px}
+  .battle-stage:not(.rp-arena){height:192px; grid-template-columns:minmax(0,1fr) 68px minmax(0,1.22fr); column-gap:8px; padding:0 8px; border-radius:26px}
+  .battle-stage:not(.rp-arena) .bs-weapon{height:188px}
+  .battle-stage:not(.rp-arena) .bs-mon{height:154px}
+  .battle-stage:not(.rp-arena) .bs-who{bottom:6px; padding:3px 12px 3px 13px; font-size:16px; gap:6px}
+  .battle-stage:not(.rp-arena) .bs-who b{font-size:18px}
+  .battle-stage:not(.rp-arena) .bs-lv{font-size:15.5px}
+  .battle-stage:not(.rp-arena) .bs-combo{top:6px; padding:4px 13px; font-size:17px; border-width:2px}
+  .battle-stage:not(.rp-arena) .bs-vs{font-size:42px}
+  .battle-stage:not(.rp-arena) .bs-pop b{font-size:32px}
+  .battle-stage:not(.rp-arena) .bs-pop i{font-size:21px; margin-top:4px}
+  .battle-stage:not(.rp-arena) .bs-ftop{left:3px; top:4px; gap:7px}
+  .battle-stage:not(.rp-arena) .bs-boss{font-size:17px; padding:3px 12px}
+  .battle-stage:not(.rp-arena) .bs-mname{font-size:17px}
+  .battle-stage:not(.rp-arena) .bs-hpwrap{bottom:4px}
+  .battle-stage:not(.rp-arena) .bs-hprow{font-size:16px; margin-bottom:5px}
+  .battle-stage:not(.rp-arena) .bs-hp{height:17px; border-width:2px}
+  .bs-ally::before{width:190px; height:190px; margin:-95px 0 0 -95px; border-width:6px}
+  .bs-ally::after{width:150px; height:150px; margin:-75px 0 0 -75px; border-width:4px}
+  .bs-foe::after{height:7px}
+  .battle-stage.crit .bs-foe::after{height:9px}
+
+  body:not(.tm) .overlay.study.hanja:not(.dojo):not(.gate){padding-top:max(22px, calc(env(safe-area-inset-top) + 14px))}
+  .overlay.study.hanja:not(.dojo) .st-head{gap:12px; min-height:44px}
+  .overlay.study.hanja:not(.dojo) .st-head .quz-close{width:44px; height:44px; border-radius:15px; font-size:20px}
+  .overlay.study.hanja:not(.dojo) .st-head .quz-prog{height:15px}
+  .overlay.study.hanja:not(.dojo) .st-head .quz-count{font-size:19px; min-width:70px}
+  .overlay.study.hanja .stcard.hjc{max-width:580px; padding:18px 24px 16px; border-radius:28px}
+  .overlay.study.hanja .stcard.hjc .sthint{font-size:15px; margin-bottom:5px}
+  .overlay.study.hanja .stcard.hjc .hjchar2{font-size:148px; line-height:1; margin:0}
+  .overlay.study.hanja .stcard.hjc .hjask2{font-size:19px; margin-bottom:8px}
+  .overlay.study.hanja .stcard.hjc .hjopt2{gap:10px}
+  .overlay.study.hanja .stcard.hjc .qopt2{font-size:25px; min-height:72px; padding:14px 8px; border-radius:20px}
+  .overlay.study.hanja .stcard.hjc .stfb{font-size:17.5px; padding:9px 13px; margin-top:8px}
+  .overlay.study.hanja .stcard.hjc .nhtip.q{font-size:17px; padding:9px 14px; margin-top:8px; line-height:1.32; border-radius:16px}
+  .overlay.study.hanja .stcard.hjc .aplbtn{font-size:19px; min-height:52px; padding:11px 12px; margin-top:8px; border-radius:17px}
+  .overlay.study.hanja .stcard.hjc .aplnext{font-size:20px; min-height:54px; padding:12px 12px; margin-top:8px; border-radius:17px}
+  .overlay.study.hanja .stcard.hjc .hjw-in{font-size:28px; padding:16px 14px}
+  .overlay.study.hanja .stcard.hjc .hjw-go{font-size:26px; padding:18px; min-height:62px}
+  .overlay.study.hanja .stcard.hjc .hjw-ans{font-size:26px}
+  .overlay.study.hanja .stcard.hjc .hjw-note{font-size:15px}
+  .overlay.study:not(.typing) .st-tools:not(.big2) .sttool{font-size:18px; padding:11px 22px; min-height:46px}
+
+  #quiz .quz{max-width:560px; gap:13px}
+  #quiz .quz-card{padding:22px 26px 20px; border-radius:30px}
+  #quiz .quz-hint{font-size:19px; margin-bottom:12px}
+  #quiz .hchar{font-size:150px}
+  #quiz .qgtag{font-size:16px; padding:4px 13px}
+  #quiz .quz-main{min-height:168px; gap:10px}
+  #quiz .qopt{font-size:26px; min-height:80px; padding:16px 14px; border-radius:20px}
+  #quiz .quz-opts{gap:12px; margin-top:16px}
+  #quiz .fb{font-size:19px; padding:12px 14px; border-radius:16px}
+  #quiz .fb-next{font-size:22px; min-height:62px; padding:15px 14px; margin-top:10px; border-radius:18px}
+  #quiz .qdef{font-size:25px}
+  #quiz .quz-count{font-size:19px; min-width:70px}
+  #quiz .quz-sum h3{font-size:32px}
+  #quiz .quz-sum p{font-size:20px}
+  #quiz .quz-sum .em{font-size:82px}
+  #quiz .quz-sum .btn{font-size:21px; min-height:62px}
+}
+
+/* ── ①·② 태블릿 가로(1024×640 · 1180×820 등) — 높이를 아끼며 확대 · 카드 2단 ── */
+@media (min-width: 900px) and (orientation: landscape){
+  .battle-stage{--bs-dash:32px}
+  .battle-stage:not(.rp-arena){max-width:min(94vw, 1040px); height:152px}
+  .battle-stage:not(.rp-arena) .bs-weapon{height:148px}
+  .battle-stage:not(.rp-arena) .bs-mon{height:130px}
+  .battle-stage:not(.rp-arena) .bs-who{bottom:5px; padding:2px 10px 2px 11px; font-size:14px; gap:5px}
+  .battle-stage:not(.rp-arena) .bs-who b{font-size:16px}
+  .battle-stage:not(.rp-arena) .bs-lv{font-size:13.5px}
+  .battle-stage:not(.rp-arena) .bs-combo{top:4px; padding:3px 11px; font-size:14.5px}
+  .battle-stage:not(.rp-arena) .bs-vs{font-size:34px}
+  .battle-stage:not(.rp-arena) .bs-pop b{font-size:28px}
+  .battle-stage:not(.rp-arena) .bs-pop i{font-size:18.5px; margin-top:3px}
+  .battle-stage:not(.rp-arena) .bs-ftop{top:3px; gap:6px}
+  .battle-stage:not(.rp-arena) .bs-boss{font-size:15px; padding:2px 10px}
+  .battle-stage:not(.rp-arena) .bs-mname{font-size:15px}
+  .battle-stage:not(.rp-arena) .bs-hpwrap{bottom:3px}
+  .battle-stage:not(.rp-arena) .bs-hprow{font-size:14px; margin-bottom:4px}
+  .battle-stage:not(.rp-arena) .bs-hp{height:15px}
+  .bs-ally::before{width:166px; height:166px; margin:-83px 0 0 -83px; border-width:5px}
+  .bs-ally::after{width:128px; height:128px; margin:-64px 0 0 -64px; border-width:4px}
+  .bs-foe::after{height:6px}
+  .battle-stage.crit .bs-foe::after{height:8px}
+
+  body:not(.tm) .overlay.study.hanja:not(.dojo):not(.gate){padding-top:max(16px, calc(env(safe-area-inset-top) + 8px)); padding-bottom:max(4px, env(safe-area-inset-bottom))}
+  .overlay.study.hanja:not(.dojo) .st-head{min-height:40px; gap:10px}
+  .overlay.study.hanja:not(.dojo) .st-head .quz-close{width:40px; height:40px; border-radius:13px; font-size:18px}
+  .overlay.study.hanja:not(.dojo) .st-head .quz-prog{height:13px}
+  .overlay.study.hanja:not(.dojo) .st-head .quz-count{font-size:16px; min-width:58px}
+  .overlay.study.hanja .stcard.hjc{max-width:580px; padding:12px 20px 12px; border-radius:24px; grid-template-columns:minmax(0,.78fr) minmax(0,1.22fr); column-gap:16px; row-gap:4px}
+  .overlay.study.hanja .stcard.hjc::before{display:none}
+  .overlay.study.hanja .stcard.hjc .sthint{font-size:14px; margin-bottom:0}
+  .overlay.study.hanja .stcard.hjc .hjchar2{font-size:132px; margin:0}
+  .overlay.study.hanja .stcard.hjc .hjask2{font-size:17px; margin-bottom:0}
+  .overlay.study.hanja .stcard.hjc .hjopt2{gap:8px}
+  .overlay.study.hanja .stcard.hjc .qopt2{font-size:25px; min-height:62px; padding:8px 6px; border-radius:15px}
+  .overlay.study.hanja .stcard.hjc .stfb{font-size:16.5px; padding:7px 11px}
+  .overlay.study.hanja .stcard.hjc .nhtip.q{font-size:15.5px; padding:7px 12px; line-height:1.28; border-radius:13px}
+  .overlay.study.hanja .stcard.hjc .aplbtn{font-size:17.5px; min-height:46px; padding:8px 10px; border-radius:14px}
+  .overlay.study.hanja .stcard.hjc .aplnext{font-size:18.5px; min-height:48px; padding:9px 12px; border-radius:14px}
+  .overlay.study.hanja .stcard.hjc .hjw-in{font-size:23px; padding:10px 14px}
+  .overlay.study.hanja .stcard.hjc .hjw-go{font-size:21px; padding:10px; min-height:44px}
+  .overlay.study.hanja .stcard.hjc .hjw-ans{font-size:21px}
+  .overlay.study:not(.typing) .st-tools:not(.big2) .sttool{font-size:16px; padding:6px 18px; min-height:36px}
+
+  #quiz .quz{max-width:560px; gap:7px}
+  #quiz .quz-card{padding:10px 20px 10px; border-radius:24px}
+  #quiz .quz-hint{font-size:15px; margin-bottom:6px}
+  #quiz .quz-main{min-height:92px; gap:4px}
+  #quiz .hchar{font-size:120px}
+  #quiz .qgtag{font-size:13px}
+  #quiz .quz-opts{grid-template-columns:1fr 1fr; gap:8px; margin-top:10px}
+  #quiz .qopt{font-size:23px; min-height:56px; padding:9px 8px; border-radius:15px}
+  #quiz .fb{font-size:15px; padding:7px 11px}
+  #quiz .fb-next{font-size:17px; min-height:44px; padding:8px 12px; margin-top:6px}
+  #quiz .qdef{font-size:20px}
+  #quiz .quz-count{font-size:15px}
+  #quiz .quz-sum h3{font-size:25px}
+  #quiz .quz-sum p{font-size:16px}
+  #quiz .quz-sum .em{font-size:58px}
+  #quiz .quz-sum .btn{font-size:17px; min-height:46px}
+}
+
+/* ── ④ RP 태블릿 — MONSTER HP 위 여유 (겹침 0) ── */
+@media (min-width: 600px){
+  .battle-stage.rp-arena .bs-ftop{bottom:42px}
+}
+@media (min-width: 700px){
+  .battle-stage.rp-arena .bs-ftop{bottom:44px}
+  .overlay.study.rp.rp-play.kb-open .battle-stage.rp-arena .bs-ftop{bottom:36px}
+}
+
+@media (prefers-reduced-motion: reduce){
+  .battle-stage.hit .bs-ally, .battle-stage.hit .bs-ally::before, .battle-stage.crit .bs-ally::after, .battle-stage.hit .bs-foe::after{animation:none !important}
+}
+
+/* ═══════════════════════════════════════════════════════════════════
+   🚀 v3.6.96 → v3.6.103 (2026-12-22 · 이력)
+   ① v3.6.103 — 메인 로비 우주선: 오른쪽 아래 착륙 패드 정면 주차 → 탭하면 탑뷰로 전환 + 이륙·곡선 비행(앞코가 진행 방향)·착륙
+   ② 로비 세로 1화면 꽉 맞춤 (100svh + 무대 높이 상한 → PLAY! 버튼까지 여백 있게)
+   ③ 로비 포탈 이벤트 배지 💎💎💎 (×3/×6 표기 대신 수정 아이콘 3개)
+   ═══════════════════════════════════════════════════════════════════ */
+
+/* ── ② 📱 로비 세로 1화면 — dvh 가 브라우저 주소창만큼 큰 안드로이드 크롬에서도 잘리지 않게 svh 기준 ── */
+.lobby{height:100dvh; height:100svh}
+@media (max-width:599px) and (orientation:portrait){
+  .lobby .lb-hero{max-height:max(200px, calc(100svh - 420px))}
+}
+@media (max-width:380px) and (orientation:portrait){
+  .lobby .lb-hero{max-height:max(190px, calc(100svh - 400px))}
+}
+
+/* ── ① 🚀 v3.6.103 — 로비 오른쪽 아래 착륙 패드에 정면 주차 → 탭하면 탑뷰로 전환해 이륙·곡선 비행(앞코가 진행 방향)·착륙 ── */
+.lobby .lb-ship{
+  position:absolute; right:1px; bottom:2px; width:76px; height:76px; padding:0; margin:0; border:0; background:none;
+  z-index:4; display:block; cursor:pointer; overflow:visible; -webkit-tap-highlight-color:transparent; touch-action:manipulation;
+  --flyk:1; --sglow:#8fd8ff;
+}
+.lobby .lb-ship:focus-visible{outline:2px solid #9FF0FF; outline-offset:4px; border-radius:20px}
+/* 착륙 패드 글로우 + 그림자 (주차 자리 고정) */
+.lobby .lb-ship-pad{
+  position:absolute; left:-20%; right:-2%; bottom:-2%; height:46%; z-index:0; pointer-events:none; border-radius:50%;
+  background:radial-gradient(closest-side, var(--sglow,#8fd8ff) 0%, rgba(120,200,255,.42) 46%, rgba(120,200,255,0) 78%);
+  filter:blur(2px); opacity:.8; transform-origin:50% 60%;
+}
+.lobby .lb-ship-pad::before{content:""; position:absolute; left:10%; right:10%; top:22%; bottom:8%; border-radius:50%;
+  border:1.5px solid var(--sglow,#8fd8ff); opacity:.72; box-shadow:0 0 11px var(--sglow,#8fd8ff), inset 0 0 9px rgba(170,225,255,.4)}
+.lobby .lb-ship-pad::after{content:""; position:absolute; left:25%; right:25%; top:34%; bottom:22%; border-radius:50%;
+  background:rgba(2,4,16,.7); filter:blur(2px)}
+.lobby .lb-ship-glow{
+  position:absolute; inset:-14% 0 0 -14%; border-radius:50%; pointer-events:none; z-index:1;
+  background:radial-gradient(closest-side, var(--sglow,#8fd8ff) 0%, rgba(120,200,255,.3) 44%, rgba(120,200,255,0) 74%);
+  opacity:.34; filter:blur(6px); animation:lbShipGlow 3.2s ease-in-out infinite;
+}
+.lobby .lb-ship-body{position:absolute; inset:0; display:block; transform-origin:50% 50%; z-index:2}
+.lobby .lb-ship-models{position:absolute; inset:0; display:block; transform-origin:50% 72%}
+.lobby .lb-ship-img{
+  position:absolute; inset:0; display:block; width:100%; height:100%; object-fit:contain; pointer-events:none; user-select:none;
+  transition:opacity .16s ease, transform .18s ease;
+}
+.lobby .lb-ship-parked-img{
+  z-index:2; object-position:center 82%;
+  filter:drop-shadow(0 0 7px var(--sglow,#8fd8ff)) drop-shadow(0 4px 5px rgba(0,0,0,.6));
+  opacity:1; transform:none; transform-origin:50% 88%;
+}
+.lobby .lb-ship-fly-img{
+  z-index:3; opacity:0; transform:scale(.72); transform-origin:50% 50%;
+  filter:drop-shadow(0 0 9px var(--sglow,#8fd8ff)) drop-shadow(0 0 18px var(--sglow,#8fd8ff));
+}
+/* 추진 불꽃 — 주차 중엔 아주 약한 잔불, 이륙하면 강하게 분사 */
+.lobby .lb-ship-jets{position:absolute; left:0; right:0; bottom:-2%; height:20%; z-index:1; pointer-events:none; display:block; opacity:0; transition:opacity .2s ease}
+.lobby .lb-ship-jets i{position:absolute; bottom:0; width:13%; height:100%; border-radius:50% 50% 60% 60%;
+  background:linear-gradient(to bottom, var(--sglow,#8fd8ff) 0%, rgba(255,255,255,.82) 34%, rgba(120,200,255,0) 100%);
+  filter:blur(1.4px); transform-origin:50% 0%}
+.lobby .lb-ship-jets i:nth-child(1){left:26%}
+.lobby .lb-ship-jets i:nth-child(2){left:61%}
+.lobby .lb-ship:not(.flying) .lb-ship-jets{opacity:.22; animation:lbShipIdleJet 1.8s ease-in-out infinite alternate}
+/* 비행 잔광·스파크 트레일 (기체 뒤쪽 = 로컬 아래쪽으로 흩날림) */
+.lobby .lb-ship-trail{position:absolute; inset:0; z-index:1; pointer-events:none; display:block; opacity:0}
+.lobby .lb-ship-trail i{position:absolute; left:50%; top:62%; width:5px; height:5px; margin:-2.5px 0 0 -2.5px; border-radius:50%;
+  background:radial-gradient(circle at 40% 40%, #fff 0%, var(--sglow,#8fd8ff) 55%, rgba(255,255,255,0) 100%);
+  box-shadow:0 0 8px var(--sglow,#8fd8ff), 0 0 14px rgba(255,255,255,.55); opacity:0}
+.lobby .lb-ship-trail i:nth-child(1){--tx:-9px; --td:-16px; --dl:0s}
+.lobby .lb-ship-trail i:nth-child(2){--tx:8px;  --td:-14px; --dl:-.16s}
+.lobby .lb-ship-trail i:nth-child(3){--tx:-4px; --td:-18px; --dl:-.32s}
+.lobby .lb-ship-trail i:nth-child(4){--tx:12px; --td:-12px; --dl:-.48s}
+.lobby .lb-ship-trail i:nth-child(5){--tx:-13px;--td:-13px; --dl:-.64s}
+.lobby .lb-ship-trail i:nth-child(6){--tx:2px;  --td:-20px; --dl:-.8s}
+/* 스파크 섬광 (발사 순간 패드에서 튀어나감) */
+.lobby .lb-ship-spks{position:absolute; inset:0; pointer-events:none; z-index:3}
+.lobby .lb-ship-spks i{position:absolute; left:50%; top:52%; font-size:13px; line-height:1; opacity:0; font-style:normal;
+  color:#FFF7C8; text-shadow:0 0 8px var(--sglow,#8fd8ff), 0 0 14px rgba(255,255,255,.8)}
+.lobby .lb-ship-spks i:nth-child(1){--sx:-38px;--sy:-26px}
+.lobby .lb-ship-spks i:nth-child(2){--sx:34px;--sy:-30px}
+.lobby .lb-ship-spks i:nth-child(3){--sx:-28px;--sy:28px}
+.lobby .lb-ship-spks i:nth-child(4){--sx:30px;--sy:24px}
+
+/* ── ✈️ 비행 상태(.flying) — 정면 주차 이미지가 점화와 함께 축소·페이드아웃, 탑뷰가 페이드인 ── */
+.lobby .lb-ship.flying{cursor:default; pointer-events:none}
+.lobby .lb-ship.flying .lb-ship-parked-img{opacity:0; transform:scale(.6) translateY(8px); animation:lbShipParkedImg var(--flyT,3200ms) linear both}
+.lobby .lb-ship.flying .lb-ship-fly-img{opacity:1; transform:scale(1); animation:lbShipFlyImg var(--flyT,3200ms) linear both}
+.lobby .lb-ship.flying .lb-ship-glow{animation:lbShipFlyGlow var(--flyT,3200ms) linear both}
+.lobby .lb-ship.flying .lb-ship-pad{animation:lbShipPad var(--flyT,3200ms) linear both}
+.lobby .lb-ship.flying .lb-ship-jets{opacity:1; animation:none; height:30%; bottom:-10%}
+.lobby .lb-ship.flying .lb-ship-jets i{animation:lbShipJetRoar .1s linear infinite alternate}
+.lobby .lb-ship.flying .lb-ship-trail{opacity:1}
+.lobby .lb-ship.flying .lb-ship-trail i{animation:lbShipTrail .9s linear infinite; animation-delay:var(--dl,0s)}
+.lobby .lb-ship.flying .lb-ship-models{animation:lbShipIgnite .36s linear both}
+.lobby .lb-ship.flying .lb-ship-body{will-change:transform}
+.lobby .lb-ship.flying .lb-ship-spks i{animation:lbShipSpk .78s ease-out both}
+/* 비행 중엔 로비 위쪽(HUD·말풍선·퀵메뉴) 위로 지나가게 스택·클리핑 해제 */
+.lobby.ship-flying .lb-hero{z-index:30; overflow:visible}
+.lobby.ship-flying .lb-show{z-index:12}
+
+@keyframes lbShipGlow{0%,100%{opacity:.28; transform:scale(.95)} 50%{opacity:.5; transform:scale(1.05)}}
+/* 정면 주차 ↔ 탑뷰 비행 크로스페이드: 이륙 0~4.5%(0.14s)에 탑뷰로, 착륙 96~98.6%(3.07~3.15s)에 정면으로 */
+@keyframes lbShipFlyImg{0%{opacity:0; transform:scale(.72)} 4.5%{opacity:1; transform:scale(1)} 96%{opacity:1; transform:scale(1)} 98.6%{opacity:0; transform:scale(.74)} 100%{opacity:0; transform:scale(.74)}}
+@keyframes lbShipParkedImg{0%{opacity:1; transform:scale(1)} 4.5%{opacity:0; transform:scale(.6) translateY(8px)} 96%{opacity:0; transform:scale(.6) translateY(8px)} 98.6%{opacity:1; transform:scale(1)} 100%{opacity:1; transform:scale(1)}}
+@keyframes lbShipFlyGlow{0%{opacity:.3; transform:scale(1)} 8%{opacity:.85; transform:scale(1.5)} 18%{opacity:.2; transform:scale(.8)} 84%{opacity:.2; transform:scale(.9)} 92%{opacity:.8; transform:scale(1.25)} 100%{opacity:.34; transform:scale(1)}}
+@keyframes lbShipPad{0%{opacity:.8; transform:scale(1)} 8%{opacity:1; transform:scale(1.18)} 20%{opacity:.3; transform:scale(.62)} 82%{opacity:.32; transform:scale(.95)} 91%{opacity:.95; transform:scale(1.12)} 100%{opacity:.8; transform:scale(1)}}
+@keyframes lbShipIdleJet{from{transform:scaleY(.7); opacity:.16} to{transform:scaleY(1); opacity:.3}}
+@keyframes lbShipJetRoar{from{transform:scaleY(.7) scaleX(.9); opacity:.8} to{transform:scaleY(1.35) scaleX(1.1); opacity:1}}
+@keyframes lbShipTrail{0%{opacity:0; transform:translate(0,0) scale(.9)} 12%{opacity:.95} 100%{opacity:0; transform:translate(var(--tx,0), var(--td,-16px)) scale(.35)}}
+@keyframes lbShipIgnite{0%{transform:translate(0,0) rotate(0deg) scale(1)} 20%{transform:translate(-1.5px,1px) rotate(-2deg) scale(.95)} 40%{transform:translate(1.5px,0) rotate(2deg) scale(.99)} 60%{transform:translate(-1px,-1px) rotate(-1.5deg) scale(.97)} 80%{transform:translate(1px,0) rotate(1deg) scale(1)} 100%{transform:translate(0,0) rotate(0deg) scale(1)}}
+@keyframes lbShipSpk{0%{opacity:0; transform:translate(-50%,-50%) scale(.4)}
+  22%{opacity:1; transform:translate(calc(-50% + var(--sx) * .6), calc(-50% + var(--sy) * .6)) scale(1.12)}
+  100%{opacity:0; transform:translate(calc(-50% + var(--sx) * 1.55), calc(-50% + var(--sy) * 1.55)) scale(.7)}}
+@keyframes lbShipBoostGlow{0%{opacity:.34; transform:scale(1)} 20%{opacity:.95; transform:scale(1.4)} 100%{opacity:.34; transform:scale(1)}}
+
+/* 🔑 v3.6.103 — 이륙→비행→착륙 이동 키프레임은 js(app.js lobbyShipFlyBuild → Web Animations API · 곡률 비례 감속·접선 회전)가 만든다 */
+
+/* 📱 반응형 주차 자리 — 좁은 폰은 조금 작게 · 아주 낮은 화면(375×667 등)은 뱃지 왼쪽 아래 빈 돌바닥에 작게 · 태블릿은 크게 */
+@media (min-width:400px) and (max-width:599.98px){
+  .lobby .lb-ship{width:62px; height:62px}
+}
+@media (max-width:380px){
+  .lobby .lb-ship{right:0; bottom:2px; width:60px; height:60px}
+  .lobby .lb-ship-spks i{font-size:11px}
+}
+@media (max-width:599.98px) and (max-height:700px){
+  .lobby .lb-ship{right:73px; bottom:2px; width:44px; height:44px; --flyk:1.28}
+  .lobby .lb-ship-spks i{font-size:10px}
+}
+@media (min-width:381px) and (max-width:599.98px) and (max-height:700px){
+  .lobby .lb-ship{right:79px}
+}
+@media (min-width:600px){
+  .lobby .lb-ship{right:2px; bottom:6px; width:112px; height:112px}
+  .lobby .lb-ship-spks i{font-size:17px}
+}
+@media (min-width:600px) and (max-height:820px){
+  .lobby .lb-ship{right:108px; bottom:2px; width:64px; height:64px}
+}
+@media (prefers-reduced-motion: reduce){
+  .lobby .lb-ship-glow, .lobby .lb-ship-jets, .lobby .lb-ship-body, .lobby .lb-ship-models, .lobby .lb-ship-pad{animation:none !important}
+  .lobby .lb-ship.flying .lb-ship-body{animation:none !important}
+  .lobby .lb-ship.flying .lb-ship-fly-img{opacity:0; animation:none !important}
+  .lobby .lb-ship.flying .lb-ship-parked-img{opacity:1; transform:none; animation:none !important}
+  .lobby .lb-ship.flying .lb-ship-trail i{animation:none !important; opacity:0}
+  .lobby .lb-ship.boost .lb-ship-spks i{animation:lbShipSpk .72s ease-out both}
+  .lobby .lb-ship.boost .lb-ship-glow{animation:lbShipBoostGlow .72s ease-out both}
+}
+
+/* ── ③ 💎 포탈 이벤트 배지 — 수정 아이콘 3개 나란히(💎💎💎) · NEW 배지와 겹치지 않게 왼쪽 위에 ── */
+.lobby .lb-dt.lb-orb .lb-ev3{left:1px; top:-11px; transform:none; letter-spacing:-1.4px; padding:2px 4px 3px; font-size:11px}
+@media (max-width:380px){ .lobby .lb-dt.lb-orb .lb-ev3{left:0; top:-10px; font-size:10px; padding:2px 4px 2.5px; letter-spacing:-1.1px} }
+@media (min-width:600px){ .lobby .lb-dt.lb-orb .lb-ev3{left:1px; top:-13px; font-size:12.5px; padding:3px 5px 4px; letter-spacing:-1.4px} }
+
+/* ═══════════════════════════════════════════════════════════════════
+   🚀 v3.6.103 (2026-12-22)
+   ① 보유 우주선 전부 로비 주차(최대 4대) — .lb-ships 래퍼 · data-n/data-slot 자리별 크기·위치
+   ② 비행 크기 1.5배(--flysize) · 궤적별 비행 시간(--flyT) · 이동 키프레임은 js(app.js lobbyShipFlyBuild → Web Animations)
+   ③ 🔒🚀 우주선 격납고 넣기/꺼내기 토글(.lb-ship-toggle · 숨겨도 항상 보임 · .lobby.ships-hidden .lb-ship display:none)
+   ═══════════════════════════════════════════════════════════════════ */
+.lobby .lb-ships{position:absolute; inset:0; z-index:4; pointer-events:none}
+.lobby .lb-ships .lb-ship{pointer-events:auto}
+.lobby .lb-ship.flying{pointer-events:none}
+
+/* ✈️ 비행 중 크기(px) — v3.6.103 비행 크기의 1.5배 (390: 76→114 · 400~599: 62→93 · ≤380: 60→90 · 375×667: 44×1.28→84.5 · 768: 112→168 · 가로태블릿: 64→96) */
+.lobby .lb-ship{--flysize:114px}
+@media (min-width:400px) and (max-width:599.98px){ .lobby .lb-ship{--flysize:93px} }
+@media (max-width:380px){ .lobby .lb-ship{--flysize:90px} }
+@media (max-width:599.98px) and (max-height:700px){ .lobby .lb-ship{--flysize:84.5px} }
+@media (min-width:600px){ .lobby .lb-ship{--flysize:168px} }
+@media (min-width:600px) and (max-height:820px){ .lobby .lb-ship{--flysize:96px} }
+
+/* ── 주차 자리(2~4대): 대표 자리(1번=오른쪽 아래)는 그대로, 나머지는 바닥 줄 왼쪽·안쪽에 나란히 ── */
+/* 기준(381~599 세로 폰: 390×844 등) — 2대 64px · 3대 52px · 4대 50px */
+.lobby .lb-ships[data-n="2"] .lb-ship{width:64px; height:64px}
+.lobby .lb-ships[data-n="3"] .lb-ship{width:52px; height:52px}
+.lobby .lb-ships[data-n="4"] .lb-ship{width:50px; height:50px}
+.lobby .lb-ships:not([data-n="1"]) .lb-ship[data-slot="1"]{right:2px; left:auto; bottom:2px}
+.lobby .lb-ships:not([data-n="1"]) .lb-ship[data-slot="2"]{left:8px; right:auto; bottom:2px}
+.lobby .lb-ships[data-n="3"] .lb-ship[data-slot="3"]{right:62px; left:auto; bottom:2px}
+.lobby .lb-ships[data-n="4"] .lb-ship[data-slot="3"]{right:60px; left:auto; bottom:2px}
+.lobby .lb-ships[data-n="4"] .lb-ship[data-slot="4"]{left:66px; right:auto; bottom:2px}
+
+/* 400~599.98 (412×915 등) — 2대 56 · 3대 50 · 4대 46 */
+@media (min-width:400px) and (max-width:599.98px){
+  .lobby .lb-ships[data-n="2"] .lb-ship{width:56px; height:56px}
+  .lobby .lb-ships[data-n="3"] .lb-ship{width:50px; height:50px}
+  .lobby .lb-ships[data-n="4"] .lb-ship{width:46px; height:46px}
+  .lobby .lb-ships:not([data-n="1"]) .lb-ship[data-slot="1"]{right:3px}
+  .lobby .lb-ships[data-n="3"] .lb-ship[data-slot="3"]{right:61px}
+  .lobby .lb-ships[data-n="4"] .lb-ship[data-slot="3"]{right:57px}
+  .lobby .lb-ships[data-n="4"] .lb-ship[data-slot="4"]{left:62px}
+}
+
+/* ≤380 세로 폰(360×740 · 375×812) — 2대 52 · 3대 46 · 4대 44 */
+@media (max-width:380px){
+  .lobby .lb-ships[data-n="2"] .lb-ship{width:52px; height:52px}
+  .lobby .lb-ships[data-n="3"] .lb-ship{width:46px; height:46px}
+  .lobby .lb-ships[data-n="4"] .lb-ship{width:44px; height:44px}
+  .lobby .lb-ships:not([data-n="1"]) .lb-ship[data-slot="1"]{right:2px}
+  .lobby .lb-ships[data-n="3"] .lb-ship[data-slot="3"]{right:56px}
+  .lobby .lb-ships[data-n="4"] .lb-ship[data-slot="3"]{right:54px}
+  .lobby .lb-ships[data-n="4"] .lb-ship[data-slot="4"]{left:60px}
+}
+
+/* 낮은 폰(높이 ≤700: 375×667 · 360×640 · 390×700) — 2~4대 모두 44px · 뱃지/명패를 피해 2×2 빈 자리 */
+@media (max-width:599.98px) and (max-height:700px){
+  .lobby .lb-ships[data-n="2"] .lb-ship,
+  .lobby .lb-ships[data-n="3"] .lb-ship,
+  .lobby .lb-ships[data-n="4"] .lb-ship{width:44px; height:44px}
+  .lobby .lb-ships:not([data-n="1"]) .lb-ship[data-slot="1"]{right:73px; left:auto; bottom:2px}
+  .lobby .lb-ships:not([data-n="1"]) .lb-ship[data-slot="2"]{left:8px; right:auto; bottom:2px}
+  .lobby .lb-ships[data-n="3"] .lb-ship[data-slot="3"],
+  .lobby .lb-ships[data-n="4"] .lb-ship[data-slot="3"]{right:88px; left:auto; bottom:108px}
+  .lobby .lb-ships[data-n="4"] .lb-ship[data-slot="4"]{left:8px; right:auto; bottom:54px}
+}
+@media (min-width:381px) and (max-width:599.98px) and (max-height:700px){
+  .lobby .lb-ships:not([data-n="1"]) .lb-ship[data-slot="1"]{right:79px}
+}
+
+/* 태블릿 세로(≥600: 768×1024) — 2대 88 · 3대 76 · 4대 68 */
+@media (min-width:600px){
+  .lobby .lb-ships[data-n="2"] .lb-ship{width:88px; height:88px}
+  .lobby .lb-ships[data-n="3"] .lb-ship{width:76px; height:76px}
+  .lobby .lb-ships[data-n="4"] .lb-ship{width:68px; height:68px}
+  .lobby .lb-ships:not([data-n="1"]) .lb-ship[data-slot="1"]{right:4px; left:auto; bottom:6px}
+  .lobby .lb-ships:not([data-n="1"]) .lb-ship[data-slot="2"]{left:4px; right:auto; bottom:6px}
+  .lobby .lb-ships[data-n="3"] .lb-ship[data-slot="3"]{right:92px; left:auto; bottom:6px}
+  .lobby .lb-ships[data-n="4"] .lb-ship[data-slot="3"]{right:84px; left:auto; bottom:6px}
+  .lobby .lb-ships[data-n="4"] .lb-ship[data-slot="4"]{left:84px; right:auto; bottom:6px}
+}
+
+/* 태블릿 가로(≥600 & 높이≤820: 1024×768) — 2대 60 · 3대 54 · 4대 50 · 대표 자리는 뱃지 아래(오른쪽 108 자리) */
+@media (min-width:600px) and (max-height:820px){
+  .lobby .lb-ships[data-n="2"] .lb-ship{width:60px; height:60px}
+  .lobby .lb-ships[data-n="3"] .lb-ship{width:54px; height:54px}
+  .lobby .lb-ships[data-n="4"] .lb-ship{width:50px; height:50px}
+  .lobby .lb-ships:not([data-n="1"]) .lb-ship[data-slot="1"]{right:108px; left:auto; bottom:2px}
+  .lobby .lb-ships:not([data-n="1"]) .lb-ship[data-slot="2"]{left:4px; right:auto; bottom:2px}
+  .lobby .lb-ships[data-n="3"] .lb-ship[data-slot="3"]{left:70px; right:auto; bottom:2px}
+  .lobby .lb-ships[data-n="4"] .lb-ship[data-slot="3"]{left:66px; right:auto; bottom:2px}
+  .lobby .lb-ships[data-n="4"] .lb-ship[data-slot="4"]{left:128px; right:auto; bottom:2px}
+}
+
+/* ── 🔒🚀 우주선 격납고 넣기/꺼내기 토글 — 왼쪽 빈 자리(무기·상점·명패·주차 버튼과 겹침 0) · 숨겨도 항상 보임 ── */
+.lobby .lb-ship-toggle{
+  position:absolute; left:2px; bottom:120px; z-index:6; width:42px; height:42px; padding:0 0 2px; margin:0;
+  display:flex; flex-direction:column; align-items:center; justify-content:center; gap:0; border-radius:14px;
+  cursor:pointer; touch-action:manipulation; -webkit-tap-highlight-color:transparent;
+  background:linear-gradient(180deg,#2A2360 0%,#141033 100%); border:1.5px solid #8D7BFF;
+  box-shadow:0 2px 0 #05061A, 0 0 10px rgba(140,120,255,.3), inset 0 1px 0 rgba(210,205,255,.25); color:#EDE8FF;
+}
+.lobby .lb-ship-toggle .lst-ico{font-size:15px; line-height:1; filter:drop-shadow(0 1px 1px rgba(0,0,0,.5))}
+.lobby .lb-ship-toggle .lst-tx{font-size:8px; font-weight:900; letter-spacing:-.3px; line-height:1.1; margin-top:1px; color:#CFC6FF}
+.lobby .lb-ship-toggle:active{transform:scale(.94)}
+.lobby .lb-ship-toggle:focus-visible{outline:2px solid #9FF0FF; outline-offset:3px}
+.lobby .lb-ship-toggle.on{border-color:#FFD24A; background:linear-gradient(180deg,#3A2E12 0%,#1C1508 100%); box-shadow:0 2px 0 #0A0600, 0 0 10px rgba(255,190,60,.3), inset 0 1px 0 rgba(255,230,160,.25)}
+.lobby .lb-ship-toggle.on .lst-tx{color:#FFE2A0}
+@media (min-width:600px){ .lobby .lb-ship-toggle{left:4px; bottom:124px; width:46px; height:46px; border-radius:15px} .lobby .lb-ship-toggle .lst-ico{font-size:17px} .lobby .lb-ship-toggle .lst-tx{font-size:9px} }
+.lobby.ships-hidden .lb-ship{display:none}
+
+/* ═══════════════════════════════════════════════════════════════════
+   🔥🌌 v3.6.103 (2026-12-22) — 새 무기 오라 2종 전용 이펙트 레이어(.lb-aura3)
+   ① 🔥 화염 오라(flame · 수정 70개): 살아 움직이는 불꽃 혀 7개(.a3f) + 피어오르는 불티 10개(.a3e)
+   ② 🌌 전설 오라(myth  · 수정 100개): 보라·금 별가루 궤도 3겹 12개(.a3orb) + 회전 별빛 광선(.a3ray)
+   · 사용자 승인 시안(work/aura_new_mock_all_390.png)의 CSS 그대로 — .lb-hero[data-aura] 가
+     flame / myth 일 때만 해당 레이어가 보이고, 다른 오라에서는 숨김(display:none)
+   · 위치·크기는 기존 오라와 같은 --fx-x/--fx-y/--fx-w/--fx-h (lobbyStageFit 실측) · pointer-events:none
+   · transform/opacity 위주(GPU 친화) · prefers-reduced-motion 이면 정지
+   ═══════════════════════════════════════════════════════════════════ */
+.lb-aura3{position:absolute;left:var(--fx-x);top:var(--fx-y);width:var(--fx-w);height:var(--fx-h);
+  transform:translate(-50%,-50%);pointer-events:none;z-index:1;display:none}
+.lb-aura3,.lb-aura3 *{pointer-events:none !important}
+.lb-hero[data-aura="flame"] .lb-aura3, .lb-hero[data-aura="myth"] .lb-aura3{display:block}
+.lb-hero[data-aura="flame"]{--afx:1}
+.lb-hero[data-aura="myth"]{--afx:1}
+.lb-aura3 .a3-fire, .lb-aura3 .a3-myth{position:absolute;inset:0;display:none}
+.lb-hero[data-aura="flame"] .lb-aura3 .a3-fire{display:block}
+.lb-hero[data-aura="myth"] .lb-aura3 .a3-myth{display:block}
+
+/* ① 🔥 화염 오라 — 불꽃 혀 7개 + 불티 10개 */
+.lb-aura3 .a3f{position:absolute;inset:0}
+.lb-aura3 .a3f i{position:absolute;bottom:4%;width:15%;height:46%;border-radius:50% 50% 44% 44% / 70% 70% 30% 30%;
+  background:linear-gradient(to top, rgba(255,214,90,0) 0%, rgba(255,196,70,.92) 24%, #ff7a26 58%, rgba(255,60,18,.85) 82%, rgba(255,60,18,0) 100%);
+  filter:blur(4px); transform-origin:50% 100%; opacity:.9;
+  animation:a3Fl .95s ease-in-out infinite alternate;will-change:transform,opacity}
+.lb-aura3 .a3f i:nth-child(1){left:2%;  height:34%; animation-delay:-.1s}
+.lb-aura3 .a3f i:nth-child(2){left:14%; height:46%; animation-delay:-.5s}
+.lb-aura3 .a3f i:nth-child(3){left:28%; height:38%; animation-delay:-.25s}
+.lb-aura3 .a3f i:nth-child(4){left:42%; height:54%; width:17%; animation-delay:-.7s}
+.lb-aura3 .a3f i:nth-child(5){left:58%; height:40%; animation-delay:-.35s}
+.lb-aura3 .a3f i:nth-child(6){left:72%; height:50%; animation-delay:-.6s}
+.lb-aura3 .a3f i:nth-child(7){left:85%; height:36%; animation-delay:-.15s}
+@keyframes a3Fl{0%{transform:scaleY(.82) scaleX(.94) skewX(-2deg); opacity:.7}
+  50%{transform:scaleY(1.06) scaleX(1.02) skewX(2deg); opacity:1}
+  100%{transform:scaleY(1.2) scaleX(.92) skewX(-3deg); opacity:.8}}
+.lb-aura3 .a3e{position:absolute;inset:0}
+.lb-aura3 .a3e i{position:absolute;bottom:12%;width:7px;height:7px;border-radius:50%;
+  background:radial-gradient(circle at 40% 40%, #fff5c0 0%, #ffb347 45%, rgba(255,90,30,0) 78%);
+  box-shadow:0 0 9px #ff8a2e, 0 0 14px rgba(255,120,40,.6); opacity:0;
+  animation:a3Em 2.4s ease-out infinite;will-change:transform,opacity}
+.lb-aura3 .a3e i:nth-child(1){left:8%;  animation-delay:-.2s;  --dx:-14px; --dh:92px}
+.lb-aura3 .a3e i:nth-child(2){left:20%; animation-delay:-1.3s; --dx:10px;  --dh:120px}
+.lb-aura3 .a3e i:nth-child(3){left:33%; animation-delay:-.7s;  --dx:-8px;  --dh:100px}
+.lb-aura3 .a3e i:nth-child(4){left:45%; animation-delay:-1.9s; --dx:12px;  --dh:135px}
+.lb-aura3 .a3e i:nth-child(5){left:57%; animation-delay:-.4s;  --dx:-12px; --dh:104px}
+.lb-aura3 .a3e i:nth-child(6){left:68%; animation-delay:-1.6s; --dx:8px;   --dh:118px}
+.lb-aura3 .a3e i:nth-child(7){left:80%; animation-delay:-1.0s; --dx:-10px; --dh:96px}
+.lb-aura3 .a3e i:nth-child(8){left:92%; animation-delay:-.55s; --dx:12px;  --dh:110px}
+.lb-aura3 .a3e i:nth-child(9){left:26%; animation-delay:-2.1s; --dx:6px;   --dh:126px; width:5px; height:5px}
+.lb-aura3 .a3e i:nth-child(10){left:63%;animation-delay:-2.0s; --dx:-6px;  --dh:128px; width:5px; height:5px}
+@keyframes a3Em{0%{transform:translate(0,0) scale(.5); opacity:0}
+  12%{opacity:1}
+  70%{opacity:.85}
+  100%{transform:translate(var(--dx,0), calc(-1 * var(--dh,100px))) scale(1.1); opacity:0}}
+
+/* ② 🌌 전설 오라 — 보라·금 별가루 궤도 3겹 + 회전 별빛 광선 */
+.lb-aura3 .a3m{position:absolute;inset:0}
+.lb-aura3 .a3m .a3ray{position:absolute;left:50%;top:50%;width:150%;height:150%;border-radius:50%;
+  transform:translate(-50%,-50%);
+  background:repeating-conic-gradient(from 0deg, rgba(255,233,138,.62) 0deg 2.2deg, rgba(255,233,138,0) 2.2deg 15deg);
+  -webkit-mask:radial-gradient(closest-side, rgba(0,0,0,0) 46%, #000 58% 70%, rgba(0,0,0,0) 84%);
+  mask:radial-gradient(closest-side, rgba(0,0,0,0) 46%, #000 58% 70%, rgba(0,0,0,0) 84%);
+  opacity:.7; filter:blur(.4px); animation:a3Ray 18s linear infinite;will-change:transform}
+@keyframes a3Ray{from{transform:translate(-50%,-50%) rotate(0deg)}to{transform:translate(-50%,-50%) rotate(360deg)}}
+.lb-aura3 .a3m .a3orb{position:absolute;left:50%;top:50%;width:var(--od,120%);height:var(--od,120%);
+  transform:translate(-50%,-50%);animation:a3Sp var(--ot,14s) linear infinite;will-change:transform}
+.lb-aura3 .a3m .a3orb.rev{animation-direction:reverse}
+.lb-aura3 .a3m .a3orb i{position:absolute;font-style:normal;font-size:var(--osz,19px);line-height:1;
+  color:#fff3b8; text-shadow:0 0 8px #ffe98a, 0 0 16px #b58cff;
+  animation:a3Tw 1.8s ease-in-out infinite}
+@keyframes a3Sp{from{transform:translate(-50%,-50%) rotate(0deg)}to{transform:translate(-50%,-50%) rotate(360deg)}}
+@keyframes a3Tw{0%,100%{opacity:.55; transform:scale(.85)}50%{opacity:1; transform:scale(1.2)}}
+.lb-aura3 .a3m .a3orb i:nth-child(1){left:50%;top:-2%;transform:translateX(-50%)}
+.lb-aura3 .a3m .a3orb i:nth-child(2){left:96%;top:48%}
+.lb-aura3 .a3m .a3orb i:nth-child(3){left:18%;top:84%}
+.lb-aura3 .a3m .a3orb i:nth-child(4){left:74%;top:84%}
+.lb-aura3 .a3m .a3orb i:nth-child(5){left:4%;top:30%}
+.lb-aura3 .a3m .a3orb i:nth-child(6){left:50%;top:98%;transform:translateX(-50%)}
+
+@media (prefers-reduced-motion: reduce){
+  .lb-aura3 .a3f i, .lb-aura3 .a3e i, .lb-aura3 .a3ray, .lb-aura3 .a3orb, .lb-aura3 .a3orb i{animation:none !important}
+  .lb-aura3 .a3e i{opacity:0 !important}
+}
+
+/* ══════════ ⚔️ v3.6.103 (2026-12-22) — 무기고 20칸: Lv.1~50 / Lv.51~100 두 구역 + 새 창 10종·고화질 1024px 무기 ══════════ */
+#armGrid{display:block}
+.arm-sec{min-width:0}
+.arm-sec + .arm-sec{margin-top:14px}
+.arm-sechead{display:flex;align-items:baseline;flex-wrap:wrap;gap:2px 7px;margin:0 2px 7px;padding:6px 9px;border-radius:11px;
+  background:linear-gradient(90deg, rgba(80,100,220,.30) 0%, rgba(40,50,130,.10) 100%);
+  border:1.5px solid rgba(120,140,255,.42)}
+.arm-sechead b{font-size:12.5px;font-weight:900;letter-spacing:-.3px;color:#FFF3C4;text-shadow:0 0 10px rgba(255,200,90,.35);white-space:nowrap}
+.arm-sechead i{font-style:normal;font-size:9.5px;font-weight:800;color:#A9B8FF;letter-spacing:-.2px}
+.arm-sec-high .arm-sechead{background:linear-gradient(90deg, rgba(255,140,60,.28) 0%, rgba(170,80,255,.12) 100%);border-color:rgba(255,180,90,.50)}
+.arm-sec-high .arm-sechead b{color:#FFE3A0;text-shadow:0 0 10px rgba(255,150,60,.4)}
+.arm-sec-high .arm-sechead i{color:#FFD2A8}
+@media (min-width:600px){
+  .arm-sechead{padding:7px 11px;border-radius:12px}
+  .arm-sechead b{font-size:14px}
+  .arm-sechead i{font-size:10.5px}
+  .arm-sec + .arm-sec{margin-top:16px}
+}
+
+/* ═══════════════════════════════════════════════════════════════════
+   💬 v3.6.104 (2026-12-23) — 오늘의 한 마디 말풍선 확인 버튼을 살짝 아래로
+   · .bb-ok align-self center → flex-end : 버튼이 짧은 둘째 줄 옆 오른쪽 아래 여백으로 내려와
+     첫째 줄 글씨 끝과 바짝 붙어 보이던 것이 풀림 (말풍선 높이·글씨 크기·위치는 그대로)
+   ═══════════════════════════════════════════════════════════════════ */
+.lb-bubble .bb-ok{align-self:flex-end}
+
+
+/* ═══════════════════════════════════════════════════════════════════
+   ✨ v3.6.106 (2026-12-23) — 영구 소장은 합성 무기(f1~f7) 전용 (💎10)
+   · 기본 무기(w01~w20) 카드에서 영구 소장 버튼·뱃지 제거 (v3.6.105 블록 대체)
+   · .fus-btn.fus-keep   합성 카드의 "✨ 영구 소장 (💎10)" 버튼 · .done = "✨ 영구 소장됨"(비활성)
+   · .fus-item.kept      영구 소장한 합성 카드 초록 테두리 · .fus-kept-tag / .fus-keep-tag 뱃지
+   · .fus-item.kept(분해됨) .fus-keep-tag  초록 테두리 · .fus-keep-tag 뱃지(분해됨 · 영구 소장)
+   · .histrow.cryrow.cryspend   포인트 내역에서 수정을 쓴 줄 (💎 −N개 칩)
+   ═══════════════════════════════════════════════════════════════════ */
+.fus-item.kept{border-color:#5FE0D0;box-shadow:0 0 14px rgba(80,220,200,.34), inset 0 1px 0 rgba(190,255,245,.18)}
+.fus-item.kept.equipped{border-color:#FFD24A;box-shadow:0 0 14px rgba(255,200,70,.45), 0 0 0 2px rgba(95,224,208,.7), inset 0 1px 0 rgba(255,240,190,.2)}
+.fus-item.kept .fus-stage{border-color:#5FE0D0}
+.fus-kept-tag{position:absolute;top:3px;left:3px;z-index:3;padding:1px 6px;border-radius:99px;font-size:7.5px;font-weight:900;letter-spacing:-.2px;
+  color:#06322C;background:linear-gradient(180deg,#9FF8EA 0%,#36CFC0 100%);border:1px solid #DCFFF9;box-shadow:0 1px 4px rgba(0,0,0,.35);white-space:nowrap}
+.fus-stage .fus-keep-tag{position:absolute;left:0;right:0;bottom:0;z-index:2;padding:2px 0 3px;text-align:center;font-size:8px;font-weight:900;letter-spacing:-.15px;
+  color:#04281E;background:linear-gradient(180deg,#9FF8EA,#36CFC0)}
+.fus-btn.fus-keep{margin-top:3px;color:#06322C;background:linear-gradient(180deg,#9FF8EA 0%,#36CFC0 100%);border:1.5px solid #DCFFF9;box-shadow:0 2.5px 0 #0A4A46}
+.fus-btn.fus-keep:active{transform:translateY(2px)}
+.fus-btn.fus-keep.done{color:#B8FFF3;background:#123B3A;border:1.5px solid #3B9C92;box-shadow:none}
+.fus-btn.fus-keep.done:active{transform:none}
+.histrow.cryrow.cryspend b{color:#c0264a}
+@media (min-width:600px){
+  .fus-kept-tag{font-size:8px;padding:2px 6px}
+  .fus-stage .fus-keep-tag{font-size:9px}
+}
+
+
+/* ═══════════════════════════════════════════════════════════════════
+   📗 v3.6.106 (2026-12-23) — Reading Planet: 맨 위 컴팩트 배틀 + 아래 큰 뜻 카드
+   · 류류님: "패스어웨이처럼 맨 위에 게임 화면 있고 밑에 그냥 네모 칸 안에 원래처럼 잘 보이게"
+     — 아레나가 화면을 다 차지하던 것(390 폭 559px)을 Pathways 처럼 컴팩트(150px)하게 줄이고,
+       몬스터 옆 작은 뜻 말풍선(.rp-bub-foe)을 없애 뜻을 넓은 네모 카드(.rp-kcard) 안 큰 글씨로.
+     — 폰 뜻 글씨 20px · 태블릿(≥700px) 26px · 키보드 올라와도(.kb-open) 겹침 없이.
+   · 자동 포커스 없음: 처음 진입·다음 문제에서 키보드가 저절로 올라오지 않음(입력칸을 직접 탭할 때만).
+   ═══════════════════════════════════════════════════════════════════ */
+
+/* ── ① 컴팩트 배틀 아레나 (맨 위) ── */
+.overlay.study.rp.rp-play .battle-stage.rp-arena{flex:0 0 auto; height:150px; min-height:0}
+.overlay.study.rp.rp-play .rp-hud{padding:5px 9px 0; min-height:24px; gap:5px}
+.overlay.study.rp.rp-play .rp-hud .rpttl{font-size:11.5px}
+.overlay.study.rp.rp-play .rp-hud .rplen{font-size:10px; padding:2px 7px}
+.overlay.study.rp.rp-play .rp-hud .rppts{font-size:10.5px; padding:2px 8px}
+.overlay.study.rp.rp-play .rp-stage{grid-template-columns:minmax(0,1fr) 30px minmax(0,1.1fr); padding:1px 8px 5px}
+.battle-stage.rp-arena .bs-weapon{height:92px; margin-top:8px}
+.battle-stage.rp-arena .bs-ally{padding-bottom:16px}
+.battle-stage.rp-arena .rp-bub-ally{font-size:12.5px; top:3px; padding:4px 9px; border-radius:11px}
+.battle-stage.rp-arena .bs-combo{bottom:18px; font-size:11.5px; padding:2px 8px; border-width:1.5px}
+.battle-stage.rp-arena .bs-who{padding:1px 7px 1px 8px; gap:3px; font-size:10.5px}
+.battle-stage.rp-arena .bs-who b{font-size:11.5px}
+.battle-stage.rp-arena .bs-lv{font-size:10.5px}
+.battle-stage.rp-arena .bs-mid .bs-vs{font-size:26px}
+.battle-stage.rp-arena .bs-pop b{font-size:22px}
+.battle-stage.rp-arena .bs-pop i{font-size:15px}
+.battle-stage.rp-arena .rp-foe{padding:0 2px 24px 0}
+.battle-stage.rp-arena .bs-mon{height:72px; margin:0 2px 4px 0}
+.battle-stage.rp-arena .bs-ftop{bottom:22px}
+.battle-stage.rp-arena .bs-mname{font-size:10.5px}
+.battle-stage.rp-arena .bs-boss{font-size:10.5px; padding:1px 7px}
+.battle-stage.rp-arena .bs-hprow{font-size:10px; margin-bottom:2px}
+.battle-stage.rp-arena .bs-hp{height:10px; border-width:1.5px}
+.battle-stage.rp-arena .rp-arena-fx.lb-fx{width:150px; height:150px; --fxsz:150px; left:27%; top:60%}
+
+/* ── ② 아래 큰 뜻 카드 (Pathways·한자 고르기처럼 넓은 네모 박스) ── */
+.overlay.study.rp.rp-play .st-body{flex:1 1 auto; min-height:0; display:flex; flex-direction:column; justify-content:flex-start; padding:0}
+.overlay.study.rp.rp-play .stcard.rp-kcard{flex:1 1 auto; width:100%; max-width:520px; margin:0 auto; box-sizing:border-box;
+  display:flex; flex-direction:column; align-items:stretch; justify-content:center; gap:clamp(8px, 2.4vh, 20px);
+  padding:clamp(14px, 2.4vh, 26px) 14px clamp(12px, 2.2vh, 24px); border-radius:24px}
+.overlay.study.rp.rp-play .stcard.rp-kcard::before{margin:-4px auto 4px; height:3px; width:46%}
+.overlay.study.rp.rp-play .stcard.rp-kcard.rp-cockpit{max-width:none; gap:8px}
+.rp-defcard{flex:0 1 auto; display:flex; flex-direction:column; justify-content:center; min-height:0}
+.rp-defrow{display:flex; align-items:center; gap:10px}
+.rp-defbig{flex:1 1 auto; min-width:0; text-align:center; font-weight:900; color:#F8FFFC; letter-spacing:-.2px;
+  font-size:20px; line-height:1.42; word-break:keep-all; overflow-wrap:anywhere;
+  text-shadow:0 2px 0 rgba(2,20,20,.55), 0 0 16px rgba(43,232,176,.22)}
+.rp-defbig.long{font-size:19px}
+.rp-defbig.xlong{font-size:18px}
+.overlay.study.rp.rp-play .rp-defrow .spkmini.rp-saydef{flex:0 0 auto; width:46px; height:46px; padding:0; border-radius:50%; font-size:20px; line-height:1;
+  display:inline-flex; align-items:center; justify-content:center}
+.overlay.study.rp.rp-play .stcard.rp-kcard .rp-inputrow{margin-top:0}
+.overlay.study.rp.rp-play .stcard.rp-kcard .rp-skills{margin-top:0}
+.overlay.study.rp.rp-play .stcard.rp-kcard .rp-answer{max-width:none; margin:0}
+.overlay.study.rp.rp-play .stcard.rp-kcard .rp-answer .rpansrow{justify-content:center}
+
+/* ── 키보드가 올라온 상태(.kb-open) — 아레나를 더 줄이고 뜻·입력칸·스킬이 다 보이게 ── */
+.overlay.study.rp.rp-play.kb-open .battle-stage.rp-arena{height:108px}
+.overlay.study.rp.rp-play.kb-open .rp-hud{padding:3px 8px 0; min-height:20px}
+.overlay.study.rp.rp-play.kb-open .rp-hud .rpttl{font-size:11px}
+.overlay.study.rp.rp-play.kb-open .battle-stage.rp-arena .bs-weapon{height:62px; margin-top:0}
+.overlay.study.rp.rp-play.kb-open .battle-stage.rp-arena .bs-mon{height:50px; margin-bottom:2px}
+.overlay.study.rp.rp-play.kb-open .battle-stage.rp-arena .rp-foe{padding:0 2px 19px 0}
+.overlay.study.rp.rp-play.kb-open .battle-stage.rp-arena .bs-ftop{bottom:17px}
+.overlay.study.rp.rp-play.kb-open .battle-stage.rp-arena .bs-mname,.overlay.study.rp.rp-play.kb-open .battle-stage.rp-arena .bs-boss{font-size:10px}
+.overlay.study.rp.rp-play.kb-open .battle-stage.rp-arena .bs-hprow{font-size:9.5px; margin-bottom:1px}
+.overlay.study.rp.rp-play.kb-open .battle-stage.rp-arena .bs-hp{height:8px}
+.overlay.study.rp.rp-play.kb-open .battle-stage.rp-arena .bs-who{padding:1px 6px; font-size:10px}
+.overlay.study.rp.rp-play.kb-open .battle-stage.rp-arena .bs-who b{font-size:10.5px}
+.overlay.study.rp.rp-play.kb-open .battle-stage.rp-arena .bs-lv{font-size:10px}
+.overlay.study.rp.rp-play.kb-open .battle-stage.rp-arena .bs-vs{font-size:22px}
+.overlay.study.rp.rp-play.kb-open .battle-stage.rp-arena .rp-arena-fx.lb-fx{width:104px; height:104px; --fxsz:104px}
+.overlay.study.rp.rp-play.kb-open .battle-stage.rp-arena .rp-bub-ally{font-size:11px; padding:2px 7px; top:2px}
+.overlay.study.rp.rp-play.kb-open .battle-stage.rp-arena .bs-ally{padding-bottom:13px}
+.overlay.study.rp.rp-play.kb-open .st-body{overflow-y:auto; -webkit-overflow-scrolling:touch}
+.overlay.study.rp.rp-play.kb-open .stcard.rp-kcard{flex:0 1 auto; padding:9px 10px 10px; gap:5px; border-radius:18px}
+.overlay.study.rp.rp-play.kb-open .stcard.rp-kcard::before{margin:-2px auto 2px; height:2px}
+.overlay.study.rp.rp-play.kb-open .rp-defbig{font-size:18px; line-height:1.34}
+.overlay.study.rp.rp-play.kb-open .rp-defbig.long{font-size:17px}
+.overlay.study.rp.rp-play.kb-open .rp-defbig.xlong{font-size:16px}
+.overlay.study.rp.rp-play.kb-open .rp-defrow{gap:8px}
+.overlay.study.rp.rp-play.kb-open .rp-defrow .spkmini.rp-saydef{width:38px; height:38px; font-size:17px}
+.overlay.study.rp.rp-play.kb-open .stcard.rp-kcard .rp-inputrow{gap:7px}
+.overlay.study.rp.rp-play.kb-open .stcard.rp-kcard .rp-inputrow .rpwrite{height:46px; font-size:20px; border-radius:13px}
+.overlay.study.rp.rp-play.kb-open .stcard.rp-kcard .rp-inputrow .rpwrite::placeholder{font-size:14px}
+.overlay.study.rp.rp-play.kb-open .stcard.rp-kcard .rp-inputrow .rpgo2{height:46px; font-size:17px; padding:0 12px; border-radius:13px}
+.overlay.study.rp.rp-play.kb-open .stcard.rp-kcard .rp-skills{gap:5px}
+.overlay.study.rp.rp-play.kb-open .stcard.rp-kcard .rp-skills .rpskill{height:38px; font-size:13px; border-radius:11px}
+.overlay.study.rp.rp-play.kb-open .stcard.rp-kcard .rphintbox{font-size:13px; padding:5px 8px}
+.overlay.study.rp.rp-play.kb-open .stcard.rp-kcard .rpvfb{font-size:13px; padding:5px 8px}
+.overlay.study.rp.rp-play.kb-open .stcard.rp-kcard .rp-answer .rpdef.rpans{font-size:34px}
+.overlay.study.rp.rp-play.kb-open .stcard.rp-kcard .rp-answer .stanswer{font-size:30px}
+.overlay.study.rp.rp-play.kb-open .stcard.rp-kcard .rp-answer .btn.wide{min-height:46px; font-size:17px}
+
+/* ── 작은 폰(≤380px) ── */
+@media (max-width:380px){
+  .overlay.study.rp.rp-play .battle-stage.rp-arena{height:142px}
+  .battle-stage.rp-arena .bs-weapon{height:84px}
+  .battle-stage.rp-arena .bs-mon{height:66px}
+  .rp-defbig{font-size:19px}
+  .rp-defbig.long{font-size:18px}
+  .rp-defbig.xlong{font-size:16.5px}
+  .overlay.study.rp.rp-play .rp-defrow .spkmini.rp-saydef{width:42px; height:42px; font-size:18px}
+  .overlay.study.rp.rp-play.kb-open .battle-stage.rp-arena{height:104px}
+}
+
+/* ── 패드 세로(≥600px) ── */
+@media (min-width:600px){
+  .overlay.study.rp.rp-play .battle-stage.rp-arena{height:168px; border-radius:24px}
+  .overlay.study.rp.rp-play .rp-hud{padding:7px 12px 0; min-height:28px; gap:8px}
+  .overlay.study.rp.rp-play .rp-hud .rpttl{font-size:14.5px}
+  .overlay.study.rp.rp-play .rp-hud .rplen{font-size:12px; padding:3px 10px}
+  .overlay.study.rp.rp-play .rp-hud .rppts{font-size:12.5px; padding:3px 10px}
+  .overlay.study.rp.rp-play .rp-stage{grid-template-columns:minmax(0,1fr) 46px minmax(0,1.1fr); padding:2px 14px 7px}
+  .battle-stage.rp-arena .bs-weapon{height:110px; margin-top:10px}
+  .battle-stage.rp-arena .bs-ally{padding-bottom:20px}
+  .battle-stage.rp-arena .bs-mon{height:86px; margin-bottom:5px}
+  .battle-stage.rp-arena .rp-foe{padding:0 4px 27px 0}
+  .battle-stage.rp-arena .bs-ftop{bottom:25px}
+  .battle-stage.rp-arena .bs-mname{font-size:12.5px}
+  .battle-stage.rp-arena .bs-boss{font-size:12.5px; padding:2px 8px}
+  .battle-stage.rp-arena .bs-hprow{font-size:12px; margin-bottom:3px}
+  .battle-stage.rp-arena .bs-hp{height:13px; border-width:2px}
+  .battle-stage.rp-arena .bs-who{padding:2px 9px; font-size:12.5px; gap:5px}
+  .battle-stage.rp-arena .bs-who b{font-size:13.5px}
+  .battle-stage.rp-arena .bs-lv{font-size:12.5px}
+  .battle-stage.rp-arena .bs-mid .bs-vs{font-size:32px}
+  .battle-stage.rp-arena .rp-bub-ally{font-size:15px; top:5px; padding:5px 11px; border-radius:13px}
+  .battle-stage.rp-arena .rp-arena-fx.lb-fx{width:190px; height:190px; --fxsz:190px}
+  .overlay.study.rp.rp-play .stcard.rp-kcard{max-width:760px; padding:16px 22px 16px; border-radius:26px; gap:10px}
+  .rp-defrow{gap:14px}
+  .rp-defbig{font-size:24px; line-height:1.4}
+  .rp-defbig.long{font-size:22.5px}
+  .rp-defbig.xlong{font-size:21px}
+  .overlay.study.rp.rp-play .rp-defrow .spkmini.rp-saydef{width:54px; height:54px; font-size:23px}
+  .overlay.study.rp.rp-play .stcard.rp-kcard .rp-inputrow .rpwrite{height:58px; font-size:26px}
+  .overlay.study.rp.rp-play .stcard.rp-kcard .rp-inputrow .rpwrite::placeholder{font-size:19px}
+  .overlay.study.rp.rp-play .stcard.rp-kcard .rp-inputrow .rpgo2{height:58px; font-size:22px; padding:0 20px}
+  .overlay.study.rp.rp-play .stcard.rp-kcard .rp-skills .rpskill{height:48px; font-size:16px}
+  .overlay.study.rp.rp-play.kb-open .battle-stage.rp-arena{height:120px}
+  .overlay.study.rp.rp-play.kb-open .rp-defbig{font-size:22px}
+  .overlay.study.rp.rp-play.kb-open .rp-defbig.long{font-size:21px}
+  .overlay.study.rp.rp-play.kb-open .rp-defbig.xlong{font-size:19.5px}
+  .overlay.study.rp.rp-play.kb-open .stcard.rp-kcard .rp-inputrow .rpwrite{height:52px; font-size:22px}
+  .overlay.study.rp.rp-play.kb-open .stcard.rp-kcard .rp-inputrow .rpwrite::placeholder{font-size:16px}
+  .overlay.study.rp.rp-play.kb-open .stcard.rp-kcard .rp-inputrow .rpgo2{height:52px; font-size:19px}
+  .overlay.study.rp.rp-play.kb-open .stcard.rp-kcard .rp-skills .rpskill{height:42px; font-size:14.5px}
+}
+
+/* ── 패드 넓은 화면(≥700px · 768·800 세로 포함) ── */
+@media (min-width:700px){
+  .overlay.study.rp.rp-play .st-wrap{max-width:880px; gap:8px}
+  .overlay.study.rp.rp-play .battle-stage.rp-arena{height:178px}
+  .overlay.study.rp.rp-play .rp-hud{padding:7px 14px 0; min-height:30px}
+  .overlay.study.rp.rp-play .rp-hud .rpttl{font-size:15.5px}
+  .overlay.study.rp.rp-play .rp-hud .rplen{font-size:12.5px; padding:3px 11px}
+  .overlay.study.rp.rp-play .rp-hud .rppts{font-size:13px; padding:4px 11px}
+  .overlay.study.rp.rp-play .rp-stage{grid-template-columns:minmax(0,1fr) 52px minmax(0,1.1fr); padding:2px 18px 8px}
+  .battle-stage.rp-arena .bs-weapon{height:116px; margin-top:10px}
+  .battle-stage.rp-arena .bs-mon{height:88px}
+  .battle-stage.rp-arena .bs-ally{padding-bottom:22px}
+  .battle-stage.rp-arena .rp-foe{padding:0 6px 29px 0}
+  .battle-stage.rp-arena .bs-ftop{bottom:27px}
+  .battle-stage.rp-arena .bs-mname,.battle-stage.rp-arena .bs-boss{font-size:13.5px}
+  .battle-stage.rp-arena .bs-hprow{font-size:13px; margin-bottom:3px}
+  .battle-stage.rp-arena .bs-hp{height:14px}
+  .battle-stage.rp-arena .bs-who{padding:2px 10px; font-size:13px}
+  .battle-stage.rp-arena .bs-who b{font-size:14px}
+  .battle-stage.rp-arena .bs-lv{font-size:13px}
+  .battle-stage.rp-arena .bs-mid .bs-vs{font-size:34px}
+  .battle-stage.rp-arena .rp-bub-ally{font-size:16px; top:6px; padding:6px 12px}
+  .battle-stage.rp-arena .rp-arena-fx.lb-fx{width:210px; height:210px; --fxsz:210px}
+  .overlay.study.rp.rp-play .stcard.rp-kcard{max-width:860px; padding:18px 28px 18px; gap:12px}
+  .rp-defbig{font-size:26px; line-height:1.4}
+  .rp-defbig.long{font-size:24px}
+  .rp-defbig.xlong{font-size:22px}
+  .overlay.study.rp.rp-play .rp-defrow .spkmini.rp-saydef{width:58px; height:58px; font-size:25px}
+  .overlay.study.rp.rp-play .stcard.rp-kcard .rp-inputrow .rpwrite{height:62px; font-size:28px}
+  .overlay.study.rp.rp-play .stcard.rp-kcard .rp-inputrow .rpwrite::placeholder{font-size:20px}
+  .overlay.study.rp.rp-play .stcard.rp-kcard .rp-inputrow .rpgo2{height:62px; font-size:23px; padding:0 22px}
+  .overlay.study.rp.rp-play .stcard.rp-kcard .rp-skills .rpskill{height:52px; font-size:17px}
+  .overlay.study.rp.rp-play .stcard.rp-kcard .rp-cockpit .rphintbox{font-size:17px; padding:8px 12px}
+  .overlay.study.rp.rp-play .stcard.rp-kcard .rp-cockpit .rpvfb{font-size:16px; padding:7px 11px}
+  .overlay.study.rp.rp-play .stcard.rp-kcard .rp-answer .rpdef.rpans{font-size:46px}
+  .overlay.study.rp.rp-play .stcard.rp-kcard .rp-answer .stanswer{font-size:42px}
+  .overlay.study.rp.rp-play .stcard.rp-kcard .rp-answer .btn.wide{min-height:56px; font-size:20px}
+  .overlay.study.rp.rp-play .stcard.rp-kcard .rp-answer .stfb{font-size:18px}
+  /* 태블릿 + 키보드(.kb-open) — 아레나는 더 낮게, 뜻 카드는 24px 큼직하게 */
+  .overlay.study.rp.rp-play.kb-open .battle-stage.rp-arena{height:128px}
+  .overlay.study.rp.rp-play.kb-open .rp-hud{padding:4px 12px 0; min-height:23px; gap:8px}
+  .overlay.study.rp.rp-play.kb-open .battle-stage.rp-arena .bs-weapon{height:82px; margin-top:0}
+  .overlay.study.rp.rp-play.kb-open .battle-stage.rp-arena .bs-mon{height:64px; margin-bottom:3px}
+  .overlay.study.rp.rp-play.kb-open .battle-stage.rp-arena .rp-foe{padding:0 4px 23px 0}
+  .overlay.study.rp.rp-play.kb-open .battle-stage.rp-arena .bs-ftop{bottom:21px}
+  .overlay.study.rp.rp-play.kb-open .battle-stage.rp-arena .bs-mname,.overlay.study.rp.rp-play.kb-open .battle-stage.rp-arena .bs-boss{font-size:12px}
+  .overlay.study.rp.rp-play.kb-open .battle-stage.rp-arena .bs-hprow{font-size:11.5px; margin-bottom:2px}
+  .overlay.study.rp.rp-play.kb-open .battle-stage.rp-arena .bs-hp{height:11px}
+  .overlay.study.rp.rp-play.kb-open .battle-stage.rp-arena .bs-who{padding:1px 8px; font-size:11.5px}
+  .overlay.study.rp.rp-play.kb-open .battle-stage.rp-arena .bs-who b{font-size:12.5px}
+  .overlay.study.rp.rp-play.kb-open .battle-stage.rp-arena .bs-lv{font-size:11px}
+  .overlay.study.rp.rp-play.kb-open .battle-stage.rp-arena .bs-mid .bs-vs{font-size:26px}
+  .overlay.study.rp.rp-play.kb-open .battle-stage.rp-arena .rp-arena-fx.lb-fx{width:126px; height:126px; --fxsz:126px}
+  .overlay.study.rp.rp-play.kb-open .battle-stage.rp-arena .rp-bub-ally{font-size:12.5px; padding:3px 9px}
+  .overlay.study.rp.rp-play.kb-open .battle-stage.rp-arena .bs-ally{padding-bottom:16px}
+  .overlay.study.rp.rp-play.kb-open .stcard.rp-kcard{flex:0 1 auto; padding:10px 16px 12px; gap:6px}
+  .overlay.study.rp.rp-play.kb-open .rp-defbig{font-size:24px; line-height:1.34}
+  .overlay.study.rp.rp-play.kb-open .rp-defbig.long{font-size:22.5px}
+  .overlay.study.rp.rp-play.kb-open .rp-defbig.xlong{font-size:21px}
+  .overlay.study.rp.rp-play.kb-open .rp-defrow .spkmini.rp-saydef{width:44px; height:44px; font-size:19px}
+  .overlay.study.rp.rp-play.kb-open .stcard.rp-kcard .rp-inputrow .rpwrite{height:54px; font-size:24px; border-radius:14px}
+  .overlay.study.rp.rp-play.kb-open .stcard.rp-kcard .rp-inputrow .rpwrite::placeholder{font-size:17px}
+  .overlay.study.rp.rp-play.kb-open .stcard.rp-kcard .rp-inputrow .rpgo2{height:54px; font-size:20px; padding:0 16px; border-radius:14px}
+  .overlay.study.rp.rp-play.kb-open .stcard.rp-kcard .rp-skills{gap:8px}
+  .overlay.study.rp.rp-play.kb-open .stcard.rp-kcard .rp-skills .rpskill{height:46px; font-size:16px; border-radius:13px}
+  .overlay.study.rp.rp-play.kb-open .stcard.rp-kcard .rphintbox{font-size:16px; padding:7px 11px}
+  .overlay.study.rp.rp-play.kb-open .stcard.rp-kcard .rpvfb{font-size:15px; padding:6px 10px}
+  .overlay.study.rp.rp-play.kb-open .stcard.rp-kcard .rp-answer .rpdef.rpans{font-size:40px}
+  .overlay.study.rp.rp-play.kb-open .stcard.rp-kcard .rp-answer .stanswer{font-size:36px}
+  .overlay.study.rp.rp-play.kb-open .stcard.rp-kcard .rp-answer .btn.wide{min-height:50px; font-size:18px}
+}
+
+/* ── 패드 가로(≥900px landscape) 2단: 왼쪽 배틀 아레나 + 오른쪽 뜻 카드 ── */
+@media (min-width:900px) and (orientation:landscape){
+  .overlay.study.rp.rp-play .st-wrap{max-width:min(95vw,1160px); grid-template-columns:minmax(0,1.05fr) minmax(0,1fr); column-gap:16px}
+  .overlay.study.rp.rp-play #battleStage{grid-column:1; grid-row:3; min-height:0; height:auto; align-self:stretch}
+  .overlay.study.rp.rp-play .battle-stage.rp-arena{height:auto}
+  .overlay.study.rp.rp-play #stBody{grid-column:2; grid-row:3; min-height:0; height:100%; overflow-y:auto; align-self:stretch}
+  .overlay.study.rp.rp-play .stcard.rp-kcard{max-width:none; height:100%}
+  .overlay.study.rp.rp-play #stTools{grid-column:1 / -1; grid-row:4}
+  .battle-stage.rp-arena .bs-weapon{height:150px}
+  .battle-stage.rp-arena .bs-mon{height:120px}
+  .battle-stage.rp-arena .rp-arena-fx.lb-fx{width:260px; height:260px; --fxsz:260px}
+  .battle-stage.rp-arena .rp-bub-ally{font-size:18px}
+  .overlay.study.rp.rp-play .rp-defbig{font-size:26px}
+}
+
+body.rp-kb-open .ptsbadge{display:none !important}   /* ✍️ v3.6.106 — Reading Planet 키보드 올라온 동안 XP 배지가 상단 ✕·진행바를 가리지 않게 */
+
+
+/* ═══════════════════════════════════════════════════════════════════
+   📗 v3.6.106 (steering) — 패드 세로 큰 화면(≥600px 폭 & ≥780px 높이 & 세로 · 768×1024·800×1280):
+   류류님 사진(#34088): "헹 화면이 넘 작고 빈공간이 넘 많아 ㅜ"
+   → 키보드가 닫혀 있을 때(:not(.kb-open)) 아레나를 40vh(≈410~460px)로 키우고,
+     네모 카드(.rp-kcard)는 남는 높이를 flex:1 로 다 채우며 넓게(최대 940px) · 글씨·버튼을 시원하게.
+   키보드가 올라오면(.kb-open) 위의 컴팩트 규칙이 그대로 적용(겹침 없음).
+   ═══════════════════════════════════════════════════════════════════ */
+@media (min-width:600px) and (min-height:780px) and (orientation:portrait){
+  .overlay.study.rp.rp-play:not(.kb-open) .st-wrap{max-width:min(940px, 100%); gap:clamp(8px, 1.4vh, 14px)}
+  .overlay.study.rp.rp-play:not(.kb-open) .battle-stage.rp-arena{height:clamp(300px, 54vw, 460px); border-radius:30px}
+  .overlay.study.rp.rp-play:not(.kb-open) .rp-hud{padding:8px 16px 0; min-height:34px; gap:10px}
+  .overlay.study.rp.rp-play:not(.kb-open) .rp-hud .rpttl{font-size:18px}
+  .overlay.study.rp.rp-play:not(.kb-open) .rp-hud .rplen{font-size:14px; padding:4px 12px}
+  .overlay.study.rp.rp-play:not(.kb-open) .rp-hud .rppts{font-size:14.5px; padding:4px 12px}
+  .overlay.study.rp.rp-play:not(.kb-open) .rp-stage{grid-template-columns:minmax(0,1fr) 60px minmax(0,1.1fr); padding:2px 22px 10px}
+  .overlay.study.rp.rp-play:not(.kb-open) .battle-stage.rp-arena .bs-weapon{height:clamp(170px, 27vw, 240px); margin-top:10px}
+  .overlay.study.rp.rp-play:not(.kb-open) .battle-stage.rp-arena .bs-ally{padding-bottom:26px}
+  .overlay.study.rp.rp-play:not(.kb-open) .battle-stage.rp-arena .bs-mon{height:clamp(118px, 19vw, 170px); margin-bottom:6px}
+  .overlay.study.rp.rp-play:not(.kb-open) .battle-stage.rp-arena .rp-foe{padding:0 8px 34px 0}
+  .overlay.study.rp.rp-play:not(.kb-open) .battle-stage.rp-arena .bs-ftop{bottom:32px}
+  .overlay.study.rp.rp-play:not(.kb-open) .battle-stage.rp-arena .bs-mname,
+  .overlay.study.rp.rp-play:not(.kb-open) .battle-stage.rp-arena .bs-boss{font-size:16px}
+  .overlay.study.rp.rp-play:not(.kb-open) .battle-stage.rp-arena .bs-hprow{font-size:15px; margin-bottom:4px}
+  .overlay.study.rp.rp-play:not(.kb-open) .battle-stage.rp-arena .bs-hp{height:18px; border-width:2.5px}
+  .overlay.study.rp.rp-play:not(.kb-open) .battle-stage.rp-arena .bs-who{padding:3px 12px; font-size:15px; gap:5px}
+  .overlay.study.rp.rp-play:not(.kb-open) .battle-stage.rp-arena .bs-who b{font-size:16px}
+  .overlay.study.rp.rp-play:not(.kb-open) .battle-stage.rp-arena .bs-lv{font-size:15px}
+  .overlay.study.rp.rp-play:not(.kb-open) .battle-stage.rp-arena .bs-mid .bs-vs{font-size:48px}
+  .overlay.study.rp.rp-play:not(.kb-open) .battle-stage.rp-arena .rp-bub-ally{font-size:19px; top:8px; padding:7px 14px; border-radius:16px}
+  .overlay.study.rp.rp-play:not(.kb-open) .battle-stage.rp-arena .rp-arena-fx.lb-fx{width:clamp(230px, 34vw, 320px); height:clamp(230px, 34vw, 320px); --fxsz:clamp(230px, 34vw, 320px)}
+  .overlay.study.rp.rp-play:not(.kb-open) .stcard.rp-kcard{flex:1 1 auto; max-width:min(940px, 100%); justify-content:center;
+    padding:clamp(18px, 3vh, 34px) clamp(22px, 3vw, 36px); gap:clamp(12px, 3vh, 34px); border-radius:32px}
+  .overlay.study.rp.rp-play:not(.kb-open) .rp-defrow{gap:16px}
+  .overlay.study.rp.rp-play:not(.kb-open) .rp-defbig{font-size:clamp(28px, 3.8vw, 34px); line-height:1.4}
+  .overlay.study.rp.rp-play:not(.kb-open) .rp-defbig.long{font-size:clamp(27px, 3.5vw, 32px)}
+  .overlay.study.rp.rp-play:not(.kb-open) .rp-defbig.xlong{font-size:clamp(25px, 3.2vw, 29px)}
+  .overlay.study.rp.rp-play:not(.kb-open) .rp-defrow .spkmini.rp-saydef{width:clamp(56px, 8vw, 72px); height:clamp(56px, 8vw, 72px); font-size:clamp(24px, 3.4vw, 30px)}
+  .overlay.study.rp.rp-play:not(.kb-open) .stcard.rp-kcard .rp-inputrow .rpwrite{height:clamp(60px, 8.2vw, 70px); font-size:clamp(26px, 2.8vw, 30px); border-radius:18px; padding:0 16px}
+  .overlay.study.rp.rp-play:not(.kb-open) .stcard.rp-kcard .rp-inputrow .rpwrite::placeholder{font-size:clamp(19px, 2vw, 22px)}
+  .overlay.study.rp.rp-play:not(.kb-open) .stcard.rp-kcard .rp-inputrow .rpgo2{height:clamp(60px, 8.2vw, 70px); font-size:clamp(21px, 2.4vw, 25px); padding:0 24px; border-radius:18px}
+  .overlay.study.rp.rp-play:not(.kb-open) .stcard.rp-kcard .rp-skills{gap:10px}
+  .overlay.study.rp.rp-play:not(.kb-open) .stcard.rp-kcard .rp-skills .rpskill{height:clamp(54px, 7.6vw, 64px); font-size:clamp(18px, 2vw, 20px); border-radius:16px}
+  .overlay.study.rp.rp-play:not(.kb-open) .stcard.rp-kcard .rphintbox{font-size:19px; padding:9px 13px}
+  .overlay.study.rp.rp-play:not(.kb-open) .stcard.rp-kcard .rpvfb{font-size:18px; padding:8px 12px}
+  .overlay.study.rp.rp-play:not(.kb-open) .stcard.rp-kcard .rp-answer .rpdef.rpans{font-size:clamp(42px, 6vh, 56px)}
+  .overlay.study.rp.rp-play:not(.kb-open) .stcard.rp-kcard .rp-answer .stanswer{font-size:clamp(36px, 5vh, 46px)}
+  .overlay.study.rp.rp-play:not(.kb-open) .stcard.rp-kcard .rp-answer .btn.wide{min-height:clamp(54px, 6vh, 64px); font-size:clamp(18px, 2vw, 22px)}
+  .overlay.study.rp.rp-play:not(.kb-open) .stcard.rp-kcard .rp-answer .stfb{font-size:19px}
+}

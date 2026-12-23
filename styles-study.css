@@ -1,0 +1,2302 @@
+/* ═══════════════════════════════════════════════════════════════════
+   🎮 v3.6.80 (2026-12-21) — 학습 퀴즈 화면 게임풍 개편 + 🎤 말로 맞히기 버튼 큰 로즈 버튼
+   ① 학습 화면 전 가족(Pathways 말하기 · Reading Planet 단어 쓰기 · 한자 고르기/훈음 쓰기 · 새 한자)과
+      Pathways 말하기 오버레이(#speak)를 「오늘의 미션」 다크 네온 RPG 룩으로 새 단장
+      — 밤하늘 별·네온 글로우 배경, 과목별 네온 테두리 카드(3D 아래 그림자), 금 EXP 칩, 입체 게임 버튼
+   ② 🎤 말로 맞히기(.rpvbtn) = 최소 56px · 18px 굵게 · 진한 로즈 채운 버튼 + 흰 글씨 + 3D 눌림
+      초록 확인(.rpgo2) = 1번 주 버튼(민트), 말로 맞히기(.rpvbtn) = 2번 주 버튼(로즈)
+   ③ 타자 연습(.typing)은 이 개편에서 제외(:not(.typing))
+   · 기능·규칙·훅·문구·data-act·id·클래스 이름 그대로 (CSS만)
+   ═══════════════════════════════════════════════════════════════════ */
+
+/* ── ① 과목별 팔레트 변수 ── */
+.overlay.study:not(.typing), .overlay.speak{
+  --g-ink:#F8F5FF; --g-sub:#BCC6F0; --g-dim:#8E9AD0;
+  --g-edge:#05071C;
+  --g-gold:#FFD24A; --g-gold-hi:#FFF3C4; --g-gold-tx:#FFE07A; --g-gold-d:#5E3600;
+  --g-ac:#7B8CFF; --g-glow:rgba(124,140,255,.32);
+  --rose-1:#E02278; --rose-2:#C41E63; --rose-3:#A5124F; --rose-edge:#6B0A33;
+  --mint-1:#4CF7CB; --mint-2:#12C795; --mint-3:#0FB588; --mint-edge:#065B45;
+}
+
+/* ── ② 밤하늘 별 + 네온 글로우 배경 (과목별) ── */
+.overlay.study:not(.typing){
+  background-color:#0B1033;
+  background-image:
+    radial-gradient(1.4px 1.4px at 22px 30px, rgba(220,232,255,.92) 50%, transparent 55%),
+    radial-gradient(1.1px 1.1px at 84px 78px, rgba(159,194,255,.82) 50%, transparent 55%),
+    radial-gradient(1.6px 1.4px at 40px 42px, rgba(255,255,255,.92) 50%, transparent 55%),
+    radial-gradient(1.2px 1.2px at 52px 20px, rgba(203,214,255,.82) 50%, transparent 55%),
+    radial-gradient(60% 32% at 28% 0%, rgba(124,84,255,.42) 0%, rgba(124,84,255,0) 70%),
+    radial-gradient(46% 24% at 98% 20%, rgba(40,200,255,.24) 0%, rgba(40,200,255,0) 72%),
+    radial-gradient(46% 22% at 0% 62%, rgba(255,70,170,.15) 0%, rgba(255,70,170,0) 72%),
+    radial-gradient(64% 22% at 50% 102%, rgba(60,255,170,.18) 0%, rgba(60,255,170,0) 72%),
+    linear-gradient(180deg,#070A1E 0%,#0B1033 32%,#161F5A 72%,#0A0C26 100%);
+  background-size:220px 210px, 240px 230px, 300px 270px, 260px 250px, auto, auto, auto, auto, auto;
+  background-repeat:repeat, repeat, repeat, repeat, no-repeat, no-repeat, no-repeat, no-repeat, no-repeat;
+  background-attachment:fixed;
+  color:#F3F0FF;
+}
+.overlay.study.rp{
+  --g-ac:#2BE8B0; --g-glow:rgba(43,232,176,.30);
+  background-color:#04182C;
+  background-image:
+    radial-gradient(1.4px 1.4px at 22px 30px, rgba(220,244,255,.92) 50%, transparent 55%),
+    radial-gradient(1.1px 1.1px at 84px 78px, rgba(159,230,255,.82) 50%, transparent 55%),
+    radial-gradient(1.6px 1.4px at 40px 42px, rgba(255,255,255,.92) 50%, transparent 55%),
+    radial-gradient(1.2px 1.2px at 52px 20px, rgba(203,238,255,.82) 50%, transparent 55%),
+    radial-gradient(60% 32% at 28% 0%, rgba(30,220,170,.30) 0%, rgba(30,220,170,0) 70%),
+    radial-gradient(46% 24% at 98% 20%, rgba(40,180,255,.24) 0%, rgba(40,180,255,0) 72%),
+    radial-gradient(46% 22% at 0% 62%, rgba(255,70,170,.12) 0%, rgba(255,70,170,0) 72%),
+    radial-gradient(64% 22% at 50% 102%, rgba(60,255,190,.20) 0%, rgba(60,255,190,0) 72%),
+    linear-gradient(180deg,#04101F 0%,#05192E 34%,#0A2E4A 72%,#04101E 100%);
+  background-size:220px 210px, 240px 230px, 300px 270px, 260px 250px, auto, auto, auto, auto, auto;
+  background-repeat:repeat, repeat, repeat, repeat, no-repeat, no-repeat, no-repeat, no-repeat, no-repeat;
+  background-attachment:fixed;
+}
+.overlay.study.hanja{
+  --g-ac:#FFD24A; --g-glow:rgba(255,200,70,.28);
+  background-color:#1A0F2E;
+  background-image:
+    radial-gradient(1.4px 1.4px at 22px 30px, rgba(255,240,220,.92) 50%, transparent 55%),
+    radial-gradient(1.1px 1.1px at 84px 78px, rgba(255,214,170,.82) 50%, transparent 55%),
+    radial-gradient(1.6px 1.4px at 40px 42px, rgba(255,255,255,.92) 50%, transparent 55%),
+    radial-gradient(1.2px 1.2px at 52px 20px, rgba(255,230,203,.82) 50%, transparent 55%),
+    radial-gradient(60% 32% at 28% 0%, rgba(255,170,50,.30) 0%, rgba(255,170,50,0) 70%),
+    radial-gradient(46% 24% at 98% 20%, rgba(255,110,170,.16) 0%, rgba(255,110,170,0) 72%),
+    radial-gradient(46% 22% at 0% 62%, rgba(120,84,255,.22) 0%, rgba(120,84,255,0) 72%),
+    radial-gradient(64% 22% at 50% 102%, rgba(255,200,70,.18) 0%, rgba(255,200,70,0) 72%),
+    linear-gradient(180deg,#0B0718 0%,#1A0F2E 34%,#3A1F14 72%,#0C0714 100%);
+  background-size:220px 210px, 240px 230px, 300px 270px, 260px 250px, auto, auto, auto, auto, auto;
+  background-repeat:repeat, repeat, repeat, repeat, no-repeat, no-repeat, no-repeat, no-repeat, no-repeat;
+  background-attachment:fixed;
+}
+.overlay.speak{
+  --g-ac:#FF6FA8; --g-glow:rgba(255,110,170,.30);
+  background-color:#150B33;
+  background-image:
+    radial-gradient(1.4px 1.4px at 22px 30px, rgba(255,228,244,.92) 50%, transparent 55%),
+    radial-gradient(1.1px 1.1px at 84px 78px, rgba(255,194,230,.82) 50%, transparent 55%),
+    radial-gradient(1.6px 1.4px at 40px 42px, rgba(255,255,255,.92) 50%, transparent 55%),
+    radial-gradient(1.2px 1.2px at 52px 20px, rgba(255,214,240,.82) 50%, transparent 55%),
+    radial-gradient(60% 32% at 28% 0%, rgba(255,70,160,.34) 0%, rgba(255,70,160,0) 70%),
+    radial-gradient(46% 24% at 98% 20%, rgba(124,84,255,.26) 0%, rgba(124,84,255,0) 72%),
+    radial-gradient(46% 22% at 0% 62%, rgba(40,200,255,.16) 0%, rgba(40,200,255,0) 72%),
+    radial-gradient(64% 22% at 50% 102%, rgba(255,200,70,.14) 0%, rgba(255,200,70,0) 72%),
+    linear-gradient(180deg,#0B0A24 0%,#1B1147 45%,#2A114E 72%,#0C0920 100%);
+  background-size:220px 210px, 240px 230px, 300px 270px, 260px 250px, auto, auto, auto, auto, auto;
+  background-repeat:repeat, repeat, repeat, repeat, no-repeat, no-repeat, no-repeat, no-repeat, no-repeat;
+  background-attachment:fixed;
+  color:#F3F0FF;
+}
+
+/* ── ③ 머리 HUD: 닫기 · 진행바 · 개수 ── */
+.overlay.study:not(.typing) .quz-close, .overlay.speak .quz-close{
+  width:42px;height:42px;border-radius:14px;flex:0 0 auto;
+  background:linear-gradient(180deg,#252B6A,#12153E);border:1.5px solid #7F86D8;color:#9FF0FF;
+  font-size:18px;font-weight:900;line-height:1;
+  box-shadow:0 3px 0 #04051A, 0 0 10px rgba(90,140,255,.35), inset 0 1px 0 rgba(255,255,255,.18);
+}
+.overlay.study:not(.typing) .quz-close:active, .overlay.speak .quz-close:active{transform:translateY(2px);box-shadow:0 1px 0 #04051A}
+.overlay.study:not(.typing) .quz-prog, .overlay.speak .quz-prog{
+  height:14px;border-radius:99px;background:#0A0F30;border:1.5px solid rgba(140,160,255,.55);overflow:hidden;
+  box-shadow:inset 0 2px 4px rgba(0,0,0,.65), 0 0 8px rgba(90,140,255,.22);
+}
+.overlay.study:not(.typing) .quz-prog i{height:100%;border-radius:99px;
+  background:linear-gradient(90deg,#8FA2FF,#5468F0);box-shadow:0 0 10px rgba(124,140,255,.85)}
+.overlay.study.rp .quz-prog i{background:linear-gradient(90deg,#9CFFE0,#12C795);box-shadow:0 0 10px rgba(43,232,176,.85)}
+.overlay.study.hanja .quz-prog i{background:linear-gradient(90deg,#FFF3B0,#FFB31E);box-shadow:0 0 10px rgba(255,200,70,.85)}
+.overlay.speak .quz-prog i{background:linear-gradient(90deg,#FFB0D2,#FF3D8E);box-shadow:0 0 10px rgba(255,110,170,.85)}
+.overlay.study:not(.typing) .quz-count, .overlay.speak .quz-count{
+  font-size:13.5px;font-weight:900;color:#FFE07A;opacity:1;min-width:58px;text-align:right;
+  font-variant-numeric:tabular-nums;text-shadow:0 0 8px rgba(255,200,70,.55);
+}
+
+/* ── ④ 스탑워치 HUD ── */
+.overlay.study .swpill, .overlay.speak .swpill{
+  background:linear-gradient(180deg,#3A2A12 0%,#1E1408 100%);border:1.5px solid #FFD24A;color:#FFE07A;
+  box-shadow:0 2.5px 0 #04051A, 0 0 10px rgba(255,200,70,.35), inset 0 1px 0 rgba(255,240,190,.28);
+  font-size:13.5px;font-weight:900;
+}
+.overlay.study .swpill.off, .overlay.speak .swpill.off{
+  background:rgba(18,22,66,.72);border:1.5px dashed rgba(140,160,255,.55);color:#BCC6F0;box-shadow:0 2px 0 #05071C;opacity:1;
+}
+.overlay.study .swbtn, .overlay.speak .swbtn{background:#FFE07A;color:#3A2200;font-weight:900;box-shadow:0 1px 0 #5E3600}
+.overlay.study .swbtn.x, .overlay.speak .swbtn.x{background:rgba(0,0,0,.4);color:#FFE07A;border:1px solid rgba(255,210,90,.5);box-shadow:none}
+
+/* ── ⑤ 과목·유닛 알약 탭 ── */
+.overlay.study:not(.typing) .stpill{
+  min-height:36px;padding:7px 14px;border-radius:99px;
+  background:linear-gradient(180deg,rgba(38,48,110,.92),rgba(18,24,66,.92));
+  border:1.5px solid rgba(140,160,255,.5);color:#DCE3FF;font-size:12.5px;font-weight:900;
+  box-shadow:0 2.5px 0 #05071C, inset 0 1px 0 rgba(255,255,255,.12);
+}
+.overlay.study:not(.typing) .stpill:active{transform:translateY(2px);box-shadow:0 0 0 #05071C}
+.overlay.study:not(.typing) .stpill.on{
+  background:linear-gradient(180deg,#FFE066 0%,#FFB31E 100%);border:1.5px solid #FFF3C4;color:#3A2000;
+  box-shadow:0 2.5px 0 #5E3600, 0 0 12px rgba(255,200,70,.5), inset 0 1px 0 rgba(255,255,255,.55);
+}
+.overlay.study:not(.typing) .stpill.hjtab em{background:rgba(0,0,0,.26);color:#DCE3FF}
+.overlay.study:not(.typing) .st-pills .hjtab.on em{background:rgba(90,44,0,.24);color:#4A2400;opacity:1}
+
+/* ── ⑥ 하단 도구 (패스 · 순서 섞기 · 세트 리셋) ── */
+.overlay.study:not(.typing) .st-tools.big2 .sttool{
+  min-height:56px;padding:15px 8px;border-radius:16px;font-size:16px;font-weight:900;letter-spacing:-.2px;color:#EAF0FF;
+  background:linear-gradient(180deg,#262F78 0%,#141A4C 100%);border:1.5px solid #7F86D8;
+  box-shadow:0 4px 0 #05061A, 0 0 12px rgba(90,140,255,.25), inset 0 1px 0 rgba(255,255,255,.16);
+}
+.overlay.study:not(.typing) .st-tools.big2 .sttool:active{transform:translateY(3px);opacity:1;box-shadow:0 1px 0 #05061A, inset 0 1px 0 rgba(255,255,255,.1)}
+.overlay.study:not(.typing) .st-tools.big2 .sttool.streset{
+  min-height:48px;padding:11px 8px;border-radius:14px;font-size:13.5px;letter-spacing:-.2px;
+  background:rgba(18,22,66,.72);border:1.5px dashed rgba(255,210,90,.6);color:#FFE07A;
+  box-shadow:0 3px 0 #05061A, inset 0 1px 0 rgba(255,255,255,.06);
+}
+.overlay.study:not(.typing) .st-tools:not(.big2) .sttool{
+  min-height:44px;padding:9px 14px;border-radius:14px;font-size:13.5px;font-weight:900;color:#DCE3FF;
+  background:linear-gradient(180deg,rgba(38,48,110,.92),rgba(18,24,66,.92));border:1.5px solid rgba(140,160,255,.5);
+  box-shadow:0 3px 0 #05071C, inset 0 1px 0 rgba(255,255,255,.1);
+}
+.overlay.study:not(.typing) .st-tools:not(.big2) .sttool:active{transform:translateY(2px);opacity:1}
+.overlay.study:not(.typing) .st-tools:not(.big2) .sttool.streset{
+  background:rgba(18,22,66,.72);border:1.5px dashed rgba(255,210,90,.6);color:#FFE07A;box-shadow:none;font-size:12.5px;padding:9px 12px;
+}
+
+/* ── ⑦ 게임 카드 (.stcard) — 과목별 네온 테두리 + 3D 아래 그림자 + 위 네온 라인 ── */
+.overlay.study:not(.typing) .stcard{
+  position:relative;
+  background:
+    radial-gradient(120% 70% at 50% 0%, rgba(124,140,255,.20) 0%, rgba(124,140,255,0) 62%),
+    linear-gradient(180deg,#1B2460 0%,#101545 100%);
+  border:2.5px solid var(--g-ac,#7B8CFF);border-radius:26px;
+  box-shadow:0 6px 0 var(--g-edge,#05071C), 0 0 22px var(--g-glow,rgba(124,140,255,.3)), inset 0 1px 0 rgba(255,255,255,.14);
+  color:var(--g-ink,#F8F5FF);
+  padding:20px 16px 18px;
+}
+.overlay.study:not(.typing) .stcard::before{
+  content:"";display:block;height:4px;width:58%;margin:-6px auto 12px;border-radius:99px;
+  background:linear-gradient(90deg,rgba(255,255,255,0),var(--g-ac,#7B8CFF),rgba(255,255,255,0));
+  box-shadow:0 0 12px var(--g-ac,#7B8CFF);opacity:.9;
+}
+.overlay.study.rp .stcard{
+  background:
+    radial-gradient(120% 70% at 50% 0%, rgba(43,232,176,.17) 0%, rgba(43,232,176,0) 62%),
+    linear-gradient(180deg,#12305A 0%,#0B1740 100%);
+}
+.overlay.study.hanja .stcard{
+  background:
+    radial-gradient(120% 70% at 50% 0%, rgba(255,200,70,.17) 0%, rgba(255,200,70,0) 62%),
+    linear-gradient(180deg,#2A2350 0%,#151238 100%);
+}
+
+/* ── ⑧ 공통 글자·피드백 ── */
+.overlay.study:not(.typing) .sthint, .overlay.study:not(.typing) .rpquiz-hint{
+  color:#BCC6F0;font-size:12.5px;font-weight:900;letter-spacing:.2px;
+  text-shadow:0 1px 0 rgba(0,0,0,.45);
+}
+.overlay.study:not(.typing) .stevchip{box-shadow:0 1px 0 #5E3600, 0 0 10px rgba(255,210,90,.8)}
+.overlay.study:not(.typing) .rppts{
+  position:absolute;right:0;top:-4px;font-size:11px;font-weight:900;letter-spacing:0;color:#FFE07A;
+  background:linear-gradient(180deg,#3A2A12 0%,#1E1408 100%);border:1.5px solid #FFD24A;border-radius:99px;padding:3px 9px;
+  box-shadow:0 2px 0 #04051A, 0 0 8px rgba(255,200,70,.32), inset 0 1px 0 rgba(255,240,190,.26);
+}
+.overlay.study:not(.typing) .stfb{
+  border-radius:14px;font-size:14px;font-weight:900;padding:11px 12px;
+}
+.overlay.study:not(.typing) .stfb.ok{
+  background:rgba(43,232,176,.16);border:1.5px solid #2BE8B0;color:#9CFFE0;
+  box-shadow:0 0 14px rgba(43,232,176,.22), inset 0 1px 0 rgba(255,255,255,.1);
+}
+.overlay.study:not(.typing) .stfb.no{
+  background:rgba(255,70,110,.16);border:1.5px solid rgba(255,120,150,.7);color:#FFC6D2;
+}
+.overlay.study:not(.typing) .stfb.no b{color:#fff}
+.overlay.study:not(.typing) .stanswer{
+  color:#9CFFE0;text-shadow:0 3px 0 rgba(4,6,26,.6), 0 0 20px rgba(43,232,176,.45);
+}
+.overlay.study:not(.typing) .rpanssub{color:#BCC6F0}
+.overlay.study:not(.typing) .stdef{color:#DCE3FF;font-size:15px;font-weight:900}
+.overlay.study:not(.typing) .stex{color:#A9B8FF}
+
+/* ── ⑨ 입체 게임 버튼 (.btn 공통 + 과목별 색) ── */
+.overlay.study:not(.typing) .btn, .overlay.speak .btn{
+  min-height:50px;border-radius:16px;font-weight:900;
+  box-shadow:0 5px 0 var(--btn-d,#05071C), 0 8px 16px rgba(0,0,0,.42), inset 0 2px 0 rgba(255,255,255,.28);
+}
+.overlay.study:not(.typing) .btn:active, .overlay.speak .btn:active{
+  transform:translateY(3px);box-shadow:0 1px 0 var(--btn-d,#05071C), inset 0 2px 0 rgba(255,255,255,.2);
+}
+.overlay.study:not(.typing) .btn.primary{
+  --btn-d:#151C6E;
+  background:linear-gradient(180deg,#4C5FF5 0%,#3547D8 55%,#2836B8 100%);
+  border:2px solid #A9B6FF;color:#fff;text-shadow:0 1px 2px rgba(10,14,70,.6);
+}
+.overlay.study.rp .btn.primary, .overlay.study:not(.typing) .btn.green, .overlay.speak .btn.primary{
+  --btn-d:var(--mint-edge,#065B45);
+  background:linear-gradient(180deg,#4CF7CB 0%,#12C795 60%,#0FB588 100%);
+  border:2px solid #C8FFEF;color:#04281E;text-shadow:0 1px 0 rgba(255,255,255,.32);
+}
+.overlay.study.hanja .btn.primary{
+  --btn-d:var(--mint-edge,#065B45);
+  background:linear-gradient(180deg,#4CF7CB 0%,#12C795 60%,#0FB588 100%);
+  border:2px solid #C8FFEF;color:#04281E;text-shadow:0 1px 0 rgba(255,255,255,.32);
+}
+.overlay.study:not(.typing) .btn.ghost, .overlay.speak .btn.ghost{
+  --btn-d:#05071C;
+  background:linear-gradient(180deg,#222B70 0%,#141A4C 100%);
+  border:1.5px solid #7F86D8;color:#DCE3FF;text-shadow:none;
+  box-shadow:0 4px 0 #05071C, 0 0 10px rgba(90,140,255,.18), inset 0 1px 0 rgba(255,255,255,.12);
+}
+.overlay.speak .btn.blue{
+  --btn-d:var(--rose-edge,#6B0A33);
+  background:linear-gradient(180deg,var(--rose-1) 0%,var(--rose-2) 55%,var(--rose-3) 100%);
+  border:2px solid #FF9CC4;color:#fff;text-shadow:0 1px 2px rgba(60,0,25,.6);
+}
+
+/* 의이제기 골드 3D */
+.overlay.study:not(.typing) .aplbtn, .overlay.speak .aplbtn{
+  min-height:52px;padding:14px 10px;border-radius:15px;font-size:16px;font-weight:900;letter-spacing:-.2px;
+  background:linear-gradient(180deg,#FFE066 0%,#FFB31E 100%);border:2px solid #FFF3C4;color:#3A2000;
+  box-shadow:0 5px 0 #5E3600, 0 8px 16px rgba(0,0,0,.4), 0 0 14px rgba(255,200,70,.3), inset 0 2px 0 rgba(255,255,255,.5);
+  text-shadow:0 1px 0 rgba(255,255,255,.35);
+}
+.overlay.study:not(.typing) .aplbtn:active, .overlay.speak .aplbtn:active{transform:translateY(3px);box-shadow:0 1px 0 #5E3600}
+.overlay.study:not(.typing) .aplbtn.done, .overlay.speak .aplbtn.done{
+  background:rgba(60,66,110,.7);border:2px dashed rgba(160,170,220,.5);color:#B8C0E8;box-shadow:none;text-shadow:none;
+}
+.overlay.study:not(.typing) .aplmini, .overlay.speak .appealmini{
+  background:linear-gradient(180deg,#FFE066,#FFB31E);border:1.5px solid #FFF3C4;color:#3A2000;
+  box-shadow:0 2.5px 0 #5E3600, inset 0 1px 0 rgba(255,255,255,.5);font-weight:900;
+}
+.overlay.study:not(.typing) .aplmini.done{background:rgba(60,66,110,.7);border:1.5px dashed rgba(160,170,220,.5);color:#B8C0E8;box-shadow:none}
+.overlay.study:not(.typing) .aplmini:active, .overlay.speak .appealmini:active{transform:translateY(2px)}
+
+/* ── ⑩ 완주·빈 화면 ── */
+.overlay.study:not(.typing) .stdone .em{filter:drop-shadow(0 4px 8px rgba(0,0,0,.5))}
+.overlay.study:not(.typing) .stdone h3{
+  color:#FFF3C4;text-shadow:0 2px 0 rgba(4,6,26,.6), 0 0 14px rgba(255,200,70,.35);
+}
+.overlay.study:not(.typing) .stdone p{color:#BCC6F0}
+.overlay.study:not(.typing) .stdonecry{
+  background:linear-gradient(180deg,#3A2A78 0%,#23164F 100%);border:1.5px solid rgba(190,160,255,.9);color:#EBDCFF;
+  box-shadow:0 3px 10px rgba(0,0,0,.35);
+}
+
+/* ── ⑪ Pathways 말하기 카드 (.overlay.study 기본) ── */
+.overlay.study:not(.typing) .stpos{
+  background:rgba(124,140,255,.22);border:1px solid rgba(160,175,255,.65);color:#C9D4FF;
+  border-radius:99px;padding:4px 12px;font-size:12px;font-weight:900;
+}
+.overlay.study:not(.typing) .stword{
+  color:#F8F5FF;text-shadow:0 3px 0 rgba(4,6,26,.65), 0 0 22px rgba(140,160,255,.4);
+}
+.overlay.study:not(.typing) .spkmini{
+  background:linear-gradient(180deg,#26307A,#151B50);border:1.5px solid #8FA2FF;color:#BFE0FF;
+  box-shadow:0 2px 0 #05071C, inset 0 1px 0 rgba(255,255,255,.18);
+}
+.overlay.study:not(.typing) .spkmini:active{transform:translateY(2px)}
+.overlay.study:not(.typing) .spkmodes{gap:9px;margin-top:14px}
+.overlay.study:not(.typing) .spk3{
+  min-height:96px;border-radius:16px;color:#fff;padding:13px 5px 12px;font-size:13px;
+  border:2px solid rgba(255,255,255,.5);filter:none;
+  box-shadow:0 5px 0 var(--sb-d,#151C6E), 0 8px 14px rgba(0,0,0,.4), inset 0 2px 0 rgba(255,255,255,.32);
+  text-shadow:0 1px 2px rgba(8,10,50,.55);
+}
+.overlay.study:not(.typing) .spk3.sentence{background:linear-gradient(180deg,#4A69E8 0%,#2C49C8 100%);--sb-d:#16267E}
+.overlay.study:not(.typing) .spk3.first{background:linear-gradient(180deg,#8456F0 0%,#5B2FC8 100%);--sb-d:#2E1580}
+.overlay.study:not(.typing) .spk3.none{background:linear-gradient(180deg,var(--rose-1) 0%,var(--rose-2) 55%,var(--rose-3) 100%);--sb-d:var(--rose-edge)}
+.overlay.study:not(.typing) .spk3:active{transform:translateY(4px);box-shadow:0 1px 0 var(--sb-d,#151C6E), inset 0 2px 0 rgba(255,255,255,.22)}
+.overlay.study:not(.typing) .spk3 .pt{
+  background:rgba(0,0,0,.3);border:1px solid rgba(255,255,255,.35);color:#FFE566;font-weight:900;
+}
+.overlay.study:not(.typing) .spkclue, .overlay.speak .spkclue{
+  background:rgba(255,214,106,.10);border:2px dashed rgba(255,210,90,.65);border-radius:15px;
+}
+.overlay.study:not(.typing) .spkclue .lb, .overlay.speak .spkclue .lb{color:#FFD24A;font-weight:900}
+.overlay.study:not(.typing) .spkclue .tx, .overlay.speak .spkclue .tx{color:#F8F5FF;font-weight:900}
+.overlay.study:not(.typing) .spkclue.first, .overlay.speak .spkclue.first{background:rgba(160,130,255,.13);border-color:rgba(180,150,255,.7)}
+.overlay.study:not(.typing) .spkclue.first .lb, .overlay.speak .spkclue.first .lb{color:#C9B8FF}
+.overlay.study:not(.typing) .spkclue.first .tx, .overlay.speak .spkclue.first .tx{color:#F8F5FF}
+.overlay.study:not(.typing) .spkclue.none, .overlay.speak .spkclue.none{background:rgba(14,20,60,.72);border-color:rgba(120,140,220,.55)}
+.overlay.study:not(.typing) .spkclue.none .lb, .overlay.speak .spkclue.none .lb{color:#A9B8FF}
+.overlay.study:not(.typing) .spkclue.none .tx, .overlay.speak .spkclue.none .tx{color:#C9D2FF}
+
+/* ── ⑫ Reading Planet 단어 쓰기 카드 ── */
+.overlay.study:not(.typing) .rpdef{
+  color:#F8F5FF;text-shadow:0 2px 0 rgba(4,6,26,.6), 0 0 18px rgba(140,160,255,.3);
+}
+.overlay.study.rp .rpdef{text-shadow:0 2px 0 rgba(2,20,20,.65), 0 0 18px rgba(43,232,176,.26)}
+.overlay.study:not(.typing) .rpdef.rpans{color:#9CFFE0;text-shadow:0 3px 0 rgba(2,26,22,.7), 0 0 22px rgba(43,232,176,.45)}
+.overlay.study.rp .spkmini{background:linear-gradient(180deg,#1C3A52,#0E2338);border:1.5px solid #2BE8B0;color:#9CFFE0;box-shadow:0 2px 0 #041824, inset 0 1px 0 rgba(255,255,255,.16)}
+/* 한글 힌트 (노란 점선) */
+.overlay.study:not(.typing) .rphintbtn{
+  min-height:48px;padding:11px 10px;border-radius:14px;font-size:14.5px;font-weight:900;letter-spacing:-.2px;
+  background:linear-gradient(180deg,rgba(58,42,18,.95),rgba(30,20,8,.95));border:1.5px solid #FFD24A;color:#FFE9A8;
+  box-shadow:0 3px 0 #2A1A00, 0 0 12px rgba(255,200,70,.24), inset 0 1px 0 rgba(255,240,190,.24);
+}
+.overlay.study:not(.typing) .rphintbtn:active{transform:translateY(2px);background:rgba(70,52,22,.95)}
+.overlay.study:not(.typing) .rphintbox{
+  margin-top:8px;padding:11px 12px;border-radius:14px;background:rgba(58,42,12,.6);border:1.5px dashed #FFD24A;
+  color:#FFF1C2;font-size:15px;font-weight:900;text-shadow:none;
+  box-shadow:0 0 14px rgba(255,200,70,.16), inset 0 1px 0 rgba(255,255,255,.08);
+}
+.overlay.study:not(.typing) .rphintbox b{color:#FFE566}
+/* 입력칸 */
+.overlay.study:not(.typing) .rpwrite{
+  margin-top:18px;border:2.5px solid #2BE8B0;border-radius:16px;background:#0A1236;color:#F8F5FF;caret-color:#2BE8B0;
+  box-shadow:0 0 0 3px rgba(43,232,176,.14), 0 4px 0 #053A2C, inset 0 2px 10px rgba(0,0,0,.5);
+  text-shadow:0 1px 0 rgba(0,0,0,.4);
+}
+.overlay.study:not(.typing) .rpwrite:focus{
+  border-color:#9CFFE0;box-shadow:0 0 0 4px rgba(43,232,176,.26), 0 4px 0 #053A2C, inset 0 2px 10px rgba(0,0,0,.5);
+}
+.overlay.study:not(.typing) .rpwrite::placeholder{color:#7D8CC4;text-shadow:none}
+/* 1번 주 버튼 — 초록 확인 */
+.overlay.study:not(.typing) .rpgo2{
+  margin-top:12px;min-height:60px;padding:17px 14px;border-radius:16px;font-size:20px;font-weight:900;letter-spacing:.6px;
+  background:linear-gradient(180deg,var(--mint-1) 0%,var(--mint-2) 60%,var(--mint-3) 100%);
+  color:#04281E;border:2px solid #C8FFEF;text-shadow:0 1px 0 rgba(255,255,255,.35);
+  box-shadow:0 5px 0 var(--mint-edge), 0 10px 18px rgba(0,0,0,.45), 0 0 18px rgba(43,232,176,.38), inset 0 2px 0 rgba(255,255,255,.5);
+}
+.overlay.study:not(.typing) .rpgo2:active{
+  transform:translateY(4px);box-shadow:0 1px 0 var(--mint-edge), 0 3px 8px rgba(0,0,0,.4), inset 0 2px 0 rgba(255,255,255,.35);
+}
+/* 2번 주 버튼 — 🎤 말로 맞히기 (진한 로즈 채운 버튼 · 56px · 18px · 흰 글씨 · 3D) */
+.overlay.study:not(.typing) .rpvbtn{
+  margin-top:11px;min-height:56px;padding:15px 12px;border-radius:16px;
+  display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap;
+  background:linear-gradient(180deg,var(--rose-1) 0%,var(--rose-2) 55%,var(--rose-3) 100%);
+  border:2px solid #FF9CC4;color:#fff;font-size:18px;font-weight:900;letter-spacing:-.2px;line-height:1.2;
+  text-shadow:0 1.5px 2px rgba(60,0,25,.65);
+  box-shadow:0 5px 0 var(--rose-edge), 0 10px 18px rgba(0,0,0,.45), 0 0 18px rgba(255,60,140,.42), inset 0 2px 0 rgba(255,255,255,.3);
+  animation:rqVbtnGlow 1.9s ease-in-out infinite;
+}
+.overlay.study:not(.typing) .rpvbtn b{
+  color:#fff;font-size:.94em;font-weight:900;letter-spacing:0;line-height:1.15;
+  background:rgba(0,0,0,.24);border:1px solid rgba(255,255,255,.4);border-radius:99px;padding:2px 9px;
+}
+.overlay.study:not(.typing) .rpvbtn:active{
+  transform:translateY(4px);animation:none;
+  box-shadow:0 1px 0 var(--rose-edge), 0 3px 8px rgba(0,0,0,.4), inset 0 2px 0 rgba(255,255,255,.2);
+}
+@keyframes rqVbtnGlow{0%,100%{filter:brightness(1)}50%{filter:brightness(1.13)}}
+/* 👀 정답 보기 (공부) */
+.overlay.study:not(.typing) .rpreveal{
+  margin-top:10px;min-height:46px;padding:11px 10px;border-radius:14px;font-size:14px;font-weight:900;letter-spacing:-.2px;
+  background:rgba(12,18,58,.72);border:1.5px solid rgba(140,160,255,.45);color:#C9D2FF;
+  box-shadow:0 3px 0 #05071C, inset 0 1px 0 rgba(255,255,255,.08);
+}
+.overlay.study:not(.typing) .rpreveal:active{transform:translateY(2px);background:rgba(24,32,86,.9)}
+.overlay.study:not(.typing) .rpreveal-tag{background:rgba(140,160,255,.2);color:#BCC6F0;font-weight:900}
+/* 듣는 중 패널 · 들은 말/피드백 */
+.overlay.study:not(.typing) .rpvoice{
+  margin-top:12px;padding:12px;border-radius:16px;background:rgba(40,18,64,.88);border:2px solid #FF6FA8;
+  box-shadow:0 4px 0 #3A0A2A, 0 0 16px rgba(255,110,170,.3), inset 0 1px 0 rgba(255,255,255,.1);
+}
+.overlay.study:not(.typing) .rpv-head{color:#FFB0D2;font-size:14px;font-weight:900}
+.overlay.study:not(.typing) .rpv-live{
+  background:#0C1238;border:1.5px solid rgba(255,130,180,.45);color:#8E9AD0;font-size:14px;font-weight:900;
+}
+.overlay.study:not(.typing) .rpv-live.on{color:#fff}
+.overlay.study:not(.typing) .rpv-stop{
+  min-height:48px;margin-top:10px;padding:11px;border-radius:13px;font-size:14.5px;font-weight:900;
+  background:linear-gradient(180deg,#3A2360,#221442);border:1.5px solid #FF8FBC;color:#FFD6E7;
+  box-shadow:0 3px 0 #12061F, inset 0 1px 0 rgba(255,255,255,.12);
+}
+.overlay.study:not(.typing) .rpv-stop:active{transform:translateY(2px)}
+.overlay.study:not(.typing) .rpvfb{
+  margin-top:11px;padding:11px 10px 11px 12px;border-radius:14px;font-size:14px;font-weight:900;line-height:1.4;
+  background:rgba(255,70,120,.16);border:1.5px solid rgba(255,120,160,.62);color:#FFD6E2;
+}
+.overlay.study:not(.typing) .rpvfb b{color:#fff}
+.overlay.study:not(.typing) .rpvfb .heard{color:#FFB0C6}
+
+/* ── ⑬ 한자 입장 화면 (🎯 고르기 · ✍️ 훈음 쓰기 큰 카드) ── */
+.overlay.study:not(.typing) .hbig{
+  --hb-a:#FFD24A; --hb-g:rgba(255,200,70,.25);
+  border-radius:24px;border:2.5px solid var(--hb-a);
+  background:
+    radial-gradient(120% 90% at 100% 0%, var(--hb-g) 0%, rgba(0,0,0,0) 60%),
+    linear-gradient(180deg,#1D2660 0%,#101545 100%);
+  box-shadow:0 6px 0 #05071C, 0 0 20px var(--hb-g), inset 0 1px 0 rgba(255,255,255,.14);
+}
+.overlay.study:not(.typing) .hbig.pick{--hb-a:#FFD24A;--hb-g:rgba(255,200,70,.26)}
+.overlay.study:not(.typing) .hbig.write{--hb-a:#FF6FA8;--hb-g:rgba(255,110,170,.26)}
+.overlay.study:not(.typing) .hbig:active{transform:translateY(3px);box-shadow:0 2px 0 #05071C, 0 0 14px var(--hb-g)}
+.overlay.study:not(.typing) .hbig-tx b, .overlay.study:not(.typing) .hbig.write .hbig-tx b{color:#F8F5FF;text-shadow:0 1px 2px rgba(0,0,0,.5)}
+.overlay.study:not(.typing) .hbig-tx span, .overlay.study:not(.typing) .hbig.write .hbig-tx span{color:#BCC6F0}
+.overlay.study:not(.typing) .hbig-tx em, .overlay.study:not(.typing) .hbig.write .hbig-tx em{
+  color:#FFE07A;background:linear-gradient(180deg,#3A2A12 0%,#1E1408 100%);border:1.5px solid #FFD24A;
+  box-shadow:0 2px 0 #04051A, 0 0 8px rgba(255,200,70,.3), inset 0 1px 0 rgba(255,240,190,.26);font-weight:900;
+}
+.overlay.study:not(.typing) .hbig-arr{color:#FFE07A}
+/* 🀄 v3.6.90 — 한자 복습 수정 보상 배지 (v3.6.94 문구: 한자 고르기 10개당 💎💎 · 훈음 직접 쓰기 5개당 💎💎) */
+.hbig-tx span.hbig-cry{display:inline-flex;align-items:center;padding:2px 9px 3px;border-radius:99px;font-size:13px;font-weight:900;letter-spacing:-.2px;line-height:1.25;white-space:nowrap;color:#FFE07A;background:linear-gradient(180deg,#3A2A12 0%,#1E1408 100%);border:1.5px solid #FFD24A;box-shadow:0 2px 0 #04051A,0 0 8px rgba(255,200,70,.3),inset 0 1px 0 rgba(255,240,190,.26)}
+.overlay.study:not(.typing) .hbig-tx span.hbig-cry, .overlay.study:not(.typing) .hbig.write .hbig-tx span.hbig-cry{font-size:13px;font-weight:900;color:#FFE07A;background:linear-gradient(180deg,#3A2A12 0%,#1E1408 100%);border:1.5px solid #FFD24A}
+@media (min-width:600px){ .overlay.study:not(.typing) .hbig-tx span.hbig-cry{font-size:15px;padding:3px 11px 4px} }
+@media (min-width:900px){ .overlay.study:not(.typing) .hbig-tx span.hbig-cry{font-size:17px;padding:4px 13px 5px} }
+
+/* ── ⑭ 한자 퀴즈 공통 — 큰 한자 + 4지선다 입체 보기 + 훈음 쓰기 ── */
+.overlay.study:not(.typing) .hjchar2{
+  color:#FFE566;text-shadow:0 4px 0 rgba(4,6,26,.7), 0 0 26px rgba(255,200,70,.45);
+}
+.overlay.study:not(.typing) .hjask2{color:#BCC6F0;font-size:13.5px;font-weight:900}
+.overlay.study:not(.typing) .hjopt2{gap:10px}
+.overlay.study:not(.typing) .qopt2{
+  min-height:62px;padding:15px 8px;border-radius:16px;
+  background:linear-gradient(180deg,#273177 0%,#161C52 100%);border:2px solid #7F8CE8;color:#F8F5FF;
+  font-size:19px;font-weight:900;
+  box-shadow:0 4px 0 #05071C, 0 0 10px rgba(90,120,255,.16), inset 0 1px 0 rgba(255,255,255,.12);
+}
+.overlay.study:not(.typing) .qopt2:active{transform:translateY(3px);box-shadow:0 1px 0 #05071C, inset 0 1px 0 rgba(255,255,255,.1)}
+.overlay.study:not(.typing) .qopt2.correct{
+  background:linear-gradient(180deg,#4CF7CB 0%,#12C795 60%,#0FB588 100%);border-color:#C8FFEF;color:#04281E;
+  box-shadow:0 4px 0 var(--mint-edge), 0 0 18px rgba(43,232,176,.55), inset 0 2px 0 rgba(255,255,255,.45);
+  animation:pop .3s ease;text-shadow:none;
+}
+.overlay.study:not(.typing) .qopt2.wrong{
+  background:linear-gradient(180deg,#F0436B 0%,#C2183E 55%,#9B0F30 100%);border-color:#FFC2CE;color:#fff;
+  box-shadow:0 4px 0 #6B0A20, inset 0 2px 0 rgba(255,255,255,.22);text-shadow:0 1px 2px rgba(60,0,10,.5);
+}
+.overlay.study:not(.typing) .qopt2:disabled{opacity:1}
+/* ✍️ 훈음 쓰기 */
+.overlay.study:not(.typing) .hjw-in{
+  margin-top:14px;border:2.5px solid #FFD24A;border-radius:14px;background:#12173F;color:#FFF6D0;caret-color:#FFD24A;
+  box-shadow:0 0 0 3px rgba(255,200,70,.14), 0 3px 0 #2A1A00, inset 0 2px 10px rgba(0,0,0,.5);
+}
+.overlay.study:not(.typing) .hjw-in:focus{border-color:#FFF3B0;box-shadow:0 0 0 4px rgba(255,200,70,.26), 0 3px 0 #2A1A00, inset 0 2px 10px rgba(0,0,0,.5)}
+.overlay.study:not(.typing) .hjw-in:disabled{background:#1A1F45;color:#BCC6F0}
+.overlay.study:not(.typing) .hjw-in::placeholder{color:#7D8CC4}
+.overlay.study:not(.typing) .hjw-go{
+  margin-top:12px;min-height:58px;padding:16px;border-radius:16px;font-size:20px;font-weight:900;
+  background:linear-gradient(180deg,#FFE066 0%,#FFB31E 100%);border:2px solid #FFF3C4;color:#3A2000;text-shadow:0 1px 0 rgba(255,255,255,.45);
+  box-shadow:0 5px 0 #5E3600, 0 10px 18px rgba(0,0,0,.42), 0 0 16px rgba(255,200,70,.35), inset 0 2px 0 rgba(255,255,255,.5);
+}
+.overlay.study:not(.typing) .hjw-go:active{transform:translateY(4px);box-shadow:0 1px 0 #5E3600}
+.overlay.study:not(.typing) .hjw-go:disabled{opacity:.55}
+.overlay.study:not(.typing) .hjw-note{color:#BCC6F0;font-size:12.5px;font-weight:900}
+.overlay.study:not(.typing) .hjw-ans{
+  margin-top:10px;padding:11px;border-radius:14px;font-size:20px;font-weight:900;
+  background:rgba(43,232,176,.16);border:1.5px solid #2BE8B0;color:#9CFFE0;
+  box-shadow:0 0 14px rgba(43,232,176,.22);
+}
+
+/* ── ⑮ 🌱 새 한자 — 도감 홈 ── */
+.overlay.study:not(.typing) .nhbook{
+  border-radius:22px;border:2px solid #FFD24A;
+  background:
+    radial-gradient(120% 80% at 50% 0%, rgba(255,200,70,.10) 0%, rgba(255,200,70,0) 60%),
+    linear-gradient(180deg,#1A2358 0%,#101545 100%);
+  box-shadow:0 5px 0 #05071C, 0 0 18px rgba(255,200,70,.22), inset 0 1px 0 rgba(255,255,255,.12);
+}
+.overlay.study:not(.typing) .nhbook-top b{color:#FFE566;text-shadow:0 1px 2px rgba(0,0,0,.5)}
+.overlay.study:not(.typing) .nhbook-top span{color:#BCC6F0}
+.overlay.study:not(.typing) .nhlegend span{color:#BCC6F0}
+.overlay.study:not(.typing) .nhwrong{
+  min-height:54px;border-radius:16px;padding:14px 10px;
+  background:linear-gradient(180deg,#FFE066 0%,#FFB31E 100%);border:2px solid #FFF3C4;color:#3A2000;
+  box-shadow:0 5px 0 #5E3600, 0 0 14px rgba(255,200,70,.35), inset 0 2px 0 rgba(255,255,255,.5);
+  text-shadow:0 1px 0 rgba(255,255,255,.35);
+}
+.overlay.study:not(.typing) .nhwrong:active{transform:translateY(3px);box-shadow:0 1px 0 #5E3600}
+/* 아직 안 본 세트 타일 — 다크 글래스 */
+.overlay.study:not(.typing) .nset:not(.done){
+  background:linear-gradient(180deg,#222B70 0%,#141A4C 100%);border:2px solid #5A66C8;
+  box-shadow:0 3px 0 #05071C, inset 0 1px 0 rgba(255,255,255,.12);
+}
+.overlay.study:not(.typing) .nset:not(.done) b{color:#F8F5FF}
+.overlay.study:not(.typing) .nset:not(.done) span{color:#A9B8FF}
+.overlay.study:not(.typing) .nset:not(.done) i{color:#FFE07A}
+.overlay.study:not(.typing) .nset:not(.done) em.qz{color:#C9D2FF}
+.overlay.study:not(.typing) .nset:not(.done) em.lk{color:#FFC2CE;background:rgba(255,80,110,.18)}
+.overlay.study:not(.typing) .nset:not(.done):active{transform:translateY(2px);box-shadow:0 1px 0 #05071C}
+.overlay.study:not(.typing) .nset.lock{background:linear-gradient(180deg,#1A1F4A,#10143A);border-color:#343C74;opacity:.95;box-shadow:none}
+.overlay.study:not(.typing) .nset.lock b{color:#8E9AD0}
+.overlay.study:not(.typing) .nset.lock i.rd{color:#7D8CC4}
+.overlay.study:not(.typing) .nset.done{box-shadow:0 3px 0 rgba(5,7,28,.9), 0 0 12px rgba(255,200,70,.25)}
+/* 도감 타일 — 안 본/봄만 다크로 (1차~ 등급 타일은 기존 색 유지) */
+.overlay.study:not(.typing) .ncard:not(.got):not(.seen){
+  background:linear-gradient(180deg,#1B2356,#111640);border:2px solid #2E3A86;color:#4A57A0;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.06);
+}
+.overlay.study:not(.typing) .ncard.seen{
+  background:linear-gradient(180deg,#1D3270,#12214E);border-color:#5A9BFF;color:#9FD0FF;
+  box-shadow:0 2px 0 #0A1230, 0 0 10px rgba(90,155,255,.3), inset 0 1px 0 rgba(255,255,255,.1);
+}
+
+/* ── ⑯ 🌱 새 한자 — 카드 (🎤 3번 읽기 / ✍️ 훈음 쓰기) ── */
+.overlay.study:not(.typing) .nhsetline{color:#FFD24A;font-size:12.5px;font-weight:900;letter-spacing:.2px}
+.overlay.study:not(.typing) .nhchar{color:#FFE566;text-shadow:0 4px 0 rgba(4,6,26,.7), 0 0 28px rgba(255,200,70,.45)}
+.overlay.study:not(.typing) .nhhun{color:#FFB05C;text-shadow:0 1px 2px rgba(0,0,0,.5)}
+.overlay.study:not(.typing) .nhtip.inline{color:#BCC6F0;font-size:13px;font-weight:800}
+.overlay.study:not(.typing) .nhword{
+  background:rgba(255,214,106,.12);border:1.5px solid rgba(255,210,90,.5);color:#FFE9A8;
+}
+.overlay.study:not(.typing) .nhdotrow .nhdot{background:#202862;border:2px solid #44509C}
+.overlay.study:not(.typing) .nhdotrow .nhdot.ok{
+  background:linear-gradient(140deg,#FFE066,#FFB31E);border-color:#FFF3C4;box-shadow:0 0 8px rgba(255,200,70,.6)
+}
+.overlay.study:not(.typing) .nhdotrow span{color:#BCC6F0}
+.overlay.study:not(.typing) .nhmic{
+  min-height:56px;margin-top:11px;padding:15px 10px;border-radius:16px;font-size:18px;font-weight:900;letter-spacing:-.2px;color:#fff;
+  background:linear-gradient(180deg,var(--rose-1) 0%,var(--rose-2) 55%,var(--rose-3) 100%);
+  border:2px solid #FF9CC4;text-shadow:0 1.5px 2px rgba(60,0,25,.65);
+  box-shadow:0 5px 0 var(--rose-edge), 0 10px 18px rgba(0,0,0,.45), 0 0 16px rgba(255,60,140,.35), inset 0 2px 0 rgba(255,255,255,.3);
+}
+.overlay.study:not(.typing) .nhmic:active{transform:translateY(4px);box-shadow:0 1px 0 var(--rose-edge)}
+.overlay.study:not(.typing) .nhmic.rec{
+  background:linear-gradient(180deg,#FF6A5B 0%,#D81E2C 60%,#B01020 100%);border-color:#FFD0C8;
+  animation:nhmicpulse 1.1s ease-in-out infinite;
+}
+.overlay.study:not(.typing) .nhheard{background:#0A1236;border:1.5px solid rgba(90,155,255,.55);color:#BFE0FF;font-weight:900}
+.overlay.study:not(.typing) .nhheard.err{background:rgba(255,70,110,.16);border-color:rgba(255,120,150,.65);color:#FFC6D2}
+.overlay.study:not(.typing) .nhw-lb{color:#BCC6F0;font-weight:900}
+.overlay.study:not(.typing) .nhw-lb em{color:#FFE07A}
+.overlay.study:not(.typing) .nhw-in{
+  background:#12173F;border:2px solid #FFD24A;color:#FFF6D0;caret-color:#FFD24A;
+  box-shadow:inset 0 2px 6px rgba(0,0,0,.45), 0 0 0 2px rgba(255,200,70,.12);
+}
+.overlay.study:not(.typing) .nhw-in:focus{border-color:#FFF3B0}
+.overlay.study:not(.typing) .nhw-in::placeholder{color:#7D8CC4}
+.overlay.study:not(.typing) .nhw-go{
+  min-height:50px;padding:0 18px;border-radius:14px;font-size:16px;font-weight:900;
+  background:linear-gradient(180deg,#FFE066 0%,#FFB31E 100%);border:2px solid #FFF3C4;color:#3A2000;
+  box-shadow:0 4px 0 #5E3600, 0 0 12px rgba(255,200,70,.3), inset 0 2px 0 rgba(255,255,255,.5);
+}
+.overlay.study:not(.typing) .nhw-go:active{transform:translateY(3px);box-shadow:0 1px 0 #5E3600}
+.overlay.study:not(.typing) .nhw-row.bad .nhw-in{border-color:#FF7A92;background:rgba(70,10,30,.6);color:#FFD6DE}
+.overlay.study:not(.typing) .nhw-row.ok .nhw-in{border-color:#2BE8B0;background:rgba(8,50,40,.6);color:#D8FFF3}
+.overlay.study:not(.typing) .nhw-msg{color:#FFB8C6;font-weight:900}
+.overlay.study:not(.typing) .nhw-msg.ok{color:#8CFFD9}
+.overlay.study:not(.typing) .nhmini{
+  min-height:46px;border-radius:14px;
+  background:linear-gradient(180deg,#222B70 0%,#141A4C 100%);border:2px solid #5A66C8;color:#DCE3FF;
+  box-shadow:0 3px 0 #05071C, inset 0 1px 0 rgba(255,255,255,.1);
+}
+.overlay.study:not(.typing) .nhmini:active{transform:translateY(2px);box-shadow:0 1px 0 #05071C}
+.overlay.study:not(.typing) .nhmini.ap{background:linear-gradient(180deg,#3A2360,#221442);border-color:#FF6FA8;color:#FFD0E2}
+.overlay.study:not(.typing) .nhmini.ap.done{background:linear-gradient(180deg,#123028,#0C1F1A);border-color:#2BE8B0;color:#9CFFE0}
+.overlay.study:not(.typing) .nhnav-b{
+  min-height:54px;border-radius:15px;font-size:15px;font-weight:900;letter-spacing:-.3px;
+  background:linear-gradient(180deg,#262F78 0%,#141A4C 100%);border:2px solid #7F86D8;color:#EAF0FF;
+  box-shadow:0 4px 0 #05061A, inset 0 1px 0 rgba(255,255,255,.12);
+}
+.overlay.study:not(.typing) .nhnav-b:active{transform:translateY(3px);box-shadow:0 1px 0 #05061A}
+.overlay.study:not(.typing) .nhnav-b.go{
+  background:linear-gradient(180deg,#FFE066 0%,#FFB31E 100%);border-color:#FFF3C4;color:#3A2000;
+  box-shadow:0 4px 0 #5E3600, 0 0 14px rgba(255,200,70,.4), inset 0 2px 0 rgba(255,255,255,.5);text-shadow:none;
+}
+.overlay.study:not(.typing) .nhnav-b.pass{
+  background:rgba(18,22,66,.72);border:1.5px dashed rgba(140,160,255,.5);color:#BCC6F0;box-shadow:none;font-size:13.5px;
+}
+.overlay.study:not(.typing) .nhnav-b.off{background:rgba(24,26,54,.6);border-color:#343C74;color:#7D8CC4;box-shadow:none}
+.overlay.study:not(.typing) .nhsetnote{color:#BCC6F0;font-weight:900}
+/* 🌱 새 한자 20문제 퀴즈 (틀렸을 때 연상 설명) */
+.overlay.study:not(.typing) .nhtip.q{
+  margin-top:10px;padding:10px 12px;border-radius:14px;background:rgba(255,214,106,.10);
+  border:1.5px dashed rgba(255,210,90,.6);color:#FFE9A8;font-size:13.5px;font-weight:900;
+}
+
+/* ── ⑰ 🎤 Pathways 말하기 오버레이 (#speak) ── */
+.overlay.speak .quz-card{
+  border-radius:26px;padding:20px 16px 18px;color:#F6F3FF;
+  background:
+    radial-gradient(120% 70% at 50% 0%, rgba(255,110,170,.17) 0%, rgba(255,110,170,0) 62%),
+    linear-gradient(180deg,#261A5C 0%,#131138 100%);
+  border:2.5px solid #FF6FA8;
+  box-shadow:0 6px 0 #0A061C, 0 0 22px rgba(255,110,170,.3), inset 0 1px 0 rgba(255,255,255,.14);
+}
+.overlay.speak .quz-hint{color:#FFB8D4;font-size:13px;font-weight:900;letter-spacing:.2px}
+.overlay.speak .speakword{
+  color:#F8F5FF;text-shadow:0 3px 0 rgba(4,6,26,.65), 0 0 22px rgba(255,110,170,.4);
+}
+.overlay.speak .speakpos{
+  background:rgba(255,110,170,.2);border:1px solid rgba(255,150,190,.65);color:#FFD0E2;font-weight:900;
+}
+.overlay.speak .tyaudio button{
+  min-height:48px;padding:12px 6px;border-radius:14px;font-size:13.5px;font-weight:900;
+  background:linear-gradient(180deg,#222B70 0%,#141A4C 100%);border:1.5px solid #7F86D8;color:#BFE0FF;
+  box-shadow:0 3px 0 #05071C, inset 0 1px 0 rgba(255,255,255,.12);
+}
+.overlay.speak .tyaudio button:active{transform:translateY(2px)}
+.overlay.speak .speakask{color:#C9D2FF;font-size:14px;font-weight:900}
+.overlay.speak .speakask b{color:#FFE07A}
+.overlay.speak .spktries{color:#BCC6F0;font-weight:900}
+.overlay.speak .micbtn{
+  margin-top:16px;min-height:64px;padding:19px 14px;border-radius:18px;font-size:21px;font-weight:900;letter-spacing:-.2px;
+  background:linear-gradient(180deg,var(--rose-1) 0%,var(--rose-2) 55%,var(--rose-3) 100%);
+  border:2px solid #FF9CC4;color:#fff;text-shadow:0 1.5px 2px rgba(60,0,25,.65);
+  box-shadow:0 6px 0 var(--rose-edge), 0 12px 20px rgba(0,0,0,.45), 0 0 20px rgba(255,60,140,.45), inset 0 2px 0 rgba(255,255,255,.3);
+}
+.overlay.speak .micbtn:active{
+  transform:translateY(5px);box-shadow:0 1px 0 var(--rose-edge), 0 0 12px rgba(255,60,140,.35), inset 0 2px 0 rgba(255,255,255,.2);
+}
+.overlay.speak .mic-live .micpulse{
+  box-shadow:0 0 0 6px rgba(255,60,140,.18), 0 0 26px rgba(255,60,140,.6);
+}
+.overlay.speak .livetext{
+  background:#0C1238;border:1.5px solid rgba(150,170,255,.5);border-radius:14px;color:#F8F5FF;font-size:15px;font-weight:900;
+}
+.overlay.speak .livetext em{color:#7D8CC4}
+.overlay.speak .stopbtn{
+  min-height:52px;padding:14px;border-radius:16px;font-size:15.5px;font-weight:900;
+  background:linear-gradient(180deg,#2A2168 0%,#151040 100%);border:2px solid #FF8FBC;color:#FFD0E2;
+  box-shadow:0 4px 0 #0A061C, inset 0 1px 0 rgba(255,255,255,.12);
+}
+.overlay.speak .stopbtn:active{transform:translateY(3px)}
+.overlay.speak .speakdef{
+  background:rgba(124,92,255,.17);border:2px solid rgba(160,140,255,.65);border-radius:16px;
+  box-shadow:0 0 14px rgba(124,92,255,.18), inset 0 1px 0 rgba(255,255,255,.1);
+}
+.overlay.speak .speakdef .lb{color:#C9B8FF;font-weight:900}
+.overlay.speak .speakdef .tx{color:#F8F5FF;text-shadow:0 1px 2px rgba(0,0,0,.45)}
+.overlay.speak .speaknote{color:#A9B8FF;font-weight:800}
+.overlay.speak .speakbtns .btn{
+  min-height:52px;padding:14px 8px;font-size:14px;border-radius:15px;border:2px solid transparent;
+  box-shadow:0 5px 0 var(--btn-d,#05071C), 0 8px 14px rgba(0,0,0,.42), inset 0 2px 0 rgba(255,255,255,.28);
+}
+.overlay.speak .speakbtns .btn:active{transform:translateY(3px);box-shadow:0 1px 0 var(--btn-d,#05071C)}
+.overlay.speak .speakbtns .btn.rev{
+  --btn-d:#0A061C;
+  background:linear-gradient(180deg,#2A2168 0%,#151040 100%);border:1.5px solid #C9B8FF;color:#E6DDFF;
+  box-shadow:0 4px 0 #0A061C, inset 0 1px 0 rgba(255,255,255,.12);text-shadow:none;
+}
+.overlay.speak .speakbtns .btn.pass{
+  background:rgba(18,22,66,.72);border:1.5px dashed rgba(140,160,255,.5);color:#BCC6F0;box-shadow:0 3px 0 #05061C;text-shadow:none;
+}
+.overlay.speak .speakutil .btn{
+  min-height:44px;padding:10px 15px;font-size:13px;border-radius:13px;
+  box-shadow:0 3px 0 #05061C, inset 0 1px 0 rgba(255,255,255,.1);
+}
+.overlay.speak .speakutil .btn.ghost{background:rgba(18,22,66,.72);border:1.5px solid rgba(140,160,255,.5);color:#C9D2FF}
+.overlay.speak .appealmini{min-height:40px;padding:9px 13px;font-size:12.5px;border-radius:99px}
+.overlay.speak .spk-out{color:#FFB8D4;font-size:14px}
+
+/* ── ⑱ 태블릿 크기 보정 (600+ · 1000+) ── */
+@media (min-width:600px){
+  .overlay.study:not(.typing) .stcard{padding:28px 26px 24px;border-radius:30px}
+  .overlay.speak .quz-card{padding:24px 24px 22px;border-radius:30px}
+  .overlay.study:not(.typing) .quz-prog, .overlay.speak .quz-prog{height:16px}
+  .overlay.study:not(.typing) .quz-count, .overlay.speak .quz-count{font-size:15px}
+  .overlay.study:not(.typing) .rppts{font-size:12.5px;padding:4px 11px}
+  .overlay.study:not(.typing) .rpgo2{font-size:22px;padding:20px 16px;min-height:66px}
+  .overlay.study:not(.typing) .rpvbtn{font-size:20px;padding:17px 14px;min-height:62px}
+  .overlay.study:not(.typing) .rpreveal{font-size:15px;padding:12px 14px;min-height:48px}
+  .overlay.study:not(.typing) .rphintbtn{font-size:16px;padding:12px 14px;min-height:50px}
+  .overlay.study:not(.typing) .rphintbox{font-size:16.5px;padding:13px 15px}
+  .overlay.study:not(.typing) .stfb{font-size:15.5px;padding:12px 14px}
+  .overlay.study:not(.typing) .rpvfb{font-size:15px;padding:12px 12px 12px 14px}
+  .overlay.study:not(.typing) .aplbtn{font-size:17px;padding:15px 12px;min-height:56px}
+  .overlay.study:not(.typing) .qopt2{font-size:21px;padding:17px 9px;min-height:70px}
+  .overlay.study:not(.typing) .hjask2{font-size:14.5px}
+  .overlay.study:not(.typing) .hjw-go{font-size:22px;padding:19px;min-height:62px}
+  .overlay.study:not(.typing) .hjw-ans{font-size:24px}
+  .overlay.study:not(.typing) .nhmic{font-size:20px;padding:17px 12px;min-height:60px}
+  .overlay.study:not(.typing) .nhw-go{font-size:17px;padding:0 20px;min-height:52px}
+  .overlay.study:not(.typing) .nhnav-b{font-size:17px;padding:17px 10px;min-height:58px}
+  .overlay.study:not(.typing) .nhnav-b.pass{font-size:14.5px}
+  .overlay.study:not(.typing) .st-tools.big2 .sttool{font-size:17px;padding:16px 8px;min-height:58px}
+  .overlay.study:not(.typing) .st-tools.big2 .sttool.streset{font-size:14px;padding:12px 8px;min-height:50px}
+  .overlay.study:not(.typing) .st-tools:not(.big2) .sttool{font-size:15px;padding:10px 16px}
+  .overlay.study:not(.typing) .stpill{font-size:13px;min-height:38px;padding:8px 15px}
+  .overlay.study:not(.typing) .spk3{font-size:14px;padding:15px 6px 13px;min-height:104px}
+  .overlay.speak .micbtn{font-size:23px;padding:21px 16px;min-height:70px}
+  .overlay.speak .speakbtns .btn{font-size:15.5px;padding:15px 10px;min-height:56px}
+  .overlay.speak .speakutil .btn{font-size:14px;padding:11px 16px}
+}
+@media (min-width:1000px){
+  .overlay.study:not(.typing) .stcard{padding:30px 30px 26px;border-radius:34px}
+  .overlay.speak .quz-card{padding:28px 28px 26px;border-radius:32px}
+  .overlay.study:not(.typing) .rpgo2{font-size:24px;padding:22px 18px}
+  .overlay.study:not(.typing) .rpvbtn{font-size:22px;padding:18px 16px;min-height:66px}
+  .overlay.study:not(.typing) .rpreveal{font-size:16px;padding:13px 16px}
+  .overlay.study:not(.typing) .rphintbtn{font-size:17px;padding:13px 16px}
+  .overlay.study:not(.typing) .rphintbox{font-size:18px;padding:14px 16px}
+  .overlay.study:not(.typing) .stfb{font-size:17px;padding:13px 16px}
+  .overlay.study:not(.typing) .aplbtn{font-size:19px;padding:17px 14px}
+  .overlay.study:not(.typing) .qopt2{font-size:23px;padding:19px 10px;min-height:78px}
+  .overlay.study:not(.typing) .hjask2{font-size:16px}
+  .overlay.study:not(.typing) .hjw-go{font-size:24px;padding:21px}
+  .overlay.study:not(.typing) .hjw-ans{font-size:26px}
+  .overlay.study:not(.typing) .nhmic{font-size:22px;padding:19px 14px}
+  .overlay.study:not(.typing) .nhw-go{font-size:18px;padding:0 22px}
+  .overlay.study:not(.typing) .nhnav-b{font-size:19px;padding:19px 12px}
+  .overlay.study:not(.typing) .st-tools.big2 .sttool{font-size:19px;padding:18px 10px}
+  .overlay.study:not(.typing) .stpill{font-size:14px;min-height:40px;padding:8px 16px}
+  .overlay.study:not(.typing) .spk3{font-size:15px;padding:16px 8px 14px;min-height:112px}
+  .overlay.speak .micbtn{font-size:25px;padding:23px 18px}
+  .overlay.speak .speakbtns .btn{font-size:17px;padding:16px 12px}
+}
+@media (max-width:380px){
+  .overlay.study:not(.typing) .rpvbtn{font-size:17.5px;padding:14px 10px}
+  .overlay.study:not(.typing) .rpgo2{font-size:19px}
+  .overlay.study:not(.typing) .qopt2{font-size:18px}
+  .overlay.study:not(.typing) .nhnav-b{font-size:14px}
+  .overlay.study:not(.typing) .st-tools.big2 .sttool{font-size:15px}
+  .overlay.speak .micbtn{font-size:20px}
+}
+@media (prefers-reduced-motion: reduce){
+  .overlay.study:not(.typing) .rpvbtn{animation:none}
+  .overlay.study:not(.typing) .nhmic.rec{animation:none}
+}
+
+/* ── ⑲ 패드(가로 600px 이상) — 더 크고 넓게 (v3.6.80 · 류류님 "패드니까 좀 더 넓게보거나 크게보면 좋을거같아") ── */
+@media (min-width:600px){
+  .overlay.study:not(.typing) .rpdef{font-size:40px}
+  .overlay.study:not(.typing) .rpdef.mid{font-size:34px}
+  .overlay.study:not(.typing) .rpdef.long{font-size:28px}
+  .overlay.study:not(.typing) .rpdef.rpans{font-size:42px}
+  .overlay.study:not(.typing) .rpanssub{font-size:17px}
+  .overlay.study:not(.typing) .stword{font-size:52px}
+  .overlay.study:not(.typing) .rpwrite{font-size:32px;padding:20px 12px}
+  .overlay.study:not(.typing) .rpwrite::placeholder{font-size:27px}
+  .overlay.study:not(.typing) .rpgo2{font-size:24px;min-height:68px;padding:20px 16px}
+  .overlay.study:not(.typing) .rpvbtn{font-size:22px;min-height:64px;padding:17px 14px}
+  .overlay.study:not(.typing) .rpreveal{font-size:15.5px;padding:12px 14px;min-height:50px}
+  .overlay.study:not(.typing) .rphintbtn{font-size:17px;padding:12px 14px;min-height:52px}
+  .overlay.study:not(.typing) .rphintbox{font-size:17px;padding:13px 15px}
+  .overlay.study:not(.typing) .stfb{font-size:16px;padding:12px 14px}
+  .overlay.study:not(.typing) .rpvfb{font-size:15.5px;padding:12px 12px 12px 14px}
+  .overlay.study:not(.typing) .aplbtn{font-size:17px;padding:15px 12px;min-height:56px}
+  .overlay.study:not(.typing) .spk3{font-size:15px;padding:15px 6px 13px;min-height:104px}
+  .overlay.study:not(.typing) .spk3 .em{font-size:28px}
+  .overlay.study:not(.typing) .spk3 .pt{font-size:12.5px;padding:3px 10px}
+  .overlay.study:not(.typing) .spkclue .tx{font-size:17px}
+  .overlay.study:not(.typing) .spkclue.first .tx{font-size:19px}
+  .overlay.study:not(.typing) .qopt2{font-size:22px;padding:18px 9px;min-height:72px}
+  .overlay.study:not(.typing) .hjask2{font-size:15px}
+  .overlay.study:not(.typing) .hjw-in{font-size:28px;padding:20px 14px}
+  .overlay.study:not(.typing) .hjw-go{font-size:24px;padding:20px;min-height:64px}
+  .overlay.study:not(.typing) .hjw-ans{font-size:25px}
+  .overlay.study:not(.typing) .hjw-note{font-size:13.5px}
+  .overlay.study:not(.typing) .nhmic{font-size:20px;padding:18px 12px;min-height:62px}
+  .overlay.study:not(.typing) .nhw-go{font-size:17px;padding:0 22px;min-height:54px}
+  .overlay.study:not(.typing) .nhw-lb{font-size:13.5px}
+  .overlay.study:not(.typing) .nhnav-b{font-size:17px;padding:17px 10px;min-height:60px}
+  .overlay.study:not(.typing) .nhnav-b.pass{font-size:14.5px}
+  .overlay.study:not(.typing) .nhhun{font-size:34px}
+  .overlay.study:not(.typing) .nhword{font-size:16px;padding:7px 12px}
+  .overlay.study:not(.typing) .nhtip.inline{font-size:14.5px}
+  .overlay.study:not(.typing) .nhsetline{font-size:14px}
+  .overlay.study:not(.typing) .st-tools.big2 .sttool{font-size:18px;padding:16px 8px;min-height:60px}
+  .overlay.study:not(.typing) .st-tools.big2 .sttool.streset{font-size:14.5px;padding:12px 8px;min-height:52px}
+  .overlay.study:not(.typing) .st-tools:not(.big2) .sttool{font-size:15.5px;padding:11px 18px}
+  .overlay.study:not(.typing) .sttool.streset{font-size:14px}
+  .overlay.study:not(.typing) .stpill{font-size:13.5px;min-height:40px;padding:8px 16px}
+  .overlay.study:not(.typing) .st-pills .hjtab{font-size:16px;min-height:56px;padding:14px 10px}
+  .overlay.study:not(.typing) .hbig-tx b{font-size:32px}
+  .overlay.study:not(.typing) .hbig-tx em{font-size:20px}
+  .overlay.study:not(.typing) .hbig-tx span{font-size:15.5px}
+  .overlay.study:not(.typing) .hbig-em{font-size:68px}
+  .overlay.speak .quz-card{padding:22px 26px 20px}
+  .overlay.speak .speakword{font-size:42px}
+  .overlay.speak .speakdef .tx{font-size:21px}
+  .overlay.speak .micbtn{font-size:25px;padding:22px 16px;min-height:74px}
+  .overlay.speak .speakbtns .btn{font-size:16.5px;padding:16px 10px;min-height:58px}
+  .overlay.speak .speakutil .btn{font-size:14.5px;padding:11px 17px}
+  .overlay.speak .livetext{font-size:16.5px}
+  .overlay.speak .stopbtn{font-size:17px;min-height:56px}
+  .overlay.speak .quz-hint{font-size:14.5px}
+  .overlay.speak .speaknote{font-size:13.5px}
+  .overlay.speak .spkclue .tx{font-size:17px}
+  .overlay.speak .spkclue.first .tx{font-size:19px}
+  .overlay.speak .speakask{font-size:15px}
+}
+@media (min-width:1000px){
+  .overlay.study:not(.typing) .rpdef{font-size:44px}
+  .overlay.study:not(.typing) .rpdef.mid{font-size:38px}
+  .overlay.study:not(.typing) .rpdef.long{font-size:32px}
+  .overlay.study:not(.typing) .rpdef.rpans{font-size:48px}
+  .overlay.study:not(.typing) .stword{font-size:58px}
+  .overlay.study:not(.typing) .rpgo2{font-size:26px;min-height:72px}
+  .overlay.study:not(.typing) .rpvbtn{font-size:24px;min-height:68px}
+  .overlay.study:not(.typing) .qopt2{font-size:25px;padding:20px 10px;min-height:80px}
+  .overlay.study:not(.typing) .hjw-go{font-size:26px}
+  .overlay.study:not(.typing) .hbig-tx b{font-size:34px}
+  .overlay.speak .speakword{font-size:46px}
+  .overlay.speak .micbtn{font-size:27px}
+}
+
+/* ── ⑳ 패드 가로(넓고 낮음: 1024×768 등) — 카드 넓게 + 문제(왼)·풀이(오) 2단 ── */
+@media (min-width:900px) and (orientation:landscape){
+  .overlay.study:not(.typing){padding-top:max(26px, calc(env(safe-area-inset-top) + 16px))}
+  .overlay.study:not(.typing) .st-wrap{max-width:min(95vw, 1120px);gap:10px}
+  .overlay.study:not(.typing) .stcard{max-width:min(94vw, 1040px);padding:18px 30px 20px;border-radius:30px}
+  .overlay.study:not(.typing) .stcard::before{margin:-2px auto 8px}
+  .overlay.study:not(.typing) .stcard > *{margin-top:0 !important;margin-bottom:0 !important}
+  .overlay.study:not(.typing) .st-tools.big2{grid-template-columns:1fr 1fr 1.15fr;gap:10px;padding:4px 2px 2px}
+  .overlay.study:not(.typing) .st-tools.big2 .sttool{min-height:54px;padding:13px 8px;font-size:17px}
+  .overlay.study:not(.typing) .st-tools.big2 .sttool.streset{grid-column:auto;min-height:54px;padding:13px 8px;font-size:14.5px}
+  .overlay.study:not(.typing) .st-head{gap:12px}
+  .overlay.study:not(.typing) .st-pills{padding:2px 1px 4px}
+
+  /* 📗 Reading Planet — 왼쪽: 뜻(+힌트) · 오른쪽: 쓰기·확인·말로 맞히기·정답 보기 */
+  .overlay.study.rp .stcard{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);column-gap:30px;row-gap:9px;align-items:center}
+  .overlay.study.rp .stcard::before{grid-column:1 / -1;grid-row:1}
+  .overlay.study.rp .stcard > .rpquiz-hint{grid-column:1 / -1;grid-row:2}
+  .overlay.study.rp .stcard > .rpansrow{grid-column:1;grid-row:3 / span 2}
+  .overlay.study.rp .stcard > .rphintwrap{grid-column:1;grid-row:5}
+  .overlay.study.rp .stcard > .rpanssub{grid-column:1;grid-row:5;text-align:center}
+  .overlay.study.rp .stcard > .rpwrite{grid-column:2;grid-row:3}
+  .overlay.study.rp .stcard > .rpgo2{grid-column:2;grid-row:4}
+  .overlay.study.rp .stcard > .rpvbtn{grid-column:2;grid-row:5}
+  .overlay.study.rp .stcard > .stanswer{grid-column:2;grid-row:3;padding:0}
+  .overlay.study.rp .stcard > .stfb{grid-column:2;grid-row:4}
+  .overlay.study.rp .stcard > .rpvoice{grid-column:2;grid-row:3 / span 2}
+  .overlay.study.rp .stcard > .rpvfb{grid-column:2;grid-row:6}
+  .overlay.study.rp .stcard > .rpreveal{grid-column:2;grid-row:6;margin-top:0}
+  .overlay.study.rp .stcard > .rpvfb ~ .rpreveal{grid-row:7}
+  .overlay.study.rp .stcard > .aplnext{grid-column:2;grid-row:7}
+  .overlay.study.rp .stcard > .stpassgo{grid-column:2;grid-row:3 / span 3;align-self:center}
+  .overlay.study.rp .stcard > .stdone{grid-column:1 / -1;grid-row:2 / span 3}
+
+  /* 📘 Pathways — 왼쪽: 단어(+뜻) · 오른쪽: 말하기 모드 3개 / 정답 보기 */
+  .overlay.study:not(.rp):not(.hanja):not(.typing) .stcard{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);column-gap:30px;row-gap:10px;align-items:center}
+  .overlay.study:not(.rp):not(.hanja):not(.typing) .stcard::before{grid-column:1 / -1;grid-row:1}
+  .overlay.study:not(.rp):not(.hanja):not(.typing) .stcard > .sthint{grid-column:1 / -1;grid-row:2}
+  .overlay.study:not(.rp):not(.hanja):not(.typing) .stcard > .stwordline{grid-column:1;grid-row:3 / span 2}
+  .overlay.study:not(.rp):not(.hanja):not(.typing) .stcard > .spkmodes{grid-column:2;grid-row:3;margin-top:0}
+  .overlay.study:not(.rp):not(.hanja):not(.typing) .stcard > .btn.ghost{grid-column:2;grid-row:4}
+  .overlay.study:not(.rp):not(.hanja):not(.typing) .stcard > .stdef{grid-column:1;grid-row:5}
+  .overlay.study:not(.rp):not(.hanja):not(.typing) .stcard > .stex{grid-column:1;grid-row:6}
+  .overlay.study:not(.rp):not(.hanja):not(.typing) .stcard > .stpassgo{grid-column:2;grid-row:3 / span 3;align-self:center}
+  .overlay.study:not(.rp):not(.hanja):not(.typing) .stcard > .stdone{grid-column:1 / -1;grid-row:2 / span 3}
+
+  /* 🀄 한자 입장 — 두 큰 카드 나란히 */
+  .overlay.study:not(.typing) .hgate{flex-direction:row;align-items:center;max-width:min(94vw, 1040px);gap:18px}
+  .overlay.study:not(.typing) .hbig{flex:1 1 0;width:auto}
+  .overlay.study:not(.typing) .hbig-tx b{font-size:30px}
+  .overlay.study:not(.typing) .hbig-tx span{font-size:15px}
+
+  /* 🀄 한자 고르기 · 훈음 쓰기 — 왼쪽: 한자 · 오른쪽: 보기 4개(또는 입력+확인) */
+  .overlay.study.hanja .stcard.hjc{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);column-gap:30px;row-gap:10px;align-items:center}
+  .overlay.study.hanja .stcard.hjc::before{grid-column:1 / -1;grid-row:1}
+  .overlay.study.hanja .stcard.hjc > .sthint{grid-column:1 / -1;grid-row:2}
+  .overlay.study.hanja .stcard.hjc > .hjchar2{grid-column:1;grid-row:3;margin:0}
+  .overlay.study.hanja .stcard.hjc > .hjask2{grid-column:1;grid-row:4;margin:0}
+  .overlay.study.hanja .stcard.hjc > .hjopt2{grid-column:2;grid-row:3 / span 2}
+  .overlay.study.hanja .stcard.hjc > .hjw-in{grid-column:2;grid-row:3;margin-top:0}
+  .overlay.study.hanja .stcard.hjc > .hjw-go{grid-column:2;grid-row:4}
+  .overlay.study.hanja .stcard.hjc > .hjw-ans{grid-column:1 / -1;grid-row:5}
+  .overlay.study.hanja .stcard.hjc > .stfb{grid-column:1 / -1;grid-row:5}
+  .overlay.study.hanja .stcard.hjc > .nhtip.q{grid-column:1 / -1;grid-row:6;margin-top:0}
+  .overlay.study.hanja .stcard.hjc > .aplbtn{grid-column:1 / -1;grid-row:6;margin-top:0}
+  .overlay.study.hanja .stcard.hjc > .nhtip.q ~ .aplbtn{grid-row:7}
+  .overlay.study.hanja .stcard.hjc > .aplnext{grid-column:1 / -1;grid-row:7;margin-top:0}
+  .overlay.study.hanja .stcard.hjc > .nhtip.q ~ .aplnext{grid-row:8}
+  .overlay.study.hanja .stcard.hjc > .hjw-note{grid-column:1 / -1;grid-row:6;margin-top:0}
+  .overlay.study.hanja .stcard.hjc > .stfb ~ .hjw-note{grid-row:8}
+  .overlay.study.hanja .stcard.hjc > .stdone{grid-column:1 / -1;grid-row:2 / span 3}
+  .overlay.study.hanja .stcard.hjc > .rjw-note{grid-column:1 / -1}
+
+  /* 🌱 새 한자 — 왼쪽: 한자·훈음·팁·낱말 · 오른쪽: 점·마이크·글자 쓰기·버튼 */
+  .overlay.study.hanja .stcard.nhc{display:grid;grid-template-columns:minmax(0,.94fr) minmax(0,1.06fr);column-gap:26px;row-gap:6px;align-items:center;padding:14px 26px 16px}
+  .overlay.study.hanja .stcard.nhc::before{grid-column:1 / -1;grid-row:1;margin:0 auto 4px}
+  .overlay.study.hanja .stcard.nhc > .nhsetline{grid-column:1 / -1;grid-row:2}
+  .overlay.study.hanja .stcard.nhc > .nhchar{grid-column:1;grid-row:3;font-size:104px;margin:0;line-height:1}
+  .overlay.study.hanja .stcard.nhc > .nhhun{grid-column:1;grid-row:4;line-height:1.1}
+  .overlay.study.hanja .stcard.nhc > .nhtip.inline{grid-column:1;grid-row:5;margin:0}
+  .overlay.study.hanja .stcard.nhc > .nhwords{grid-column:1;grid-row:6;margin-top:0}
+  .overlay.study.hanja .stcard.nhc > .nhdotrow{grid-column:2;grid-row:3;margin-top:0}
+  .overlay.study.hanja .stcard.nhc > .nhmic{grid-column:2;grid-row:4;margin-top:0;min-height:54px;padding:13px 10px;font-size:18px}
+  .overlay.study.hanja .stcard.nhc > .nhheard{grid-column:2;grid-row:5;margin-top:0}
+  .overlay.study.hanja .stcard.nhc > .nhw{grid-column:2;grid-row:6 / span 2;margin-top:0}
+  .overlay.study.hanja .stcard.nhc > .nhrow2{grid-column:1;grid-row:7;margin-top:0}
+  .overlay.study.hanja .stcard.nhc > .nhnav{grid-column:2;grid-row:8;margin-top:0}
+  .overlay.study.hanja .stcard.nhc > .nhsetnote{grid-column:1;grid-row:8;margin-top:0;align-self:center}
+  .overlay.study.hanja .stcard.nhc > .stdone{grid-column:1 / -1;grid-row:3 / span 3}
+
+  /* 🌱 새 한자 도감 — 넓은 2× 그리드 */
+  .overlay.study:not(.typing) .nhhome{max-width:min(94vw, 1040px)}
+  .overlay.study:not(.typing) .nhsets{grid-template-columns:repeat(5,1fr)}
+  .overlay.study:not(.typing) .nhdok{grid-template-columns:repeat(12,1fr)}
+
+  /* 🎤 말하기 오버레이 — 넓게 */
+  .overlay.speak .quz{max-width:min(94vw, 960px)}
+}
+
+/* 새 한자 카드 — 태블릿 세로(600+)에서 한자를 조금 더 크게 */
+@media (min-width:600px) and (orientation:portrait){
+  .overlay.study:not(.typing) .nhchar{font-size:128px}
+  .overlay.study:not(.typing) .hjchar2{font-size:140px}
+}
+
+/* ── ㉑ 폰 360(≤380) — 말로 맞히기 버튼 크기는 지키고 세로만 살짝 조여 한 화면에 (v3.6.80) ── */
+@media (max-width:380px){
+  .overlay.study:not(.typing) .stcard{padding:16px 14px 14px}
+  .overlay.study:not(.typing) .stcard::before{margin:-2px auto 8px}
+  .overlay.study:not(.typing) .rpquiz-hint{margin:0 0 12px}
+  .overlay.study:not(.typing) .rpwrite{margin-top:14px}
+  .overlay.study:not(.typing) .rpgo2, .overlay.study:not(.typing) .rpvbtn{margin-top:9px}
+  .overlay.study:not(.typing) .rpreveal, .overlay.study:not(.typing) .rphintwrap{margin-top:8px}
+}
+@media (min-width:900px) and (orientation:landscape){
+  .overlay.study.hanja .stcard.nhc > .nhnav .nhnav-b.pass{flex:1 1 auto}
+  .overlay.study.hanja .stcard.nhc > .nhnav{justify-content:stretch}
+}
+
+/* ═══════════════════════════════════════════════════════════════════
+   🗣️ v3.6.81 (2026-12-21) — 💎 상점 '목소리' 코너 (기본 1 + 유료 3종)
+   · #shopPop 의 회전 이펙트 아래 .shop-sub-voice + .shop-grid.voice-grid#voiceGrid
+   · 카드 .voice-item: 왼쪽 .voice-thumb(아이콘 상자 · 종류별 색) + 오른쪽 정보
+     (이름 · 소개 · 💎 수정 N개(v3.6.94 🎀 피피 6 · 나머지 10) · 버튼 두 개 .shop-btns: 🔊 미리 듣기 + 구매/장착/장착 중)
+   · 🔊 미리 듣기(.shop-btn.listen · 하늘색)는 구매 전에도 누를 수 있고, 장착 상태는 바뀌지 않음
+   · 폰 1열 · ≥600px 2열 (배경 2열과 같은 폭)
+   ═══════════════════════════════════════════════════════════════════ */
+.shop-sub-voice{margin-top:11px}
+.shop-grid.voice-grid{grid-template-columns:1fr}
+.shop-item.voice-item{align-items:stretch}
+.shop-thumb.voice-thumb{background:radial-gradient(circle at 50% 38%, #2E3A9A 0%, #0B0C28 74%);display:flex;align-items:center;justify-content:center}
+.shop-thumb.voice-thumb .vt-ic{font-size:30px;line-height:1;filter:drop-shadow(0 2px 4px rgba(0,0,0,.5))}
+.shop-thumb.voice-thumb.vt-uk{background:radial-gradient(circle at 50% 38%, #3A3F9E 0%, #10143C 72%)}
+.shop-thumb.voice-thumb.vt-bright{background:radial-gradient(circle at 50% 38%, #9A7A1E 0%, #1A1436 74%)}
+.shop-thumb.voice-thumb.vt-fun{background:radial-gradient(circle at 50% 38%, #8A2B86 0%, #1A0F36 74%)}
+.shop-btns{display:flex;gap:5px;margin-top:4px}
+.shop-btns .shop-btn{flex:1 1 0;min-width:0;width:auto;margin-top:0;padding:7px 2px;font-size:11px;white-space:nowrap;letter-spacing:-.3px}
+.shop-btn.listen{background:linear-gradient(180deg,#3BC8FF 0%,#1573C9 100%);border-color:#BDEBFF;box-shadow:0 2.5px 0 #06305F}
+@media (min-width:600px){
+  .shop-sub-voice{margin-top:14px}
+  .shop-grid.voice-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .shop-btns .shop-btn{font-size:12.5px}
+  .shop-thumb.voice-thumb .vt-ic{font-size:36px}
+}
+@media (max-width:380px){
+  .shop-btns .shop-btn{font-size:10.5px;padding:7px 1px}
+}
+
+/* ═══════════════════════════════════════════════════════════════════
+   ⚔️ v3.6.82 (2026-12-21) — 진짜 RPG 몬스터 배틀 퀴즈
+   · 배경: 배틀 아레나(assets/bg/bg_battle.webp) — 상단 무대는 선명하게, 하단 문제/버튼 쪽은
+     어두운 그라데이션으로 덮어 가독성 확보 (.overlay.study:not(.typing) · .overlay.speak · #quiz)
+   · 상단 전투 무대(.battle-stage): 왼쪽 아군(현재 장착 무기 + 래현 Lv.N + 🔥 N COMBO!),
+     가운데 ⚔️/타격 팝업(💥 CRITICAL! · ⚡ HIT! +N EXP · 💢 몬스터 반격!),
+     오른쪽 몬스터(룬 골렘 · 아케인 드래곤 · 불사조 기사 · 마지막 1문제 👑 BOSS + HP 바)
+   · 정답 → .hit (무기 돌진 + 몬스터 피격 흔들림 + 팝업), 오답 → .hurt.shake (몬스터 반격 + 무대 흔들림 + 콤보 0)
+   · 타자 연습(.typing) 제외 · 기존 기능·훅·문구·포인트·이벤트 규칙 불변 (CSS + 무대 마크업만 추가)
+   ═══════════════════════════════════════════════════════════════════ */
+
+/* ── ① 배틀 아레나 배경 + 하단 어두운 그라데이션 ── */
+.overlay.study:not(.typing), .overlay.speak, .overlay#quiz{
+  background-color:#05071C;
+  background-image:
+    linear-gradient(180deg,
+      rgba(5,7,28,0) 0px,
+      rgba(5,7,28,.04) 80px,
+      rgba(5,7,28,.12) 150px,
+      rgba(5,7,28,.24) 220px,
+      rgba(5,7,28,.44) 290px,
+      rgba(5,7,28,.76) 350px,
+      rgba(5,7,28,.95) 400px,
+      #05071C 450px),
+    url("assets/bg/bg_battle.webp?v=3.6.90");
+  background-size:auto, auto 410px;
+  background-position:center top, center top;
+  background-repeat:no-repeat, no-repeat;
+  background-attachment:scroll, scroll;
+}
+
+/* ── ② 전투 무대 (.battle-stage) ── */
+.battle-stage{
+  position:relative; flex:0 0 auto; width:100%; max-width:460px; margin:0 auto;
+  height:116px; box-sizing:border-box; display:grid;
+  grid-template-columns:minmax(0,1.02fr) 50px minmax(0,1.28fr);
+  align-items:center; column-gap:2px; padding:0 2px;
+  border-radius:18px; pointer-events:none; overflow:visible;
+  background:linear-gradient(180deg, rgba(6,10,32,0) 0%, rgba(6,10,32,.04) 45%, rgba(6,10,32,.58) 100%);
+  box-shadow:inset 0 -24px 22px -20px rgba(3,5,18,.92);
+}
+.battle-stage[hidden]{display:none !important}
+.bs-ally{position:relative; height:100%; display:flex; align-items:center; justify-content:center}
+.bs-weapon{
+  height:86px; width:auto; max-width:100%; object-fit:contain;
+  transform:rotate(22deg) translateY(1px);
+  filter:drop-shadow(0 4px 5px rgba(0,0,0,.6)) drop-shadow(0 0 8px rgba(140,170,255,.5));
+  will-change:transform;
+}
+.bs-who{
+  position:absolute; left:0; bottom:1px; z-index:3; display:flex; align-items:center; gap:3px;
+  padding:1px 6px 1px 7px; border-radius:99px; line-height:1.2; white-space:nowrap;
+  background:rgba(8,12,38,.86); border:1.5px solid #7F86D8; color:#EAF0FF;
+  font-size:10px; font-weight:900; box-shadow:0 1px 0 #04051A, 0 0 8px rgba(90,140,255,.3);
+}
+.bs-who b{font-size:11px; font-weight:900; color:#fff; letter-spacing:-.2px}
+.bs-lv{color:#FFE07A; font-size:10px; font-weight:900; text-shadow:0 0 6px rgba(255,200,70,.55)}
+.bs-combo{
+  position:absolute; left:0; top:1px; z-index:4; white-space:nowrap;
+  padding:2px 7px; border-radius:99px; font-size:10.5px; font-weight:900; letter-spacing:-.2px; color:#FFF6D8;
+  background:linear-gradient(180deg,#FFA62E 0%,#FF4A2E 55%,#C2102B 100%);
+  border:1.5px solid #FFE0A0; box-shadow:0 2px 0 #7A0B1B, 0 0 10px rgba(255,120,40,.8);
+  text-shadow:0 1px 2px rgba(70,0,10,.65); transform:rotate(-4deg);
+  animation:bsComboGlow 1.15s ease-in-out infinite;
+}
+.bs-mid{position:relative; height:100%; display:flex; align-items:center; justify-content:center}
+.bs-vs{
+  font-size:22px; line-height:1;
+  filter:drop-shadow(0 2px 4px rgba(0,0,0,.65)) drop-shadow(0 0 8px rgba(255,200,70,.75));
+  animation:bsVsPulse 2.2s ease-in-out infinite;
+}
+.battle-stage.hit .bs-vs, .battle-stage.hurt .bs-vs{opacity:0; animation:none}
+.bs-pop{
+  position:absolute; left:50%; top:40%; transform:translate(-50%,-50%); z-index:7;
+  display:none; text-align:center; white-space:nowrap; pointer-events:none;
+}
+.battle-stage.hit .bs-pop, .battle-stage.hurt .bs-pop{display:block}
+.bs-pop.hit{animation:bsPop .95s ease-out both}
+.bs-pop.hurt{animation:bsPopHurt .85s ease-out both}
+.bs-pop b{
+  display:block; font-size:16px; font-weight:900; letter-spacing:-.4px; line-height:1.05; color:#FFF3C4;
+  text-shadow:0 2px 0 #3A1A00, 0 0 12px rgba(255,180,60,.95), 0 0 22px rgba(255,120,40,.7);
+}
+.bs-pop.hurt b{color:#FFD0D8; text-shadow:0 2px 0 #4A0A14, 0 0 12px rgba(255,70,110,.95), 0 0 20px rgba(255,40,90,.6)}
+.bs-pop i{
+  display:block; margin-top:2px; font-style:normal; font-size:12px; font-weight:900; color:#FFE07A;
+  text-shadow:0 1px 0 #4A1A00, 0 0 10px rgba(255,150,40,.95);
+}
+.bs-foe{position:relative; height:100%; display:flex; align-items:flex-start; justify-content:flex-end; padding:1px 2px 0 0}
+.bs-ftop{position:absolute; left:0; top:1px; z-index:3; display:flex; align-items:center; gap:3px; max-width:100%}
+.bs-boss{
+  padding:1px 6px; border-radius:99px; white-space:nowrap; line-height:1.3;
+  font-size:9.5px; font-weight:900; color:#FFE9A8; text-shadow:0 1px 0 #3A0A0A;
+  background:linear-gradient(180deg,#8A2016 0%,#3E0A0A 100%); border:1.5px solid #FFB347;
+  box-shadow:0 2px 0 #1E0404, 0 0 10px rgba(255,120,40,.8);
+  animation:bsBossGlow 1.4s ease-in-out infinite;
+}
+.bs-mname{font-size:9.5px; font-weight:900; color:#DCE3FF; text-shadow:0 1px 2px rgba(0,0,0,.85); white-space:nowrap}
+.bs-mon{
+  height:84px; width:auto; max-width:100%; object-fit:contain; margin-top:4px;
+  filter:drop-shadow(0 4px 6px rgba(0,0,0,.65)) drop-shadow(0 0 8px rgba(140,120,255,.35));
+  will-change:transform;
+  animation:bsMonFloat 2.6s ease-in-out infinite;
+}
+.bs-hpwrap{position:absolute; left:0; right:0; bottom:1px; z-index:5}
+.bs-hprow{display:flex; align-items:center; justify-content:space-between; gap:4px; margin-bottom:2px; line-height:1; font-size:9px; font-weight:900; letter-spacing:.2px}
+.bs-hplb{color:#FFB0C6; text-shadow:0 1px 2px rgba(0,0,0,.85)}
+.battle-stage.boss .bs-hplb{color:#FFE07A}
+.bs-hppct{color:#fff; text-shadow:0 1px 2px rgba(0,0,0,.85); font-variant-numeric:tabular-nums}
+.bs-hp{
+  height:9px; border-radius:99px; background:#160A20; overflow:hidden;
+  border:1.5px solid rgba(255,170,190,.75);
+  box-shadow:inset 0 1px 3px rgba(0,0,0,.85), 0 0 6px rgba(255,90,120,.4);
+}
+.bs-hp i{
+  display:block; height:100%; width:100%; border-radius:99px;
+  background:linear-gradient(90deg,#FF5E7A 0%,#FF2D55 55%,#C2102B 100%);
+  box-shadow:0 0 8px rgba(255,70,110,.8); transition:width .35s ease;
+}
+.battle-stage.boss .bs-hp{border-color:#FFD24A; box-shadow:inset 0 1px 3px rgba(0,0,0,.85), 0 0 8px rgba(255,200,70,.55)}
+.battle-stage.boss .bs-hp i{background:linear-gradient(90deg,#FFE066 0%,#FF9F2E 60%,#FF5A2E 100%)}
+.battle-stage.clear .bs-hp{border-color:#7DFFD8; box-shadow:0 0 10px rgba(70,255,205,.55)}
+.battle-stage.clear .bs-hp i{opacity:.25}
+
+/* ── ③ 타격·피격·반격 애니메이션 ── */
+@keyframes bsMonFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-3px)}}
+@keyframes bsVsPulse{0%,100%{transform:scale(1);opacity:.92}50%{transform:scale(1.14);opacity:1}}
+@keyframes bsComboGlow{0%,100%{filter:brightness(1)}50%{filter:brightness(1.18)}}
+@keyframes bsBossGlow{0%,100%{filter:brightness(1)}50%{filter:brightness(1.2)}}
+@keyframes bsPop{
+  0%{opacity:0; transform:translate(-50%,-20%) scale(.5)}
+  16%{opacity:1; transform:translate(-50%,-60%) scale(1.16)}
+  30%{transform:translate(-50%,-64%) scale(1)}
+  68%{opacity:1; transform:translate(-50%,-78%) scale(1)}
+  100%{opacity:0; transform:translate(-50%,-130%) scale(1)}
+}
+@keyframes bsPopHurt{
+  0%{opacity:0; transform:translate(-50%,-40%) scale(.6)}
+  18%{opacity:1; transform:translate(-50%,-56%) scale(1.12)}
+  70%{opacity:1; transform:translate(-50%,-62%) scale(1)}
+  100%{opacity:0; transform:translate(-50%,-96%) scale(1)}
+}
+.battle-stage.hit .bs-weapon{animation:bsLunge .52s cubic-bezier(.2,.8,.2,1) both}
+@keyframes bsLunge{
+  0%{transform:rotate(22deg) translate(0,1px) scale(1)}
+  28%{transform:rotate(64deg) translate(22px,-2px) scale(1.12)}
+  56%{transform:rotate(58deg) translate(28px,-1px) scale(1.08)}
+  100%{transform:rotate(22deg) translate(0,1px) scale(1)}
+}
+.battle-stage.hit .bs-mon{animation:bsMonHit .56s ease both, bsMonFloat 2.6s ease-in-out .6s infinite}
+@keyframes bsMonHit{
+  0%{transform:translate(0,0) rotate(0); filter:brightness(1) drop-shadow(0 4px 6px rgba(0,0,0,.65))}
+  14%{transform:translate(8px,-2px) rotate(7deg) scale(.96); filter:brightness(2.4) drop-shadow(0 0 14px rgba(255,220,120,.95))}
+  36%{transform:translate(-5px,1px) rotate(-6deg); filter:brightness(1.1) drop-shadow(0 4px 6px rgba(0,0,0,.65))}
+  56%{transform:translate(4px,0) rotate(4deg)}
+  76%{transform:translate(-2px,0) rotate(-2deg)}
+  100%{transform:translate(0,0) rotate(0); filter:brightness(1) drop-shadow(0 4px 6px rgba(0,0,0,.65))}
+}
+.battle-stage.hurt .bs-mon{animation:bsMonCounter .5s ease both, bsMonFloat 2.6s ease-in-out .55s infinite}
+@keyframes bsMonCounter{
+  0%{transform:translate(0,0) scale(1) rotate(0)}
+  30%{transform:translate(-26px,2px) scale(1.12) rotate(-5deg); filter:brightness(1.25) drop-shadow(0 0 12px rgba(255,70,110,.9))}
+  62%{transform:translate(-14px,0) scale(1.04) rotate(-2deg)}
+  100%{transform:translate(0,0) scale(1) rotate(0)}
+}
+.battle-stage.hurt .bs-weapon{animation:bsAllyHurt .5s ease both}
+@keyframes bsAllyHurt{
+  0%{transform:rotate(22deg) translate(0,1px)}
+  30%{transform:rotate(2deg) translate(-9px,2px) scale(.95); filter:brightness(1.7) drop-shadow(0 0 10px rgba(255,60,90,.95))}
+  100%{transform:rotate(22deg) translate(0,1px)}
+}
+.battle-stage.shake{animation:bsStageShake .42s ease both}
+@keyframes bsStageShake{
+  0%,100%{transform:translateX(0)}
+  15%{transform:translateX(-6px)}
+  30%{transform:translateX(5px)}
+  45%{transform:translateX(-4px)}
+  60%{transform:translateX(3px)}
+  75%{transform:translateX(-2px)}
+}
+
+/* ── ④ 폰에서 한 화면에 쏙 — 배틀 무대가 들어갈 자리를 만드는 압축 (v3.6.82 · ≤599px) ── */
+@media (max-width:599px){
+  .overlay.study:not(.typing) .st-wrap{gap:6px}
+  .overlay.study:not(.typing) .st-body{padding:0}
+  .overlay.study:not(.typing) .st-tools.big2{gap:8px; padding:4px 2px 2px}
+  .overlay.study:not(.typing) .st-tools.big2 .sttool{min-height:52px; padding:12px 8px}
+  .overlay.study:not(.typing) .st-tools.big2 .sttool.streset{min-height:42px; padding:9px 8px}
+  .overlay.study:not(.typing) .st-tools:not(.big2) .sttool{min-height:46px; padding:10px 14px}
+  .overlay.study:not(.typing) .st-pills{padding:2px 1px 3px}
+
+  /* 카드 기본 여백 */
+  .overlay.study:not(.typing) .stcard{padding:10px 14px 9px; border-radius:22px}
+  .overlay.study:not(.typing) .stcard::before{margin:-4px auto 5px; height:3px}
+  .overlay.study:not(.typing) .sthint{margin-bottom:7px}
+  .overlay.study:not(.typing) .stfb{margin-top:8px; padding:8px 10px; font-size:13.5px}
+  .overlay.study:not(.typing) .aplbtn{margin-top:6px; min-height:46px; padding:10px 10px; font-size:15px}
+  .overlay.study:not(.typing) .aplnext{margin-top:7px}
+  .overlay.study:not(.typing) .stpassgo{margin-top:7px}
+
+  /* 📗 Reading Planet */
+  .overlay.study:not(.typing) .rpquiz-hint{margin:0 0 7px}
+  .overlay.study:not(.typing) .rpdef{font-size:27px; line-height:1.16}
+  .overlay.study:not(.typing) .rpdef.mid{font-size:23px; line-height:1.2}
+  .overlay.study:not(.typing) .rpdef.long{font-size:19px; line-height:1.25}
+  .overlay.study:not(.typing) .rpdef.rpans{font-size:30px}
+  .overlay.study:not(.typing) .rpansrow{gap:7px}
+  .overlay.study:not(.typing) .spkmini{width:32px; height:32px; font-size:15px}
+  .overlay.study:not(.typing) .rphintwrap{margin-top:6px}
+  .overlay.study:not(.typing) .rphintbtn{min-height:44px; padding:8px 10px; font-size:13.5px}
+  .overlay.study:not(.typing) .rphintbox{margin-top:5px; padding:8px 10px; font-size:13.5px; line-height:1.35}
+  .overlay.study:not(.typing) .rpwrite{margin-top:8px; padding:11px 10px; font-size:22px}
+  .overlay.study:not(.typing) .rpwrite::placeholder{font-size:17px}
+  .overlay.study:not(.typing) .rpgo2{margin-top:6px; min-height:56px; padding:13px 12px; font-size:19px}
+  .overlay.study:not(.typing) .rpvbtn{margin-top:6px; min-height:56px; padding:12px 10px; font-size:18px}
+  .overlay.study:not(.typing) .rpreveal{margin-top:5px; min-height:38px; padding:7px 10px; font-size:13px}
+  .overlay.study:not(.typing) .rpvoice{margin-top:8px; padding:9px 10px}
+  .overlay.study:not(.typing) .rpv-stop{min-height:42px; margin-top:6px; padding:8px}
+  .overlay.study:not(.typing) .rpvfb{margin-top:6px; padding:7px 9px; font-size:13px}
+  .overlay.study:not(.typing) .stanswer{font-size:28px; padding:6px 0 2px}
+  .overlay.study:not(.typing) .rpanssub{font-size:13px; margin-top:3px}
+
+  /* 📘 Pathways */
+  .overlay.study:not(.typing) .stword{font-size:34px}
+  .overlay.study:not(.typing) .stwordline{margin-bottom:6px}
+  .overlay.study:not(.typing) .spkmodes{margin-top:9px; gap:7px}
+  .overlay.study:not(.typing) .spk3{min-height:82px; padding:9px 4px 8px; font-size:12.5px}
+  .overlay.study:not(.typing) .stdef{margin-top:2px; margin-bottom:7px; font-size:14px}
+  .overlay.study:not(.typing) .stex{margin-top:4px; font-size:12px}
+
+  /* 🀄 한자 고르기 · 훈음 쓰기 */
+  .overlay.study:not(.typing) .hjchar2{font-size:76px; line-height:1.02; margin:0 0 2px}
+  .overlay.study:not(.typing) .hjask2{margin-bottom:8px}
+  .overlay.study:not(.typing) .hjopt2{gap:7px}
+  .overlay.study:not(.typing) .qopt2{min-height:56px; padding:12px 8px; font-size:18px}
+  .overlay.study:not(.typing) .hjw-in{margin-top:8px; padding:11px 12px; font-size:22px; border-radius:14px}
+  .overlay.study:not(.typing) .hjw-go{margin-top:7px; min-height:56px; padding:13px; font-size:20px}
+  .overlay.study:not(.typing) .hjw-note{margin-top:6px; font-size:12px}
+  .overlay.study:not(.typing) .hjw-ans{margin-top:7px; padding:8px 10px; font-size:19px}
+
+  /* 🌱 새 한자 카드 · 20문제 */
+  .overlay.study:not(.typing) .nhsetline{margin-bottom:0}
+  .overlay.study:not(.typing) .nhchar{font-size:84px; line-height:1.0; margin:0}
+  .overlay.study:not(.typing) .nhhun{font-size:26px; line-height:1.15}
+  .overlay.study:not(.typing) .nhtip.inline{margin-top:3px; font-size:12.5px; line-height:1.3}
+  .overlay.study:not(.typing) .nhwords{margin-top:6px; gap:5px}
+  .overlay.study:not(.typing) .nhword{padding:3px 9px; font-size:13px}
+  .overlay.study:not(.typing) .nhdotrow{margin-top:4px}
+  .overlay.study:not(.typing) .nhmic{margin-top:6px; min-height:56px; padding:12px 10px; font-size:18px}
+  .overlay.study:not(.typing) .nhheard{margin-top:5px; padding:7px 9px; font-size:14px}
+  .overlay.study:not(.typing) .nhw{margin-top:6px}
+  .overlay.study:not(.typing) .nhw-lb{margin-bottom:3px}
+  .overlay.study:not(.typing) .nhw-in{padding:8px 9px; font-size:16px}
+  .overlay.study:not(.typing) .nhw-in::placeholder{font-size:12.5px}
+  .overlay.study:not(.typing) .nhw-go{min-height:44px; padding:0 14px; font-size:15px}
+  .overlay.study:not(.typing) .nhw-msg{margin-top:4px}
+  .overlay.study:not(.typing) .nhrow2{margin-top:6px; gap:6px}
+  .overlay.study:not(.typing) .nhmini{min-height:42px; padding:8px 6px; font-size:13px}
+  .overlay.study:not(.typing) .nhnav{margin-top:6px; gap:6px}
+  .overlay.study:not(.typing) .nhnav-b{min-height:48px; padding:10px 8px; font-size:14.5px}
+  .overlay.study:not(.typing) .nhnav-b.pass{min-height:42px; font-size:12.5px}
+  .overlay.study:not(.typing) .nhsetnote{margin-top:4px; font-size:11.5px}
+
+  /* 🎤 Pathways 말하기 오버레이 (#speak) */
+  .overlay.speak .quz{gap:8px}
+  .overlay.speak .quz-card{padding:11px 14px 10px; border-radius:22px}
+  .overlay.speak .quz-hint{margin-bottom:6px}
+  .overlay.speak .quz-main{min-height:70px}
+  .overlay.speak .speakword{font-size:32px}
+  .overlay.speak .tyaudio{margin-top:8px !important}
+  .overlay.speak .spkclue{margin-top:8px; padding:7px 10px}
+  .overlay.speak .spkclue .tx{font-size:13.5px}
+  .overlay.speak .speakask{margin-top:6px}
+  .overlay.speak .micbtn{margin-top:10px; min-height:60px; padding:14px 12px; font-size:20px}
+  .overlay.speak .mic-live{margin-top:8px}
+  .overlay.speak .livetext{margin-top:6px; padding:8px 10px; font-size:14px}
+  .overlay.speak .stopbtn{margin-top:6px; min-height:46px; padding:10px; font-size:14.5px}
+  .overlay.speak .speakdef{margin-top:8px; padding:9px 12px}
+  .overlay.speak .speakdef .tx{font-size:18px}
+  .overlay.speak .speaknote{margin-top:6px}
+  .overlay.speak .speakbtns{margin-top:8px; gap:7px}
+  .overlay.speak .speakbtns.two{margin-top:6px}
+  .overlay.speak .speakbtns .btn{min-height:48px; padding:12px 8px}
+  .overlay.speak .speakutil{margin-top:6px; gap:6px}
+  .overlay.speak .speakutil .btn{min-height:42px; padding:9px 13px}
+  .overlay.speak .aplbtn{min-height:48px; padding:11px 10px; font-size:15px}
+  .overlay.speak .spktries{margin-bottom:4px}
+}
+
+/* ── ⑤ #quiz(복습 퀴즈)도 같은 밤하늘 배틀 룩으로 ── */
+#quiz .quz{gap:10px}
+#quiz .quz-close{
+  width:42px;height:42px;border-radius:14px;flex:0 0 auto;
+  background:linear-gradient(180deg,#252B6A,#12153E);border:1.5px solid #7F86D8;color:#9FF0FF;
+  font-size:18px;font-weight:900;line-height:1;box-shadow:0 3px 0 #04051A, 0 0 10px rgba(90,140,255,.35), inset 0 1px 0 rgba(255,255,255,.18);
+}
+#quiz .quz-close:active{transform:translateY(2px);box-shadow:0 1px 0 #04051A}
+#quiz .quz-prog{
+  height:14px;border-radius:99px;background:#0A0F30;border:1.5px solid rgba(140,160,255,.55);overflow:hidden;
+  box-shadow:inset 0 2px 4px rgba(0,0,0,.65), 0 0 8px rgba(90,140,255,.22);
+}
+#quiz .quz-prog i{height:100%;border-radius:99px;background:linear-gradient(90deg,#8FA2FF,#5468F0);box-shadow:0 0 10px rgba(124,140,255,.85)}
+#quiz .quz-count{font-size:13.5px;font-weight:900;color:#FFE07A;opacity:1;min-width:58px;text-align:right;font-variant-numeric:tabular-nums;text-shadow:0 0 8px rgba(255,200,70,.55)}
+#quiz .quz-card{
+  border-radius:26px;padding:16px 14px 14px;color:#F8F5FF;background:#fff;
+  background:
+    radial-gradient(120% 70% at 50% 0%, rgba(255,200,70,.16) 0%, rgba(255,200,70,0) 62%),
+    linear-gradient(180deg,#2A2350 0%,#151238 100%);
+  border:2.5px solid #FFD24A;
+  box-shadow:0 6px 0 #05071C, 0 0 22px rgba(255,200,70,.28), inset 0 1px 0 rgba(255,255,255,.14);
+}
+#quiz .quz-hint{color:#BCC6F0;font-size:12.5px;font-weight:900;letter-spacing:.2px}
+#quiz .quz-main{min-height:84px}
+#quiz .hchar{font-size:84px;line-height:1;font-weight:900;color:#FFE566;text-shadow:0 4px 0 rgba(4,6,26,.7), 0 0 26px rgba(255,200,70,.45)}
+#quiz .qgtag{background:rgba(255,214,106,.12);border:1px solid rgba(255,210,90,.5);color:#FFE9A8;font-weight:900}
+#quiz .qdef{color:#F8F5FF;text-shadow:0 2px 0 rgba(4,6,26,.6);font-size:19px}
+#quiz .qpos{background:rgba(124,140,255,.22);border:1px solid rgba(160,175,255,.65);color:#C9D4FF}
+#quiz .qex{color:#A9B8FF}
+#quiz .quz-opts{gap:8px;margin-top:12px}
+#quiz .qopt{
+  min-height:56px;padding:13px 10px;border-radius:16px;color:#F8F5FF;font-size:18px;font-weight:900;
+  background:linear-gradient(180deg,#273177 0%,#161C52 100%);border:2px solid #7F8CE8;
+  box-shadow:0 4px 0 #05071C, 0 0 10px rgba(90,120,255,.16), inset 0 1px 0 rgba(255,255,255,.12);
+}
+#quiz .qopt:active{transform:translateY(3px);box-shadow:0 1px 0 #05071C}
+#quiz .qopt.correct{
+  background:linear-gradient(180deg,#4CF7CB 0%,#12C795 60%,#0FB588 100%);border-color:#C8FFEF;color:#04281E;
+  box-shadow:0 4px 0 #065B45, 0 0 18px rgba(43,232,176,.55), inset 0 2px 0 rgba(255,255,255,.45);text-shadow:none;
+}
+#quiz .qopt.wrong{
+  background:linear-gradient(180deg,#F0436B 0%,#C2183E 55%,#9B0F30 100%);border-color:#FFC2CE;color:#fff;
+  box-shadow:0 4px 0 #6B0A20, inset 0 2px 0 rgba(255,255,255,.22);text-shadow:0 1px 2px rgba(60,0,10,.5);
+}
+#quiz .qopt.reveal{background:rgba(43,232,176,.16);border-color:#2BE8B0;color:#9CFFE0}
+#quiz .qopt:disabled{opacity:1}
+#quiz .quz-fb{margin-top:10px}
+#quiz .fb{border-radius:14px;font-size:13.5px;font-weight:900;padding:10px 12px}
+#quiz .fb.ok{background:rgba(43,232,176,.16);border:1.5px solid #2BE8B0;color:#9CFFE0;box-shadow:0 0 14px rgba(43,232,176,.22)}
+#quiz .fb.no{background:rgba(255,70,110,.16);border:1.5px solid rgba(255,120,150,.7);color:#FFC6D2}
+#quiz .fb .ans{color:#fff}
+#quiz .fb-next{
+  width:100%;margin-top:8px;min-height:52px;padding:13px 12px;border-radius:16px;font-size:16px;font-weight:900;
+  background:linear-gradient(180deg,#4C5FF5 0%,#3547D8 55%,#2836B8 100%);border:2px solid #A9B6FF;color:#fff;
+  box-shadow:0 5px 0 #151C6E, 0 8px 16px rgba(0,0,0,.42), inset 0 2px 0 rgba(255,255,255,.28);
+}
+#quiz .fb-next:active{transform:translateY(3px);box-shadow:0 1px 0 #151C6E}
+#quiz .quz-sum h3{color:#FFF3C4;text-shadow:0 2px 0 rgba(4,6,26,.6), 0 0 14px rgba(255,200,70,.35)}
+#quiz .quz-sum p{color:#BCC6F0}
+#quiz .btn{min-height:50px;border-radius:16px;font-weight:900;box-shadow:0 5px 0 #05071C, 0 8px 16px rgba(0,0,0,.42), inset 0 2px 0 rgba(255,255,255,.28)}
+#quiz .btn:active{transform:translateY(3px)}
+#quiz .btn.ghost{background:linear-gradient(180deg,#222B70 0%,#141A4C 100%);border:1.5px solid #7F86D8;color:#DCE3FF}
+#quiz .btn.blue{background:linear-gradient(180deg,#4CF7CB 0%,#12C795 60%,#0FB588 100%);border:2px solid #C8FFEF;color:#04281E}
+
+/* ── ⑥ 패드(≥600px) — 무대를 시원하게 150~180px ── */
+@media (min-width:600px){
+  .overlay.study:not(.typing), .overlay.speak, .overlay#quiz{
+    background-image:
+      linear-gradient(180deg,
+        rgba(5,7,28,0) 0px,
+        rgba(5,7,28,.04) 130px,
+        rgba(5,7,28,.12) 230px,
+        rgba(5,7,28,.26) 320px,
+        rgba(5,7,28,.48) 410px,
+        rgba(5,7,28,.80) 490px,
+        rgba(5,7,28,.96) 550px,
+        #05071C 620px),
+      url("assets/bg/bg_battle.webp?v=3.6.90");
+    background-size:auto, auto 640px;
+  }
+  .battle-stage{
+    max-width:720px; height:156px; grid-template-columns:minmax(0,1fr) 76px minmax(0,1.25fr); column-gap:6px; padding:0 6px; border-radius:22px;
+  }
+  .bs-weapon{height:120px}
+  .bs-who{bottom:4px; padding:2px 9px 2px 10px; font-size:13px; gap:5px}
+  .bs-who b{font-size:14px}
+  .bs-lv{font-size:12.5px}
+  .bs-combo{top:4px; padding:3px 10px; font-size:14px; border-width:2px}
+  .bs-vs{font-size:32px}
+  .bs-pop b{font-size:24px}
+  .bs-pop i{font-size:17px; margin-top:3px}
+  .bs-mon{height:124px; margin-top:2px}
+  .bs-ftop{left:2px; top:2px; gap:5px}
+  .bs-boss{font-size:13px; padding:2px 9px}
+  .bs-mname{font-size:13px}
+  .bs-hpwrap{bottom:2px}
+  .bs-hprow{font-size:12px; margin-bottom:3px}
+  .bs-hp{height:13px; border-width:2px}
+  .bs-hp i{border-radius:99px}
+  #quiz .quz{gap:12px}
+  #quiz .quz-card{padding:22px 24px 20px; border-radius:30px}
+  #quiz .hchar{font-size:112px}
+  #quiz .qopt{min-height:64px; font-size:20px}
+  #quiz .qdef{font-size:22px}
+}
+@media (min-width:1000px){
+  .battle-stage{max-width:780px; height:168px}
+  .bs-weapon{height:132px}
+  .bs-mon{height:136px}
+  .bs-pop b{font-size:28px}
+  .bs-pop i{font-size:19px}
+  #quiz .hchar{font-size:124px}
+}
+/* 패드 가로(1024×768 등) — 높이 아껴 무대 150px · 카드와 같은 넓이 */
+@media (min-width:900px) and (orientation:landscape){
+  .overlay.study:not(.typing), .overlay.speak, .overlay#quiz{
+    background-image:
+      linear-gradient(180deg,
+        rgba(5,7,28,0) 0px,
+        rgba(5,7,28,.04) 80px,
+        rgba(5,7,28,.14) 170px,
+        rgba(5,7,28,.30) 250px,
+        rgba(5,7,28,.58) 330px,
+        rgba(5,7,28,.88) 400px,
+        rgba(5,7,28,.97) 440px,
+        #05071C 490px),
+      url("assets/bg/bg_battle.webp?v=3.6.90");
+    background-size:auto, auto 540px;
+  }
+  .battle-stage{max-width:min(94vw,1040px); height:150px}
+  .bs-weapon{height:116px}
+  .bs-mon{height:118px}
+  .bs-pop b{font-size:24px}
+  .bs-pop i{font-size:16px}
+  /* 가로 2단 카드의 여백을 조금 조여 무대와 함께 한 화면에 */
+  .overlay.study:not(.typing) .stcard{padding:12px 28px 12px; border-radius:26px}
+  .overlay.study:not(.typing) .stcard::before{margin:-3px auto 4px}
+  .overlay.study:not(.typing) .rpquiz-hint{margin:0 0 10px}
+  .overlay.study:not(.typing) .rpwrite{margin-top:6px; padding:14px 12px}
+  .overlay.study:not(.typing) .rpgo2{margin-top:6px; padding:14px 12px; min-height:54px}
+  .overlay.study:not(.typing) .rpvbtn{margin-top:6px; padding:13px 12px; min-height:54px}
+  .overlay.study:not(.typing) .rpreveal{margin-top:6px; padding:10px 12px; min-height:44px}
+  .overlay.study:not(.typing) .rphintwrap{margin-top:6px}
+  .overlay.study:not(.typing) .rphintbtn{padding:10px 12px; min-height:44px}
+  .overlay.study:not(.typing) .spk3{min-height:92px}
+  .overlay.study:not(.typing) .hjchar2{font-size:122px}
+  .overlay.study:not(.typing) .qopt2{min-height:62px; padding:12px 10px}
+  .overlay.study:not(.typing) .hjw-in{padding:13px 14px}
+  .overlay.study:not(.typing) .hjw-go{padding:14px; min-height:56px}
+  .overlay.study:not(.typing) .st-tools.big2 .sttool{min-height:48px; padding:10px 8px}
+  .overlay.study:not(.typing) .st-tools.big2 .sttool.streset{min-height:48px; padding:10px 8px}
+  .overlay.study:not(.typing) .st-wrap{gap:6px}
+  #quiz .quz-card{padding:14px 20px 14px}
+  #quiz .quz-main{min-height:70px}
+  #quiz .hchar{font-size:92px}
+  #quiz .qopt{min-height:54px; padding:11px 10px}
+  #quiz .fb-next{margin-top:6px; min-height:46px; padding:10px 12px}
+  #quiz .btn{min-height:46px}
+}
+/* 폰 360(≤380px) — 조금 더 조여 한 화면에 */
+@media (max-width:380px){
+  .battle-stage{height:110px}
+  .bs-weapon{height:80px}
+  .bs-mon{height:78px}
+  .bs-pop b{font-size:15px}
+  .overlay.study:not(.typing) .st-wrap{gap:5px}
+  .overlay.study:not(.typing) .st-tools.big2{gap:6px; padding:2px 2px 1px}
+  .overlay.study:not(.typing) .st-tools.big2 .sttool{min-height:48px; padding:10px 8px}
+  .overlay.study:not(.typing) .st-tools.big2 .sttool.streset{min-height:38px; padding:8px 8px}
+  .overlay.study:not(.typing) .stcard{padding:8px 12px 8px}
+  .overlay.study:not(.typing) .stcard::before{margin:-3px auto 3px}
+  .overlay.study:not(.typing) .rpquiz-hint{margin:0 0 5px}
+  .overlay.study:not(.typing) .rpdef{font-size:25px}
+  .overlay.study:not(.typing) .rpdef.mid{font-size:22px}
+  .overlay.study:not(.typing) .rpdef.long{font-size:18px}
+  .overlay.study:not(.typing) .rphintwrap{margin-top:4px}
+  .overlay.study:not(.typing) .rphintbtn{min-height:40px; padding:7px 10px}
+  .overlay.study:not(.typing) .rphintbox{margin-top:4px; padding:6px 9px; font-size:12.5px; line-height:1.3}
+  .overlay.study:not(.typing) .rpwrite{margin-top:5px; padding:8px 10px; font-size:20px}
+  .overlay.study:not(.typing) .rpwrite::placeholder{font-size:15.5px}
+  .overlay.study:not(.typing) .rpgo2{margin-top:5px; padding:10px 10px; min-height:52px; font-size:18px}
+  .overlay.study:not(.typing) .rpvbtn{margin-top:5px; padding:9px 10px; min-height:56px; font-size:17.5px}
+  .overlay.study:not(.typing) .rpreveal{margin-top:4px; min-height:36px; padding:6px 10px}
+  .overlay.study:not(.typing) .rpvfb{margin-top:5px; padding:6px 8px; font-size:12.5px}
+  .overlay.study:not(.typing) .stanswer{padding:4px 0 2px}
+  .overlay.study:not(.typing) .stfb{margin-top:5px; padding:7px 10px}
+  .overlay.study:not(.typing) .aplbtn{min-height:46px; padding:10px 10px}
+  .overlay.study:not(.typing) .nhchar{font-size:76px}
+  .overlay.study:not(.typing) .hjchar2{font-size:68px}
+  .overlay.study:not(.typing) .qopt2{min-height:52px; padding:10px 6px; font-size:17px}
+  .overlay.study:not(.typing) .spk3{min-height:78px; padding:8px 3px 7px; font-size:12px}
+  .overlay.speak .speakword{font-size:30px}
+  .overlay.speak .micbtn{min-height:60px; padding:13px 10px; font-size:19px}
+}
+
+@media (prefers-reduced-motion: reduce){
+  .battle-stage, .bs-weapon, .bs-mon, .bs-vs, .bs-combo, .bs-boss, .bs-pop{animation:none !important}
+  .battle-stage.hit .bs-weapon, .battle-stage.hit .bs-mon, .battle-stage.hurt .bs-mon, .battle-stage.hurt .bs-weapon, .battle-stage.shake{animation:none !important}
+}
+
+/* ── ⑦ 패드 세로(≥600px) 압축 — 무대 150px + 커진 카드가 한 화면에 들어가게 ── */
+@media (min-width:600px){
+  .battle-stage{height:150px}
+  .bs-weapon{height:114px}
+  .bs-mon{height:118px}
+  .overlay.study:not(.typing) .st-wrap{gap:8px}
+  .overlay.study:not(.typing) .stcard{padding:16px 24px 14px; border-radius:26px}
+  .overlay.study:not(.typing) .stcard::before{margin:-4px auto 5px; height:3px}
+  .overlay.study:not(.typing) .rpquiz-hint{margin:0 0 9px}
+  .overlay.study:not(.typing) .rpdef{font-size:34px}
+  .overlay.study:not(.typing) .rpdef.mid{font-size:29px}
+  .overlay.study:not(.typing) .rpdef.long{font-size:24px}
+  .overlay.study:not(.typing) .rpdef.rpans{font-size:38px}
+  .overlay.study:not(.typing) .rpanssub{font-size:15px}
+  .overlay.study:not(.typing) .rphintwrap{margin-top:6px}
+  .overlay.study:not(.typing) .rphintbtn{min-height:46px; padding:10px 14px; font-size:15.5px}
+  .overlay.study:not(.typing) .rphintbox{margin-top:5px; padding:9px 13px; font-size:15px}
+  .overlay.study:not(.typing) .rpwrite{margin-top:10px; padding:14px 12px; font-size:28px}
+  .overlay.study:not(.typing) .rpwrite::placeholder{font-size:24px}
+  .overlay.study:not(.typing) .rpgo2{margin-top:8px; min-height:58px; padding:15px 14px; font-size:21px}
+  .overlay.study:not(.typing) .rpvbtn{margin-top:8px; min-height:58px; padding:14px 12px; font-size:20px}
+  .overlay.study:not(.typing) .rpreveal{margin-top:6px; min-height:44px; padding:9px 12px; font-size:14px}
+  .overlay.study:not(.typing) .rpvfb{margin-top:8px; padding:9px 11px; font-size:14px}
+  .overlay.study:not(.typing) .stfb{margin-top:8px; padding:9px 12px; font-size:14.5px}
+  .overlay.study:not(.typing) .aplbtn{margin-top:7px; min-height:50px; padding:11px 10px; font-size:15.5px}
+  .overlay.study:not(.typing) .aplnext{margin-top:7px}
+  .overlay.study:not(.typing) .stpassgo{margin-top:7px}
+  .overlay.study:not(.typing) .stanswer{font-size:34px; padding:8px 0 4px}
+  .overlay.study:not(.typing) .rpvoice{margin-top:8px; padding:10px 12px}
+  .overlay.study:not(.typing) .rpv-stop{min-height:44px; margin-top:6px; padding:9px}
+  .overlay.study:not(.typing) .sthint{margin-bottom:8px}
+  .overlay.study:not(.typing) .stwordline{margin-bottom:7px}
+  .overlay.study:not(.typing) .spkmodes{margin-top:10px; gap:8px}
+  .overlay.study:not(.typing) .spk3{min-height:88px; padding:10px 6px 9px; font-size:14px}
+  .overlay.study:not(.typing) .stdef{margin-top:2px; margin-bottom:7px; font-size:15px}
+  .overlay.study:not(.typing) .stex{margin-top:4px; font-size:13px}
+  .overlay.study:not(.typing) .hjchar2{font-size:104px; line-height:1.02; margin:0 0 2px}
+  .overlay.study:not(.typing) .hjask2{margin-bottom:8px; font-size:14px}
+  .overlay.study:not(.typing) .hjopt2{gap:8px}
+  .overlay.study:not(.typing) .qopt2{min-height:60px; padding:12px 9px; font-size:20px}
+  .overlay.study:not(.typing) .hjw-in{margin-top:8px; padding:11px 14px; font-size:24px}
+  .overlay.study:not(.typing) .hjw-go{margin-top:7px; min-height:58px; padding:14px; font-size:22px}
+  .overlay.study:not(.typing) .hjw-note{margin-top:6px; font-size:13px}
+  .overlay.study:not(.typing) .hjw-ans{margin-top:7px; padding:9px 12px; font-size:22px}
+  .overlay.study:not(.typing) .nhchar{font-size:102px}
+  .overlay.study:not(.typing) .nhhun{font-size:28px; line-height:1.15}
+  .overlay.study:not(.typing) .nhtip.inline{font-size:13px; margin-top:4px}
+  .overlay.study:not(.typing) .nhword{font-size:14px; padding:4px 10px}
+  .overlay.study:not(.typing) .nhwords{margin-top:7px; gap:6px}
+  .overlay.study:not(.typing) .nhdotrow{margin-top:5px}
+  .overlay.study:not(.typing) .nhmic{margin-top:7px; min-height:56px; padding:12px 12px; font-size:19px}
+  .overlay.study:not(.typing) .nhw{margin-top:6px}
+  .overlay.study:not(.typing) .nhw-lb{margin-bottom:4px; font-size:12.5px}
+  .overlay.study:not(.typing) .nhw-in{padding:9px 11px; font-size:17px}
+  .overlay.study:not(.typing) .nhw-go{min-height:46px; padding:0 18px; font-size:16px}
+  .overlay.study:not(.typing) .nhw-msg{margin-top:4px}
+  .overlay.study:not(.typing) .nhrow2{margin-top:6px; gap:8px}
+  .overlay.study:not(.typing) .nhmini{min-height:44px; font-size:14px}
+  .overlay.study:not(.typing) .nhnav{margin-top:6px; gap:7px}
+  .overlay.study:not(.typing) .nhnav-b{min-height:50px; padding:12px 10px; font-size:16px}
+  .overlay.study:not(.typing) .nhnav-b.pass{min-height:42px; font-size:13.5px}
+  .overlay.study:not(.typing) .nhsetnote{margin-top:4px}
+  .overlay.study:not(.typing) .st-tools.big2{gap:8px; padding:4px 2px 2px}
+  .overlay.study:not(.typing) .st-tools.big2 .sttool{min-height:52px; padding:12px 8px; font-size:16px}
+  .overlay.study:not(.typing) .st-tools.big2 .sttool.streset{min-height:44px; padding:10px 8px; font-size:14px}
+  .overlay.speak .quz{gap:9px}
+  .overlay.speak .quz-card{padding:14px 22px 12px}
+  .overlay.speak .quz-main{min-height:76px}
+  .overlay.speak .speakword{font-size:38px}
+  .overlay.speak .tyaudio{margin-top:8px !important}
+  .overlay.speak .spkclue{margin-top:7px; padding:8px 12px}
+  .overlay.speak .speakask{margin-top:6px}
+  .overlay.speak .micbtn{margin-top:9px; min-height:64px; padding:16px 14px; font-size:23px}
+  .overlay.speak .speakdef{margin-top:8px; padding:10px 14px}
+  .overlay.speak .speaknote{margin-top:6px}
+  .overlay.speak .speakbtns{margin-top:8px}
+  .overlay.speak .speakbtns.two{margin-top:6px}
+  .overlay.speak .speakbtns .btn{min-height:50px; padding:12px 10px; font-size:15px}
+  .overlay.speak .speakutil{margin-top:6px}
+  .overlay.speak .speakutil .btn{min-height:42px; padding:9px 15px}
+  .overlay.speak .aplbtn{min-height:48px; padding:11px 10px}
+  #quiz .quz-card{padding:12px 20px 12px}
+  #quiz .quz-main{min-height:64px}
+  #quiz .hchar{font-size:96px}
+  #quiz .quz-opts{gap:7px; margin-top:10px}
+  #quiz .qopt{min-height:56px; padding:11px 10px; font-size:19px}
+  #quiz .fb-next{margin-top:6px; min-height:46px; padding:10px 12px}
+}
+
+/* 패드 가로(1024×768 등) — 무대 150px 유지 + 카드·말하기·복습 퀴즈를 한 화면에 */
+@media (min-width:900px) and (orientation:landscape){
+  .overlay.study:not(.typing) .stcard{padding:9px 26px 9px}
+  .overlay.study:not(.typing) .stcard::before{margin:-2px auto 3px}
+  .overlay.study:not(.typing) .rpquiz-hint{margin:0 0 6px}
+  .overlay.study:not(.typing) .rpdef{font-size:31px}
+  .overlay.study:not(.typing) .rpdef.mid{font-size:27px}
+  .overlay.study:not(.typing) .rpdef.long{font-size:22px}
+  .overlay.study:not(.typing) .rpdef.rpans{font-size:34px}
+  .overlay.study:not(.typing) .rpwrite{margin-top:5px; padding:11px 12px; font-size:26px}
+  .overlay.study:not(.typing) .rpgo2{margin-top:5px; padding:11px 12px; min-height:52px; font-size:20px}
+  .overlay.study:not(.typing) .rpvbtn{margin-top:5px; padding:11px 12px; min-height:52px; font-size:19px}
+  .overlay.study:not(.typing) .rpreveal{margin-top:4px; padding:8px 12px; min-height:40px}
+  .overlay.study:not(.typing) .rphintwrap{margin-top:4px}
+  .overlay.study:not(.typing) .rphintbtn{padding:8px 12px; min-height:40px}
+  .overlay.study:not(.typing) .rphintbox{margin-top:4px; padding:7px 12px; font-size:14px}
+  .overlay.study:not(.typing) .rpvfb{margin-top:5px; padding:7px 10px}
+  .overlay.study:not(.typing) .stfb{margin-top:5px; padding:7px 12px}
+  .overlay.study:not(.typing) .aplbtn{margin-top:5px; min-height:44px; padding:9px 10px}
+  .overlay.study:not(.typing) .sthint{margin-bottom:5px}
+  .overlay.study:not(.typing) .hjchar2{font-size:92px}
+  .overlay.study:not(.typing) .hjask2{margin-bottom:5px}
+  .overlay.study:not(.typing) .hjopt2{gap:7px}
+  .overlay.study:not(.typing) .qopt2{min-height:50px; padding:9px 10px; font-size:19px}
+  .overlay.study:not(.typing) .hjw-in{margin-top:5px; padding:9px 14px; font-size:24px}
+  .overlay.study:not(.typing) .hjw-go{margin-top:5px; padding:10px; min-height:48px; font-size:21px}
+  .overlay.study:not(.typing) .hjw-note{margin-top:4px}
+  .overlay.study:not(.typing) .hjw-ans{margin-top:5px; padding:7px 12px}
+  #quiz .quz{gap:7px}
+  #quiz .quz-card{padding:8px 18px 8px}
+  #quiz .quz-main{min-height:48px}
+  #quiz .hchar{font-size:76px}
+  #quiz .quz-opts{gap:6px; margin-top:8px}
+  #quiz .qopt{min-height:46px; padding:9px 10px; font-size:17px}
+  #quiz .fb-next{margin-top:5px; min-height:42px; padding:9px 12px}
+  .overlay.speak .quz{gap:7px}
+  .overlay.speak .quz-card{padding:8px 22px 8px; border-radius:22px}
+  .overlay.speak .quz-hint{margin-bottom:4px}
+  .overlay.speak .quz-main{min-height:52px}
+  .overlay.speak .speakword{font-size:32px}
+  .overlay.speak .tyaudio{margin-top:6px !important}
+  .overlay.speak .tyaudio button{min-height:40px; padding:8px 6px}
+  .overlay.speak .spkclue{margin-top:5px; padding:6px 10px}
+  .overlay.speak .speakask{margin-top:4px}
+  .overlay.speak .micbtn{margin-top:6px; min-height:52px; padding:11px 12px; font-size:20px}
+  .overlay.speak .mic-live{margin-top:5px}
+  .overlay.speak .livetext{margin-top:6px; padding:7px 10px}
+  .overlay.speak .stopbtn{margin-top:5px; min-height:42px; padding:8px}
+  .overlay.speak .speakdef{margin-top:5px; padding:7px 12px}
+  .overlay.speak .speakdef .tx{font-size:17px}
+  .overlay.speak .speaknote{margin-top:4px}
+  .overlay.speak .speakbtns{margin-top:5px}
+  .overlay.speak .speakbtns.two{margin-top:5px}
+  .overlay.speak .speakbtns .btn{min-height:44px; padding:9px 10px; font-size:14.5px}
+  .overlay.speak .speakutil{margin-top:4px}
+  .overlay.speak .speakutil .btn{min-height:38px; padding:7px 14px}
+  .overlay.speak .aplbtn{min-height:44px; padding:9px 10px}
+  .overlay.speak .spktries{margin-bottom:2px}
+}
+
+/* ═══════════════════════════════════════════════════════════════════
+   🪙 v3.6.83 (2026-12-21) — 10,000 EXP 전설의 보물상자 업그레이드
+   · 새 드래곤 문양·보석 박힌 보물상자 일러스트(box_treasure.webp / box_treasure_open.webp)
+   · .chest-card.treasure: 황금 광채 한 단계 더 웅장하게 (닫힘 둥실 · 열리면 금빛 오라 맥동 · 더 밝은 황금 빛살)
+   · 선물상자 · 피피 상자는 그대로
+   ═══════════════════════════════════════════════════════════════════ */
+.chest-card.treasure{border-color:#ffd257;
+  box-shadow:0 26px 68px rgba(0,0,0,.66),0 0 0 1.5px rgba(255,228,140,.6),0 0 34px rgba(255,198,60,.5),
+    inset 0 0 0 2px rgba(255,230,150,.44),inset 0 -22px 44px rgba(0,0,0,.52),inset 0 26px 62px rgba(255,198,72,.28)}
+.chest-card.treasure:not(.opened) .chest-img-closed{animation:chestTreasureFloat 1.7s ease-in-out infinite}
+@keyframes chestTreasureFloat{0%,100%{transform:translateY(0) scale(1);
+    filter:drop-shadow(0 14px 16px rgba(0,0,0,.55)) drop-shadow(0 0 10px rgba(255,205,90,.35))}
+  50%{transform:translateY(-6px) scale(1.025);
+    filter:drop-shadow(0 16px 18px rgba(0,0,0,.55)) drop-shadow(0 0 30px rgba(255,214,90,.95))}}
+.chest-card.treasure.opened{animation:chestTreasureGlow 1.9s ease-in-out infinite}
+@keyframes chestTreasureGlow{0%,100%{box-shadow:0 26px 68px rgba(0,0,0,.66),0 0 0 1.5px rgba(255,228,140,.6),0 0 32px rgba(255,198,60,.48),
+    inset 0 0 0 2px rgba(255,230,150,.44),inset 0 -22px 44px rgba(0,0,0,.52),inset 0 26px 62px rgba(255,198,72,.26)}
+  50%{box-shadow:0 26px 80px rgba(0,0,0,.66),0 0 0 2.5px rgba(255,238,164,.9),0 0 70px rgba(255,208,76,.92),
+    inset 0 0 0 2px rgba(255,242,178,.78),inset 0 0 46px rgba(255,212,86,.44)}}
+.chest-card.treasure .chest-rays{background:repeating-conic-gradient(from 0deg,rgba(255,228,124,.8) 0deg 7deg,rgba(255,228,124,0) 7deg 17deg)}
+.chest-card.treasure.opened .chest-rays{opacity:1}
+.chest-card.treasure .chest-img{filter:drop-shadow(0 16px 18px rgba(0,0,0,.58)) drop-shadow(0 0 26px rgba(255,208,84,.6))}
+.chest-card.treasure.opened .chest-img-open{filter:drop-shadow(0 16px 18px rgba(0,0,0,.58)) drop-shadow(0 0 34px rgba(255,214,96,.95))}
+.chest-card.treasure .chest-burst .chf{background:radial-gradient(circle,rgba(255,252,224,.99) 0%,rgba(255,226,118,.92) 30%,rgba(255,196,58,.42) 55%,rgba(255,180,40,0) 74%)}
+.chest-card.treasure .chest-burst .chr{border-color:rgba(255,238,150,.98);box-shadow:0 0 22px rgba(255,214,80,.95),inset 0 0 14px rgba(255,244,190,.75)}
+@media (prefers-reduced-motion: reduce){
+  .chest-card.treasure:not(.opened) .chest-img-closed,.chest-card.treasure.opened,.chest-card.treasure.opened .chest-rays{animation:none}
+}
+
+/* ═══════════════════════════════════════════════════════════════════
+   🚀 v3.6.84 (2026-12-21) — 타자 도전 → 「타자 우주 방어」 (스페이스 슈팅 디펜스)
+   · 입장 게이트: 우주 배경 + 래현 호 · 외계인 장식 (tpGateHTML)
+   · 플레이: #tpSpace 무대 — 위에서 단어 몬스터가 천천히 내려오고(--dur, translateY)
+     단어를 치면 래현 호 → 몬스터 레이저 빔 + 💥 폭발 + ⚡ HIT! +N EXP / 🔥 COMBO / 🏆 STAGE CLEAR!
+   · 바닥(방어선)에 닿으면 멈춰서 대기 — 실패·감점·게임오버 없음
+   · 완주 화면: 우주 테마 카드
+   ═══════════════════════════════════════════════════════════════════ */
+.overlay.study.typing{background:radial-gradient(115% 72% at 50% 0%, #241b62 0%, #0c0e34 48%, #05071a 100%);
+  --tp-stage-h:200px; --tp-ship-h:62px; --tp-foe-h:80px; --tp-word-fs:21px;
+  --tp-alien-h:calc(var(--tp-foe-h) - var(--tp-word-fs) * 1.25 - 4px);
+  --tp-travel:calc(var(--tp-stage-h) - var(--tp-ship-h) - var(--tp-foe-h) - 6px)}
+.overlay.study.typing .quz-prog i{background:linear-gradient(90deg,#8ff6ff,#4f8bff);box-shadow:0 0 10px rgba(90,210,255,.7)}
+.overlay.study.typing .stpill{background:rgba(120,170,255,.14);border-color:rgba(140,210,255,.36)}
+.overlay.study.typing .stpill.on{color:#0a3c66;background:#eafcff;border-color:#8ff6ff;box-shadow:0 4px 14px rgba(60,200,255,.45),0 0 0 2px #ffe45c inset}
+.overlay.study.typing .st-body.tp-play{justify-content:flex-start;gap:8px}
+.overlay.study.typing .st-tools.big2 .sttool{color:#dbe9ff;background:rgba(70,110,220,.22);border-color:rgba(140,200,255,.42);box-shadow:0 6px 16px rgba(2,6,24,.35)}
+
+/* ── 우주 무대 (#tpSpace) ── */
+.overlay.study.typing .tp-space{position:relative; flex:0 0 auto; width:100%; max-width:460px; margin:0 auto;
+  height:var(--tp-stage-h); box-sizing:border-box; border-radius:18px; overflow:hidden; isolation:isolate;
+  background-image:linear-gradient(180deg, rgba(5,7,28,.02) 0%, rgba(5,7,28,.22) 50%, rgba(5,7,28,.66) 84%, rgba(5,7,28,.86) 100%),
+    url("assets/space/bg_space.webp?v=3.6.90");
+  background-size:100% 100%, cover; background-position:center, center; background-repeat:no-repeat, no-repeat;
+  box-shadow:0 10px 26px rgba(0,0,0,.45), inset 0 0 0 1.5px rgba(130,200,255,.3), inset 0 -18px 24px -16px rgba(3,5,20,.9)}
+.tp-space .tp-sfoe{position:absolute; left:0; right:0; top:2px; height:var(--tp-foe-h); z-index:2;
+  display:flex; flex-direction:column; align-items:center; justify-content:flex-start; pointer-events:none;
+  will-change:transform; animation:tpDescend var(--dur, 16s) linear forwards}
+@keyframes tpDescend{0%{transform:translateY(0)} 100%{transform:translateY(var(--tp-travel))}}
+.tp-space .tp-salien{height:var(--tp-alien-h); width:auto; max-width:46%; object-fit:contain; display:block;
+  filter:drop-shadow(0 4px 6px rgba(0,0,0,.55)) drop-shadow(0 0 10px rgba(140,150,255,.4)); pointer-events:none}
+.tp-space.boss .tp-salien{filter:drop-shadow(0 4px 6px rgba(0,0,0,.6)) drop-shadow(0 0 12px rgba(255,180,70,.55))}
+.tp-space .tp-sword{display:block; margin-top:2px; font-size:var(--tp-word-fs); font-weight:900; line-height:1.2; letter-spacing:-.4px;
+  color:#fff; white-space:nowrap; text-shadow:0 2px 0 rgba(6,10,40,.9), 0 0 10px rgba(90,200,255,.9), 0 0 20px rgba(90,150,255,.55)}
+.tp-space .tp-sword.long{font-size:calc(var(--tp-word-fs) - 4px); letter-spacing:-.6px}
+.tp-space .tp-sboss{position:absolute; left:7px; top:7px; z-index:5; padding:2px 8px; border-radius:99px; line-height:1.3;
+  white-space:nowrap; font-size:10.5px; font-weight:900; color:#FFE9A8; text-shadow:0 1px 0 #3A0A0A;
+  background:linear-gradient(180deg,#8A2016 0%,#3E0A0A 100%); border:1.5px solid #FFB347;
+  box-shadow:0 2px 0 #1E0404, 0 0 10px rgba(255,120,40,.8); animation:bsBossGlow 1.4s ease-in-out infinite; pointer-events:none}
+.tp-space .tp-scombo{position:absolute; right:7px; top:7px; z-index:5; padding:2px 8px; border-radius:99px; white-space:nowrap;
+  font-size:10.5px; font-weight:900; letter-spacing:-.2px; color:#FFF6D8; pointer-events:none;
+  background:linear-gradient(180deg,#FFA62E 0%,#FF4A2E 55%,#C2102B 100%); border:1.5px solid #FFE0A0;
+  box-shadow:0 2px 0 #7A0B1B, 0 0 10px rgba(255,120,40,.8); text-shadow:0 1px 2px rgba(70,0,10,.65);
+  animation:tpComboBeat .32s ease-out}
+.tp-space .tp-sshield{position:absolute; left:6px; right:6px; bottom:calc(var(--tp-ship-h) + 1px); height:2px; z-index:1;
+  border-radius:99px; pointer-events:none;
+  background:linear-gradient(90deg, rgba(120,240,255,0) 0%, rgba(125,255,216,.9) 18%, rgba(53,240,255,.98) 50%, rgba(125,255,216,.9) 82%, rgba(120,240,255,0) 100%);
+  box-shadow:0 0 8px rgba(53,240,255,.9), 0 0 18px rgba(53,240,255,.5); animation:tpShieldPulse 2.4s ease-in-out infinite}
+@keyframes tpShieldPulse{0%,100%{opacity:.62} 50%{opacity:1}}
+.tp-space .tp-sship{position:absolute; left:50%; bottom:2px; z-index:3; transform:translateX(-50%);
+  display:flex; flex-direction:column; align-items:center; pointer-events:none}
+.tp-space .tp-sship-img{height:calc(var(--tp-ship-h) - 17px); width:auto; object-fit:contain; display:block;
+  filter:drop-shadow(0 3px 6px rgba(0,0,0,.6)) drop-shadow(0 0 10px rgba(90,170,255,.55));
+  animation:tpShipHover 2.8s ease-in-out infinite}
+.tp-space .tp-sship-lb{margin-top:1px; font-size:9px; font-weight:900; letter-spacing:.1px; line-height:1.2;
+  color:#EAF6FF; padding:1px 6px; border-radius:99px; background:rgba(8,14,44,.85); border:1px solid rgba(125,230,255,.55); white-space:nowrap}
+@keyframes tpShipHover{0%,100%{transform:translateY(0)} 50%{transform:translateY(-2px)}}
+
+/* 정답 순간 — 레이저 빔 · 💥 폭발 · HIT 팝업 */
+.tp-space.hit .tp-sfoe{animation:none; transform:translateY(calc(var(--tp-travel) * var(--p, .5)))}
+.tp-space .tp-slaser{position:absolute; left:50%; width:10px; margin-left:-5px; z-index:4; pointer-events:none;
+  bottom:calc(var(--tp-ship-h) + 2px); transform-origin:50% 100%; border-radius:99px;
+  height:calc(var(--tp-stage-h) - var(--tp-ship-h) + 2px - (var(--tp-travel) * var(--p, .5) + var(--tp-foe-h) * .45));
+  background:linear-gradient(180deg,#ffffff 0%,#c9fbff 22%,#5beeff 55%,#22b8ff 78%,rgba(40,160,255,.25) 100%);
+  box-shadow:0 0 8px #7df3ff, 0 0 18px rgba(53,240,255,.9), 0 0 34px rgba(53,240,255,.55);
+  animation:tpLaser .46s ease-out both}
+@keyframes tpLaser{0%{transform:scaleY(0); opacity:0} 18%{transform:scaleY(1); opacity:1} 62%{transform:scaleY(1); opacity:1} 100%{transform:scaleY(1); opacity:0}}
+.tp-space.hit .tp-salien{animation:tpAlienHit .46s ease both}
+@keyframes tpAlienHit{0%{transform:translate(0,0) rotate(0); filter:brightness(1)}
+  20%{transform:translate(4px,-3px) rotate(7deg) scale(.94); filter:brightness(2.6) saturate(1.2)}
+  50%{transform:translate(-4px,2px) rotate(-6deg); filter:brightness(1.2)}
+  100%{transform:translate(0,0) rotate(0) scale(.7); filter:brightness(1.4); opacity:.15}}
+.tp-space .tp-sboom{position:absolute; left:50%; top:calc(var(--tp-alien-h) * .45); z-index:5; pointer-events:none;
+  transform:translate(-50%,-50%); font-size:calc(var(--tp-alien-h) * .95); line-height:1;
+  filter:drop-shadow(0 0 12px rgba(255,220,90,.95)) drop-shadow(0 0 22px rgba(255,120,40,.8));
+  animation:tpBoom .46s ease-out both}
+@keyframes tpBoom{0%{transform:translate(-50%,-50%) scale(.3) rotate(-12deg); opacity:0}
+  30%{transform:translate(-50%,-50%) scale(1.35) rotate(6deg); opacity:1}
+  60%{transform:translate(-50%,-50%) scale(1.05) rotate(-3deg); opacity:1}
+  100%{transform:translate(-50%,-50%) scale(1.3) rotate(0); opacity:0}}
+.tp-space .tp-shitpop{position:absolute; left:50%; top:8px; z-index:6; transform:translateX(-50%);
+  text-align:center; white-space:nowrap; pointer-events:none; animation:tpHitPop .9s cubic-bezier(.2,1.3,.4,1) both}
+.tp-space .tp-shitpop b{display:block; font-size:18px; font-weight:900; letter-spacing:-.4px; line-height:1.05; color:#FFF3C4;
+  text-shadow:0 2px 0 #3A1A00, 0 0 12px rgba(255,190,70,.95), 0 0 22px rgba(255,120,40,.7)}
+.tp-space .tp-shitpop i{display:block; margin-top:2px; font-style:normal; font-size:13px; font-weight:900; color:#FFE07A;
+  text-shadow:0 1px 0 #4A1A00, 0 0 10px rgba(255,150,40,.95)}
+@keyframes tpHitPop{0%{opacity:0; transform:translate(-50%,10px) scale(.6)} 18%{opacity:1; transform:translate(-50%,0) scale(1.1)}
+  35%{transform:translate(-50%,0) scale(1)} 72%{opacity:1} 100%{opacity:0; transform:translate(-50%,-8px) scale(1)}}
+.tp-space.hit .tp-sship-img{animation:tpShipFire .44s ease-out both}
+@keyframes tpShipFire{0%{transform:translateY(0) scale(1)} 22%{transform:translateY(3px) scale(.96)} 100%{transform:translateY(0) scale(1)}}
+
+/* 오답 순간 — 가벼운 흔들림 + 💢 (페널티 없음) */
+.tp-space.tp-miss{animation:tpSpaceShake .38s ease}
+@keyframes tpSpaceShake{0%,100%{transform:translateX(0)} 20%{transform:translateX(-5px)} 40%{transform:translateX(4px)} 60%{transform:translateX(-3px)} 80%{transform:translateX(2px)}}
+.tp-space.tp-miss .tp-salien{animation:tpAlienLaugh .42s ease}
+@keyframes tpAlienLaugh{0%,100%{transform:rotate(0) scale(1)} 30%{transform:rotate(-7deg) scale(1.06)} 65%{transform:rotate(6deg) scale(1.04)}}
+.tp-space .tp-spop{position:absolute; left:50%; top:13%; z-index:7; transform:translate(-50%,0); font-size:26px; line-height:1;
+  pointer-events:none; filter:drop-shadow(0 2px 4px rgba(0,0,0,.5)); animation:tpMissPop .6s ease-out both}
+@keyframes tpMissPop{0%{opacity:0; transform:translate(-50%,8px) scale(.5)} 25%{opacity:1; transform:translate(-50%,0) scale(1.15)}
+  70%{opacity:1} 100%{opacity:0; transform:translate(-50%,-10px) scale(1)}}
+
+/* ── 플레이 카드 (우주 HUD) · 기존 id/클래스/구조 유지 ── */
+.overlay.study.typing .stcard.tp-hud{background:linear-gradient(165deg, rgba(15,21,64,.94) 0%, rgba(9,12,40,.96) 100%);
+  border:1.5px solid rgba(125,225,255,.42);
+  box-shadow:0 14px 34px rgba(0,0,0,.5), inset 0 1px 0 rgba(255,255,255,.12), 0 0 22px rgba(70,150,255,.18)}
+.tp-hud .tp-badge{color:#c8f4ff; background:rgba(40,120,200,.28); border-color:rgba(125,225,255,.45)}
+.tp-hud .tp-combo{color:#ffcf5a}
+.overlay.study.typing .tp-combo.on{animation:tpComboBeatSm .32s ease-out}
+@keyframes tpComboBeatSm{0%{transform:scale(1)} 45%{transform:scale(1.06)} 100%{transform:scale(1)}}
+.tp-hud .tp-word{color:#fff; text-shadow:0 0 14px rgba(110,210,255,.65), 0 2px 0 rgba(0,0,0,.35)}
+.tp-hud .tp-hint{color:#a9c4e8}
+.tp-hud .tp-hint-en{color:#8ba6cc}
+.tp-hud .tp-in{border-color:rgba(125,225,255,.7); background:rgba(4,9,30,.85); color:#eef9ff}
+.tp-hud .tp-in::placeholder{color:#7f97c7}
+.tp-hud .tp-in:focus{border-color:#7df3ff; background:rgba(6,14,42,.95); box-shadow:0 0 0 4px rgba(80,210,255,.18), 0 0 18px rgba(60,200,255,.35)}
+.tp-hud .tp-in.bad{border-color:#ff6b7f; background:rgba(52,10,26,.9)}
+.tp-hud .tp-in.tp-good:not(.bad){border-color:#3cf0a8; background:linear-gradient(180deg, rgba(6,40,46,.95), rgba(8,36,28,.95));
+  box-shadow:0 0 0 4px rgba(64,214,170,.22), 0 0 20px rgba(56,189,248,.55)}
+.tp-hud .tp-fb.ok{color:#5df0a8}
+.tp-hud .tp-fb.no{color:#ff9aa8}
+.tp-hud .tp-dots i{background:rgba(255,255,255,.2)}
+.tp-hud .tp-dots i.on{background:#52ddff}
+.tp-hud .tp-dots i.cur{background:#fff}
+.tp-hud .tp-ok{background:linear-gradient(180deg, rgba(12,60,48,.95), rgba(8,44,36,.95)); border-color:#4fe3a0; color:#7df3c4;
+  box-shadow:0 0 0 3px rgba(80,230,160,.25), 0 0 22px rgba(60,220,160,.35)}
+.tp-hud .tp-go{background:linear-gradient(135deg,#33c8ff,#1d7bff 55%,#5b4bff); color:#fff;
+  box-shadow:0 5px 0 #10359c, 0 10px 20px rgba(20,70,200,.4)}
+#tpCard.tp-hud.tp-hit .tp-word{color:#4a2a00; text-shadow:0 1px 0 #fff}
+#tpCard.tp-hud.tp-hit .tp-hint{color:#7a5500}
+#tpCard.tp-hud.tp-hit .tp-combo{color:#b62300}
+#tpCard.tp-hud.tp-hit .tp-badge{color:#5b3200; background:rgba(255,255,255,.6); border-color:#e2a800}
+
+/* ── 입장 게이트 (우주 테마) ── */
+.overlay.study.typing .tp-gate-space{position:relative; overflow:hidden;
+  background-image:linear-gradient(180deg, rgba(6,9,32,.06) 0%, rgba(6,9,32,.58) 28%, rgba(6,9,32,.88) 56%, rgba(6,9,32,.96) 100%),
+    url("assets/space/bg_space.webp?v=3.6.90");
+  background-size:100% 100%, cover; background-position:center, center; background-repeat:no-repeat, no-repeat;
+  border:1.5px solid rgba(125,225,255,.35);
+  box-shadow:0 18px 44px rgba(0,0,0,.5), 0 0 30px rgba(70,120,255,.22), inset 0 1px 0 rgba(255,255,255,.14)}
+.tp-gate-art{position:relative; height:84px; margin:2px 0 2px}
+.tp-gate-art img{position:absolute; bottom:0; width:auto; object-fit:contain; pointer-events:none}
+.tp-gate-art .tp-ga-ship{left:50%; height:84px; transform:translateX(-50%); filter:drop-shadow(0 4px 8px rgba(0,0,0,.5)) drop-shadow(0 0 12px rgba(90,170,255,.6)); animation:tpShipHover 2.8s ease-in-out infinite}
+.tp-gate-art .tp-ga-a1{left:3%; height:54px; filter:drop-shadow(0 3px 6px rgba(0,0,0,.5)); animation:tpAlienBob 3.1s ease-in-out infinite}
+.tp-gate-art .tp-ga-a2{right:3%; height:54px; filter:drop-shadow(0 3px 6px rgba(0,0,0,.5)); animation:tpAlienBob 3.4s ease-in-out .5s infinite}
+@keyframes tpAlienBob{0%,100%{transform:translateY(0) rotate(-3deg)} 50%{transform:translateY(-4px) rotate(3deg)}}
+.overlay.study.typing .tp-gate-space .tp-em{font-size:24px; line-height:1}
+.overlay.study.typing .tp-gate-space .tp-ttl{color:#fff; text-shadow:0 2px 0 rgba(0,0,0,.4), 0 0 18px rgba(110,200,255,.6)}
+.overlay.study.typing .tp-gate-space .tp-sub{color:#b9d6ff}
+.overlay.study.typing .tp-gate-space .tp-pay{color:#ffe9a8; background:rgba(20,26,80,.62); border-color:rgba(255,220,120,.45);
+  box-shadow:0 0 14px rgba(255,200,60,.15)}
+.overlay.study.typing .tp-gate-space .tp-rules li{color:#dbe8ff}
+.overlay.study.typing .tp-gate-space .tp-rules li:before{color:#7df3ff}
+.overlay.study.typing .tp-gate-space .tp-rules b{color:#8ff6ff}
+.overlay.study.typing .tp-gate-space .tp-stat{color:#8ff6ff}
+.overlay.study.typing .tp-start{background:linear-gradient(135deg,#35e6ff 0%,#4f7cff 52%,#9b5cff 100%); color:#fff;
+  box-shadow:0 5px 0 #1b2fa8, 0 12px 24px rgba(40,90,255,.42), inset 0 2px 0 rgba(255,255,255,.35); letter-spacing:-.2px}
+.overlay.study.typing .tp-start:active{transform:translateY(3px); box-shadow:0 2px 0 #1b2fa8}
+
+/* ── 완주 화면 (우주 테마) ── */
+.overlay.study.typing .tp-done-space{position:relative; overflow:hidden;
+  background-image:linear-gradient(180deg, rgba(6,9,32,.68) 0%, rgba(6,9,32,.9) 42%, rgba(6,9,32,.97) 100%),
+    url("assets/space/bg_space.webp?v=3.6.90");
+  background-size:100% 100%, cover; background-position:center, center; background-repeat:no-repeat, no-repeat;
+  border:1.5px solid rgba(125,225,255,.35);
+  box-shadow:0 18px 44px rgba(0,0,0,.5), 0 0 30px rgba(70,120,255,.2), inset 0 1px 0 rgba(255,255,255,.14)}
+.tp-done-art{position:relative; height:60px; margin:0 0 2px}
+.tp-done-art img{position:absolute; bottom:0; width:auto; object-fit:contain; pointer-events:none}
+.tp-done-art .tp-da-ship{left:50%; height:60px; transform:translateX(-50%); filter:drop-shadow(0 4px 8px rgba(0,0,0,.5)) drop-shadow(0 0 12px rgba(90,170,255,.6))}
+.tp-done-art .tp-da-a,.tp-done-art .tp-da-b{height:42px; filter:drop-shadow(0 3px 6px rgba(0,0,0,.5))}
+.tp-done-art .tp-da-a{left:8%}
+.tp-done-art .tp-da-b{right:8%}
+.overlay.study.typing .tp-done-space .tp-ttl{color:#fff; text-shadow:0 2px 0 rgba(0,0,0,.4), 0 0 18px rgba(110,200,255,.6)}
+.overlay.study.typing .tp-done-space .tp-sub{color:#b9d6ff}
+.overlay.study.typing .tp-done-space .tp-bonus{color:#ffe9a8; background:rgba(30,36,90,.72); border-color:rgba(255,220,120,.4)}
+.overlay.study.typing .tp-done-space .tp-bonus-off{color:#b9c6e0; background:rgba(30,36,80,.5); border-color:rgba(160,180,220,.3)}
+.overlay.study.typing .tp-done-space .tp-crybonus{color:#eadfff; background:rgba(60,34,120,.72); border-color:rgba(190,150,255,.5)}
+.overlay.study.typing .tp-done-space .tp-ruleline{color:#a9c4e8}
+
+/* ── prefers-reduced-motion: 내려오기·폭발 애니메이션 정지/최소화 ── */
+@media (prefers-reduced-motion: reduce){
+  .tp-space .tp-sfoe{animation:none; transform:translateY(calc(var(--tp-travel) * .6))}
+  .tp-space.hit .tp-sfoe{transform:translateY(calc(var(--tp-travel) * var(--p, .5)))}
+  .tp-space .tp-slaser,.tp-space .tp-sboom,.tp-space .tp-shitpop,.tp-space .tp-spop,.tp-space .tp-scombo,
+  .tp-space .tp-sshield,.tp-space.tp-miss,.tp-space.tp-miss .tp-salien,.tp-space.hit .tp-salien,.tp-space.hit .tp-sship-img,
+  .tp-gate-art img,.tp-space .tp-sship-img{animation:none}
+  .tp-space .tp-scombo{animation:none}
+  .tp-space.hit .tp-salien{opacity:.4}
+}
+
+/* ── 폰(≤599px): 무대 200px + 카드 압축으로 한 화면 ── */
+@media (max-width:599px){
+  .overlay.study.typing .st-wrap{gap:6px}
+  .overlay.study.typing .st-body{padding:0}
+  .overlay.study.typing .st-body.tp-play{gap:6px}
+  .overlay.study.typing .st-tools.big2{gap:8px; padding:4px 2px 2px}
+  .overlay.study.typing .st-tools.big2 .sttool{min-height:48px; padding:10px 8px; font-size:15px}
+  .overlay.study.typing .st-pills{padding:2px 1px 3px}
+  .overlay.study.typing .tp-pill{min-height:34px; padding:4px 11px; font-size:18px; min-width:44px}
+  .overlay.study.typing .stcard.tp{padding:12px 14px 10px; border-radius:22px}
+  .overlay.study.typing .tp-combo{margin-top:2px; min-height:16px; font-size:12.5px}
+  .overlay.study.typing .tp-word{font-size:42px; margin-top:2px}
+  .overlay.study.typing .tp.tp-en .tp-word{font-size:36px}
+  .overlay.study.typing .tp-hint{margin-top:2px; font-size:12.5px}
+  .overlay.study.typing .tp-in{margin-top:8px; padding:11px 12px; font-size:22px}
+  .overlay.study.typing .tp-fb{margin-top:5px; min-height:18px; font-size:12.5px}
+  .overlay.study.typing .tp-go{margin-top:6px; padding:12px; font-size:16px}
+  .overlay.study.typing .tp-ok{margin-top:8px; padding:12px 10px; font-size:19px}
+  .overlay.study.typing .tp-dots{margin-top:10px; gap:5px}
+  .overlay.study.typing .tp-coin{font-size:17px; padding:5px 11px 6px}
+  .overlay.study.typing .tp-gate .tp-rules{margin-top:10px; gap:5px}
+  .overlay.study.typing .tp-gate .tp-rules li{font-size:12.5px; line-height:1.3}
+  .overlay.study.typing .tp-gate .tp-em{font-size:22px}
+  .overlay.study.typing .tp-gate .tp-ttl{font-size:23px; margin-top:2px}
+  .overlay.study.typing .tp-gate .tp-sub{font-size:12px; margin-top:3px}
+  .overlay.study.typing .tp-gate .tp-pay{margin:8px 0 0; padding:7px 8px; font-size:13px}
+  .overlay.study.typing .tp-gate .tp-stat{margin-top:8px}
+  .overlay.study.typing .tp-start{margin-top:10px; padding:13px; font-size:17px}
+  .overlay.study.typing .tp-gate-art{height:64px; margin:0 0 1px}
+  .overlay.study.typing .tp-gate-art .tp-ga-ship{height:64px}
+  .overlay.study.typing .tp-gate-art .tp-ga-a1,.overlay.study.typing .tp-gate-art .tp-ga-a2{height:42px}
+  .overlay.study.typing .tp-done-art{height:52px}
+  .overlay.study.typing .tp-done-art .tp-da-ship{height:52px}
+  .overlay.study.typing .tp-done-art .tp-da-a,.overlay.study.typing .tp-done-art .tp-da-b{height:36px}
+  .overlay.study.typing .tp-done .tp-bonus{margin-top:8px; padding:8px 8px; font-size:12.5px}
+  .overlay.study.typing .tp-done .tp-ruleline{margin-top:6px; font-size:11.5px; color:#a9c4e8}
+}
+
+/* ── 작은 폰(≤380px) ── */
+@media (max-width:380px){
+  .overlay.study.typing{--tp-stage-h:186px; --tp-ship-h:56px; --tp-foe-h:72px; --tp-word-fs:18px}
+  .overlay.study.typing .tp-word{font-size:38px}
+  .overlay.study.typing .tp.tp-en .tp-word{font-size:32px}
+  .overlay.study.typing .tp-in{padding:10px 10px; font-size:20px}
+  .overlay.study.typing .tp-go{padding:11px; font-size:15.5px}
+  .overlay.study.typing .tp-gate .tp-rules li{font-size:12px}
+  .overlay.study.typing .tp-gate-art{height:56px}
+  .overlay.study.typing .tp-gate-art .tp-ga-ship{height:56px}
+  .overlay.study.typing .tp-gate-art .tp-ga-a1,.overlay.study.typing .tp-gate-art .tp-ga-a2{height:38px}
+  .overlay.study.typing .tp-gate .tp-ttl{font-size:21px}
+  .overlay.study.typing .tp-start{padding:12px; font-size:16px}
+}
+
+/* ── 패드·넓은 화면(≥600px): 무대 280px · 글씨 크게 ── */
+@media (min-width:600px){
+  .overlay.study.typing{--tp-stage-h:280px; --tp-ship-h:84px; --tp-foe-h:116px; --tp-word-fs:30px}
+  .overlay.study.typing .st-wrap{gap:8px}
+  .overlay.study.typing .tp-space{max-width:720px}
+  .overlay.study.typing .st-body.tp-play{gap:10px}
+  .overlay.study.typing .tp-word{font-size:54px}
+  .overlay.study.typing .tp.tp-en .tp-word{font-size:46px}
+  .overlay.study.typing .tp-sboss,.overlay.study.typing .tp-scombo{font-size:13px; padding:3px 10px}
+  .overlay.study.typing .tp-shitpop b{font-size:22px}
+  .overlay.study.typing .tp-shitpop i{font-size:16px}
+  .overlay.study.typing .tp-sship-lb{font-size:11px; padding:2px 8px}
+  .overlay.study.typing .tp-spop{font-size:34px}
+  .overlay.study.typing .tp-gate-art{height:96px}
+  .overlay.study.typing .tp-gate-art .tp-ga-ship{height:96px}
+  .overlay.study.typing .tp-gate-art .tp-ga-a1,.overlay.study.typing .tp-gate-art .tp-ga-a2{height:64px}
+  .overlay.study.typing .tp-done-art{height:72px}
+  .overlay.study.typing .tp-done-art .tp-da-ship{height:72px}
+  .overlay.study.typing .tp-done-art .tp-da-a,.overlay.study.typing .tp-done-art .tp-da-b{height:50px}
+}
+@media (min-width:1000px){
+  .overlay.study.typing .tp-space{max-width:780px}
+}
+
+/* ── 패드 가로(1024×768 등): 무대 240px + 카드·알약·도구 압축으로 한 화면 ── */
+@media (min-width:600px) and (max-height:860px){
+  .overlay.study.typing{--tp-stage-h:240px; --tp-ship-h:64px; --tp-foe-h:90px; --tp-word-fs:23px}
+  .overlay.study.typing .st-body.tp-play{gap:8px}
+  .overlay.study.typing .st-pills{padding:1px 1px 2px}
+  .overlay.study.typing .tp-pill{min-height:32px; padding:3px 10px; font-size:17px; min-width:42px}
+  .overlay.study.typing .stcard.tp{padding:11px 18px 9px}
+  .overlay.study.typing .tp-combo{margin-top:1px; min-height:15px; font-size:12px}
+  .overlay.study.typing .tp-word{font-size:38px; margin-top:1px}
+  .overlay.study.typing .tp.tp-en .tp-word{font-size:32px}
+  .overlay.study.typing .tp-hint{margin-top:1px; font-size:12px}
+  .overlay.study.typing .tp-in{margin-top:6px; padding:9px 12px; font-size:20px}
+  .overlay.study.typing .tp-fb{margin-top:3px; min-height:15px; font-size:12px}
+  .overlay.study.typing .tp-go{margin-top:4px; padding:10px; font-size:15px}
+  .overlay.study.typing .tp-ok{margin-top:6px; padding:9px; font-size:17px}
+  .overlay.study.typing .tp-dots{margin-top:6px}
+  .overlay.study.typing .tp-coin{font-size:16px; padding:5px 11px 6px}
+  .overlay.study.typing .st-tools.big2{gap:8px; padding:3px 2px 2px}
+  .overlay.study.typing .st-tools.big2 .sttool{min-height:40px; padding:8px 8px; font-size:14px}
+  .overlay.study.typing .tp-gate .tp-rules{margin-top:10px; gap:5px}
+  .overlay.study.typing .tp-gate .tp-rules li{font-size:12.5px; line-height:1.3}
+  .overlay.study.typing .tp-gate .tp-em{font-size:22px}
+  .overlay.study.typing .tp-gate .tp-ttl{font-size:23px; margin-top:2px}
+  .overlay.study.typing .tp-gate .tp-sub{font-size:12px; margin-top:3px}
+  .overlay.study.typing .tp-gate .tp-pay{margin:8px 0 0; padding:7px 8px; font-size:13px}
+  .overlay.study.typing .tp-gate .tp-stat{margin-top:8px}
+  .overlay.study.typing .tp-start{margin-top:10px; padding:13px; font-size:17px}
+  .overlay.study.typing .tp-gate-art{height:68px; margin:0 0 1px}
+  .overlay.study.typing .tp-gate-art .tp-ga-ship{height:68px}
+  .overlay.study.typing .tp-gate-art .tp-ga-a1,.overlay.study.typing .tp-gate-art .tp-ga-a2{height:46px}
+  .overlay.study.typing .tp-done-art{height:52px}
+  .overlay.study.typing .tp-done-art .tp-da-ship{height:52px}
+  .overlay.study.typing .tp-done-art .tp-da-a,.overlay.study.typing .tp-done-art .tp-da-b{height:36px}
+  .overlay.study.typing .tp-done .tp-bonus{margin-top:8px; padding:8px 8px; font-size:12.5px}
+  .overlay.study.typing .tp-done .tp-ruleline{margin-top:6px; font-size:11.5px; color:#a9c4e8}
+}
+
+/* ═══════════════════════════════════════════════════════════════════
+   ✍️ v3.6.85 (2026-12-22) — Reading Planet 단어 쓰기 「B-1 슬림 조종석」 개편
+   ① 머리 통줄: 이벤트 칩 · Reading Planet · 단어 쓰기 · 우상단 칩(⚡ 노힌트 +20 / +20 EXP)
+   ② 글자 수 슬롯(.rpslots · .rpslot · .rpslot-gap · .rpslot-len · .filled) — 입력과 실시간 동기화
+   ③ 핵심 버튼 2개 나란히(.rprow): ⚔️ 공격!(.rpgo2) · 🎙️ 음성 주문(.rpvbtn)
+   ④ 작은 보조 칩 바(.rputilbar): 🔮 힌트 마법(.uchip.gold) · 📜 공략 보기(.uchip.blue) + .rphintbox
+   ⑤ ⚡ 노힌트 크리티컬! — .stfb.ok 배지(.stfb-crit) · 배틀 무대 .bs-pop.crit
+   · 기능·점수·보상·훅·data-act·id 그대로 (마크업 + CSS)
+   ═══════════════════════════════════════════════════════════════════ */
+
+/* ── ① 머리 통줄 ── */
+.overlay.study.rp:not(.typing) .stcard .rpquiz-hint{
+  display:flex; align-items:center; justify-content:center; gap:5px;
+  flex-wrap:nowrap; margin:0 0 8px; min-height:24px; white-space:nowrap;
+}
+.overlay.study.rp:not(.typing) .stcard .rpquiz-hint .stevchip{
+  position:static; left:auto; top:auto; margin-left:0; flex:0 0 auto;
+}
+.overlay.study.rp:not(.typing) .stcard .rpquiz-hint .rpttl{
+  flex:1 1 auto; min-width:0; text-align:center; font-size:12px; font-weight:900;
+  letter-spacing:.1px; overflow:hidden; text-overflow:ellipsis;
+}
+.overlay.study.rp:not(.typing) .stcard .rpquiz-hint .rppts{
+  position:static; right:auto; top:auto; flex:0 0 auto;
+  font-size:10.5px; padding:3px 8px; letter-spacing:-.1px;
+}
+.overlay.study.rp:not(.typing) .stcard .rpquiz-hint .rppts.nohint{ color:#FFE9A0; border-color:#FFD24A; }
+
+/* ── ② 글자 수 슬롯 ── */
+.overlay.study.rp:not(.typing) .stcard .rpslots{
+  display:flex; align-items:center; justify-content:center; flex-wrap:wrap;
+  gap:5px 5px; max-width:100%; margin:10px 0 8px;
+}
+.overlay.study.rp:not(.typing) .stcard .rpslot{
+  flex:0 0 auto; width:28px; height:34px; border-radius:9px;
+  display:inline-flex; align-items:center; justify-content:center;
+  background:rgba(6,13,42,.85); border:1.5px solid rgba(43,232,176,.45);
+  font-size:18px; font-weight:900; line-height:1; color:#4CF7CB;
+  box-shadow:inset 0 2px 6px rgba(0,0,0,.55), 0 0 8px rgba(43,232,176,.14);
+}
+.overlay.study.rp:not(.typing) .stcard .rpslot.filled{
+  border-color:#4CF7CB; background:rgba(43,232,176,.18); color:#fff; text-shadow:0 0 8px #4CF7CB;
+  box-shadow:inset 0 2px 6px rgba(0,0,0,.35), 0 0 12px rgba(76,247,203,.55);
+  animation:rpslotPop .16s ease-out;
+}
+@keyframes rpslotPop{0%{transform:scale(.85)}60%{transform:scale(1.1)}100%{transform:scale(1)}}
+.overlay.study.rp:not(.typing) .stcard .rpslot-gap{flex:0 0 auto; width:8px; height:34px}
+/* 10글자 이상(.rpslots.long) — 칸을 조금 작게(.rpslot.sm) + 줄바꿈 허용해 390·360 에서도 가로 넘침 0 */
+.overlay.study.rp:not(.typing) .stcard .rpslot.sm{width:21px; height:30px; border-radius:7px; font-size:15px}
+.overlay.study.rp:not(.typing) .stcard .rpslots.long{gap:3px 3px}
+.overlay.study.rp:not(.typing) .stcard .rpslots.long .rpslot-gap{width:5px; height:30px}
+.overlay.study.rp:not(.typing) .stcard .rpslots.long .rpslot-len{margin-left:2px; padding:2px 7px; font-size:10.5px}
+.overlay.study.rp:not(.typing) .stcard .rpslot-len{
+  flex:0 0 auto; margin-left:3px; padding:3px 8px; border-radius:99px;
+  font-size:11px; font-weight:900; letter-spacing:0; line-height:1.2; color:#8EA2E6;
+  background:rgba(120,140,220,.15); border:1px solid rgba(120,140,220,.3);
+}
+
+/* ── ③ 입력칸 + 핵심 버튼 2개 나란히 ── */
+.overlay.study.rp:not(.typing) .stcard .rpwrite{margin-top:8px}
+.overlay.study.rp:not(.typing) .stcard .rprow{display:flex; align-items:stretch; gap:8px; margin-top:8px}
+.overlay.study.rp:not(.typing) .stcard .rprow > .rpgo2{
+  flex:1 1 0; width:auto; min-width:0; margin-top:0; min-height:56px; padding:12px 6px;
+  border-radius:16px; font-size:19px; font-weight:900; letter-spacing:.2px; line-height:1.1;
+  white-space:nowrap; display:flex; align-items:center; justify-content:center; gap:4px;
+}
+.overlay.study.rp:not(.typing) .stcard .rprow > .rpvbtn{
+  flex:1.18 1 0; width:auto; min-width:0; margin-top:0; min-height:56px; padding:12px 6px;
+  border-radius:16px; font-size:16.5px; font-weight:900; letter-spacing:-.4px; line-height:1.15;
+  white-space:nowrap; display:flex; align-items:center; justify-content:center; gap:5px; flex-wrap:nowrap;
+}
+.overlay.study.rp:not(.typing) .stcard .rprow > .rpvbtn b{font-size:.86em; padding:2px 7px; flex:0 0 auto}
+
+/* ── ④ 작은 보조 칩 바 ── */
+.overlay.study.rp:not(.typing) .stcard .rputilbar{
+  display:flex; align-items:center; justify-content:center; flex-wrap:wrap; gap:6px; margin-top:8px;
+}
+.overlay.study.rp:not(.typing) .stcard .rputilbar .uchip{
+  display:inline-flex; align-items:center; justify-content:center; gap:4px;
+  min-height:36px; padding:7px 13px; border-radius:99px; width:auto;
+  font-size:13px; font-weight:900; letter-spacing:-.2px; line-height:1.1; white-space:nowrap;
+}
+.overlay.study.rp:not(.typing) .stcard .rputilbar .uchip.gold{
+  background:rgba(58,42,18,.9); border:1.5px solid #FFD24A; color:#FFE9A8;
+  box-shadow:0 2px 0 #2A1A00, 0 0 12px rgba(255,200,70,.26), inset 0 1px 0 rgba(255,240,190,.24);
+}
+.overlay.study.rp:not(.typing) .stcard .rputilbar .uchip.blue{
+  background:rgba(14,22,68,.82); border:1.5px solid rgba(140,160,255,.5); color:#C9D2FF;
+  box-shadow:0 2px 0 #05071C, inset 0 1px 0 rgba(255,255,255,.08);
+}
+.overlay.study.rp:not(.typing) .stcard .rputilbar .uchip:active{transform:translateY(2px)}
+.overlay.study.rp:not(.typing) .stcard .rputilbar .uchip.gold[aria-expanded="true"]{
+  background:linear-gradient(180deg,#FFE066 0%,#FFB31E 100%); border-color:#FFF3C4; color:#3A2000;
+  box-shadow:0 2px 0 #5E3600, 0 0 14px rgba(255,200,70,.45), inset 0 1px 0 rgba(255,255,255,.5);
+}
+.overlay.study.rp:not(.typing) .stcard .rphintbox{margin-top:7px; padding:8px 10px; border-radius:12px; font-size:13.5px; line-height:1.35}
+
+/* ── ⑤ ⚡ 노힌트 크리티컬 ── */
+.overlay.study:not(.typing) .stfb.ok .stfb-crit{
+  display:inline-block; margin-right:3px; padding:2px 8px 2.5px; border-radius:99px;
+  font-size:12px; font-weight:900; letter-spacing:-.2px; line-height:1.15; color:#3A2000;
+  background:linear-gradient(180deg,#FFF6B8 0%,#FFD24A 55%,#FFB31E 100%); border:1px solid #FFFBE6;
+  box-shadow:0 1px 0 #5E3600, 0 0 10px rgba(255,210,90,.6); text-shadow:0 1px 0 rgba(255,255,255,.35);
+  vertical-align:middle;
+}
+.battle-stage .bs-pop.crit b{
+  font-size:12.5px; letter-spacing:-.5px; color:#C8FFEF;
+  text-shadow:0 2px 0 #023026, 0 0 12px rgba(43,232,176,.95), 0 0 22px rgba(60,255,190,.6);
+}
+
+/* ── 폰(≤599px): 오답·힌트 풀이가 함께 떠도 한 화면에 — .rp-dense 여백 압축 ── */
+@media (max-width:599px){
+  .overlay.study.rp:not(.typing) .stcard.rp-dense .rpslots{margin:5px 0 4px}
+  .overlay.study.rp:not(.typing) .stcard.rp-dense .rpwrite{margin-top:5px}
+  .overlay.study.rp:not(.typing) .stcard.rp-dense .rprow{margin-top:5px}
+  .overlay.study.rp:not(.typing) .stcard.rp-dense .rputilbar{margin-top:5px}
+  .overlay.study.rp:not(.typing) .stcard.rp-dense .rphintbox{margin-top:4px; padding:6px 10px}
+  .overlay.study.rp:not(.typing) .stcard.rp-dense .rpvfb{margin-top:5px; padding:5px 9px 5px 12px}
+}
+
+/* ── 작은 폰(≤380px) ── */
+@media (max-width:380px){
+  .overlay.study.rp:not(.typing) .stcard .rpquiz-hint{gap:4px}
+  .overlay.study.rp:not(.typing) .stcard .rpquiz-hint .rpttl{font-size:11.5px}
+  .overlay.study.rp:not(.typing) .stcard .rpquiz-hint .rppts{font-size:10px; padding:2px 7px}
+  .overlay.study.rp:not(.typing) .stcard .rpslots{gap:4px 4px; margin:9px 0 7px}
+  .overlay.study.rp:not(.typing) .stcard .rpslot{width:25px; height:32px; font-size:16.5px; border-radius:8px}
+  .overlay.study.rp:not(.typing) .stcard .rpslot-gap{width:6px; height:32px}
+  .overlay.study.rp:not(.typing) .stcard .rpslot.sm{width:19px; height:27px; font-size:13.5px; border-radius:6px}
+  .overlay.study.rp:not(.typing) .stcard .rpslots.long{gap:2px 2px}
+  .overlay.study.rp:not(.typing) .stcard .rpslots.long .rpslot-gap{width:4px; height:27px}
+  .overlay.study.rp:not(.typing) .stcard .rprow{gap:6px}
+  .overlay.study.rp:not(.typing) .stcard .rprow > .rpgo2{font-size:17.5px; padding:12px 4px}
+  .overlay.study.rp:not(.typing) .stcard .rprow > .rpvbtn{font-size:15px; padding:11px 4px; gap:4px}
+  .overlay.study.rp:not(.typing) .stcard .rputilbar .uchip{font-size:12.5px; padding:6px 11px; min-height:34px}
+}
+
+/* ── 패드(≥600px) ── */
+@media (min-width:600px){
+  .overlay.study.rp:not(.typing) .stcard .rpquiz-hint{margin-bottom:10px; gap:8px}
+  .overlay.study.rp:not(.typing) .stcard .rpquiz-hint .rpttl{font-size:14px}
+  .overlay.study.rp:not(.typing) .stcard .rpquiz-hint .rppts{font-size:12px; padding:4px 10px}
+  .overlay.study.rp:not(.typing) .stcard .rpslots{gap:6px 6px; margin:12px 0 10px}
+  .overlay.study.rp:not(.typing) .stcard .rpslot{width:36px; height:44px; font-size:24px; border-radius:11px}
+  .overlay.study.rp:not(.typing) .stcard .rpslot-gap{width:10px; height:44px}
+  .overlay.study.rp:not(.typing) .stcard .rpslot.sm{width:28px; height:38px; font-size:19px}
+  .overlay.study.rp:not(.typing) .stcard .rpslots.long{gap:5px 5px}
+  .overlay.study.rp:not(.typing) .stcard .rpslots.long .rpslot-gap{width:8px; height:38px}
+  .overlay.study.rp:not(.typing) .stcard .rpslots.long .rpslot-len{margin-left:3px; padding:3px 9px; font-size:12.5px}
+  .overlay.study.rp:not(.typing) .stcard .rpslot-len{font-size:13px; padding:4px 10px}
+  .overlay.study.rp:not(.typing) .stcard .rpwrite{margin-top:12px}
+  .overlay.study.rp:not(.typing) .stcard .rprow{margin-top:12px; gap:10px}
+  .overlay.study.rp:not(.typing) .stcard .rprow > .rpgo2{min-height:64px; padding:16px 10px; font-size:24px}
+  .overlay.study.rp:not(.typing) .stcard .rprow > .rpvbtn{min-height:64px; padding:16px 8px; font-size:21px}
+  .overlay.study.rp:not(.typing) .stcard .rputilbar{margin-top:10px; gap:8px}
+  .overlay.study.rp:not(.typing) .stcard .rputilbar .uchip{min-height:42px; padding:9px 16px; font-size:15px}
+  .overlay.study.rp:not(.typing) .stcard .rphintbox{margin-top:8px; padding:11px 14px; font-size:16px}
+  .overlay.study:not(.typing) .stfb.ok .stfb-crit{font-size:14px; padding:3px 10px}
+  .battle-stage .bs-pop.crit b{font-size:15px}
+}
+@media (min-width:1000px){
+  .overlay.study.rp:not(.typing) .stcard .rpquiz-hint .rpttl{font-size:15px}
+  .overlay.study.rp:not(.typing) .stcard .rpslot{width:40px; height:48px; font-size:26px}
+  .overlay.study.rp:not(.typing) .stcard .rpslot-gap{width:12px; height:48px}
+  .overlay.study.rp:not(.typing) .stcard .rpslot.sm{width:32px; height:42px; font-size:22px}
+  .overlay.study.rp:not(.typing) .stcard .rpslots.long .rpslot-gap{width:9px; height:42px}
+  .overlay.study.rp:not(.typing) .stcard .rprow > .rpgo2{font-size:26px; min-height:68px}
+  .overlay.study.rp:not(.typing) .stcard .rprow > .rpvbtn{font-size:23px; min-height:68px}
+}
+
+/* ── 패드 가로(1024×768 등): 왼쪽 뜻·슬롯·힌트 / 오른쪽 입력·버튼·칩 바·피드백 2단 레이아웃 ── */
+@media (min-width:900px) and (orientation:landscape){
+  .overlay.study.rp:not(.typing) .stcard{grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr); column-gap:30px; row-gap:7px; padding:14px 30px 14px}
+  .overlay.study.rp:not(.typing) .stcard > .rpansrow{grid-column:1; grid-row:3 / span 2}
+  .overlay.study.rp:not(.typing) .stcard > .rpwrite{grid-column:2; grid-row:3; font-size:26px; padding:13px 12px}
+  .overlay.study.rp:not(.typing) .stcard > .rprow{grid-column:2; grid-row:4; gap:8px}
+  .overlay.study.rp:not(.typing) .stcard > .rprow > .rpgo2{min-height:54px; padding:12px 8px; font-size:22px}
+  .overlay.study.rp:not(.typing) .stcard > .rprow > .rpvbtn{min-height:54px; padding:12px 8px; font-size:20px}
+  .overlay.study.rp:not(.typing) .stcard > .rpslots{grid-column:1; grid-row:5; margin-top:0; margin-bottom:0; gap:5px 5px}
+  .overlay.study.rp:not(.typing) .stcard > .rpslots .rpslot{width:32px; height:38px; font-size:20px; border-radius:10px}
+  .overlay.study.rp:not(.typing) .stcard > .rpslots .rpslot.sm{width:26px; height:34px; font-size:17px; border-radius:8px}
+  .overlay.study.rp:not(.typing) .stcard > .rpslots .rpslot-gap{width:9px; height:38px}
+  .overlay.study.rp:not(.typing) .stcard > .rpslots.long .rpslot-gap{width:7px; height:34px}
+  .overlay.study.rp:not(.typing) .stcard > .rpslots .rpslot-len{font-size:12px; padding:3px 9px}
+  .overlay.study.rp:not(.typing) .stcard > .rputilbar{grid-column:2; grid-row:5; margin-top:0}
+  .overlay.study.rp:not(.typing) .stcard > .rputilbar .uchip{min-height:36px; padding:7px 14px; font-size:14px}
+  .overlay.study.rp:not(.typing) .stcard > .rphintbox{grid-column:1; grid-row:6; margin-top:0; padding:8px 12px; font-size:14.5px; line-height:1.35}
+  .overlay.study.rp:not(.typing) .stcard > .rpvfb{grid-column:2; grid-row:6; padding:8px 10px 8px 12px; font-size:14px}
+  .overlay.study.rp:not(.typing) .stcard > .stanswer{grid-column:2; grid-row:3}
+  .overlay.study.rp:not(.typing) .stcard > .stfb{grid-column:2; grid-row:4; padding:9px 12px; font-size:14px}
+  .overlay.study.rp:not(.typing) .stcard > .rpvoice{grid-column:2; grid-row:3 / span 2}
+  .overlay.study.rp:not(.typing) .stcard > .aplnext{grid-column:2; grid-row:7}
+}
+
+/* ── prefers-reduced-motion ── */
+@media (prefers-reduced-motion: reduce){
+  .overlay.study.rp:not(.typing) .stcard .rpslot.filled{animation:none}
+}
+
+/* ═══════════════════════════════════════════════════════════════════
+   🚀 v3.6.86 (2026-12-22) — 타자 도전 「풀 아케이드」 · 🌱 새 한자 수정 보상 안내 팝업
+   ① 입장 게이트 심플: 아트 + 타자 도전 + 한 줄 규칙 + 오늘 N세트 + 🚀 출격!
+   ② 플레이: 네모 카드(.stcard.tp) 제거 → 상단 바 + 풀 우주 무대(#tpSpace, flex:1) + 한 줄 조종석(.tp-cockpit)
+      · 몬스터 바로 아래 단어(.tp-sfoe-word)와 뜻(.tp-sfoe-mean)이 함께 내려옴
+      · 좌 ⏭️ 패스 · 중앙 #tyin(placeholder "여기에 쳐 봐") · 우 ↵ 확인(민트) · 🔄 다시 시작 삭제
+      · 정답과 일치하는 순간 확인 없이 자동 발사 (IME 조합 중에도) · 0초 통과
+   ③ 키보드: visualViewport 높이에 맞춘 .overlay.study.typing(.kb-open) + #tpSpace 가 남는 높이만큼 자연스럽게 줄어듦
+      · --tp-travel·--tp-space-h 는 tpFitSpace() 가 실제 높이로 계산 · 안드로이드 하단 바 safe-area 여백 확보
+   ④ 🌱 한자 도전 수정 보상 안내 팝업(#nhCryPop) — 1회차 +5 · 2~4회차 +3 · 5회차 다이아몬드 +5
+   ═══════════════════════════════════════════════════════════════════ */
+.overlay.study.typing{background:radial-gradient(120% 80% at 50% 0%, #122156 0%, #05081d 100%);
+  padding-bottom:max(12px, calc(env(safe-area-inset-bottom) + 8px));
+  --tp-ship-h:52px; --tp-foe-h:134px; --tp-word-fs:30px; --tp-alien-h:68px}
+.overlay.study.typing .st-wrap{flex:1 1 auto; min-height:0; gap:7px}
+.overlay.study.typing.typing-play{overflow:hidden}
+.overlay.study.typing.typing-play .st-tools{display:none}
+.overlay.study.typing .st-body.tp-play{flex:1 1 auto; min-height:0; display:flex; flex-direction:column; justify-content:flex-start; gap:8px; padding:0}
+.overlay.study.typing .st-body.tp-play .tp-space{flex:1 1 auto; height:auto; min-height:120px; border-radius:20px;
+  border:2px solid rgba(76,247,203,.42);
+  background-image:linear-gradient(180deg, rgba(5,7,28,.02) 0%, rgba(5,7,28,.22) 50%, rgba(5,7,28,.66) 84%, rgba(5,7,28,.86) 100%),
+    url("assets/space/bg_space.webp?v=3.6.90");
+  background-size:100% 100%, cover; background-position:center, center; background-repeat:no-repeat, no-repeat;
+  box-shadow:0 0 24px rgba(43,232,176,.22), inset 0 0 0 1.5px rgba(130,200,255,.3), inset 0 -30px 40px rgba(4,7,28,.85)}
+.overlay.study.typing .tp-space .tp-sfoe{height:var(--tp-foe-h); top:2px}
+.overlay.study.typing .tp-space .tp-salien{height:var(--tp-alien-h); max-width:46%}
+.overlay.study.typing .tp-space .tp-sword, .overlay.study.typing .tp-space .tp-foe-word{font-size:var(--tp-word-fs); line-height:1.2; margin-top:2px}
+.overlay.study.typing .tp-space .tp-sfoe-mean{margin-top:3px; max-width:94%; padding:2px 10px; border-radius:99px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
+  font-size:12px; font-weight:800; letter-spacing:-.2px; color:#DCE6FF; background:rgba(6,12,40,.78); border:1px solid rgba(140,170,255,.35)}
+.overlay.study.typing .tp-space .tp-shud-tl{position:absolute; left:10px; top:10px; z-index:5; display:flex; align-items:center; gap:6px; flex-wrap:wrap;
+  max-width:calc(100% - 118px); pointer-events:none}
+.overlay.study.typing .tp-space .tp-shud-tr{position:absolute; right:10px; top:10px; z-index:5; pointer-events:none}
+.overlay.study.typing .tp-space .tp-chip{display:inline-flex; align-items:center; white-space:nowrap; border-radius:99px; padding:3px 9px; line-height:1.3;
+  font-size:11px; font-weight:900; letter-spacing:-.2px; color:#DCE6FF; background:rgba(6,12,40,.78); border:1.5px solid rgba(130,160,255,.45)}
+.overlay.study.typing .tp-space .tp-chip.tp-scombo{position:static; right:auto; top:auto; padding:3px 9px; font-size:11px;
+  color:#fff; background:linear-gradient(180deg,#FF6B2B,#C92A0A); border:1.5px solid #FFB88C; box-shadow:0 0 12px rgba(255,100,40,.5)}
+.overlay.study.typing .tp-space .tp-chip.tp-sboss{position:static; left:auto; top:auto; padding:3px 9px; font-size:11px;
+  color:#FFE9A8; background:linear-gradient(180deg,#8A2016 0%,#3E0A0A 100%); border:1.5px solid #FFB347; box-shadow:0 2px 0 #1E0404, 0 0 10px rgba(255,120,40,.8)}
+.overlay.study.typing .tp-space .tp-coin{position:static; display:inline-flex; align-items:center; white-space:nowrap; overflow:visible;
+  font-size:11.5px; line-height:1.3; font-weight:900; letter-spacing:-.2px; padding:3px 10px; border-radius:99px; text-shadow:none;
+  color:#FFE07A; background:linear-gradient(180deg,#3A2A12,#1E1408); border:1.5px solid #FFD24A; box-shadow:none; animation:none}
+.overlay.study.typing .tp-space .tp-coin:before,.overlay.study.typing .tp-space .tp-coin:after{content:none}
+.overlay.study.typing .tp-space .tp-shitpop{top:32%}
+.overlay.study.typing .tp-space .tp-fb{position:absolute; left:50%; bottom:calc(var(--tp-ship-h) + 12px); transform:translateX(-50%); z-index:6;
+  margin:0; min-height:0; padding:4px 12px; border-radius:99px; white-space:nowrap; pointer-events:none;
+  font-size:12.5px; font-weight:900; letter-spacing:-.2px; color:#FFD0D8; background:rgba(40,10,22,.88); border:1.5px solid rgba(255,120,140,.6)}
+.overlay.study.typing .tp-space .tp-fb:empty{display:none}
+.overlay.study.typing .tp-space .tp-slaser{height:calc(var(--tp-space-h, var(--tp-stage-h)) - var(--tp-ship-h) + 2px - (var(--tp-travel) * var(--p, .5) + var(--tp-foe-h) * .45))}
+/* ── 한 줄 조종석 ── */
+.overlay.study.typing .st-body.tp-play .tp-cockpit{flex:0 0 auto; display:flex; align-items:center; gap:7px; width:100%; max-width:460px; margin:0 auto; height:52px}
+.overlay.study.typing .tp-cockpit .tp-pass{flex:0 0 auto; display:inline-flex; align-items:center; justify-content:center; height:48px; padding:0 11px; border-radius:14px;
+  background:rgba(20,30,78,.9); border:1.5px solid rgba(130,155,245,.45); color:#C9D6FF; font-size:13px; font-weight:900; letter-spacing:-.2px; white-space:nowrap; cursor:pointer}
+.overlay.study.typing .tp-cockpit .tp-pass:active{transform:translateY(2px)}
+.overlay.study.typing .tp-cockpit .tp-in{flex:1 1 auto; min-width:0; width:auto; height:48px; margin:0; padding:0 10px; border-radius:14px;
+  background:#081030; border:2px solid #2BE8B0; color:#fff; font-size:18px; font-weight:900; text-align:center; letter-spacing:0;
+  box-shadow:0 0 12px rgba(43,232,176,.22), inset 0 2px 6px rgba(0,0,0,.6)}
+.overlay.study.typing .tp-cockpit .tp-in::placeholder{color:#7D8CC4; font-weight:800}
+.overlay.study.typing .tp-cockpit .tp-in:focus{outline:0; border-color:#5DF5CC; background:#0A1538; box-shadow:0 0 0 3px rgba(43,232,176,.22), 0 0 16px rgba(43,232,176,.35), inset 0 2px 6px rgba(0,0,0,.6)}
+.overlay.study.typing .tp-cockpit .tp-in.bad{border-color:#ff6b7f; background:rgba(52,10,26,.92); animation:tpshake .28s ease}
+.overlay.study.typing .tp-cockpit .tp-in.tp-good:not(.bad){border-color:#3cf0a8; background:linear-gradient(180deg, rgba(6,40,46,.95), rgba(8,36,28,.95));
+  box-shadow:0 0 0 3px rgba(64,214,170,.2), 0 0 18px rgba(56,189,248,.45)}
+.overlay.study.typing .tp-cockpit .tp-go{flex:0 0 auto; display:inline-flex; align-items:center; justify-content:center; width:auto; margin:0; height:48px; padding:0 14px; border-radius:14px;
+  background:linear-gradient(180deg,#4CF7CB 0%,#12C795 60%,#0FB588 100%); border:2px solid #C8FFEF; color:#04281E; font-size:16px; font-weight:900; letter-spacing:-.3px; white-space:nowrap;
+  box-shadow:0 3px 0 #065B45, 0 0 14px rgba(43,232,176,.4); cursor:pointer}
+.overlay.study.typing .tp-cockpit .tp-go:active{transform:translateY(3px); box-shadow:0 0 0 #065B45}
+.overlay.study.typing .tp-cockpit .tp-ok{flex:1 1 auto; min-width:0; height:48px; margin:0; padding:0 8px; display:flex; align-items:center; justify-content:center;
+  border-radius:14px; background:linear-gradient(180deg, rgba(12,60,48,.95), rgba(8,44,36,.95)); border:1.5px solid #4fe3a0; color:#7df3c4;
+  font-size:15px; font-weight:900; letter-spacing:-.3px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; box-shadow:0 0 0 3px rgba(80,230,160,.2)}
+/* 게이트 한 줄 규칙 · 완주 화면 */
+.overlay.study.typing .tp-gate .tp-gate-line{margin-top:10px}
+.overlay.study.typing .tp-gate .tp-stat{margin-top:8px}
+.overlay.study.typing .tp-gate .tp-ttl{margin-top:2px}
+.tp-bubble .bb-ok span{}
+.lb-bubble .bb-ok span{font-size:6.6px; letter-spacing:-.1px; white-space:nowrap}
+/* ── 작은 폰(≤380) ── */
+@media (max-width:380px){
+  .overlay.study.typing{--tp-ship-h:46px; --tp-foe-h:118px; --tp-word-fs:26px; --tp-alien-h:60px}
+  .overlay.study.typing .tp-space .tp-sfoe-mean{font-size:11px; padding:1px 8px}
+  .overlay.study.typing .tp-cockpit{gap:5px; height:48px}
+  .overlay.study.typing .tp-cockpit .tp-pass,.overlay.study.typing .tp-cockpit .tp-in,.overlay.study.typing .tp-cockpit .tp-go,.overlay.study.typing .tp-cockpit .tp-ok{height:44px}
+  .overlay.study.typing .tp-cockpit .tp-pass{padding:0 8px; font-size:12px}
+  .overlay.study.typing .tp-cockpit .tp-in{font-size:16px; padding:0 6px}
+  .overlay.study.typing .tp-cockpit .tp-go{padding:0 10px; font-size:14px}
+  .overlay.study.typing .tp-cockpit .tp-ok{font-size:13px}
+  .overlay.study.typing .tp-gate .tp-gate-line{font-size:12px; padding:7px 6px}
+  .overlay.study.typing .tp-gate .tp-start{margin-top:8px}
+}
+/* ── 패드·넓은 화면(≥600) ── */
+@media (min-width:600px){
+  .overlay.study.typing{--tp-ship-h:72px; --tp-foe-h:184px; --tp-word-fs:44px; --tp-alien-h:98px}
+  .overlay.study.typing .tp-space .tp-sfoe-mean{font-size:14px; padding:3px 12px}
+  .overlay.study.typing .tp-space .tp-chip,.overlay.study.typing .tp-space .tp-chip.tp-scombo,.overlay.study.typing .tp-space .tp-chip.tp-sboss{font-size:13px; padding:4px 11px}
+  .overlay.study.typing .tp-space .tp-coin{font-size:13px; padding:4px 12px}
+  .overlay.study.typing .tp-space .tp-shud-tl{left:12px; top:12px; max-width:calc(100% - 150px)}
+  .overlay.study.typing .tp-space .tp-shud-tr{right:12px; top:12px}
+  .overlay.study.typing .st-body.tp-play .tp-cockpit{max-width:720px; height:60px; gap:9px}
+  .overlay.study.typing .tp-cockpit .tp-pass,.overlay.study.typing .tp-cockpit .tp-in,.overlay.study.typing .tp-cockpit .tp-go,.overlay.study.typing .tp-cockpit .tp-ok{height:56px}
+  .overlay.study.typing .tp-cockpit .tp-pass{padding:0 14px; font-size:15px}
+  .overlay.study.typing .tp-cockpit .tp-in{font-size:22px}
+  .overlay.study.typing .tp-cockpit .tp-go{padding:0 18px; font-size:18px}
+  .overlay.study.typing .tp-cockpit .tp-ok{font-size:18px}
+}
+@media (min-width:1000px){
+  .overlay.study.typing .st-body.tp-play .tp-cockpit{max-width:780px}
+}
+/* ── 패드 가로(1024×768 등, 높이 860 이하) ── */
+@media (min-width:600px) and (max-height:860px){
+  .overlay.study.typing{--tp-ship-h:58px; --tp-foe-h:156px; --tp-word-fs:36px; --tp-alien-h:82px}
+  .overlay.study.typing .st-body.tp-play .tp-cockpit{height:52px}
+  .overlay.study.typing .tp-cockpit .tp-pass,.overlay.study.typing .tp-cockpit .tp-in,.overlay.study.typing .tp-cockpit .tp-go,.overlay.study.typing .tp-cockpit .tp-ok{height:48px}
+}
+/* ── 키보드가 올라온 상태(.kb-open) — 남는 공간에 맞춰 조금 더 조임 ── */
+.overlay.study.typing.kb-open{padding-top:max(18px, calc(env(safe-area-inset-top) + 14px)); padding-left:10px; padding-right:10px; padding-bottom:max(6px, env(safe-area-inset-bottom))}
+.overlay.study.typing.kb-open .st-wrap{gap:5px}
+.overlay.study.typing.kb-open .st-pills{padding:1px 1px 2px}
+.overlay.study.typing.kb-open .stpill{min-height:28px; padding:3px 9px; font-size:11px}
+.overlay.study.typing.kb-open .tp-pill{min-height:30px; min-width:40px; font-size:16px; padding:3px 10px}
+.overlay.study.typing.kb-open .st-body.tp-play{gap:6px}
+.overlay.study.typing.kb-open .st-body.tp-play .tp-space{min-height:96px}
+.overlay.study.typing.kb-open .tp-space .tp-sshield{bottom:calc(var(--tp-ship-h) + 1px)}
+/* ── 🌱 v3.6.86 새 한자 수정 보상 안내 팝업(#nhCryPop) ── */
+.nhcry{position:fixed; inset:0; z-index:96; display:flex; align-items:center; justify-content:center; padding:18px}
+.nhcry[hidden]{display:none !important}
+.nhcry-dim{position:absolute; inset:0; background:rgba(4,5,20,.74); backdrop-filter:blur(2px)}
+.nhcry-card{position:relative; z-index:1; width:100%; max-width:360px; padding:22px 18px 16px; border-radius:24px; text-align:center;
+  color:#FFF4D6; background:radial-gradient(120% 90% at 50% 0%, #5A3412 0%, #2A1608 46%, #160B04 100%);
+  border:2px solid #FFC44A; box-shadow:0 20px 50px rgba(0,0,0,.6), 0 0 34px rgba(255,180,60,.35), inset 0 1px 0 rgba(255,255,255,.16);
+  animation:nhcryPop .22s cubic-bezier(.2,1.3,.5,1) both}
+@keyframes nhcryPop{0%{opacity:0; transform:scale(.9) translateY(10px)} 100%{opacity:1; transform:scale(1) translateY(0)}}
+.nhcry-x{position:absolute; right:10px; top:10px; width:32px; height:32px; border-radius:50%; border:1px solid rgba(255,220,150,.45);
+  background:rgba(0,0,0,.3); color:#FFE7B0; font-size:14px; font-weight:900; cursor:pointer}
+.nhcry-gem{font-size:42px; line-height:1; filter:drop-shadow(0 4px 10px rgba(0,0,0,.5)) drop-shadow(0 0 14px rgba(120,220,255,.55)); animation:nhcryGem 1.8s ease-in-out infinite}
+@keyframes nhcryGem{0%,100%{transform:translateY(0) scale(1)} 50%{transform:translateY(-4px) scale(1.06)}}
+.nhcry-title{margin:6px 0 4px; font-size:21px; font-weight:900; letter-spacing:-.4px; color:#FFF7DF; text-shadow:0 2px 0 #40200A}
+.nhcry-line{margin:6px 0 12px; padding:9px 8px; border-radius:13px; font-size:13.5px; font-weight:900; letter-spacing:-.3px; color:#FFF3B0; word-break:keep-all;
+  background:rgba(10,8,4,.5); border:1.5px solid rgba(255,200,90,.45)}
+.nhcry-rules{display:flex; flex-direction:column; gap:7px; margin-bottom:10px}
+.nhcry-rules > div{display:flex; align-items:center; justify-content:space-between; gap:8px; padding:10px 12px; border-radius:13px;
+  background:linear-gradient(180deg, rgba(255,230,170,.14), rgba(255,200,110,.06)); border:1px solid rgba(255,210,120,.32)}
+.nhcry-rules b{font-size:13.5px; font-weight:900; color:#FFE08A}
+.nhcry-rules span{font-size:13px; font-weight:800; color:#F4E6C8}
+.nhcry-rules em{font-style:normal; font-weight:900; color:#8FF6FF; font-size:15px}
+.nhcry-sub{margin:0 0 14px; font-size:11.5px; font-weight:800; color:#D9C7A0; letter-spacing:-.2px}
+.nhcry-btns{display:flex; gap:8px}
+.nhcry-ok{flex:1 1 auto; height:48px; border-radius:14px; border:2px solid #C8FFEF; color:#04281E; font-size:16px; font-weight:900;
+  background:linear-gradient(180deg,#4CF7CB 0%,#12C795 60%,#0FB588 100%); box-shadow:0 3px 0 #065B45, 0 0 14px rgba(43,232,176,.35); cursor:pointer}
+.nhcry-off{flex:1 1 auto; height:48px; border-radius:14px; border:1.5px solid rgba(255,210,130,.45); background:rgba(20,12,6,.6); color:#EAD9B8; font-size:13px; font-weight:900; cursor:pointer}
+.nhcry-ok:active,.nhcry-off:active{transform:translateY(2px)}
+/* 완주 화면 수정 보상 줄 */
+.nhcrydone{margin:10px 0 2px; padding:9px 10px; border-radius:13px; font-size:13px; font-weight:900; text-align:center; color:#EADFFF;
+  background:rgba(60,34,120,.72); border:1.5px solid rgba(190,150,255,.5)}
+@media (max-width:380px){
+  .nhcry-card{padding:18px 14px 13px; border-radius:20px}
+  .nhcry-gem{font-size:36px}
+  .nhcry-title{font-size:19px}
+  .nhcry-line{font-size:12.5px; padding:8px 6px}
+  .nhcry-rules > div{padding:8px 10px}
+  .nhcry-rules b{font-size:12.5px}.nhcry-rules span{font-size:12px}.nhcry-rules em{font-size:14px}
+  .nhcry-ok,.nhcry-off{height:44px}
+  .nhcry-ok{font-size:15px}.nhcry-off{font-size:12.5px}
+}
+@media (min-width:600px){
+  .nhcry-card{max-width:420px; padding:26px 22px 18px}
+  .nhcry-title{font-size:24px}
+  .nhcry-line{font-size:16px}
+  .nhcry-rules b{font-size:15px}.nhcry-rules span{font-size:15px}.nhcry-rules em{font-size:17px}
+}
+

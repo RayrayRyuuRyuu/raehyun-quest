@@ -794,10 +794,10 @@ document.addEventListener("compositionupdate", function(e){
     return;
   }
   if(e.key === " " || e.code === "Space"){
-    if(e.isComposing || TP.composing){ TP.pendingSubmit = true; return; }   /* 조합 중 스페이스 → 조합 확정 뒤 확인 */
-    /* 🔤 v3.6.117 — 속담·격려 문장은 스페이스를 그대로 입력 (문장 공백에서 확인·오답이 되지 않게) */
+    /* 🔤 v3.6.117 — 속담·격려 문장은 스페이스를 그대로 입력 (조합 중이어도 조합 확정+공백만 · 확인·오답 아님) */
     var _itk = (typeof TP !== "undefined" && TP.started && !TP.done) ? tpItem() : null;
     if(_itk && _itk.kind === "sent") return;
+    if(e.isComposing || TP.composing){ TP.pendingSubmit = true; return; }   /* 조합 중 스페이스 → 조합 확정 뒤 확인 */
     e.preventDefault();                          /* 커서에 공백을 넣지 않고 바로 확인 */
     e.target.value = String(e.target.value || "").replace(/\s+$/, "");
     tpCheck();

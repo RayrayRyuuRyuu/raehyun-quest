@@ -359,7 +359,7 @@ function guestMissionSeed(){
   st.ownedVoices = VOICE_PACKS.map(function(v){ return v.id; });   /* 🗣️ v3.6.81 — 목소리 3종도 전부 보유 */
   st.ownedShips = SHIP_SKINS.map(function(s){ return s.id; });     /* 🚀 v3.6.88 — 우주선 스킨 4종도 전부 보유 */
   st.ownedFusions = WEAPON_FUSIONS.map(function(f){ return f.id; });
-  st.savedFusions = WEAPON_FUSIONS.map(function(f){ return f.id; });   /* ✨ v3.6.112 — 영구 소장 합성 무기도 전부 보유 */
+  st.savedFusions = WEAPON_FUSIONS.map(function(f){ return f.id; });   /* ✨ v3.6.113 — 영구 소장 합성 무기도 전부 보유 */
   var now = Date.now(), floor = 0, log = {};
   WEAPON_FUSIONS.forEach(function(f){
     log[f.id] = {o:1, t:now};                 /* ♻️ mergeFusState 와 같은 형식 — 보유(o:1) */
@@ -399,7 +399,7 @@ function guestMissionSeed(){
   st.life10Date = "";
   st.guestFullDemo = 1;                      /* v3.6.77 구경 모드 세팅 완료 표식(서버로는 가지 않음) */
   return true;
-}/* 🧪 v3.6.112 — 테스트 모드(?test=1) '모든 아이템 오픈': 상점 배경 9 · 이펙트 8 · 우주선 7 · 목소리 6 · 합성 무기 7(+영구 소장)
+}/* 🧪 v3.6.113 — 테스트 모드(?test=1) '모든 아이템 오픈': 상점 배경 9 · 이펙트 8 · 우주선 7 · 목소리 6 · 합성 무기 7(+영구 소장)
    · 실계정·실DB 1도 안 건드림(테스트 저장소 raehyunQuestTestV1 · rqtest: 접두어만 · quest_kid_push 0건)
    · 처음 한 번만(st.testFullDemo) 채우고, 그 뒤에는 테스트 검증 스크립트가 특정 항목을 "미보유"로 덮어쓸 수 있습니다. */
 function testFullOpen(st){
@@ -486,7 +486,7 @@ function load(){
   if((typeof GUEST_MODE !== "undefined" && GUEST_MODE && !TEST_MODE) && guestFullSetup(S) && raw){
     try{ localStorage.setItem(LS_KEY, JSON.stringify(S)); }catch(e){}
   }
-  /* 🧪 v3.6.112 — 테스트 모드: 모든 아이템 오픈(한 번만 · 서버 사본을 받아 온 뒤 저장소에 적어 둡니다) */
+  /* 🧪 v3.6.113 — 테스트 모드: 모든 아이템 오픈(한 번만 · 서버 사본을 받아 온 뒤 저장소에 적어 둡니다) */
   if((typeof TEST_MODE !== "undefined" && TEST_MODE) && testFullOpen(S) && raw){
     try{ localStorage.setItem(LS_KEY, JSON.stringify(S)); }catch(e){}
   }

@@ -165,7 +165,7 @@ function openSpeak(wordId, auto, mode){   /* auto=true — 🎤 카드에서 누
   const w = SPK.word;
   if(!w){ el.innerHTML = ""; battleStagePaint($("#spkBattle"), null); return; }
   var bst = roundStat();
-  var mobS = (typeof mobEnsureRound === "function") ? mobEnsureRound("pathways", bst.key, bst.round, bst.total) : null;   /* 👾 v3.6.112 — 말하기 배틀도 Pathways 바퀴 괴물(자동 교체·티어) 그대로 */
+  var mobS = (typeof mobEnsureRound === "function") ? mobEnsureRound("pathways", bst.key, bst.round, bst.total) : null;   /* 👾 v3.6.113 — 말하기 배틀도 Pathways 바퀴 괴물(자동 교체·티어) 그대로 */
   battleStagePaint($("#spkBattle"), {scene:"path", total:bst.total, done:bst.done, idx:bst.done, mon:(mobS && mobS.monster) || null, boss:!!(mobS && mobS.monster && mobS.monster.tier === "boss")});   /* ⚔️ v3.6.82 — Pathways 말하기 배틀 */
   const head = '<div class="speakword">' + esc(w.w) + '</div>'
              + '<div class="speakpos">' + esc(w.p || "word") + '</div>';

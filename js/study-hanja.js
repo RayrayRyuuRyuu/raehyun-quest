@@ -743,7 +743,7 @@ function nhRewardNext(no){                  /* 이 세트의 다음 20문제 완
   const aplSent = NHV.sent || appealed;
   const wrOpen = !peel && !done && !aplSent && !!NHV.wrOpen;      /* ✍️ 훈음 쓰기 입력칸 (여의주 자리) */
   const sealOn = done && !appealed && !peel;                        /* 3/3 — 봉인 해제 반짝임 */
-  const ver = window.__questVersion || "3.6.112";
+  const ver = window.__questVersion || "3.6.113";
   /* 🐉 v3.6.94 — 기운 각성 연출: 새로 읽은 단계(0→1 · 1→2 · 2→3)가 이 카드에 걸려 있으면 화려한 빛·링·파티클 */
   const aw = (NHV.aw && NHV.aw.ch === card.ch) ? Math.max(0, Math.min(3, Number(NHV.aw.step) || 0)) : 0;
   /* 상단 바 아래 서브 바: N세트 · K번째 수련 | 💎 봉인 풀면 +5/+3 (현재 세트 회차 보상 동적 표시) */

@@ -112,6 +112,30 @@ function tpSndWin(){
     tpTone(ac, 2093.00, t + 0.86, 0.55, "sine", 0.07);
     tpTone(ac, 2637.02, t + 0.96, 0.45, "sine", 0.05);
   }catch(e){}
+}/* 🧭 v3.6.113 — 타자 360° 디펜스: 우주선 레이저 "츄웅!" · 폭발 "쿵!" · 반격 피격 "찌직!" */
+function tpSndLaser(boss, crit){
+  var ac = tpAudio(); if(!ac) return;
+  try{
+    var t = ac.currentTime;
+    tpTone(ac, 2400, t, 0.14, "sawtooth", 0.075, 380);        /* 츄-웅 (내려가는 레이저) */
+    tpTone(ac, 3200, t, 0.09, "square", 0.045, 1100);
+    tpTone(ac, 880, t + 0.02, 0.12, "triangle", 0.05, 220);
+    if(crit) tpTone(ac, 1760, t + 0.06, 0.10, "square", 0.05, 2640);
+    if(boss){
+      tpTone(ac, 160, t + 0.08, 0.55, "triangle", 0.16, 42);   /* 보스 대폭발 — 낮게 깔리는 쿵 */
+      tpTone(ac, 90, t + 0.10, 0.65, "sawtooth", 0.10, 34);
+      tpTone(ac, 2637, t + 0.16, 0.35, "sine", 0.06);
+      tpTone(ac, 3520, t + 0.24, 0.30, "sine", 0.05);
+    }
+  }catch(e){}
+}
+function tpSndCounter(){
+  var ac = tpAudio(); if(!ac) return;
+  try{
+    var t = ac.currentTime;
+    tpTone(ac, 620, t, 0.16, "sawtooth", 0.07, 140);
+    tpTone(ac, 180, t + 0.05, 0.18, "square", 0.06, 70);
+  }catch(e){}
 }/* 🀄 한자 도전 — 맑고 깔끔한 풍경·종소리 (5음계 딩-동♪) */
 function hanjaSndGood(){
   var ac = tpAudio(); if(!ac) return;
@@ -399,7 +423,7 @@ function voiceMp3URL(text, pack){
   try{
     if(typeof VOICE_RECORDED !== "undefined" && Array.isArray(VOICE_RECORDED) && VOICE_RECORDED.indexOf(k) < 0) return "";
   }catch(e){ return ""; }
-  return "assets/voices/" + pack.dir + "/" + k + ".mp3?v=" + ((typeof window !== "undefined" && window.__questVersion) || "3.6.112");
+  return "assets/voices/" + pack.dir + "/" + k + ".mp3?v=" + ((typeof window !== "undefined" && window.__questVersion) || "3.6.113");
 }
 function voiceAudioStop(){
   try{ if(RQ_VOICE_AUDIO){ RQ_VOICE_AUDIO.pause(); RQ_VOICE_AUDIO = null; try{ if(typeof bgmDuck === "function") bgmDuck(false); }catch(e){} } }catch(e){}
@@ -412,7 +436,7 @@ function voiceSampleSentence(){
 }
 function voiceSampleURL(pack){
   if(!pack || !pack.dir) return "";
-  return "assets/voices/" + pack.dir + "/sample.mp3?v=" + ((typeof window !== "undefined" && window.__questVersion) || "3.6.112");
+  return "assets/voices/" + pack.dir + "/sample.mp3?v=" + ((typeof window !== "undefined" && window.__questVersion) || "3.6.113");
 }
 function speakVoiceSample(pack, lang){
   var text = voiceSampleSentence();
@@ -615,7 +639,7 @@ var BATTLE_MONS = {
   m2:{file:"mon_2.webp", name:"아케인 드래곤"},
   m3:{file:"mon_3.webp", name:"불사조 기사"}
 };
-/* ══════════ 👾 v3.6.112 — 괴물 풀 · 자동 교체 로테이션 · 보스급 출현 로직 · 미니 말풍선 대사 ══════════
+/* ══════════ 👾 v3.6.113 — 괴물 풀 · 자동 교체 로테이션 · 보스급 출현 로직 · 미니 말풍선 대사 ══════════
    · 데이터: js/data-monsters.js (window.RQ_MONSTERS) — 4게임 완전 분리 풀 + 등장/사망 대사 240개
    · 기록: localStorage 경량 키 rq_moblog_v1 (테스트·구경 모드는 tkey 로 분리 · 서버 스키마 무변경 · 새벽 2시 하루 경계)
      { day:"YYYY-MM-DD", games:{ tp_ko:{dayRun,lastMobId,lastBossId}, tp_en:{...}, pathways:{...,round:{k,mobId,tier,dayRun,enterShown,deathShown}}, rp:{...} } }
@@ -737,9 +761,36 @@ function mobSayPlace(el, anchorSel, boss, opts){
   var M = 6, x = -999, y = -999, ok = false;
   function fits(px, py){ return px >= M && px + bw <= vw - M && py >= M && py + bh <= vh - M; }
   if(ar && opts && opts.corner === "tr"){
-    /* 타자 우주 무대처럼 괴물이 화면 가운데 위에 뜨는 곳 — 무대 오른쪽 위 모서리(코인 칩 아래)에 양념처럼 */
-    x = ar.right - bw - 6; y = ar.top + (Number(opts.padTop) || 26);
-    if(!fits(x, y)){ x = ar.left + 6; y = ar.top + (Number(opts.padTop) || 26); }
+    /* 타자 우주 무대처럼 괴물이 화면 가운데 위에 뜨는 곳 — 무대 모서리(기본 오른쪽 위)에 양념처럼.
+       🧭 v3.6.113 — 360° 무대에서는 괴물·단어 카드를 가리지 않는 모서리를 골라서 놓는다 */
+    var padT = Number(opts.padTop) || 26;
+    var fbox = null;
+    try{
+      var fe = document.querySelector("#tpSpace .tp-sfoe");
+      if(fe){
+        var parts = fe.querySelectorAll(".tp-salien, .tp-scard");
+        for(var pi = 0; pi < parts.length; pi++){
+          var pb = parts[pi].getBoundingClientRect();
+          if(pb.width < 2 && pb.height < 2) continue;
+          fbox = fbox ? [Math.min(fbox[0], pb.left), Math.min(fbox[1], pb.top), Math.max(fbox[2], pb.right), Math.max(fbox[3], pb.bottom)] : [pb.left, pb.top, pb.right, pb.bottom];
+        }
+      }
+    }catch(e){}
+    var cands = [
+      {x: ar.right - bw - 6, y: ar.top + padT},               /* 오른쪽 위 */
+      {x: ar.left + 6, y: ar.top + padT},                     /* 왼쪽 위 */
+      {x: ar.right - bw - 6, y: ar.bottom - bh - 8},          /* 오른쪽 아래 */
+      {x: ar.left + 6, y: ar.bottom - bh - 8}                 /* 왼쪽 아래 */
+    ];
+    var pickC = null;
+    for(var ci = 0; ci < cands.length; ci++){
+      var cd = cands[ci];
+      if(!fits(cd.x, cd.y)) continue;
+      var hitF = fbox && !(cd.x + bw + 4 <= fbox[0] || cd.x - 4 >= fbox[2] || cd.y + bh + 4 <= fbox[1] || cd.y - 4 >= fbox[3]);
+      if(!hitF){ pickC = cd; break; }
+    }
+    if(!pickC) pickC = cands[0];
+    x = pickC.x; y = pickC.y;
     ok = fits(x, y);
   }else if(ar){
     var cy = ar.top + ar.height / 2 - bh / 2;
@@ -939,9 +990,9 @@ function battleStagePaint(el, o){
   var scene = o.scene || "rp";
   var mkey = battlePickMonster(scene, boss, o.idx != null ? o.idx : done);
   var mon = BATTLE_MONS[mkey] || BATTLE_MONS.m3;
-  if(o.mon && o.mon.file) mon = o.mon;   /* 👾 v3.6.112 — 게임별 풀에서 고른 괴물(자동 교체 · 티어) */
+  if(o.mon && o.mon.file) mon = o.mon;   /* 👾 v3.6.113 — 게임별 풀에서 고른 괴물(자동 교체 · 티어) */
   var w = battleWeapon();
-  var ver = window.__questVersion || "3.6.112";
+  var ver = window.__questVersion || "3.6.113";
   var fx = BATTLE_PENDING; BATTLE_PENDING = null;
   var hit = !!(fx && fx.kind === "hit"), hurt = !!(fx && fx.kind === "hurt");
   var combo = Math.max(0, BATTLE_COMBO | 0);
@@ -952,7 +1003,7 @@ function battleStagePaint(el, o){
   el.dataset.scene = scene;
   el.dataset.fx = fx ? fx.kind : "";
   el.dataset.boss = boss ? "1" : "0";
-  el.dataset.mob = (mon && mon.id) ? mon.id : mkey;   /* 👾 v3.6.112 — 지금 괴물 id */
+  el.dataset.mob = (mon && mon.id) ? mon.id : mkey;   /* 👾 v3.6.113 — 지금 괴물 id */
   el.dataset.tier = (mon && mon.tier) ? mon.tier : (boss ? "boss" : "normal");
   var sub = "";
   if(hit) sub = (hp <= 0) ? "🏆 STAGE CLEAR!" : (combo >= 2 ? "🔥 " + combo + " COMBO!" : "");
@@ -1220,7 +1271,7 @@ function renderStudyPath(){
     return;
   }
   if(st.all || !st.total){
-    mobRoundDeath("pathways", sc.key, st.round, st.total);   /* 👾 v3.6.112 — 마지막 단어 처치 → 사망 미니 말풍선 */
+    mobRoundDeath("pathways", sc.key, st.round, st.total);   /* 👾 v3.6.113 — 마지막 단어 처치 → 사망 미니 말풍선 */
     body.innerHTML = stDoneCard("🎉", pathScopeShort(sc) + " 한 바퀴 완주!",
       st.total + "단어를 다 통과했어! 엄마한테 자랑해 봐 💪" + swRoundLine(sc) + stdoneCry("pw", sc.key, st.round), "pathNextRound", "🔄 " + pathScopeShort(sc) + " 다시 시작");
     tools.innerHTML = "";
@@ -1230,7 +1281,7 @@ function renderStudyPath(){
   const q = studyQueue("pathways", sc.list, function(w){ return roundDone(w.id, sc.key); }, "path|" + sc.key);
   const cur = q.ids.length ? sc.list.find(function(w){ return w.id === q.ids[0]; }) : null;
   if(!cur){
-    mobRoundDeath("pathways", sc.key, st.round, st.total);   /* 👾 v3.6.112 */
+    mobRoundDeath("pathways", sc.key, st.round, st.total);   /* 👾 v3.6.113 */
     body.innerHTML = stDoneCard("🎉", pathScopeShort(sc) + " 한 바퀴 완주!",
       st.total + "단어를 다 통과했어!" + swRoundLine(sc) + stdoneCry("pw", sc.key, st.round), "pathNextRound", "🔄 다시 시작");
     tools.innerHTML = "";
@@ -1239,7 +1290,7 @@ function renderStudyPath(){
   }
   const w = cur;
   stCurWord(w.id);
-  var mobR = mobEnsureRound("pathways", sc.key, st.round, st.total);   /* 👾 v3.6.112 — 판마다 자동 교체 · 문항 수·회차 티어 */
+  var mobR = mobEnsureRound("pathways", sc.key, st.round, st.total);   /* 👾 v3.6.113 — 판마다 자동 교체 · 문항 수·회차 티어 */
   battleStagePaint($("#battleStage"), {scene:"path", total:st.total, done:st.done, idx:st.done, mon:mobR.monster, boss:(mobR.monster && mobR.monster.tier === "boss")});
   if(mobR.monster && !mobR.round.enterShown && mobRoundFlag("pathways", sc.key, st.round, "enterShown")){
     setTimeout(function(){ mobSay("pathways", "enter", "#battleStage .bs-mon", mobR.monster.tier === "boss"); }, 80);   /* 등장 대사 한 번 */
@@ -1400,7 +1451,7 @@ function stResetBtn(book){
   }
   if(st.all || !st.total){
     setPlay(false);
-    mobRoundDeath("rp", sc.key, st.round, st.total);   /* 👾 v3.6.112 — 마지막 단어 처치 → 사망 미니 말풍선 */
+    mobRoundDeath("rp", sc.key, st.round, st.total);   /* 👾 v3.6.113 — 마지막 단어 처치 → 사망 미니 말풍선 */
     body.innerHTML = stDoneCard("🎉", sc.label + " 한 바퀴 완주!",
       st.total + "단어를 다 썼어! 엄마한테 자랑해 봐 💪" + stdoneCry("rp", sc.key, st.round), "rpNextRound", "🔄 " + sc.label + " 다시 시작", "green");
     tools.innerHTML = "";
@@ -1415,7 +1466,7 @@ function stResetBtn(book){
   }
   if(!cur){
     setPlay(false);
-    mobRoundDeath("rp", sc.key, st.round, st.total);   /* 👾 v3.6.112 */
+    mobRoundDeath("rp", sc.key, st.round, st.total);   /* 👾 v3.6.113 */
     body.innerHTML = stDoneCard("🎉", sc.label + " 한 바퀴 완주!",
       st.total + "단어를 다 썼어!" + stdoneCry("rp", sc.key, st.round), "rpNextRound", "🔄 다시 시작", "green");
     tools.innerHTML = "";
@@ -1428,7 +1479,7 @@ function stResetBtn(book){
   const isRev = revealed.has(w.id);
   const listening = (RPV.phase === "rec" && RPV.id === w.id);
   const vmiss = (RPV.phase === "miss" && RPV.id === w.id);
-  var mobRP = mobEnsureRound("rp", sc.key, st.round, st.total);   /* 👾 v3.6.112 — 유닛 바퀴마다 자동 교체 · 문항 수·회차 티어 */
+  var mobRP = mobEnsureRound("rp", sc.key, st.round, st.total);   /* 👾 v3.6.113 — 유닛 바퀴마다 자동 교체 · 문항 수·회차 티어 */
   battleStagePaint($("#battleStage"), {scene:"rp", total:st.total, done:st.done, idx:st.done, word:w, sc:sc, mon:mobRP.monster, boss:(mobRP.monster && mobRP.monster.tier === "boss")});   /* ⚔️ v3.6.87 풀 배틀 RPG HUD (말풍선 · 마법진) */
   if(mobRP.monster && !mobRP.round.enterShown && mobRoundFlag("rp", sc.key, st.round, "enterShown")){
     setTimeout(function(){ mobSay("rp", "enter", "#battleStage .bs-mon", mobRP.monster.tier === "boss"); }, 80);   /* 등장 대사 한 번 */
@@ -1538,7 +1589,8 @@ var TP = {mode:"ko", set:[], i:0, ok:0, miss:0, skips:0, combo:0, maxCombo:0, ch
           t0:0, locked:false, composing:false, started:false, done:false, tick:null,
           fb:"", fbOk:false, gain:0, cpm:0, secs:0, pendingSubmit:false,
           lastKeySnd:0, keyPitch:1, muteUntil:0, inLen:0, bonus:0, cry:0,
-          fx:null, wordT0:0, foes:[], game:"tp_ko", dayRun:0, deathShown:false};   /* v3.6.40 타자음 디바운스·피치 기록 · v3.6.45 완주 보너스 · v3.6.64 완주 수정 · 🚀 v3.6.84 우주 방어 연출(TP.fx)·단어 시작 시각(TP.wordT0) · 👾 v3.6.112 이번 판 괴물 10마리(TP.foes) */
+          fx:null, wordT0:0, foes:[], game:"tp_ko", dayRun:0, deathShown:false,
+          dirBag:[], dirI:-1, dir:null, lay:null, shipPrev:"", shipAng:null, collideT:null};   /* v3.6.40 타자음 디바운스·피치 기록 · v3.6.45 완주 보너스 · v3.6.64 완주 수정 · 🚀 v3.6.84 우주 방어 연출(TP.fx)·단어 시작 시각(TP.wordT0) · 👾 v3.6.113 이번 판 괴물 10마리(TP.foes) · 🧭 v3.6.113 360° 8방향(dirBag·dirI)·레이아웃(TP.lay)·우주선 각도(shipPrev/shipAng) */
 function tpModeObj(k){ return TYPE_MODE[k] || TYPE_MODE.ko; }function tpItem(){ return TP.set[TP.i] || {w:"", hint:""}; }function tpPool(mode){
   if(mode === "en") return TYPE_EN.map(function(w){ return {w:w, hint:""}; });
   return TYPE_KO.map(function(x){ return {w:x.w, hint:(x.h ? x.h + " · " : "") + x.m}; });
@@ -1585,8 +1637,8 @@ var TP_SPACE_ALIENS = [
   {file:"assets/space/alien_3.webp", name:"수정 딱정벌레"}
 ];
 var TP_SPACE_BOSS = {file:"assets/space/alien_boss.webp", name:"왕관 모함"};
-function tpSpaceVer(){ return (typeof window !== "undefined" && window.__questVersion) || "3.6.112"; }
-/* 👾 v3.6.112 — 이번 판(세트) 괴물 10마리: 게임별 풀(tp_ko / tp_en 완전 분리)에서 자동 교체 + 티어
+function tpSpaceVer(){ return (typeof window !== "undefined" && window.__questVersion) || "3.6.113"; }
+/* 👾 v3.6.113 — 이번 판(세트) 괴물 10마리: 게임별 풀(tp_ko / tp_en 완전 분리)에서 자동 교체 + 티어
    · 첫 마리는 가끔(높은 회차에는 자주) 티어를 뽑아 일반/엘리트/👑보스로 등장 · 마지막 10번째는 아이지 보스(직전 판 보스와 다른 보스 우선) */
 function tpBuildFoes(mode){
   var game = (mode === "en") ? "tp_en" : "tp_ko";
@@ -1628,7 +1680,7 @@ function tpBuildFoes(mode){
 }
 function tpFoeObj(i){
   i = Math.abs(Number(i) || 0);
-  if(TP && TP.foes && TP.foes[i]) return TP.foes[i];   /* 👾 v3.6.112 — 이번 판 괴물 10마리 */
+  if(TP && TP.foes && TP.foes[i]) return TP.foes[i];   /* 👾 v3.6.113 — 이번 판 괴물 10마리 */
   if(i >= TYPE_SET_N - 1) return {file:TP_SPACE_BOSS.file, name:TP_SPACE_BOSS.name, boss:true, key:"ko_boss_mother", id:"ko_boss_mother"};
   var k = i % 3;
   return {file:TP_SPACE_ALIENS[k].file, name:TP_SPACE_ALIENS[k].name, boss:false, key:"alien" + (k + 1), id:"alien" + (k + 1)};
@@ -1637,23 +1689,214 @@ function tpDur(it){
   var pts = Number(tpWordPts(it)) || 0;
   return Math.max(10, Math.min(28, 10 + 1.5 * pts));
 }
-function tpSpaceMiss(){
-  /* 오답 순간: 무대만 가볍게 흔들리고 몬스터가 살짝 반응 (페널티 없음) */
+/* ══════════ 🧭 v3.6.113 — 타자 360° 전방위 우주 디펜스 (레이아웃·피격 연출) ══════════
+   · 우리 우주선은 무대 정중앙 고정 — 새 괴물이 나오면 그 방향으로 휙! 회전(rotate = atan2(dy,dx)+90°)
+   · 괴물은 8방향(상·하·좌·우·4대각선) 가방에서 매번 다른 방향을 뽑아 가장자리 → 중앙 우주선으로 접근
+   · 단어·뜻 카드(.tp-scard)는 괴물 아래(아래쪽 대각선·아래 방향은 위로 flip) · 좌우는 무대 안으로 자동 보정
+   · 좌표는 tpRadialLayout() 이 실측(W·H·카드 크기·우주선 반지름)해서 CSS 변수로 설정 */
+var TP_DIRS = [
+  {k:"up",    dx:0,      dy:-1,     deg:-90},
+  {k:"upR",   dx:0.7071, dy:-0.7071,deg:-45},
+  {k:"right", dx:1,      dy:0,      deg:0},
+  {k:"downR", dx:0.7071, dy:0.7071, deg:45},
+  {k:"down",  dx:0,      dy:1,      deg:90},
+  {k:"downL", dx:-0.7071,dy:0.7071, deg:135},
+  {k:"left",  dx:-1,     dy:0,      deg:180},
+  {k:"upL",   dx:-0.7071,dy:-0.7071,deg:-135}
+];
+function tpDirShuffle(prev){
+  var a = [0,1,2,3,4,5,6,7];
+  for(var i = a.length - 1; i > 0; i--){ var j = Math.floor(Math.random() * (i + 1)); var t = a[i]; a[i] = a[j]; a[j] = t; }
+  if(prev >= 0 && a[0] === prev){ var k = a[0]; a[0] = a[1]; a[1] = k; }   /* 연속 같은 방향 0 */
+  return a;
+}
+function tpDirNext(){
+  if(!TP.dirBag || !TP.dirBag.length) TP.dirBag = tpDirShuffle((typeof TP.dirI === "number") ? TP.dirI : -1);
+  TP.dirI = TP.dirBag.shift();
+  TP.dir = TP_DIRS[TP.dirI] || TP_DIRS[0];
+  return TP.dir;
+}
+function tpDirNow(){ return TP_DIRS[TP.dirI] || TP_DIRS[0]; }
+function tpRectHit(a, b, gap){
+  gap = Number(gap) || 0;
+  return !(a[2] + gap <= b[0] || a[0] - gap >= b[2] || a[3] + gap <= b[1] || a[1] - gap >= b[3]);
+}
+/* 지금 이 순간 괴물이 어디쯤 왔는지(0~1) — 정답으로 멈춘 순간이면 TP.fx.p, 아니면 경과 시간으로 */
+function tpProgressNow(){
+  if(TP.locked && TP.fx && TP.fx.kind === "hit") return Math.max(0.05, Math.min(1, Number(TP.fx.p) || 0.5));
+  var dur = tpDur(tpItem()) * 1000;
+  if(!(dur > 0)) return 0;
+  return Math.max(0, Math.min(1, (Date.now() - (Number(TP.wordT0) || Date.now())) / dur));
+}
+function tpRadialLayout(){
+  try{
+    var sp = document.getElementById("tpSpace"); if(!sp) return null;
+    var W = sp.clientWidth, H = sp.clientHeight;
+    if(W < 80 || H < 80) return null;
+    var foe = sp.querySelector(".tp-sfoe"); if(!foe) return null;
+    var img = foe.querySelector(".tp-salien");
+    var card = foe.querySelector(".tp-scard");
+    var wd = foe.querySelector(".tp-sword");
+    var d = tpDirNow();
+    var flip = foe.classList.contains("flip");
+    var pad = 4, cx = W / 2, cy = H / 2;
+    var cs = getComputedStyle(sp);
+    var gap = parseFloat(cs.getPropertyValue("--tp-card-gap")) || 8;
+    var maxCardW = Math.max(120, Math.min(W - pad * 2, Math.round(Math.min(W * 0.66 + 20, 460))));
+    if(wd){
+      wd.style.fontSize = "";
+      if(card) card.style.maxWidth = maxCardW + "px";
+      var ww = wd.offsetWidth || 0;
+      if(ww > maxCardW - 4){
+        var f0 = parseFloat(getComputedStyle(wd).fontSize) || 24;
+        wd.style.fontSize = Math.max(11, Math.floor(f0 * (maxCardW - 6) / ww)) + "px";
+      }
+    }
+    var ah = img ? (img.offsetHeight || 60) : 60;
+    var iw = img ? (img.offsetWidth || ah) : ah;        /* 이미지 로드 전에는 auto 너비가 0 → 정사각(512×512)으로 간주 */
+    if(img && !img.complete && !img._tpOnload){
+      img._tpOnload = true;
+      img.addEventListener("load", function(){ try{ tpFitSpace(); }catch(e){} }, {once:true});   /* 이미지가 도착하면 그 크기로 다시 배치 */
+    }
+    var cw = card ? Math.min(card.offsetWidth || 0, maxCardW) : 0;
+    var ch = card ? (card.offsetHeight || 0) : 0;
+    var topExt = flip ? (ah / 2 + gap + ch) : (ah / 2);
+    var botExt = flip ? (ah / 2) : (ah / 2 + gap + ch);
+    /* 상단 HUD 칩(언어·BOSS·COMBO·EXP) — 위쪽 방향 괴물은 칩 아래에서 시작 */
+    var hudB = 0;
+    var huds = sp.querySelectorAll(".tp-shud-tl, .tp-shud-tr");
+    for(var hi = 0; hi < huds.length; hi++){
+      var hr = huds[hi]; if(!hr) continue;
+      var hb = hr.offsetTop + hr.offsetHeight;
+      if(hb > hudB) hudB = hb;
+    }
+    var minX = iw / 2 + pad, maxX = W - iw / 2 - pad;
+    if(minX > maxX) minX = maxX = cx;
+    var minY = topExt + pad, maxY = H - botExt - pad;
+    if(minY > maxY){ var midY = (minY + maxY) / 2; minY = midY; maxY = midY; }
+    if(d.dy < 0){ var needY = hudB + 3 + ah / 2; if(needY > minY) minY = Math.min(maxY, needY); }
+    var sx = d.dx > 0 ? maxX : (d.dx < 0 ? minX : cx);
+    var sy = d.dy > 0 ? maxY : (d.dy < 0 ? minY : cy);
+    sx = Math.max(minX, Math.min(maxX, sx));
+    sy = Math.max(minY, Math.min(maxY, sy));
+    var vx = sx - cx, vy = sy - cy, sd = Math.sqrt(vx * vx + vy * vy) || 1;
+    var ux = vx / sd, uy = vy / sd;
+    /* 우주선(회전한 이미지 + 방패 링)이 차지하는 반지름 — 이 안으로 괴물·카드가 못 들어옴 */
+    var rot = sp.querySelector(".tp-sship-rot");
+    var ss = rot ? Math.max(rot.offsetWidth, rot.offsetHeight) : 64;
+    var ringR = ss * 0.51;
+    var aDeg = Math.abs(Number(d.deg) || 0) % 90;
+    var aRad = aDeg * Math.PI / 180;
+    var bboxR = ss / 2 * (Math.abs(Math.cos(aRad)) + Math.abs(Math.sin(aRad)));
+    var shipR = Math.max(ringR, bboxR);
+    /* 세로가 빠듯한 무대(키보드 올린 작은 폰·태블릿) — 위쪽 방향도 다가올 공간이 생기게 한 단계 더 작게(tp-tiny) */
+    var tiny = sp.classList.contains("tp-tiny");
+    if(!tiny){
+      var needUp = hudB + 3 + ah + gap + ch + shipR + 2 + 18;
+      if(needUp > cy){ sp.classList.add("tp-tiny"); return tpRadialLayout(); }
+    }else if(H > 560){
+      sp.classList.remove("tp-tiny"); return tpRadialLayout();      /* 여유가 생기면 원래 크기로 */
+    }
+    var sbox = [cx - shipR, cy - shipR, cx + shipR, cy + shipR];
+    function cardLeft(ax){ return Math.max(pad, Math.min(W - pad - cw, ax - cw / 2)); }
+    function hitAt(r){
+      var ax = cx + ux * r, ay = cy + uy * r;
+      var ib = [ax - iw / 2, ay - ah / 2, ax + iw / 2, ay + ah / 2];
+      if(tpRectHit(ib, sbox, 2)) return true;
+      if(cw > 0 && ch > 0){
+        var cl = cardLeft(ax);
+        var ct = flip ? (ay - ah / 2 - gap - ch) : (ay + ah / 2 + gap);
+        if(tpRectHit([cl, ct, cl + cw, ct + ch], sbox, 2)) return true;
+      }
+      return false;
+    }
+    var rEnd = sd;
+    for(var r = 0; r <= sd; r += 1.5){ if(!hitAt(r)){ rEnd = r; break; } }
+    rEnd = Math.min(sd, Math.max(4, rEnd));
+    var ex = cx + ux * rEnd, ey = cy + uy * rEnd;
+    var p = tpProgressNow();
+    var hx = sx + (ex - sx) * p, hy = sy + (ey - sy) * p;
+    var dxs = cardLeft(sx) - (sx - cw / 2), dxe = cardLeft(ex) - (ex - cw / 2), dxh = cardLeft(hx) - (hx - cw / 2);
+    var ang = Math.atan2(uy, ux) * 180 / Math.PI + 90;      /* 우주선 이미지는 위쪽이 정면 → +90° 보정 */
+    if(ang > 180) ang -= 360;
+    if(ang < -180) ang += 360;
+    foe.style.setProperty("--sx", sx.toFixed(1));
+    foe.style.setProperty("--sy", sy.toFixed(1));
+    foe.style.setProperty("--ex", ex.toFixed(1));
+    foe.style.setProperty("--ey", ey.toFixed(1));
+    foe.style.setProperty("--hx", hx.toFixed(1));
+    foe.style.setProperty("--hy", hy.toFixed(1));
+    if(card){
+      card.style.setProperty("--dxs", dxs.toFixed(1) + "px");
+      card.style.setProperty("--dxe", dxe.toFixed(1) + "px");
+      card.style.setProperty("--dxh", dxh.toFixed(1) + "px");
+    }
+    sp.style.setProperty("--ship-ang", ang.toFixed(1) + "deg");
+    /* 레이저·폭발 좌표 (px) — 정답 순간이면 괴물이 멈춘 (hx,hy) 기준 */
+    sp.style.setProperty("--fx-x", hx.toFixed(1) + "px");
+    sp.style.setProperty("--fx-y", hy.toFixed(1) + "px");
+    var ddx = hx - cx, ddy = hy - cy, dist = Math.sqrt(ddx * ddx + ddy * ddy) || 1;
+    var lang = Math.atan2(ddy, ddx) * 180 / Math.PI;
+    var l0 = ss * 0.34, l1 = Math.max(l0 + 8, dist - ah * 0.32);
+    var lox = cx + (ddx / dist) * l0, loy = cy + (ddy / dist) * l0;
+    sp.style.setProperty("--las-x", lox.toFixed(1) + "px");
+    sp.style.setProperty("--las-y", loy.toFixed(1) + "px");
+    sp.style.setProperty("--las-len", Math.max(8, l1 - l0).toFixed(1) + "px");
+    sp.style.setProperty("--las-ang", lang.toFixed(1) + "deg");
+    TP.lay = {W:W, H:H, cx:cx, cy:cy, sx:sx, sy:sy, ex:ex, ey:ey, hx:hx, hy:hy, p:p, ux:ux, uy:uy, sd:sd, rEnd:rEnd,
+              iw:iw, ah:ah, cw:cw, ch:ch, flip:flip, gap:gap, ss:ss, shipR:shipR, ang:ang, dir:d.k, deg:d.deg};
+    TP.shipAng = ang;
+    return TP.lay;
+  }catch(e){ return null; }
+}
+/* 괴물 도착(시간초과·충돌) · 오답 순간: 괴물이 붉은 반격 빔 → 가운데 우주선 피격 플래시 + 흔들림 + 💔 (페널티 없음) */
+function tpCounterFx(kind){
   try{
     var sp = $("#tpSpace"); if(!sp) return;
-    sp.classList.remove("tp-miss"); void sp.offsetWidth; sp.classList.add("tp-miss"); sp.dataset.fx = "miss";
-    var pop = sp.querySelector(".tp-spop");
-    if(!pop){ pop = document.createElement("span"); pop.className = "tp-spop"; pop.setAttribute("aria-hidden", "true"); sp.appendChild(pop); }
-    pop.textContent = "💢";
+    var L = TP.lay || tpRadialLayout(); if(!L) return;
+    var cx = L.cx, cy = L.cy;
+    var p = (kind === "collide") ? 1 : tpProgressNow();
+    var hx = L.sx + (L.ex - L.sx) * p, hy = L.sy + (L.ey - L.sy) * p;
+    var dx = cx - hx, dy = cy - hy, dist = Math.sqrt(dx * dx + dy * dy) || 1;
+    var ang = Math.atan2(dy, dx) * 180 / Math.PI;
+    var a0 = L.ah * 0.28;
+    var len = Math.max(12, dist - a0 - L.shipR * 0.55);
+    var ox = hx + (dx / dist) * a0, oy = hy + (dy / dist) * a0;
+    sp.style.setProperty("--cl-x", ox.toFixed(1) + "px");
+    sp.style.setProperty("--cl-y", oy.toFixed(1) + "px");
+    sp.style.setProperty("--cl-len", len.toFixed(1) + "px");
+    sp.style.setProperty("--cl-ang", ang.toFixed(1) + "deg");
+    sp.style.setProperty("--fx-x", hx.toFixed(1) + "px");
+    sp.style.setProperty("--fx-y", hy.toFixed(1) + "px");
+    var pop = sp.querySelector(".tp-spop"); if(pop) pop.textContent = (kind === "collide") ? "💥" : "💢";
+    sp.classList.remove("tp-miss", "tp-collide");
+    void sp.offsetWidth;
+    sp.classList.add(kind === "collide" ? "tp-collide" : "tp-miss");
+    sp.dataset.fx = kind;
+    try{ tpSndCounter(); }catch(e){}
     if(sp._tpMissT){ clearTimeout(sp._tpMissT); sp._tpMissT = null; }
     sp._tpMissT = setTimeout(function(){
       try{
-        sp._tpMissT = null; sp.classList.remove("tp-miss");
-        if(sp.dataset.fx === "miss") sp.dataset.fx = "";
-        var p2 = sp.querySelector(".tp-spop"); if(p2 && p2.parentNode) p2.parentNode.removeChild(p2);
+        sp._tpMissT = null;
+        sp.classList.remove("tp-miss", "tp-collide");
+        if(sp.dataset.fx === kind) sp.dataset.fx = "";
       }catch(e){}
-    }, 620);
+    }, 700);
   }catch(e){}
+}
+function tpSpaceMiss(){ tpCounterFx("miss"); }
+/* 괴물이 방패에 닿을 때까지 정답을 못 치면 한 번 반격 (시간초과 · 페널티 없음) */
+function tpCollideCancel(){ if(TP.collideT){ clearTimeout(TP.collideT); TP.collideT = null; } }
+function tpCollideArm(){
+  tpCollideCancel();
+  if(!TP.started || TP.done) return;
+  var idx = TP.i;
+  var ms = Math.max(800, tpDur(tpItem()) * 1000 + 60);
+  TP.collideT = setTimeout(function(){
+    TP.collideT = null;
+    if(!TP.started || TP.done || TP.locked || TP.i !== idx) return;
+    tpCounterFx("collide");
+  }, ms);
 }
 /* v3.6.40 — "잘 치고 있어!" 앞부분 일치 판정
    한글은 자모 단위로 분해해 비교합니다: 학교 → ㅎㅏㄱㄱㅛ, 입력 'ㅎ'·'하'·'학' 모두 앞부분과 일치 ✓ */
@@ -1715,13 +1958,8 @@ function tpFitSpace(){
     var sp = $("#tpSpace"); if(!sp) return;
     var h = sp.clientHeight || 0;
     if(!h) return;
-    var foe = sp.querySelector(".tp-sfoe");
-    var ship = sp.querySelector(".tp-sship");
-    var fh = foe ? foe.offsetHeight : 0;
-    var sh = ship ? ship.offsetHeight : 0;
-    var travel = Math.max(0, h - fh - sh - 4);
     sp.style.setProperty("--tp-space-h", Math.round(h) + "px");
-    sp.style.setProperty("--tp-travel", Math.round(travel) + "px");
+    tpRadialLayout();          /* 🧭 v3.6.113 — 360° 괴물·우주선·레이저 좌표를 실제 무대 크기로 다시 계산 */
   }catch(e){}
 }
 /* ⚡ v3.6.109 — Reading Planet 타자 입력 칸 0초 반응 (류류님: "타자치려고 칸을 눌렀을 때 반응이 넘 느려. 화면 크기 줄어드는데 딜레이가 길엉")
@@ -1812,24 +2050,31 @@ function typingEnterDirect(){
   TP.fb = ""; TP.fbOk = false; TP.gain = 0; TP.bonus = 0; TP.pendingSubmit = false; TP.cry = 0;
   TP.inLen = 0; TP.lastKeySnd = 0; TP.muteUntil = 0;
   TP.fx = null; TP.wordT0 = Date.now();            /* 🚀 v3.6.84 — 새 세트: 몬스터를 처음부터 다시 내려보냄 */
-  TP.foes = tpBuildFoes(mode);                     /* 👾 v3.6.112 — 이번 판 괴물 10마리 (자동 교체 + 티어) */
+  TP.foes = tpBuildFoes(mode);                     /* 👾 v3.6.113 — 이번 판 괴물 10마리 (자동 교체 + 티어) */
   TP.deathShown = false;
+  TP.dirBag = []; TP.dirI = -1; TP.dir = TP_DIRS[0]; tpDirNext();   /* 🧭 v3.6.113 — 첫 괴물 방향(8방향 가방) */
+  TP.lay = null; TP.shipPrev = (TP.shipAng != null) ? (Number(TP.shipAng).toFixed(1) + "deg") : "-90deg";
+  tpCollideCancel();
   var _inp0 = document.getElementById("tyin"); if(_inp0){ try{ _inp0.value = ""; }catch(e){} }
   try{ tptroHide(); }catch(e){}
   save();
   renderStudyTyping();
   tpFocus();
+  tpCollideArm();
   try{ setTimeout(function(){ if(TP.started && !TP.done && TP.i === 0) mobSay(TP.game || ("tp_" + TP.mode), "enter", "#tpSpace", !!(TP.foes[0] && TP.foes[0].boss), {corner:"tr", padTop:28}); }, 70); }catch(e){}   /* 💬 등장 대사 */
 }function tpNext(){
   TP.locked = false; TP.fb = ""; TP.fbOk = false; TP.pendingSubmit = false; TP.composing = false;
   TP.inLen = 0; TP.lastKeySnd = 0; TP.muteUntil = 0;
   TP.i++;
   if(TP.i >= TYPE_SET_N){ TP.i = TYPE_SET_N; tpFinish(); return; }
+  tpDirNext();                                     /* 🧭 v3.6.113 — 다음 괴물은 다른 방향에서 */
+  tpCollideCancel();
   TP.fx = null; TP.wordT0 = Date.now();            /* 🚀 v3.6.84 — 다음 단어 = 새 몬스터가 위에서 다시 내려옴 */
   renderStudyTyping();
   /* 🚀 v3.6.86 — 모바일 한글 IME 조합 잔상이 다음 단어 입력창에 남지 않게 새 입력칸을 깨끗이 비움 */
   var inp = $("#tyin"); if(inp){ try{ inp.value = ""; inp.defaultValue = ""; }catch(e){} }
   tpFocus();
+  tpCollideArm();
 }/* v3.6.40 — 정답 순간 연출: 카드 바운스 + 황금 글로우 + 플로팅 점수 팝업 + 코인·반짝이 파티클 10~14개 */
 function tpHitFx(it, gain, combo){
   try{
@@ -1852,6 +2097,10 @@ function tpHitFx(it, gain, combo){
     if(window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     var pcx = r ? (r.left + r.width / 2) : innerWidth / 2;
     var pcy = r ? (r.top + r.height * 0.52) : innerHeight * 0.45;
+    if(space && TP.lay && TP.fx){                 /* 🧭 v3.6.113 — 반짝이 파티클은 우주선이 아니라 맞은 괴물 자리에서 */
+      var sr = document.getElementById("tpSpace").getBoundingClientRect();
+      pcx = sr.left + TP.lay.hx; pcy = sr.top + TP.lay.hy;
+    }
     var emo = n >= 3 ? ["⚡","✨","⭐","💥","🔥"] : ["⚡","✨","⭐","💥"];
     var cnt = 10 + Math.floor(Math.random() * 5);       /* 10~14개 */
     var dist0 = space ? 64 : 88, distR = space ? 72 : 112;   /* v3.6.84 — 무대 위로 튀지 않게 조금만 */
@@ -1889,14 +2138,16 @@ function tpHitFx(it, gain, combo){
   TP.fb = "정답! +" + gain + " EXP" + (TP.combo >= 3 ? (" · 🔥 " + TP.combo + "연속!") : "");
   TP.lastKeySnd = Date.now(); TP.inLen = 0;      /* 채점 직후 자판 클릭음이 성공음과 겹치지 않게 */
   tpSndGood(TP.combo);
-  /* 🚀 v3.6.84 — 레이저·폭발 연출: 몬스터가 지금쯤 내려온 위치(--p 0~1)를 계산해 TP.fx 에 담아 렌더에서 한 번 소비 */
-  var durMs = tpDur(it) * 1000;
-  var pr = durMs > 0 ? (Date.now() - (Number(TP.wordT0) || Date.now())) / durMs : 1;
-  pr = Math.max(0.05, Math.min(1, pr));
-  TP.fx = {kind:"hit", gain:gain, combo:TP.combo, boss:(TP.i >= TYPE_SET_N - 1), p:pr};
+  tpCollideCancel();
+  /* 🧭 v3.6.113 — 정답 순간: 우주선이 괴물 방향으로 조준(회전) → 레이저 빔 → 폭발: 괴물이 지금쯤 온 위치(--p 0~1)를 계산해 TP.fx 에 담아 렌더에서 한 번 소비 */
+  var pr = Math.max(0.06, Math.min(1, tpProgressNow()));
+  var bossHit = (TP.i >= TYPE_SET_N - 1);
+  var critHit = (TP.combo >= 3);
+  TP.fx = {kind:"hit", gain:gain, combo:TP.combo, boss:bossHit, crit:critHit, p:pr};
+  tpSndLaser(bossHit, critHit);
   renderStudyTyping();
   tpHitFx(it, gain, TP.combo);
-  if(TP.i >= TYPE_SET_N - 1 && !TP.deathShown){   /* 👾💬 v3.6.112 — 마지막 괴물 처치 → 사망 미니 말풍선 */
+  if(TP.i >= TYPE_SET_N - 1 && !TP.deathShown){   /* 👾💬 v3.6.113 — 마지막 괴물 처치 → 사망 미니 말풍선 */
     TP.deathShown = true;
     try{ setTimeout(function(){ mobSay(TP.game || ("tp_" + TP.mode), "death", "#tpSpace", true, {corner:"tr", padTop:28}); }, 40); }catch(e){}
   }
@@ -1975,10 +2226,14 @@ function tpSkip(){
   TP.skips++; TP.combo = 0; TP.locked = false; TP.fb = ""; TP.fbOk = false; TP.pendingSubmit = false; TP.composing = false;
   TP.inLen = 0; TP.lastKeySnd = 0; TP.muteUntil = 0;
   TP.set[TP.i] = cand[Math.floor(Math.random() * cand.length)];
+  tpDirNext();                                     /* 🧭 v3.6.113 — 바뀐 단어 = 다른 방향에서 새 괴물 */
+  tpCollideCancel();
   TP.fx = null; TP.wordT0 = Date.now();            /* 🚀 v3.6.84 — 바뀐 단어 = 새 몬스터 */
   renderStudyTyping();
   var inp = $("#tyin"); if(inp){ try{ inp.value = ""; }catch(e){} }
   tpFocus();
+  tpCollideArm();
+  tpCounterFx("miss");      /* 🧭 v3.6.113 — 패스로 괴물을 놓치면 빈 괴물이 한 번 반격 (피격 플래시 + 💔 · 페널티 없음) */
 }/* 🏆 v3.6.45 — 타자 연습 10문제 완주 트로피 축하 (bigCelebrate 스타일 · reward 느낌) */
 var TPTRO_TIMER = null;function tptroHide(){
   if(TPTRO_TIMER){ clearTimeout(TPTRO_TIMER); TPTRO_TIMER = null; }
@@ -2014,7 +2269,8 @@ var TPTRO_TIMER = null;function tptroHide(){
   TPTRO_TIMER = setTimeout(function(){ tptroHide(); }, perfect ? 3400 : 2400);
 }function tpFinish(){
   TP.done = true; TP.started = false; TP.locked = false; TP.fx = null;
-  if(!TP.deathShown){ TP.deathShown = true; try{ mobSay(TP.game || ("tp_" + TP.mode), "death", "", true); }catch(e){} }   /* 👾💬 v3.6.112 — 사망 대사 늦게라도 한 번 */
+  tpCollideCancel();
+  if(!TP.deathShown){ TP.deathShown = true; try{ mobSay(TP.game || ("tp_" + TP.mode), "death", "", true); }catch(e){} }   /* 👾💬 v3.6.113 — 사망 대사 늦게라도 한 번 */
   var st = tpStatObj(), day = bonusDay();
   if(st.day !== day){ st.day = day; st.sets = 0; }
   st.sets = st.sets + 1;
@@ -2084,39 +2340,67 @@ function tpGateHTML(){
   }
   return '<div class="tp-dots" aria-hidden="true">' + s + '</div>';
 }function tpSpaceHTML(){
-  /* 🚀 v3.6.84 — 타자 우주 방어 무대 · 🚀 v3.6.86 — 풀 아케이드: 네모 카드 없이 남는 높이를 꽉 채우고
-     몬스터 바로 아래에 단어(.tp-sfoe-word)와 뜻(.tp-sfoe-mean)이 함께 내려옵니다. */
+  /* 🚀 v3.6.84 — 타자 우주 방어 무대 · 🚀 v3.6.86 — 풀 아케이드 · 🧭 v3.6.113 — 360° 전방위 디펜스
+     · 우리 우주선은 무대 정중앙 · 괴물은 가장자리 8방향에서 우주선으로 다가오고, 우주선은 그 방향으로 휙! 회전해 조준
+     · 카드(.tp-scard)는 괴물 아래(아래쪽 방향은 .flip 으로 위에) · 단어·뜻이 함께 붙어 다닌다 */
   var it = tpItem(), v = tpSpaceVer(), M = tpModeObj(TP.mode);
   var foe = tpFoeObj(TP.i);
   var dur = tpDur(it);
   var fx = (TP.locked && TP.fx && TP.fx.kind === "hit") ? TP.fx : null;
   var p = fx ? Math.max(0.05, Math.min(1, Number(fx.p) || 0.5)) : 0;
   var combo = Math.max(0, Number(TP.combo) || 0);
+  var d = tpDirNow();
+  var flip = d.dy > 0;                                 /* 아래쪽(↓·↙·↘)에서 오면 카드를 괴물 위쪽에 */
   var sub = "";
-  if(fx) sub = fx.boss ? "🏆 STAGE CLEAR!" : (fx.combo >= 2 ? "🔥 " + fx.combo + " COMBO!" : "");
+  if(fx) sub = fx.boss ? "👑 BOSS CLEAR!" : (fx.combo >= 3 ? "💥 CRITICAL!" : (fx.combo >= 2 ? "🔥 " + fx.combo + " COMBO!" : ""));
   var wlen = String(it.w || "").length;
   var mean = (it && it.hint) ? String(it.hint) : "";
   var fbTxt = (TP.fb && !TP.fbOk) ? TP.fb : "";
-  return '<div class="tp-space' + (M.cls ? " " + M.cls : "") + (foe.boss ? " boss" : "") + (fx ? " hit" : "") + '" id="tpSpace"'
+  var ship = tpShipNow();
+  var sparks = "";
+  if(fx){
+    var nsp = fx.boss ? 18 : 10;
+    var cols = ["#fff3a8","#ffd24a","#8ff6ff","#ff9a5c","#c9a8ff"];
+    for(var si = 0; si < nsp; si++){
+      var sa = Math.round(360 * si / nsp + (Math.random() * 24 - 12));
+      var sdist = (fx.boss ? 46 : 30) + Math.floor(Math.random() * (fx.boss ? 46 : 26));
+      sparks += '<i class="tp-spark" style="--a:' + sa + 'deg;--d:' + sdist + 'px;--c:' + cols[si % cols.length] + '"></i>';
+    }
+  }
+  return '<div class="tp-space' + (M.cls ? " " + M.cls : "") + (foe.boss ? " boss" : "") + (fx ? " hit" : "") + (flip ? " flipcard" : "") + '" id="tpSpace"'
     + ' data-i="' + TP.i + '" data-kind="' + foe.key + '" data-mob="' + (foe.id || foe.key) + '" data-tier="' + (foe.tier || (foe.boss ? "boss" : "normal")) + '" data-boss="' + (foe.boss ? "1" : "0") + '"'
+    + ' data-dir="' + d.k + '" data-dir-deg="' + d.deg + '"'
     + ' data-fx="' + (fx ? "hit" : "") + '" data-dur="' + dur.toFixed(1) + '"'
     + (fx ? ' data-prog="' + p.toFixed(2) + '"' : '')
-    + ' style="--dur:' + dur.toFixed(1) + 's' + (fx ? ';--p:' + p.toFixed(3) : '') + '">'
+    + ' style="--dur:' + dur.toFixed(1) + 's' + (fx ? ';--p:' + p.toFixed(3) : '') + ';--ship-prev:' + (TP.shipPrev || "-90deg") + ';--ship-ang:' + (TP.shipPrev || "-90deg") + '">'
+    + '<div class="tp-radar" aria-hidden="true"><i class="r1"></i><i class="r2"></i><i class="r3"></i><i class="sw"></i></div>'
     + '<div class="tp-shud-tl">'
     +   '<span class="tp-chip tp-lang">' + M.emoji + ' ' + esc(M.name) + '</span>'
     +   (foe.boss ? '<span class="tp-chip tp-sboss">👑 BOSS</span>' : '')
     +   (combo >= 2 && !fx ? '<span class="tp-chip tp-scombo">🔥 ' + combo + ' COMBO!</span>' : '')
     + '</div>'
     + '<div class="tp-shud-tr"><span class="tp-coin" id="tyPts">⚡ +' + tpWordPts(it) + ' EXP</span></div>'
-    + '<div class="tp-sfoe">'
-    +   '<img class="tp-salien" src="' + foe.file + '?v=' + v + '" alt="' + esc(foe.name) + '" draggable="false">'
-    +   '<span class="tp-sword tp-sfoe-word' + (wlen > 7 ? " long" : "") + '">' + esc(it.w) + '</span>'
-    +   (mean ? '<span class="tp-sfoe-mean">' + esc(mean) + '</span>' : '')
-    +   (fx ? '<span class="tp-sboom" aria-hidden="true">💥</span>' : '')
-    + '</div>'
-    + (fx ? '<span class="tp-slaser" aria-hidden="true"></span>' : '')
     + '<span class="tp-sshield" aria-hidden="true"></span>'
-    + (function(){ var sh = tpShipNow(); return '<div class="tp-sship" data-ship="' + esc(sh.id) + '"><img class="tp-sship-img" src="assets/space/' + esc(sh.file) + '?v=' + v + '" alt="' + esc(sh.name) + '" draggable="false"><span class="tp-sship-lb">' + esc(sh.name) + '</span></div>'; })()
+    + '<div class="tp-sfoe' + (flip ? ' flip' : '') + '">'
+    +   '<img class="tp-salien" src="' + foe.file + '?v=' + v + '" alt="' + esc(foe.name) + '" draggable="false">'
+    +   '<div class="tp-scard">'
+    +     '<span class="tp-sword tp-sfoe-word' + (wlen > 7 ? " long" : "") + (wlen > 10 ? " xlong" : "") + '">' + esc(it.w) + '</span>'
+    +     (mean ? '<span class="tp-sfoe-mean">' + esc(mean) + '</span>' : '')
+    +   '</div>'
+    +   (fx ? '<span class="tp-sboom" aria-hidden="true">' + (fx.boss ? "🌟" : "💥") + '</span>' : '')
+    + '</div>'
+    + (fx ? '<span class="tp-sshock" aria-hidden="true"></span>' : '')
+    + (fx && fx.boss ? '<span class="tp-sbossboom" aria-hidden="true"></span>' : '')
+    + (fx ? sparks : '')
+    + (fx ? '<span class="tp-slaser" aria-hidden="true"></span>' : '')
+    + '<div class="tp-sship" data-ship="' + esc(ship.id) + '">'
+    +   '<div class="tp-sship-rot"><img class="tp-sship-img" src="assets/space/' + esc(ship.file) + '?v=' + v + '" alt="' + esc(ship.name) + '" draggable="false"><i class="tp-sship-muzzle" aria-hidden="true"></i></div>'
+    +   '<span class="tp-sship-lb">' + esc(ship.name) + '</span>'
+    + '</div>'
+    + '<span class="tp-sflash" aria-hidden="true"></span>'
+    + '<span class="tp-claser" aria-hidden="true"></span>'
+    + '<span class="tp-spop" aria-hidden="true">💢</span>'
+    + '<span class="tp-dmg" aria-hidden="true">💔</span>'
     + (fx ? '<div class="tp-shitpop"><b>⚡ HIT! +' + (Number(fx.gain) || 0) + ' EXP</b>' + (sub ? '<i>' + esc(sub) + '</i>' : '') + '</div>' : '')
     + '<div class="tp-fb' + (fbTxt ? ' no' : '') + '">' + esc(fbTxt) + '</div>'
     + '</div>';
@@ -2186,6 +2470,8 @@ function tpSyncCockpit(){
 }
 function tpSpaceSwap(){
   var sp = document.getElementById("tpSpace"); if(!sp || !sp.parentNode) return;
+  var oldAng = sp.style.getPropertyValue("--ship-ang");
+  if(oldAng) TP.shipPrev = oldAng;      /* 🧭 v3.6.113 — 직전에 바라보던 방향에서 새 괴물 방향으로 휙! 회전 */
   var tmp = document.createElement("div"); tmp.innerHTML = tpSpaceHTML();
   var ns = tmp.firstElementChild; if(!ns) return;
   sp.parentNode.replaceChild(ns, sp);

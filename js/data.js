@@ -755,12 +755,15 @@ var TYPE_EN = [
 "responsibility"
 ];
 
-/* ══════════ ⚔️ v3.6.49 무기 진화 20단계 (v3.6.103 Lv.51~100 확장) · 수정 오라 ══════════
-   · v3.6.103 — 창 계열을 Lv.100까지 연장: 10~19단계 새 창 10종(용암의 창 … ★ 초월의 창 ★) · 이미지 고화질 1024px(alpha 크롭)
-     · 0: Lv.1~4 나무 막대(0~4,999) … 9: Lv.45~49 ★ 전설의 창 ★(45,000~49,999) … 10: Lv.50~54 용암의 창(50,000~) … 19: Lv.95~100 ★ 초월의 창 ★(95,000~ · 100,000 EXP = Lv.100)
-     · 티어 = floor(lv / 5) (0~19 클램프) — 5,000 EXP마다 진화 · Lv.55 → 11단계 뇌제의 창 · Lv.100 → 19단계 초월의 창
+/* ══════════ ⚔️ v3.6.49 무기 진화 20단계 (v3.6.103 Lv.51~100 확장 → 🛡️ v3.6.107 방패 10종 교체) · 수정 오라 ══════════
+   · v3.6.103 — 창 계열을 Lv.100까지 연장: 10~19단계 새 창 10종 · 이미지 고화질 1024px(alpha 크롭)
+   · 🛡️ v3.6.107 — 래현 요청("레벨 51~100은 방패로 해달래. 그다음에 101부터 다시 창을 생각하재")으로 10~19단계(Lv.50~100)를 방패 10종으로 교체
+     (A안 · 기존 창 시리즈 이름 통일): 용암의 방패 · 뇌제의 방패 · 흑염의 방패 · 마왕의 방패 · 전쟁신의 방패 · 심연의 방패 · 용신의 방패 · 신왕의 방패 · 태초의 방패 · ★ 초월의 방패 ★
+     · 레벨/경험치 공식은 그대로 — 0: Lv.1~4 나무 막대(0~4,999) … 9: Lv.45~49 ★ 전설의 창 ★(45,000~49,999) … 10: Lv.50~54 용암의 방패(50,000~) … 19: Lv.95~100 ★ 초월의 방패 ★(95,000~ · 100,000 EXP = Lv.100)
+     · 티어 = floor(lv / 5) (0~19 클램프) — 5,000 EXP마다 진화 · Lv.55 → 11단계 뇌제의 방패 · Lv.100 → 19단계 초월의 방패
+     · 🛡️ TODO(Lv.101+): Lv.101부터는 다시 창 시리즈로 확장 예정(WEAPONS·WEAPON_TIERS·티어 색인만 늘리면 됨 · 아직 미구현)
    · v3.6.59 — body:[L,R] = 일러스트 캔버스에서 실제로 보이는 몸통의 왼쪽/오른쪽 비율(하단 78~98% 구간, 알파≥64).
-     v3.6.103 부터는 alpha 크롭 캔버스 기준으로 재측정한 값.
+     v3.6.103 부터는 alpha 크롭 캔버스 기준으로 재측정한 값 · v3.6.107 방패 10종은 새 이미지에서 다시 측정.
    · v3.6.60 (steering 확정) — 1,000 EXP = 1레벨은 그대로, **무기 진화는 5,000 EXP마다**(WEAPON_EVO_EXP = 5000 = 5레벨)
      · 강화(enh) = 해당 무기 구간 안에서 1,000 EXP마다 +1강 → +0강 ~ +4강 (lv % 5, Lv.100 이상은 +4강)
    · v3.6.60 — 오라 색 보조(color2: 광륜·마법진 두 번째 색) 추가 */
@@ -768,7 +771,7 @@ const WEAPON_LV_UNIT = 1000;
 const WEAPON_EVO_EXP = 5000;        /* ⚔️ v3.6.60 — 무기 진화 단위 (10,000 → 5,000 EXP) */
 const WEAPON_EVO_LV = 5;             /* = WEAPON_EVO_EXP / WEAPON_LV_UNIT — 5레벨마다 다음 무기 */
 const WEAPON_MAX_ENH = 4;            /* 구간 안 1,000 EXP마다 +1강 → +0 ~ +4강 */
-const WEAPON_TIERS = 20;             /* ⚔️ v3.6.103 — 10 → 20 (Lv.51~100 새 창 10종) */
+const WEAPON_TIERS = 20;             /* ⚔️ v3.6.103 — 10 → 20 (Lv.51~100) · 🛡️ v3.6.107 10~19단계 방패 10종 */
 const WEAPONS = [
   {idx:0, file:"w01.webp", name:"나무 막대",    from:1,  to:4,   color:"#d9a066", body:[0.065, 0.909]},
   {idx:1, file:"w02.webp", name:"돌창",        from:5,  to:9,   color:"#c2b8a8", body:[0.343, 0.771]},
@@ -780,16 +783,17 @@ const WEAPONS = [
   {idx:7, file:"w08.webp", name:"드래곤 창",     from:35, to:39,  color:"#5fe08b", body:[0.405, 0.595]},
   {idx:8, file:"w09.webp", name:"천상의 성창",   from:40, to:44,  color:"#ffe9a3", body:[0.433, 0.569]},
   {idx:9, file:"w10.webp", name:"★ 전설의 창 ★", from:45, to:50,  color:"#b9a2ff", body:[0.296, 0.729]},
-  {idx:10, file:"w11.webp", name:"용암의 창",    from:50, to:54,  color:"#ff7a2a", body:[0.250, 0.773]},
-  {idx:11, file:"w12.webp", name:"뇌제의 창",    from:55, to:59,  color:"#c9a6ff", body:[0.325, 0.701]},
-  {idx:12, file:"w13.webp", name:"흑염의 창",    from:60, to:64,  color:"#ff3d52", body:[0.312, 0.688]},
-  {idx:13, file:"w14.webp", name:"마왕의 창",    from:65, to:69,  color:"#e0304a", body:[0.293, 0.707]},
-  {idx:14, file:"w15.webp", name:"전쟁신의 창",  from:70, to:74,  color:"#d9483e", body:[0.370, 0.708]},
-  {idx:15, file:"w16.webp", name:"심연의 창",    from:75, to:79,  color:"#3fd9c9", body:[0.332, 0.726]},
-  {idx:16, file:"w17.webp", name:"용신의 창",    from:80, to:84,  color:"#ffd15a", body:[0.423, 0.590]},
-  {idx:17, file:"w18.webp", name:"신왕의 창",    from:85, to:89,  color:"#ffc63d", body:[0.330, 0.670]},
-  {idx:18, file:"w19.webp", name:"태초의 창",    from:90, to:94,  color:"#b06bff", body:[0.264, 0.809]},
-  {idx:19, file:"w20.webp", name:"★ 초월의 창 ★", from:95, to:100, color:"#ffb347", body:[0.379, 0.630]}
+  /* 🛡️ v3.6.107 — Lv.50~100(10~19단계)은 방패 10종 (사용자 확정 A안 · 기존 창 시리즈 이름 통일) */
+  {idx:10, file:"w11.webp", name:"용암의 방패",   from:50, to:54,  color:"#ff7a2a", body:[0.129, 0.849]},
+  {idx:11, file:"w12.webp", name:"뇌제의 방패",   from:55, to:59,  color:"#c9a6ff", body:[0.197, 0.774]},
+  {idx:12, file:"w13.webp", name:"흑염의 방패",   from:60, to:64,  color:"#ff3d52", body:[0.162, 0.842]},
+  {idx:13, file:"w14.webp", name:"마왕의 방패",   from:65, to:69,  color:"#e0304a", body:[0.323, 0.677]},
+  {idx:14, file:"w15.webp", name:"전쟁신의 방패", from:70, to:74,  color:"#d9483e", body:[0.144, 0.851]},
+  {idx:15, file:"w16.webp", name:"심연의 방패",   from:75, to:79,  color:"#3fd9c9", body:[0.129, 0.871]},
+  {idx:16, file:"w17.webp", name:"용신의 방패",   from:80, to:84,  color:"#ffd15a", body:[0.286, 0.714]},
+  {idx:17, file:"w18.webp", name:"신왕의 방패",   from:85, to:89,  color:"#ffc63d", body:[0.202, 0.798]},
+  {idx:18, file:"w19.webp", name:"태초의 방패",   from:90, to:94,  color:"#b06bff", body:[0.066, 0.733]},
+  {idx:19, file:"w20.webp", name:"★ 초월의 방패 ★", from:95, to:100, color:"#ffb347", body:[0.082, 0.796]}
 ];
 /* ⚔️ v3.6.67 — 무기 합성 7종 (해금한 무기 2개 + 💎 수정 10개 → 더 멋진 합성 무기 · v3.6.74 🔥 화염 강철 할버드 f7 추가)
    · a·b = 재료가 되는 기존 WEAPONS 의 0-based idx · 최소 레벨 = max(a,b) * WEAPON_EVO_LV (두 재료 무기를 모두 해금)

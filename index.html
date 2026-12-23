@@ -1,3 +1,4 @@
+<!-- 래현 퀘스트 v3.6.106 (2026-12-23) — ⚔️ ✨ 영구 소장을 합성 무기(f1~f7) 전용으로 바로잡음(💎10 · 분해해도 계속 장착 · 기본 무기 w01~w20 에서 제거) · 📗 Reading Planet: 콤팩트 배틀 + 큰 뜻 카드(뜻 말풍선 제거 · 태블릿 22~26px) + 첫 진입·다음 문제 자동 키보드 없음 -->
 <!-- 래현 퀘스트 v3.6.105 (2026-12-23) — ✨ 무기 영구 소장(💎10 · 합성 재료로 사라져도 무기고에 계속 남아 장착) · 🀄 한자 글씨체를 획 굵기가 일정한 고딕(Noto Sans KR)으로 교체 -->
 <!-- 래현 퀘스트 v3.6.104 (2026-12-23) — 💬 오늘의 한 마디 말풍선: 확인 버튼을 오른쪽 아래로 살짝 내려(align-self:flex-end) 첫 줄 글씨와 바짝 붙어 보이던 것 해소 (v3.6.103: 🗣️ 상점 목소리 팩 2종 · 🎵 BGM 토글) -->
 <!-- 래현 퀘스트 v3.6.95 (2026-12-22) — ⚔️ 한자 고르기 배틀 태블릿 그림·글씨 확대 · 가운데 정렬 직사각형 퀴즈 카드(max-width) · 전투 무기(칼) 확대+슬래시 궤적 · 전체 전투 효과음(Web Audio) · 🔊 효과음 ON/OFF 토글 · 목소리 팩 3종 전부 6수정 통일 · RP 태블릿 몬스터 이름/HP 라벨 겹침 수정 -->
@@ -23,8 +24,8 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <!-- 👑 v3.6.94 — 왕실 금박 상장 글씨체: Cinzel(영문 왕실 세리프) · Gowun Batang(본문) · Noto Serif KR(제목·강조) -->
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&family=Gowun+Batang:wght@400;700&family=Noto+Sans+KR:wght@400;500;700;800;900&family=Noto+Serif+KR:wght@700;900&display=swap">
-<!-- 🀄 v3.6.105 — 한자 학습 화면 글씨체: 획 굵기가 일정한 고딕(Noto Sans KR · 한자 없는 글자는 Noto Sans TC 폴백) · 상장(.bdg-c*)은 세리프 그대로 -->
-<link rel="stylesheet" href="styles.css?v=3.6.105">
+<!-- 🀄 v3.6.105~106 — 한자 학습 화면 글씨체: 획 굵기가 일정한 고딕(Noto Sans KR · 한자 없는 글자는 Noto Sans TC 폴백) · 상장(.bdg-c*)은 세리프 그대로 -->
+<link rel="stylesheet" href="styles.css?v=3.6.106">
 </head>
 <body>
 <!-- 🔒 로그인 게이트 (v3.6.31) — 로그인하기 전에는 퀘스트 화면·이름·포인트가 보이지 않습니다 -->
@@ -144,8 +145,8 @@
               <span class="lb-ship-glow" aria-hidden="true"></span>
               <span class="lb-ship-body">
                 <span class="lb-ship-models" aria-hidden="true">
-                  <img class="lb-ship-img lb-ship-parked-img" src="assets/space/ship_parked.webp?v=3.6.105" alt="래현 호" draggable="false">
-                  <img class="lb-ship-img lb-ship-fly-img" src="assets/space/ship.webp?v=3.6.105" alt="" draggable="false">
+                  <img class="lb-ship-img lb-ship-parked-img" src="assets/space/ship_parked.webp?v=3.6.106" alt="래현 호" draggable="false">
+                  <img class="lb-ship-img lb-ship-fly-img" src="assets/space/ship.webp?v=3.6.106" alt="" draggable="false">
                 </span>
                 <span class="lb-ship-jets" aria-hidden="true"><i></i><i></i></span>
                 <span class="lb-ship-trail" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></span>
@@ -177,7 +178,7 @@
             <div class="lb-aura2" id="lobbyAuraFx" aria-hidden="true"><span class="ax-halo"></span><span class="ax-core"></span><span class="ax-ring r1"></span><span class="ax-ring r2"></span><span class="ax-ring r3"></span></div>
             <div class="lb-wglow" id="lobbyWglow" aria-hidden="true"></div>
             <div class="lb-motes" id="lobbyMotes" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
-            <img class="lb-weapon" id="lobbyWeapon" src="assets/weapons/w01.webp?v=3.6.105" alt="나무 막대" width="77" height="1024" data-act="armoryOpen" role="button" tabindex="0" aria-label="무기고 열기">
+            <img class="lb-weapon" id="lobbyWeapon" src="assets/weapons/w01.webp?v=3.6.106" alt="나무 막대" width="77" height="1024" data-act="armoryOpen" role="button" tabindex="0" aria-label="무기고 열기">
             <div class="lb-podium"></div>
             <button class="lb-wtag" id="lobbyWtag" type="button" data-act="armoryOpen" aria-label="무기고 열기">Lv.1 나무 막대 +1강</button>
             <button class="lb-armhint" id="lobbyArmHint" type="button" data-act="armoryOpen" aria-label="무기고 열기"><span>⚔️</span> 무기고 <i>▸</i></button>
@@ -232,7 +233,7 @@
             <span class="lb-orbwrap">
               <span class="lb-ev3" id="pathEv" hidden>💎💎💎</span>
               <span class="lb-new" id="pathNew" hidden>NEW</span>
-              <span class="lb-di"><img src="assets/icon_pathways.webp?v=3.6.105" alt=""></span>
+              <span class="lb-di"><img src="assets/icon_pathways.webp?v=3.6.106" alt=""></span>
             </span>
             <b>Pathways</b><i id="pathProg">오늘 0개</i>
             <span class="lb-dtbar" hidden><i id="pathBar"></i></span>
@@ -241,7 +242,7 @@
             <span class="lb-orbwrap">
               <span class="lb-new" id="rpNew" hidden>NEW</span>
               <span class="lb-ev3" id="rpEv" hidden>💎💎💎</span>
-              <span class="lb-di"><img src="assets/icon_rp.webp?v=3.6.105" alt=""></span>
+              <span class="lb-di"><img src="assets/icon_rp.webp?v=3.6.106" alt=""></span>
             </span>
             <b>Reading Planet</b><i id="rpProg">오늘 0개</i>
             <span class="lb-dtbar" hidden><i id="rpBar"></i></span>
@@ -255,7 +256,7 @@
           </button>
           <button class="lb-dt lb-orb typing" type="button" data-act="go" data-view="typing" aria-label="타자 도전">
             <span class="lb-orbwrap">
-              <span class="lb-di"><img class="ty-orb-ship" id="tyOrbImg" src="assets/space/ship.webp?v=3.6.105" alt=""></span>
+              <span class="lb-di"><img class="ty-orb-ship" id="tyOrbImg" src="assets/space/ship.webp?v=3.6.106" alt=""></span>
             </span>
             <b>타자 도전</b><i id="tyProg">오늘 0개</i>
             <span class="lb-dtbar" hidden><i id="tyGoBar"></i></span>
@@ -436,8 +437,8 @@
         <i class="chest-sp s2" aria-hidden="true">⭐</i>
         <i class="chest-sp s3" aria-hidden="true">✨</i>
         <i class="chest-sp s4" aria-hidden="true">🌟</i>
-        <img class="chest-img chest-img-closed" id="chestImgClosed" src="box_gift.webp?v=3.6.105" alt="">
-        <img class="chest-img chest-img-open" id="chestImgOpen" src="box_gift_open.webp?v=3.6.105" alt="">
+        <img class="chest-img chest-img-closed" id="chestImgClosed" src="box_gift.webp?v=3.6.106" alt="">
+        <img class="chest-img chest-img-open" id="chestImgOpen" src="box_gift_open.webp?v=3.6.106" alt="">
         <span class="chest-burst" id="chestBurst" aria-hidden="true"></span>
       </button>
       <div class="chest-title" id="chestTitle">🎁 선물상자가 도착했어!</div>
@@ -462,7 +463,7 @@
     <button class="arm-fusbtn" id="armFusBtn" type="button" data-act="fusionOpen" aria-label="무기 합성 열기"><span class="af-ic">⚔️</span><span class="af-tx"><b>무기 합성</b><i id="armFusCnt">0/7</i></span><span class="af-go">▸</span></button>
     <div class="arm-auralist" id="armAuras"></div>
     <div class="arm-grid" id="armGrid"></div>
-    <div class="arm-tip">🎁 선물상자 = <b>+1강 강화</b> · ⚔️ <b>5,000 EXP마다 무기 진화</b> (창 20단계 · Lv.100 ★ 초월의 창 ★) · 1,000 EXP = Lv.1<br>✨ <b>영구 소장 (💎10)</b> = 합성에 써서 원본이 사라져도 무기고에 남아 계속 장착 (소장본은 합성 재료로 못 써요)</div>
+    <div class="arm-tip">🎁 선물상자 = <b>+1강 강화</b> · ⚔️ <b>5,000 EXP마다 무기 진화</b> (창 20단계 · Lv.100 ★ 초월의 창 ★) · 1,000 EXP = Lv.1</div>
   </div>
 </div>
 <!-- 🖼️ v3.6.65 💎 상점 (로비 배경 4종 미리보기 · 구매 · 장착) + ✨ v3.6.66 회전 이펙트 8종 -->
@@ -496,9 +497,9 @@
       <button class="fus-x" type="button" data-act="fusionClose" aria-label="닫기">✕</button>
     </div>
     <div class="shop-wallet fus-wallet"><span class="sw-big">💎 <b id="fusCrys">0</b>개</span><span class="sw-sub" id="fusCrysSub">사용 가능한 수정</span></div>
-    <div class="fus-lead">해금한 무기 2개 + 💎 수정 10개 → 더 강한 합성 무기! 재료 무기 2개는 사라지고, 분해하면 되돌아와 · ✨ <b>합성 전에 영구 소장해 두면 계속 쓸 수 있어요 (💎10)</b></div>
+    <div class="fus-lead">해금한 무기 2개 + 💎 수정 10개 → 더 강한 합성 무기! 재료 무기 2개는 사라지고, 분해하면 되돌아와 · ✨ <b>합성 무기는 영구 소장(💎10)하면 분해해도 계속 장착돼</b></div>
     <div class="fus-grid" id="fusGrid"></div>
-    <div class="fus-tip">합성 무기는 <b>영구 보유</b> · ♻️ <b>분해</b>하면 재료 무기 2개가 돌아와 (💎 수정 10개는 소모) · 🔒 레시피는 재료 무기를 둘 다 해금하면 열려 · ✨ <b>영구 소장</b>한 무기는 합성 후에도 무기고에 남아 (다시 합성 재료로는 못 써)</div>
+    <div class="fus-tip">합성 무기는 <b>영구 보유</b> · ♻️ <b>분해</b>하면 재료 무기 2개가 돌아와 (💎 수정 10개는 소모) · 🔒 레시피는 재료 무기를 둘 다 해금하면 열려 · ✨ <b>영구 소장(💎10)</b>한 합성 무기는 분해해도 사라지지 않아 (계속 장착 가능 · 소장은 보유 중일 때)</div>
   </div>
 </div>
 <!-- 🏅 v3.6.50 → v3.6.103 용사의 뱃지 110종 도감 (무기 20종 뱃지 포함) -->
@@ -597,11 +598,11 @@
 <input type="file" id="importFile" accept="application/json,.json" hidden>
 
 
-<script defer src="js/data.js?v=3.6.105"></script>
-<script defer src="js/sync.js?v=3.6.105"></script>
-<script defer src="js/study.js?v=3.6.105"></script>
-<script defer src="js/missions.js?v=3.6.105"></script>
-<script defer src="js/badges.js?v=3.6.105"></script>
-<script defer src="js/app.js?v=3.6.105"></script>
+<script defer src="js/data.js?v=3.6.106"></script>
+<script defer src="js/sync.js?v=3.6.106"></script>
+<script defer src="js/study.js?v=3.6.106"></script>
+<script defer src="js/missions.js?v=3.6.106"></script>
+<script defer src="js/badges.js?v=3.6.106"></script>
+<script defer src="js/app.js?v=3.6.106"></script>
 </body>
 </html>

@@ -151,8 +151,8 @@ function mkWord(src, book){
     /* ♻️ v3.6.69 — 합성으로 소모한 누적 수정(분해해도 환불 없음) · 합성 무기별 마지막 변경 로그 {id:{o:0|1,t:ms}} */
     fusSpent: 0,
     fusLog: {},
-    /* ✨ v3.6.105 — 영구 소장(💎10): 합성으로 원본이 사라져도 무기고에 남는 기본 무기 단계(0~19) 목록 */
-    savedWeapons: [],
+    /* ✨ v3.6.106 — 영구 소장(💎10): 합성해서 만든 무기(f1~f7)만 대상 · 분해해도 계속 장착할 수 있는 합성 무기 id 목록 */
+    savedFusions: [],
     /* 💎 v3.6.73 — 회전 이펙트 실제 지불 수정 {id:가격} · 🎉 v3.6.73 뱃지 해금 시각 {뱃지id:ms} */
     fxPaid: {},
     badgeEarnedAt: {}
@@ -234,7 +234,12 @@ function mkWord(src, book){
     a.forEach(function(x){ x = String(x == null ? "" : x); if(out.indexOf(x) < 0 && WEAPON_FUSIONS.some(function(f){ return f.id === x; })) out.push(x); });
     return out;
   })(st.ownedFusions);
-  if(typeof st.equippedFusion !== "string" || st.ownedFusions.indexOf(st.equippedFusion) < 0) st.equippedFusion = null;
+  /* ✨ v3.6.106 — 영구 소장한 합성 무기 목록(아는 id 만 · 옛 저장값에는 빈 목록). v3.6.105 가 잠깐 넣었던
+     기본 무기 소장(savedWeapons)은 더 이상 쓰지 않으므로 지웁니다 — 결제 차감은 savedFusions 기준만. */
+  if(Array.isArray(st.savedFusions)) st.savedFusions = normSavedFusions(st.savedFusions); else st.savedFusions = [];
+  try{ delete st.savedWeapons; }catch(e){}
+  /* 장착 합성 무기는 보유하거나 영구 소장한 것만 유지 */
+  if(typeof st.equippedFusion !== "string" || (st.ownedFusions.indexOf(st.equippedFusion) < 0 && st.savedFusions.indexOf(st.equippedFusion) < 0)) st.equippedFusion = null;
   /* ♻️ v3.6.69 — 합성 소모 수정 누적(fusSpent) · 합성 무기 로그(fusLog)
      옛 저장값(v3.6.67/68)은 fusSpent 가 없으니 보유 합성 무기 가격 합(보통 10 × 개수)으로 시작합니다. */
   if(typeof st.fusSpent !== "number" || !isFinite(st.fusSpent) || st.fusSpent < 0 || Math.floor(st.fusSpent) !== st.fusSpent) st.fusSpent = 0;
@@ -254,9 +259,6 @@ function mkWord(src, book){
     });
     return out;
   })(st.fusLog);
-  /* ✨ v3.6.105 — 영구 소장한 기본 무기 단계 목록(0~19 · 중복 없이 · 오름차순). 옛 저장값에는 빈 목록 */
-  if(!Array.isArray(st.savedWeapons)) st.savedWeapons = [];
-  st.savedWeapons = normSavedWeaponTiers(st.savedWeapons);
   if(!st.afRead || typeof st.afRead !== "object") st.afRead = {day:"", at:"", txt:""};   /* 💬 v3.6.25 */
   /* 💎 v3.6.73 — 회전 이펙트 실제 지불 수정 {id:가격} — 아는 이펙트 · 0 이상의 숫자만 */
   if(!st.fxPaid || typeof st.fxPaid !== "object" || Array.isArray(st.fxPaid)) st.fxPaid = {};
@@ -384,7 +386,7 @@ function guestMissionSeed(){
                         fus: st.ownedFusions.slice(), eqFus: st.equippedFusion || "", fusSpent: st.fusSpent,
                         fusLog: (function(){ var o = {}; Object.keys(log).forEach(function(k){ o[k] = {o:1, t:now}; }); return o; })(),
                         fxPaid: (old.fxPaid && typeof old.fxPaid === "object" && !Array.isArray(old.fxPaid)) ? old.fxPaid : {},
-                        saved: Array.isArray(old.saved) ? old.saved.slice() : []};   /* ✨ v3.6.105 영구 소장 목록 유지 */
+                        savedFusions: Array.isArray(st.savedFusions) ? st.savedFusions.slice() : []};   /* ✨ v3.6.106 영구 소장 합성 무기 목록 유지 */
   /* ② 구경용 미션 3개 — 종류별(영어 · 학교 · 원정대) 하나씩 · 모두 미완료 100 EXP */
   st.missions = guestMissionSeed();
   if(!st.goal || typeof st.goal !== "object") st.goal = {};
@@ -500,8 +502,9 @@ function mirrorExtras(){
        ✨ v3.6.66 — 회전 이펙트 목록(fxs)·장착 이펙트(eqFx)도 함께 미러링
        ⚔️ v3.6.67 — 합성 무기 목록(fus)·장착 합성 무기(eqFus)도 함께 미러링
        ♻️ v3.6.69 — 합성 소모 누적 수정(fusSpent) · 합성 무기별 마지막 변경 로그(fusLog: 최신 변경이 이김 — 분해가 되살아나지 않음)
-       ✨ v3.6.105 — 영구 소장 목록(saved)도 함께 미러링 */
-    S.hanjaRound.shop = {bgs: ownedBgList().slice(), eqBg: equippedBgId(), fxs: ownedFxList().slice(), eqFx: equippedFxId(), voices: ownedVoiceList().slice(), eqVoice: equippedVoiceId(), ships: ownedShipList().slice(), eqShip: equippedShipId(), fus: ownedFusionList().slice(), eqFus: equippedFusionId() || "", fusSpent: fusionSpentCrystals(), fusLog: fusionLogCopy(), fxPaid: fxPaidCopy(), saved: savedWeaponList().slice()};
+       ✨ v3.6.106 — 영구 소장 합성 무기 목록(savedFusions)도 함께 미러링(최상위 S.savedFusions 와 같은 목록) */
+    S.savedFusions = savedFusionList().slice();
+    S.hanjaRound.shop = {bgs: ownedBgList().slice(), eqBg: equippedBgId(), fxs: ownedFxList().slice(), eqFx: equippedFxId(), voices: ownedVoiceList().slice(), eqVoice: equippedVoiceId(), ships: ownedShipList().slice(), eqShip: equippedShipId(), fus: ownedFusionList().slice(), eqFus: equippedFusionId() || "", fusSpent: fusionSpentCrystals(), fusLog: fusionLogCopy(), fxPaid: fxPaidCopy(), savedFusions: savedFusionList().slice()};
     /* 🎉 v3.6.73 — 뱃지 해금 시각도 hanjaRound.bea 로 미러링해 다른 폰·태블릿에서 이어받습니다 */
     if(typeof badgeEarnedCopy === "function") S.hanjaRound.bea = badgeEarnedCopy();
     /* 🎉 v3.6.83 — 뱃지 NEW 확인 시각(badgeSeenCut)도 hanjaRound.bsn 으로 미러링 */
@@ -891,18 +894,16 @@ function weaponEnhForLv(lv){ lv = Number(lv) || 1; return lv >= WEAPON_TIERS * W
 function equippedWeaponTier(lv){
   var t = (S && typeof S.equippedWeapon === "number" && isFinite(S.equippedWeapon)) ? Math.round(S.equippedWeapon) : null;
   var cur = weaponTierForLv(lv);
-  /* ♻️ v3.6.69 — 합성에 쓰여 사라진(소모된) 단계면 그 아래(≤ 그 단계) 값 중 소모되지 않은 가장 높은 단계로 내려갑니다(없으면 0)
-     ✨ v3.6.105 — 영구 소장한 단계는 합성에 쓰였어도 무기고에 남아 장착할 수 있으므로 소모 예외 */
-  var kept = savedWeaponList();
+  /* ♻️ v3.6.69 — 합성에 쓰여 사라진(소모된) 단계면 그 아래(≤ 그 단계) 값 중 소모되지 않은 가장 높은 단계로 내려갑니다(없으면 0) */
   var freeAtOrBelow = function(x){
     x = Math.max(0, Math.min(WEAPON_TIERS - 1, Math.round(Number(x) || 0)));
     var used = fusionUsedTiers();
-    for(var i = x; i >= 0; i--){ if(used.indexOf(i) < 0 || kept.indexOf(i) >= 0) return i; }
+    for(var i = x; i >= 0; i--){ if(used.indexOf(i) < 0) return i; }
     return 0;
   };
   if(t == null || t < 0 || t >= WEAPON_TIERS) return freeAtOrBelow(cur);
   if(lv < t * WEAPON_EVO_LV) return freeAtOrBelow(cur);   /* 잠긴 무기는 장착 해제(현재 레벨 무기로) */
-  if(fusionUsedTier(t) && kept.indexOf(t) < 0) return freeAtOrBelow(t);          /* 소모된 무기는 장착할 수 없음 → 아래 단계로 (영구 소장본은 예외) */
+  if(fusionUsedTier(t)) return freeAtOrBelow(t);          /* 소모된 무기는 장착할 수 없음 → 아래 단계로 */
   return t;
 }
 /* ✨ v3.6.60 — 오라 색(hex) → rgba 문자열 (오라 코어·광륜·마법진 그라데이션용) */
@@ -990,12 +991,12 @@ function equippedShipId(){
 function equippedShipObj(){ return lobbyShipOf(equippedShipId()); }
 function shipFileURL(id){
   var s = lobbyShipOf(id);
-  return "assets/space/" + s.file + "?v=" + (window.__questVersion || "3.6.105");
+  return "assets/space/" + s.file + "?v=" + (window.__questVersion || "3.6.106");
 }
 function shipSpentCrystals(){ var n = 0; ownedShipList().forEach(function(id){ n += Number(lobbyShipOf(id).price) || 0; }); return n; }
 function shipParkedURL(id){
   var s = lobbyShipOf(id);
-  return "assets/space/" + (s.parked || s.file) + "?v=" + (window.__questVersion || "3.6.105");
+  return "assets/space/" + (s.parked || s.file) + "?v=" + (window.__questVersion || "3.6.106");
 }
 /* 🚀 v3.6.103 — 로비 주차장: 보유 우주선 전부(최대 4대) 주차 · 우주선마다 독립 버튼 · id별 곡선 궤적 4종 · 비행 크기 1.5배 · 격납고 넣기/꺼내기 */
 var LB_SHIP_TRAJ = {
@@ -1390,9 +1391,10 @@ function ownedFusionList(){
   return out;
 }
 function ownedFusion(id){ return ownedFusionList().indexOf(String(id || "")) >= 0; }
+/* ✨ v3.6.106 — 영구 소장한 합성 무기 목록(f1~f7 · 아는 id 만 · WEAPON_FUSIONS 순) */
 function equippedFusionId(){
   var id = (S && typeof S.equippedFusion === "string") ? S.equippedFusion : null;
-  if(!id || ownedFusionList().indexOf(id) < 0) return null;
+  if(!id || fusionAvailList().indexOf(id) < 0) return null;
   return id;
 }
 function fusionMinLv(f){ return Math.max(f.a, f.b) * WEAPON_EVO_LV; }
@@ -1411,29 +1413,32 @@ function fusionUsedTiers(){
   return out;
 }
 function fusionUsedTier(tier){ return fusionUsedTiers().indexOf(Math.round(Number(tier))) >= 0; }
-/* ══════════ ✨ v3.6.105 — 영구 소장 (기본 무기 1자루당 💎 수정 10개) ══════════
-   · 영구 소장한 무기는 합성 재료로 원본이 사라져도 무기고에 계속 남아 표시·장착할 수 있습니다.
-   · 소장본은 "소장·장착 전용"이라 다시 합성 재료로 쓸 수 없습니다(합성 가부는 기존처럼 ownedFusions 의 재료 소모 파생 그대로 → 무한 증식·분해 악용 없음).
+/* ══════════ ✨ v3.6.106 — 영구 소장 (합성 무기 1자루당 💎 수정 10개) ══════════
+   · 합성해서 만든 무기(f1~f7)만 대상입니다. 분해(해체)해서 원래 무기 2개로 돌려놔도
+     영구 소장한 합성 무기는 사라지지 않고 합성 탭에서 계속 표시·장착할 수 있습니다.
+   · 소장 목록 S.savedFusions 에는 아는 합성 무기 id 만(WEAPON_FUSIONS 순).
    · 소모 수정 합은 소장 목록 개수 × 10 — 보유 목록 자체가 지불 내역이라 서버 합집합만으로 어느 기기에서도 잔액이 같습니다(BG·FX·우주선과 같은 방식). */
-var WEAPON_KEEP_COST = 10;
-function normSavedWeaponTiers(arr){
-  var out = [];
-  (Array.isArray(arr) ? arr : []).forEach(function(x){
-    var n = Math.round(Number(x));
-    if(isFinite(n) && n >= 0 && n < WEAPON_TIERS && out.indexOf(n) < 0) out.push(n);
-  });
-  out.sort(function(a, b){ return a - b; });
+var FUSION_KEEP_COST = 10;
+function normSavedFusions(arr){
+  var seen = {}, out = [];
+  (Array.isArray(arr) ? arr : []).forEach(function(x){ x = String(x == null ? "" : x); if(!seen[x] && weaponFusionOf(x)){ seen[x] = 1; } });
+  WEAPON_FUSIONS.forEach(function(f){ if(seen[f.id]) out.push(f.id); });
   return out;
 }
-function savedWeaponList(){
+function savedFusionList(){
   if(!S) return [];
-  S.savedWeapons = normSavedWeaponTiers(S.savedWeapons);
-  return S.savedWeapons;
+  S.savedFusions = normSavedFusions(S.savedFusions);
+  return S.savedFusions;
 }
-function isWeaponSaved(tier){ var n = Math.round(Number(tier)); return isFinite(n) && savedWeaponList().indexOf(n) >= 0; }
-function savedSpentCrystals(){ return savedWeaponList().length * WEAPON_KEEP_COST; }
-/* 합성에 쓰여 사라진(소모된) 무기 중 영구 소장본은 무기고에 남습니다 */
-function weaponKeptVisible(tier){ return fusionUsedTier(tier) && isWeaponSaved(tier); }
+function isFusionSaved(id){ id = String(id == null ? "" : id); return !!id && savedFusionList().indexOf(id) >= 0; }
+function savedSpentCrystals(){ return savedFusionList().length * FUSION_KEEP_COST; }
+/* 지금 쓸 수 있는 합성 무기 — 보유 중(ownedFusions) + 분해했지만 영구 소장한 것(savedFusions) */
+function fusionAvailList(){
+  var out = ownedFusionList().slice();
+  savedFusionList().forEach(function(id){ if(out.indexOf(id) < 0) out.push(id); });
+  return out;
+}
+function fusionAvailable(id){ id = String(id == null ? "" : id); return !!id && fusionAvailList().indexOf(id) >= 0; }
 /* ♻️ v3.6.69 — 합성 소모 누적 수정: S.fusSpent(한 번 쓴 수정은 분해해도 환불되지 않음). 보유 합성 무기 가격 합을 하한으로 둡니다 */
 function fusionSpentCrystals(){
   var n = (S && typeof S.fusSpent === "number" && isFinite(S.fusSpent)) ? Math.round(S.fusSpent) : 0;
@@ -1517,6 +1522,15 @@ function shopAdoptServer(st){
   var fu = fusM ? fusM.owned.slice() : ownedFusionList();
   S.ownedFusions = fu;
   if(fusM && fusM.log) S.fusLog = fusM.log;
+  /* ✨ v3.6.106 — 영구 소장 합성 무기 목록(savedFusions) 합집합: 최상위(st.savedFusions) · hanjaRound.shop · 이 폰 미러 모두 합칩니다 */
+  var addK = [];
+  if(st && Array.isArray(st.savedFusions)) addK = addK.concat(st.savedFusions);
+  if(shopSrv && Array.isArray(shopSrv.savedFusions)) addK = addK.concat(shopSrv.savedFusions);
+  if(shopLoc && Array.isArray(shopLoc.savedFusions)) addK = addK.concat(shopLoc.savedFusions);
+  var kOut = savedFusionList().slice();
+  addK.forEach(function(x){ x = String(x == null ? "" : x); if(kOut.indexOf(x) < 0 && weaponFusionOf(x)) kOut.push(x); });
+  S.savedFusions = normSavedFusions(kOut);
+  var fuAll = fu.concat(S.savedFusions.filter(function(x){ return fu.indexOf(x) < 0; }));   /* 보유 + 영구 소장(분해됨) */
   var spent = Math.max(fusionSpentCrystals(),
                        Number(st && st.fusSpent) || 0,
                        Number(shopSrv && shopSrv.fusSpent) || 0,
@@ -1528,8 +1542,8 @@ function shopAdoptServer(st){
   if(st && typeof st.equippedFusion === "string" && st.equippedFusion) srvFus = st.equippedFusion;
   if(!srvFus && shopSrv && typeof shopSrv.eqFus === "string") srvFus = shopSrv.eqFus;
   var curFu = (typeof S.equippedFusion === "string") ? S.equippedFusion : "";
-  if((!curFu || fu.indexOf(curFu) < 0) && srvFus && fu.indexOf(srvFus) >= 0) S.equippedFusion = srvFus;
-  if(fu.indexOf(S.equippedFusion) < 0) S.equippedFusion = null;
+  if((!curFu || fuAll.indexOf(curFu) < 0) && srvFus && fuAll.indexOf(srvFus) >= 0) S.equippedFusion = srvFus;
+  if(fuAll.indexOf(S.equippedFusion) < 0) S.equippedFusion = null;
   /* ④ 🗣️ v3.6.81 목소리 — 산 목소리 합집합 · 장착 목소리는 이 폰이 기본(default)일 때만 서버 값 이어받기 */
   var addV = [];
   if(st && Array.isArray(st.ownedVoices)) addV = addV.concat(st.ownedVoices);
@@ -1558,17 +1572,8 @@ function shopAdoptServer(st){
   var curS = (typeof S.shipId === "string") ? S.shipId : "";
   if((!curS || curS === "default" || shp.indexOf(curS) < 0) && srvS && shp.indexOf(srvS) >= 0) S.shipId = srvS;
   if(shp.indexOf(S.shipId) < 0) S.shipId = "default";
-  /* ⑥ ✨ v3.6.105 영구 소장 목록 — 어느 기기에서든 합집합(중복 없음 · 모은 수정 잔액도 함께 맞춰짐) */
-  var addKept = [];
-  if(st && Array.isArray(st.savedWeapons)) addKept = addKept.concat(st.savedWeapons);
-  if(shopSrv && Array.isArray(shopSrv.saved)) addKept = addKept.concat(shopSrv.saved);
-  if(shopLoc && Array.isArray(shopLoc.saved)) addKept = addKept.concat(shopLoc.saved);
-  var keptOut = savedWeaponList().slice();
-  addKept.forEach(function(x){ var n = Math.round(Number(x)); if(isFinite(n) && n >= 0 && n < WEAPON_TIERS && keptOut.indexOf(n) < 0) keptOut.push(n); });
-  keptOut.sort(function(p, q){ return p - q; });
-  S.savedWeapons = keptOut;
   if(!S.hanjaRound || typeof S.hanjaRound !== "object") S.hanjaRound = {round:1, done:{}};
-  S.hanjaRound.shop = {bgs: a.slice(), eqBg: S.equippedBg, fxs: f.slice(), eqFx: S.equippedFx, voices: vo.slice(), eqVoice: S.voiceId, ships: shp.slice(), eqShip: S.shipId, fus: fu.slice(), eqFus: S.equippedFusion || "", fusSpent: S.fusSpent, fusLog: fusionLogCopy(), fxPaid: fxPaidCopy(), saved: keptOut.slice()};
+  S.hanjaRound.shop = {bgs: a.slice(), eqBg: S.equippedBg, fxs: f.slice(), eqFx: S.equippedFx, voices: vo.slice(), eqVoice: S.voiceId, ships: shp.slice(), eqShip: S.shipId, fus: fu.slice(), eqFus: S.equippedFusion || "", fusSpent: S.fusSpent, fusLog: fusionLogCopy(), fxPaid: fxPaidCopy(), savedFusions: S.savedFusions.slice()};
 }
 function equipLobbyBg(id){
   id = String(id || "");
@@ -1605,7 +1610,7 @@ function buyLobbyBg(id){
    · 그림이 없는 star(기본 별빛 궤도)는 기존 CSS 궤도(.fx-glow / .fx-ring r1~r3 / .fx-orb o1~o6) 그대로 */
 function fxLayerInnerHTML(fx){
   if(fx && fx.file){
-    var fsrc = "assets/fx/" + fx.file + "?v=" + (window.__questVersion || "3.6.105");
+    var fsrc = "assets/fx/" + fx.file + "?v=" + (window.__questVersion || "3.6.106");
     return '<span class="fx-halo"></span>'
       + '<span class="fx-ringimg"><img src="' + esc(fsrc) + '" alt="" draggable="false"></span>'
       + '<span class="fx-spark s1"></span><span class="fx-spark s2"></span><span class="fx-spark s3"></span><span class="fx-spark s4"></span>';
@@ -2063,7 +2068,7 @@ function renderLobbyHud(sp){
   var img = $("#lobbyWeapon");
   if(img){
     var wKey = eqFus ? eqFus.id : String(eqTier);
-    var src = "assets/weapons/" + w.file + "?v=" + (window.__questVersion || "3.6.105");   /* ⚔️ v3.6.59 — 무기 일러스트 교체분이 캐시에 묶이지 않게 버전 쿼리 */
+    var src = "assets/weapons/" + w.file + "?v=" + (window.__questVersion || "3.6.106");   /* ⚔️ v3.6.59 — 무기 일러스트 교체분이 캐시에 묶이지 않게 버전 쿼리 */
     if(img.getAttribute("data-w") !== wKey){ img.setAttribute("src", src); img.setAttribute("data-w", wKey); }
     img.alt = w.name;
   }
@@ -2247,7 +2252,7 @@ function toast(msg, anchor){
    · 자동재생 정책 → 로드 직후·꺼짐 상태에서는 재생 금지, 첫 사용자 제스처(pointerdown·touchstart·keydown, once)에서 SOUND && bgmOn() 일 때만 play
    · 탭 숨김(visibilitychange hidden)=pause / 다시 보이면(SOUND && bgmOn() & 이미 열림) resume · 말소리(TTS·녹음 mp3) 중에는 볼륨을 살짝 낮췄다가(bgmDuck) 돌아옴 */
 var RQ_BGM = null, RQ_BGM_VOL = 0.30, RQ_BGM_DUCK = 1, RQ_BGM_PLAYING = false, RQ_BGM_GESTURED = false, RQ_BGM_FADE = null, RQ_BGM_FADE_TO = 0;
-function bgmURL(){ return "assets/audio/bgm.mp3?v=" + ((typeof window !== "undefined" && window.__questVersion) || "3.6.105"); }
+function bgmURL(){ return "assets/audio/bgm.mp3?v=" + ((typeof window !== "undefined" && window.__questVersion) || "3.6.106"); }
 function bgmEnsure(){
   if(RQ_BGM) return RQ_BGM;
   try{
@@ -2587,9 +2592,7 @@ function hasNewUnit(book){
 /* ══════════ ⚔️ v3.6.49 무기고 — 모은 무기 보관·장착 · 💎 한자 수정 오라 ══════════ */
 function armoryCardHTML(w, i, lv, eqTier, cry){
   var unlocked = lv >= i * WEAPON_EVO_LV;                      /* ⚔️ v3.6.60 — 5레벨(5,000 EXP)마다 진화 */
-  var usedRaw = fusionUsedTier(i);                            /* ♻️ v3.6.69 — 합성에 쓰여 무기고에서 사라진(소모된) 기본 무기 */
-  var kept = isWeaponSaved(i);                                /* ✨ v3.6.105 — 영구 소장본은 합성에 쓰였어도 계속 표시·장착 */
-  var used = usedRaw && !kept;
+  var used = fusionUsedTier(i);                               /* ♻️ v3.6.69 — 합성에 쓰여 무기고에서 사라진(소모된) 기본 무기 */
   var on = unlocked && !used && i === eqTier;
   var lockTxt = "🔒 Lv." + (i * WEAPON_EVO_LV) + " (" + fmtP(i * WEAPON_EVO_LV * WEAPON_LV_UNIT) + " EXP) 해금";
   var lvTxt = i === 0 ? ("Lv.1~" + (WEAPON_EVO_LV - 1)) : ("Lv." + (i * WEAPON_EVO_LV) + "~" + (i === WEAPON_TIERS - 1 ? (WEAPON_TIERS * WEAPON_EVO_LV) : (i * WEAPON_EVO_LV + WEAPON_EVO_LV - 1)));
@@ -2599,16 +2602,11 @@ function armoryCardHTML(w, i, lv, eqTier, cry){
       ? (on ? '<span class="arm-btn on" aria-current="true">장착 중</span>'
             : '<button class="arm-btn" type="button" data-act="armoryEquip" data-tier="' + i + '" aria-label="' + esc(w.name) + ' 장착하기">장착하기</button>')
       : '<span class="arm-lock">' + lockTxt + '</span>');
-  /* ✨ v3.6.105 — 영구 소장 버튼(아직 안 한 해금 무기) · 소장됨 표시 */
-  var keepRow = "";
-  if(kept) keepRow = '<span class="arm-keep done">✨ 영구 소장됨</span>';
-  else if(unlocked && !usedRaw) keepRow = '<button class="arm-keep" type="button" data-act="armoryKeep" data-tier="' + i + '" aria-label="' + esc(w.name) + ' 영구 소장 (수정 10개)">✨ 영구 소장 (💎10)</button>';
-  return '<div class="arm-w' + (unlocked ? " on" : " lock") + (used ? " used" : "") + (on ? " equipped" : "") + (kept ? " kept" : "") + '" data-tier="' + i + '" data-unlocked="' + (unlocked ? "1" : "0") + '" data-used="' + (used ? "1" : "0") + '" data-kept="' + (kept ? "1" : "0") + '">'
-    + '<div class="arm-imgwrap"><img src="assets/weapons/' + w.file + '?v=' + (window.__questVersion || "3.6.105") + '" alt="' + esc(w.name) + '">' + (kept ? '<span class="arm-kept-tag">✨ 영구 소장</span>' : '') + '</div>'
+  return '<div class="arm-w' + (unlocked ? " on" : " lock") + (used ? " used" : "") + (on ? " equipped" : "") + '" data-tier="' + i + '" data-unlocked="' + (unlocked ? "1" : "0") + '" data-used="' + (used ? "1" : "0") + '">'
+    + '<div class="arm-imgwrap"><img src="assets/weapons/' + w.file + '?v=' + (window.__questVersion || "3.6.106") + '" alt="' + esc(w.name) + '"></div>'
     + '<div class="arm-name">' + esc(w.name) + '</div>'
     + '<div class="arm-lv">' + lvTxt + '</div>'
     + foot
-    + keepRow
     + '</div>';
 }
 function armoryAuraHTML(a, cry, cur){
@@ -2641,9 +2639,9 @@ function renderArmory(){
   var eqFusId = equippedFusionId(), eqFus = eqFusId ? weaponFusionOf(eqFusId) : null;   /* ⚔️ v3.6.67 합성 무기 장착 중이면 기본 무기 카드엔 '장착 중' 없음 */
   var w = eqFus || WEAPONS[eq] || WEAPONS[0], enh = weaponEnhForLv(lv);
   var sub = $("#armSub");
-  if(sub) sub.textContent = "Lv." + lv + " · " + (eqFus ? (eqFus.icon + " " + eqFus.name) : w.name) + " +" + enh + "강 · 💎 보유 수정 " + avail + "개" + (savedWeaponList().length ? (" · ✨ 영구 소장 " + savedWeaponList().length + "자루") : "");
+  if(sub) sub.textContent = "Lv." + lv + " · " + (eqFus ? (eqFus.icon + " " + eqFus.name) : w.name) + " +" + enh + "강 · 💎 보유 수정 " + avail + "개";
   grid.innerHTML = armorySectionsHTML(lv, eqFus ? -1 : eq, avail);
-  var fcnt = $("#armFusCnt"); if(fcnt) fcnt.textContent = ownedFusionList().length + "/" + WEAPON_FUSIONS.length;
+  var fcnt = $("#armFusCnt"); if(fcnt) fcnt.textContent = fusionAvailList().length + "/" + WEAPON_FUSIONS.length;
   var auras = $("#armAuras");
   if(auras){
     var curA = activeAura().id;
@@ -2667,7 +2665,7 @@ function closeArmory(){
 /* ══════════ 🖼️ v3.6.65 — 💎 상점 모달 (로비 배경 4종 미리보기 · 구매 · 장착) + ✨ v3.6.66 회전 이펙트 8종 ══════════ */
 function shopItemHTML(b, avail, eq){
   var own = ownedBg(b.id), on = own && eq === b.id;
-  var thumb = 'assets/bg/' + b.file + '?v=' + (window.__questVersion || "3.6.105");
+  var thumb = 'assets/bg/' + b.file + '?v=' + (window.__questVersion || "3.6.106");
   var foot;
   if(on) foot = '<span class="shop-btn on" aria-current="true">장착 중</span>';
   else if(own) foot = '<button class="shop-btn equip" type="button" data-act="shopEquip" data-bg="' + b.id + '" aria-label="' + esc(b.name) + ' 장착하기">장착하기</button>';
@@ -2763,61 +2761,53 @@ function closeShop(){
   renderHome();
 }
 /* ══════════ ⚔️ v3.6.67 — 무기 합성 모달 (해금한 무기 2개 + 💎 수정 10개 → 합성 무기) ══════════ */
-function fusionMatHTML(w, unlocked, used, kept){
-  var src = 'assets/weapons/' + w.file + '?v=' + (window.__questVersion || "3.6.105");
+function fusionMatHTML(w, unlocked, used){
+  var src = 'assets/weapons/' + w.file + '?v=' + (window.__questVersion || "3.6.106");
   var locked = !unlocked && !used;   /* 소모된 재료는 🔒 대신 '사용됨' 표시 */
-  /* ✨ v3.6.105 — 영구 소장 표시는 '아직 쓸 수 있는 재료'에만 붙입니다(사용된 재료는 '사용됨' 배지만 — 이름이 잘리지 않게) */
-  var showKept = kept && !used;
-  return '<span class="fus-mat' + (locked ? " lock" : "") + (used ? " used" : "") + (showKept ? " kept" : "") + '"><img src="' + src + '" alt=""><i>' + (locked ? "🔒 " : "") + esc(w.name) + '</i>' + (used ? '<em class="fus-mat-used">사용됨</em>' : '') + (showKept ? '<em class="fus-mat-kept">✨ 소장</em>' : '') + '</span>';
+  return '<span class="fus-mat' + (locked ? " lock" : "") + (used ? " used" : "") + '"><img src="' + src + '" alt=""><i>' + (locked ? "🔒 " : "") + esc(w.name) + '</i>' + (used ? '<em class="fus-mat-used">사용됨</em>' : '') + '</span>';
 }
 function fusionCardHTML(f, lv, avail, eqFus){
   var minLv = fusionMinLv(f);
   var lvOk = lv >= minLv;
-  var own = ownedFusion(f.id), on = own && eqFus === f.id;
+  var own = ownedFusion(f.id), kept = isFusionSaved(f.id), canUse = own || kept, on = canUse && eqFus === f.id;
   var aW = WEAPONS[f.a] || WEAPONS[0], bW = WEAPONS[f.b] || WEAPONS[0];
   /* ♻️ v3.6.69 — 합성에 쓰인 재료 무기는 소모됨: 재료 칩 흐림+'사용됨', 그 재료가 끼인 다른 레시피는 잠김 */
   var aUsed = fusionUsedTier(f.a), bUsed = fusionUsedTier(f.b);
-  var aKept = isWeaponSaved(f.a), bKept = isWeaponSaved(f.b);   /* ✨ v3.6.105 — 영구 소장 여부 */
   var aLv = lv >= f.a * WEAPON_EVO_LV, bLv = lv >= f.b * WEAPON_EVO_LV;
   var usedNames = [];
   if(aUsed) usedNames.push(aW.name);
   if(bUsed) usedNames.push(bW.name);
-  var blockedByUse = !own && usedNames.length > 0;
+  var blockedByUse = !own && !kept && usedNames.length > 0;
   var craftable = lvOk && !aUsed && !bUsed;
-  var unlocked = own || craftable;
-  var img = 'assets/weapons/' + f.file + '?v=' + (window.__questVersion || "3.6.105");
-  var foot;
-  /* ✨ v3.6.105 — 합성 전 영구 소장 안내·바로 누를 수 있는 버튼(소장 안 한 재료가 있을 때) */
-  var keepBox = "";
-  if(!own && !blockedByUse && lvOk){
-    if(!aKept || !bKept){
-      keepBox = '<div class="fus-keepbox"><span class="fus-keepmsg">✨ 합성 전에 영구 소장해 두면 계속 쓸 수 있어요 (💎10)</span>'
-        + (!aKept ? '<button class="fus-keepbtn" type="button" data-act="armoryKeep" data-tier="' + f.a + '" aria-label="' + esc(aW.name) + ' 영구 소장 (수정 10개)">✨ ' + esc(aW.name) + ' 영구 소장 (💎10)</button>' : '')
-        + (!bKept ? '<button class="fus-keepbtn" type="button" data-act="armoryKeep" data-tier="' + f.b + '" aria-label="' + esc(bW.name) + ' 영구 소장 (수정 10개)">✨ ' + esc(bW.name) + ' 영구 소장 (💎10)</button>' : '')
-        + '</div>';
-    }else{
-      keepBox = '<span class="fus-keepok">✨ 재료 2개 모두 영구 소장됨 — 합성해도 무기고에 남아요</span>';
-    }
-  }
-  /* 만든 합성 무기는 영구 보유 — 지금 레벨과 관계없이 언제든 장착/재장착(무료) · ♻️ 분해로 재료 무기 2개 되돌리기 */
+  var unlocked = own || kept || craftable;
+  var img = 'assets/weapons/' + f.file + '?v=' + (window.__questVersion || "3.6.106");
+  var foot, keepRow = "";
+  var eqBtn = on ? '<span class="fus-btn on" aria-current="true">장착 중</span>'
+                 : '<button class="fus-btn equip" type="button" data-act="fusionEquip" data-fus="' + f.id + '" aria-label="' + esc(f.name) + ' 장착하기">장착하기</button>';
+  /* ✨ v3.6.106 — 영구 소장(💎10): 합성 무기(f1~f7)에만! 보유 중인 합성 무기 카드에 버튼 · 소장하면 "✨ 영구 소장됨"(비활성) */
+  if(kept) keepRow = '<span class="fus-btn fus-keep done" aria-disabled="true">✨ 영구 소장됨</span>';
+  else if(own) keepRow = '<button class="fus-btn fus-keep" type="button" data-act="fusionKeep" data-fus="' + f.id + '" aria-label="' + esc(f.name) + ' 영구 소장 (수정 10개)">✨ 영구 소장 (💎10)</button>';
+  /* 만든 합성 무기는 영구 보유 — 지금 레벨과 관계없이 언제든 장착/재장착(무료) · ♻️ 분해로 재료 무기 2개 되돌리기
+     ✨ v3.6.106 — 영구 소장한 합성 무기는 분해돼도 사라지지 않아 장착하기만 남깁니다(재분해·중복 재료 복원 방지!) */
   if(own){
-    var eqBtn = on ? '<span class="fus-btn on" aria-current="true">장착 중</span>'
-                   : '<button class="fus-btn equip" type="button" data-act="fusionEquip" data-fus="' + f.id + '" aria-label="' + esc(f.name) + ' 장착하기">장착하기</button>';
     foot = '<div class="fus-acts">' + eqBtn
       + '<button class="fus-btn dis" type="button" data-act="fusionDismantle" data-fus="' + f.id + '" aria-label="' + esc(f.name) + ' 분해하기">♻️ 분해</button></div>';
   }
+  else if(kept) foot = '<div class="fus-acts">' + eqBtn + '</div>';
   else if(blockedByUse) foot = '<span class="fus-btn lock used" aria-disabled="true">♻️ ' + esc(usedNames.join(" · ")) + ' 사용됨 · 분해하면 열려</span>';
   else if(!lvOk) foot = '<span class="fus-btn lock" aria-disabled="true">🔒 Lv.' + minLv + ' 해금 후 합성</span>';
   else foot = '<button class="fus-btn buy' + (avail < f.price ? " lack" : "") + '" type="button" data-act="fusionBuy" data-fus="' + f.id + '" aria-label="' + esc(f.name) + ' 수정 ' + f.price + '개로 합성">💎 ' + f.price + '개로 합성</button>';
-  var tag = on ? '<span class="fus-eq">장착 중</span>' : (own ? '<span class="fus-own">보유</span>' : '');
-  return '<div class="fus-item' + (on ? " equipped" : "") + (own ? " owned" : "") + (unlocked ? "" : " lock") + (blockedByUse ? " matused" : "") + '" data-fus="' + f.id + '" data-owned="' + (own ? "1" : "0") + '" data-unlocked="' + (unlocked ? "1" : "0") + '" data-used="' + ((aUsed || bUsed) ? "1" : "0") + '">'
-    + '<div class="fus-stage" style="--fcol:' + f.color + '">' + tag + '<img src="' + img + '" alt="' + esc(f.name) + '"></div>'
+  var tag = on ? '<span class="fus-eq">장착 중</span>'
+            : (own ? '<span class="fus-own">보유</span>' : '');
+  var keptBadge = kept ? '<span class="fus-kept-tag">✨ 영구 소장</span>' : '';   /* ✨ v3.6.106 — 영구 소장 배지(보유·분해됨 모두) */
+  return '<div class="fus-item' + (on ? " equipped" : "") + (own ? " owned" : "") + (kept ? " kept" : "") + (unlocked ? "" : " lock") + (blockedByUse ? " matused" : "") + '" data-fus="' + f.id + '" data-owned="' + (own ? "1" : "0") + '" data-kept="' + (kept ? "1" : "0") + '" data-unlocked="' + (unlocked ? "1" : "0") + '" data-used="' + ((aUsed || bUsed) ? "1" : "0") + '">'
+    + '<div class="fus-stage" style="--fcol:' + f.color + '">' + keptBadge + tag + '<img src="' + img + '" alt="' + esc(f.name) + '"></div>'
     + '<div class="fus-body">'
     +   '<b class="fus-name"><span class="si">' + f.icon + '</span>' + esc(f.name) + '</b>'
     +   '<span class="fus-desc">' + esc(f.desc) + '</span>'
-    +   '<div class="fus-mats">' + fusionMatHTML(aW, aLv, aUsed, aKept) + '<span class="fus-plus">+</span>' + fusionMatHTML(bW, bLv, bUsed, bKept) + '</div>'
-    +   '<span class="fus-price">💎 수정 ' + f.price + '개</span>'
-    +   keepBox
+    +   '<div class="fus-mats">' + fusionMatHTML(aW, aLv, aUsed) + '<span class="fus-plus">+</span>' + fusionMatHTML(bW, bLv, bUsed) + '</div>'
+    +   (!(kept && !own) ? '<span class="fus-price">💎 수정 ' + f.price + '개</span>' : '')
+    +   keepRow
     +   foot
     + '</div></div>';
 }
@@ -2845,7 +2835,7 @@ function closeFusion(){
 }
 function equipFusion(id){
   id = String(id || "");
-  if(!ownedFusion(id)) return false;
+  if(!fusionAvailable(id)) return false;
   var f = weaponFusionOf(id);
   S.equippedFusion = id;
   save();
@@ -2858,6 +2848,7 @@ function craftFusion(id){
   var f = weaponFusionOf(id);
   if(!f) return false;
   if(ownedFusion(id)) return equipFusion(id);            /* 이미 만든 합성 무기는 다시 사지 않고 무료 장착 */
+  if(isFusionSaved(id)) return false;                    /* ✨ v3.6.106 — 분해된 영구 소장 합성 무기는 장착 전용(다시 합성 안 함) */
   var lv = weaponLvFor(walletPoints());
   if(lv < fusionMinLv(f)) return false;                   /* 아직 잠긴 레시피 — 두 재료 무기 해금 필요 */
   var avail = availableCrystals();
@@ -2883,6 +2874,7 @@ function confirmCraftFusion(id){
   var f = weaponFusionOf(id);
   if(!f) return false;
   if(ownedFusion(id)) return equipFusion(id);
+  if(isFusionSaved(id)) return false;                    /* ✨ v3.6.106 — 분해된 영구 소장 합성 무기는 장착 전용 */
   var lv = weaponLvFor(walletPoints());
   if(lv < fusionMinLv(f)) return false;
   var avail = availableCrystals();
@@ -2892,42 +2884,41 @@ function confirmCraftFusion(id){
     return false;
   }
   var aW = WEAPONS[f.a] || WEAPONS[0], bW = WEAPONS[f.b] || WEAPONS[0];
-  /* ✨ v3.6.105 — 합성 확인에 영구 소장 여부를 함께 알려(소장 안 한 재료는 사라짐 주의) */
-  var keepNotes = [[f.a, aW], [f.b, bW]].map(function(p){
-    return isWeaponSaved(p[0])
-      ? ("✨ " + p[1].name + ": 영구 소장됨 — 합성해도 무기고에 남아요.")
-      : ("♻️ " + p[1].name + ": 영구 소장 안 함 — 합성하면 사라져요.");
-  });
-  needConfirm(f.icon + " " + f.name + korP(f.name, "을", "를") + " 합성할까요?\n" + aW.name + " · " + bW.name + " 재료 + 💎 수정 " + f.price + "개가 들어요.\n" + keepNotes.join("\n"), "합성!", function(){
+  needConfirm(f.icon + " " + f.name + korP(f.name, "을", "를") + " 합성할까요?\n" + aW.name + " · " + bW.name + " 두 무기가 사라지고 💎 수정 " + f.price + "개가 들어요.", "합성!", function(){
     closeSheet();
     craftFusion(id);
   });
   return true;
 }
-/* ♻️ v3.6.69 — 분해 확인 단계 */
+/* ♻️ v3.6.69 — 분해 확인 단계 · ✨ v3.6.106 — 영구 소장 안내(안 하면 분해 후 사라짐 · 소장했으면 안심) */
 function confirmDismantleFusion(id){
   id = String(id || "");
   var f = weaponFusionOf(id);
   if(!f || !ownedFusion(id)) return false;
   var aW = WEAPONS[f.a] || WEAPONS[0], bW = WEAPONS[f.b] || WEAPONS[0];
-  needConfirm(f.icon + " " + f.name + korP(f.name, "을", "를") + " 분해할까요?\n재료 무기 2개(" + aW.name + " · " + bW.name + ")가 돌아와요.\n💎 수정 " + f.price + "개는 돌려받지 못해요.", "분해", function(){
+  var keepNote = isFusionSaved(id)
+    ? "✨ 영구 소장됨 — 분해해도 계속 장착할 수 있어요!"
+    : "✨ 영구 소장 안 하면 분해 후 이 무기는 사라져요 (💎10으로 먼저 영구 소장 가능)";
+  needConfirm(f.icon + " " + f.name + korP(f.name, "을", "를") + " 분해할까요?\n재료 무기 2개(" + aW.name + " · " + bW.name + ")가 돌아와요.\n💎 수정 " + f.price + "개는 돌려받지 못해요.\n" + keepNote, "분해", function(){
     closeSheet();
     dismantleFusion(id);
   });
   return true;
 }
-/* ♻️ v3.6.69 — 합성 무기 분해: 보유 목록에서 빼면(파생) 재료 무기 2개가 무기고에 되살아납니다. 💎 수정은 환불 없음(fusSpent 그대로) */
+/* ♻️ v3.6.69 — 합성 무기 분해: 보유 목록에서 빼면(파생) 재료 무기 2개가 무기고에 되살아납니다. 💎 수정은 환불 없음(fusSpent 그대로)
+   ✨ v3.6.106 — 영구 소장한 합성 무기는 분해해도 S.savedFusions 에 남아 계속 표시·장착되며, 장착 중이었으면 장착 유지 */
 function dismantleFusion(id){
   id = String(id || "");
   var f = weaponFusionOf(id);
   if(!f || !ownedFusion(id)) return false;
+  var kept = isFusionSaved(id);
   S.ownedFusions = ownedFusionList().filter(function(x){ return x !== id; });
-  if(S.equippedFusion === id) S.equippedFusion = null;   /* 장착 중이었으면 해제 → equippedWeaponTier 가 소모 안 된 아래 단계로 */
+  if(S.equippedFusion === id && !kept) S.equippedFusion = null;   /* 소장 안 한 합성 무기만 해제 · 소장본은 장착 유지 */
   fusionLogSet(id, 0);                                   /* 서버 동기화: 분해(o:0)가 가장 최근 변경 */
   save();
   try{ renderFusion(); renderArmory(); renderShop(); renderHome(); renderGauge(); }catch(e){}
   var aW = WEAPONS[f.a] || WEAPONS[0], bW = WEAPONS[f.b] || WEAPONS[0];
-  toast("♻️ " + f.name + " 분해 완료! " + aW.name + " · " + bW.name + korP(bW.name, "이", "가") + " 돌아왔어!");
+  toast("♻️ " + f.name + " 분해 완료! " + aW.name + " · " + bW.name + korP(bW.name, "이", "가") + " 돌아왔어!" + (kept ? " ✨ 영구 소장은 그대로야!" : ""));
   return true;
 }
 /* 한국어 조사 고르기 — 받침 있으면 a, 없으면 b (예: korP("룬 화염창","을","를") → "을") */
@@ -2943,7 +2934,7 @@ function equipWeapon(tier){
   if(!isFinite(tier) || tier < 0 || tier >= WEAPON_TIERS) return;
   var lv = weaponLvFor(walletPoints());
   if(lv < tier * WEAPON_EVO_LV) return;             /* 아직 잠긴 무기 (⚔️ v3.6.60: 5레벨마다 해금) */
-  if(fusionUsedTier(tier) && !isWeaponSaved(tier)) return;   /* ♻️ v3.6.69 — 소모된 무기는 장착 불가 · ✨ v3.6.105 영구 소장본은 예외 */
+  if(fusionUsedTier(tier)) return;                  /* ♻️ v3.6.69 — 합성에 쓰여 사라진(소모된) 무기는 장착 불가 */
   S.equippedWeapon = tier;
   S.equippedFusion = null;                          /* ⚔️ v3.6.67 — 기본 무기를 장착하면 합성 무기 장착 해제 */
   save();
@@ -2951,53 +2942,49 @@ function equipWeapon(tier){
   try{ renderFusion(); }catch(e){}
   toast("⚔️ " + WEAPONS[tier].name + " 장착!");
 }
-/* ══════════ ✨ v3.6.105 — 영구 소장: 확인 시트 → 💎 수정 10개 차감 → 소장 목록에 기록 ══════════
-   · 합성 재료로 원본이 사라져도 소장본이 무기고에 남아 표시·장착됩니다.
-   · 소장본은 장착·소장 전용(다시 합성 재료·분해 재료로 쓰지 않음) — 무한 증식 방지.
-   · 수정 내역에는 delta:0 · cry:-10 줄로 "✨ 영구 소장 · {무기명} · 💎 수정 -10" 이 남습니다. */
-function confirmKeepWeapon(tier){
-  tier = Math.round(Number(tier));
-  if(!isFinite(tier) || tier < 0 || tier >= WEAPON_TIERS) return false;
-  var w = WEAPONS[tier]; if(!w) return false;
-  var lv = weaponLvFor(walletPoints());
-  if(lv < tier * WEAPON_EVO_LV){ toast("🔒 아직 잠긴 무기야! Lv." + (tier * WEAPON_EVO_LV) + " 해금 후 영구 소장할 수 있어"); return false; }
-  if(fusionUsedTier(tier) && !isWeaponSaved(tier)){ toast("♻️ " + w.name + korP(w.name, "은", "는") + " 이미 합성에 쓰여 없어! 분해하면 다시 생겨"); return false; }
-  if(isWeaponSaved(tier)){ toast("✨ " + w.name + korP(w.name, "은", "는") + " 이미 영구 소장됐어!"); return false; }
+/* ══════════ ✨ v3.6.106 — 영구 소장(💎10): 합성 무기(f1~f7) 전용 ══════════
+   · 확인 시트 → 💎 수정 10개 차감 → S.savedFusions 에 기록.
+   · 분해(해체)해서 원래 무기 2개로 돌려놔도 영구 소장한 합성 무기는 사라지지 않고 계속 장착할 수 있습니다.
+   · 수정 내역에는 delta:0 · cry:-10 줄로 "✨ 영구 소장 · {합성무기명} · 💎 수정 -10" 이 남습니다. */
+function confirmKeepFusion(id){
+  id = String(id || "");
+  var f = weaponFusionOf(id);
+  if(!f) return false;
+  if(isFusionSaved(id)){ toast("✨ " + f.name + korP(f.name, "은", "는") + " 이미 영구 소장됐어!"); return false; }
+  if(!ownedFusion(id)){ toast("♻️ " + f.name + korP(f.name, "은", "는") + " 지금 보유 중인 합성 무기만 영구 소장할 수 있어"); return false; }
   var avail = availableCrystals();
-  if(avail < WEAPON_KEEP_COST){
-    toast("💎 수정이 부족해! ✨ " + w.name + " 영구 소장 · 수정 " + WEAPON_KEEP_COST + "개 필요 (지금 " + avail + "개)");
-    try{ var it = document.querySelector('.arm-w[data-tier="' + tier + '"]'); if(it){ it.classList.remove("shake"); void it.offsetWidth; it.classList.add("shake"); } }catch(e){}
+  if(avail < FUSION_KEEP_COST){
+    toast("💎 수정이 부족해! ✨ " + f.name + " 영구 소장 · 수정 " + FUSION_KEEP_COST + "개 필요 (지금 " + avail + "개)");
+    try{ var it = document.querySelector('.fus-item[data-fus="' + id + '"]'); if(it){ it.classList.remove("shake"); void it.offsetWidth; it.classList.add("shake"); } }catch(e){}
     return false;
   }
-  needConfirm("✨ " + w.name + " — 이 무기를 영구 소장할까요?\n합성에 써도 무기고에서 계속 장착할 수 있어요. (💎 수정 " + WEAPON_KEEP_COST + "개)\n영구 소장본은 장착·소장 전용이라 다시 합성 재료로 쓸 수 없어요.", "영구 소장!", function(){
+  needConfirm("✨ " + f.name + " — 이 합성 무기를 영구 소장할까요?\n분해(해체)해서 원래 무기 2개로 돌려놔도 계속 장착할 수 있어요. (💎 수정 " + FUSION_KEEP_COST + "개)", "영구 소장!", function(){
     closeSheet();
-    keepWeapon(tier);
+    keepFusion(id);
   });
   return true;
 }
-function keepWeapon(tier){
-  tier = Math.round(Number(tier));
-  if(!isFinite(tier) || tier < 0 || tier >= WEAPON_TIERS) return false;
-  var w = WEAPONS[tier]; if(!w) return false;
-  var lv = weaponLvFor(walletPoints());
-  if(lv < tier * WEAPON_EVO_LV) return false;
-  if(fusionUsedTier(tier) && !isWeaponSaved(tier)) return false;
-  var list = savedWeaponList().slice();
-  if(list.indexOf(tier) >= 0) return false;
+function keepFusion(id){
+  id = String(id || "");
+  var f = weaponFusionOf(id);
+  if(!f) return false;
+  if(isFusionSaved(id)) return false;
+  if(!ownedFusion(id)) return false;
   var avail = availableCrystals();
-  if(avail < WEAPON_KEEP_COST){
-    toast("💎 수정이 부족해! ✨ " + w.name + " 영구 소장 · 수정 " + WEAPON_KEEP_COST + "개 필요 (지금 " + avail + "개)");
+  if(avail < FUSION_KEEP_COST){
+    toast("💎 수정이 부족해! ✨ " + f.name + " 영구 소장 · 수정 " + FUSION_KEEP_COST + "개 필요 (지금 " + avail + "개)");
     return false;
   }
-  list.push(tier);
-  S.savedWeapons = normSavedWeaponTiers(list);
+  var list = savedFusionList().slice();
+  list.push(id);
+  S.savedFusions = normSavedFusions(list);
   try{
-    S.history.unshift({id:hid(), at:new Date().toISOString(), delta:0, cry:-WEAPON_KEEP_COST, label:"✨ 영구 소장 · " + w.name + " · 💎 수정 -" + WEAPON_KEEP_COST});
+    S.history.unshift({id:hid(), at:new Date().toISOString(), delta:0, cry:-FUSION_KEEP_COST, label:"✨ 영구 소장 · " + f.name + " · 💎 수정 -" + FUSION_KEEP_COST});
     if(S.history.length > 400) S.history.length = 400;
   }catch(e){}
   save();
-  try{ renderArmory(); renderFusion(); renderShop(); renderHome(); renderGauge(); burst(12, ["✨","💎","⚔️","🌟"]); }catch(e){}
-  toast("✨ " + w.name + " 영구 소장 완료! 💎 수정 -" + WEAPON_KEEP_COST + "개");
+  try{ renderFusion(); renderArmory(); renderShop(); renderHome(); renderGauge(); burst(12, ["✨","💎","⚔️","🌟"]); }catch(e){}
+  toast("✨ " + f.name + " 영구 소장 완료! 💎 수정 -" + FUSION_KEEP_COST + "개");
   return true;
 }
 function setWeaponAura(id){
@@ -3093,7 +3080,7 @@ function modalConsume(){
     const when = (d.getMonth()+1) + "/" + d.getDate() + " " + String(d.getHours()).padStart(2,"0") + ":" + String(d.getMinutes()).padStart(2,"0");
     const nw = isMomGive(h) && !isApproveGive(h) && isMomNew(h);
     /* 💎 v3.6.64 — 수정만 받은 줄(delta 0 · cry N): "−0 EXP" 대신 "💎 +N개" 칩으로
-       ✨ v3.6.105 — 수정을 쓴 줄(delta 0 · label "💎 수정 -10"): "💎 −10개" 칩으로 */
+       ✨ v3.6.106 — 수정을 쓴 줄(delta 0 · label "💎 수정 -10"): "💎 −10개" 칩으로 */
     const dnum = Math.round(Number(h.delta) || 0);
     const cryN = Math.max(0, Math.round(Number(h.cry) || 0));
     const labelTxt = String(h.label || "");
@@ -3206,7 +3193,7 @@ async function handleAct(act, el){
     case "lobbyShipToggle": lobbyShipToggle(); break;   /* 🔒🚀 v3.6.103 — 우주선 격납고에 넣기 / 꺼내기 */
     case "armoryEquip": equipWeapon(el.dataset.tier); break;
     case "armoryAura": setWeaponAura(el.dataset.aura); break;
-    case "armoryKeep": confirmKeepWeapon(el.dataset.tier); break;   /* ✨ v3.6.105 — 영구 소장 (💎10) */
+    case "fusionKeep": confirmKeepFusion(el.dataset.fus); break;   /* ✨ v3.6.106 — 합성 무기 영구 소장 (💎10) */
     /* 🏅 v3.6.50 — 용사의 뱃지 100종 도감 · 🖨️ A4 상장 */
     case "badgeOpen": openBadges(); break;
     case "badgeClose": closeBadges(); break;
@@ -3232,12 +3219,16 @@ async function handleAct(act, el){
       if(!rpHintKrOn(hw)) break;
       if(RPV.phase === "rec") rpVoiceAbort();
       const prevVal = (document.getElementById("rpin-" + id) || {}).value || "";
+      /* ✍️ v3.6.106 — 키보드가 이미 열려 있을 때(kb-open · 입력칸 포커스)만 다시 포커스 유지 · 아니면 키보드를 열지 않음 */
+      const studyEl = document.getElementById("study");
+      const actEl = document.activeElement;
+      const kbWas = !!(studyEl && studyEl.classList.contains("kb-open")) || !!(actEl && actEl.classList && actEl.classList.contains("rpwrite"));
       const was = (RPKR.id === id && RPKR.open);
       RPKR.id = id; RPKR.open = !was;
       if(RPKR.open && RPKR.used) RPKR.used[id] = true;   /* ✍️ v3.6.85 — 한 번이라도 열면 이 단어는 노힌트 크리티컬 대상에서 빠짐 */
       renderWordPane("reading_planet");
       const inp = document.getElementById("rpin-" + id);
-      if(inp){ if(prevVal) inp.value = prevVal; rpBubbleSync(inp); kbFocus(inp); }   /* ⌨️ v3.6.94 — 힌트를 여닫아도 같은 탭 안에서 바로 포커스(키보드 유지) */
+      if(inp){ if(prevVal) inp.value = prevVal; rpBubbleSync(inp); if(kbWas) kbFocus(inp); }
       break;
     }
     case "rpvStart": rpVoiceStart(id); break;
@@ -3858,7 +3849,7 @@ showView(bootView, false);
 navSeedHome(bootView);
 swPaint();
 syncBoot();
-window.__questVersion = "3.6.105";
+window.__questVersion = "3.6.106";
 try{ bgmInit(); }catch(e){}          /* 🎵 v3.6.103 — 배경음(BGM) 준비 · 기본 꺼짐 · 🎵 켠 상태에서만 첫 제스처 뒤 SOUND && bgmOn() 일 때 재생 */
 /* 🧪 테스트 모드 · 👀 v3.6.76~77 구경 모드 — 상단 바를 띄우고, 첫 진입이면 서버 사본으로 한 번 채웁니다(읽기 1회·쓰기 0회) */
 if(TEST_MODE || GUEST_MODE){

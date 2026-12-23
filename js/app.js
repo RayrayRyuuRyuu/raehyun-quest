@@ -981,12 +981,12 @@ function equippedShipId(){
 function equippedShipObj(){ return lobbyShipOf(equippedShipId()); }
 function shipFileURL(id){
   var s = lobbyShipOf(id);
-  return "assets/space/" + s.file + "?v=" + (window.__questVersion || "3.6.103");
+  return "assets/space/" + s.file + "?v=" + (window.__questVersion || "3.6.104");
 }
 function shipSpentCrystals(){ var n = 0; ownedShipList().forEach(function(id){ n += Number(lobbyShipOf(id).price) || 0; }); return n; }
 function shipParkedURL(id){
   var s = lobbyShipOf(id);
-  return "assets/space/" + (s.parked || s.file) + "?v=" + (window.__questVersion || "3.6.103");
+  return "assets/space/" + (s.parked || s.file) + "?v=" + (window.__questVersion || "3.6.104");
 }
 /* 🚀 v3.6.103 — 로비 주차장: 보유 우주선 전부(최대 4대) 주차 · 우주선마다 독립 버튼 · id별 곡선 궤적 4종 · 비행 크기 1.5배 · 격납고 넣기/꺼내기 */
 var LB_SHIP_TRAJ = {
@@ -1564,7 +1564,7 @@ function buyLobbyBg(id){
    · 그림이 없는 star(기본 별빛 궤도)는 기존 CSS 궤도(.fx-glow / .fx-ring r1~r3 / .fx-orb o1~o6) 그대로 */
 function fxLayerInnerHTML(fx){
   if(fx && fx.file){
-    var fsrc = "assets/fx/" + fx.file + "?v=" + (window.__questVersion || "3.6.103");
+    var fsrc = "assets/fx/" + fx.file + "?v=" + (window.__questVersion || "3.6.104");
     return '<span class="fx-halo"></span>'
       + '<span class="fx-ringimg"><img src="' + esc(fsrc) + '" alt="" draggable="false"></span>'
       + '<span class="fx-spark s1"></span><span class="fx-spark s2"></span><span class="fx-spark s3"></span><span class="fx-spark s4"></span>';
@@ -2022,7 +2022,7 @@ function renderLobbyHud(sp){
   var img = $("#lobbyWeapon");
   if(img){
     var wKey = eqFus ? eqFus.id : String(eqTier);
-    var src = "assets/weapons/" + w.file + "?v=" + (window.__questVersion || "3.6.103");   /* ⚔️ v3.6.59 — 무기 일러스트 교체분이 캐시에 묶이지 않게 버전 쿼리 */
+    var src = "assets/weapons/" + w.file + "?v=" + (window.__questVersion || "3.6.104");   /* ⚔️ v3.6.59 — 무기 일러스트 교체분이 캐시에 묶이지 않게 버전 쿼리 */
     if(img.getAttribute("data-w") !== wKey){ img.setAttribute("src", src); img.setAttribute("data-w", wKey); }
     img.alt = w.name;
   }
@@ -2206,7 +2206,7 @@ function toast(msg, anchor){
    · 자동재생 정책 → 로드 직후·꺼짐 상태에서는 재생 금지, 첫 사용자 제스처(pointerdown·touchstart·keydown, once)에서 SOUND && bgmOn() 일 때만 play
    · 탭 숨김(visibilitychange hidden)=pause / 다시 보이면(SOUND && bgmOn() & 이미 열림) resume · 말소리(TTS·녹음 mp3) 중에는 볼륨을 살짝 낮췄다가(bgmDuck) 돌아옴 */
 var RQ_BGM = null, RQ_BGM_VOL = 0.30, RQ_BGM_DUCK = 1, RQ_BGM_PLAYING = false, RQ_BGM_GESTURED = false, RQ_BGM_FADE = null, RQ_BGM_FADE_TO = 0;
-function bgmURL(){ return "assets/audio/bgm.mp3?v=" + ((typeof window !== "undefined" && window.__questVersion) || "3.6.103"); }
+function bgmURL(){ return "assets/audio/bgm.mp3?v=" + ((typeof window !== "undefined" && window.__questVersion) || "3.6.104"); }
 function bgmEnsure(){
   if(RQ_BGM) return RQ_BGM;
   try{
@@ -2557,7 +2557,7 @@ function armoryCardHTML(w, i, lv, eqTier, cry){
             : '<button class="arm-btn" type="button" data-act="armoryEquip" data-tier="' + i + '" aria-label="' + esc(w.name) + ' 장착하기">장착하기</button>')
       : '<span class="arm-lock">' + lockTxt + '</span>');
   return '<div class="arm-w' + (unlocked ? " on" : " lock") + (used ? " used" : "") + (on ? " equipped" : "") + '" data-tier="' + i + '" data-unlocked="' + (unlocked ? "1" : "0") + '" data-used="' + (used ? "1" : "0") + '">'
-    + '<div class="arm-imgwrap"><img src="assets/weapons/' + w.file + '?v=' + (window.__questVersion || "3.6.103") + '" alt="' + esc(w.name) + '"></div>'
+    + '<div class="arm-imgwrap"><img src="assets/weapons/' + w.file + '?v=' + (window.__questVersion || "3.6.104") + '" alt="' + esc(w.name) + '"></div>'
     + '<div class="arm-name">' + esc(w.name) + '</div>'
     + '<div class="arm-lv">' + lvTxt + '</div>'
     + foot
@@ -2619,7 +2619,7 @@ function closeArmory(){
 /* ══════════ 🖼️ v3.6.65 — 💎 상점 모달 (로비 배경 4종 미리보기 · 구매 · 장착) + ✨ v3.6.66 회전 이펙트 8종 ══════════ */
 function shopItemHTML(b, avail, eq){
   var own = ownedBg(b.id), on = own && eq === b.id;
-  var thumb = 'assets/bg/' + b.file + '?v=' + (window.__questVersion || "3.6.103");
+  var thumb = 'assets/bg/' + b.file + '?v=' + (window.__questVersion || "3.6.104");
   var foot;
   if(on) foot = '<span class="shop-btn on" aria-current="true">장착 중</span>';
   else if(own) foot = '<button class="shop-btn equip" type="button" data-act="shopEquip" data-bg="' + b.id + '" aria-label="' + esc(b.name) + ' 장착하기">장착하기</button>';
@@ -2716,7 +2716,7 @@ function closeShop(){
 }
 /* ══════════ ⚔️ v3.6.67 — 무기 합성 모달 (해금한 무기 2개 + 💎 수정 10개 → 합성 무기) ══════════ */
 function fusionMatHTML(w, unlocked, used){
-  var src = 'assets/weapons/' + w.file + '?v=' + (window.__questVersion || "3.6.103");
+  var src = 'assets/weapons/' + w.file + '?v=' + (window.__questVersion || "3.6.104");
   var locked = !unlocked && !used;   /* 소모된 재료는 🔒 대신 '사용됨' 표시 */
   return '<span class="fus-mat' + (locked ? " lock" : "") + (used ? " used" : "") + '"><img src="' + src + '" alt=""><i>' + (locked ? "🔒 " : "") + esc(w.name) + '</i>' + (used ? '<em class="fus-mat-used">사용됨</em>' : '') + '</span>';
 }
@@ -2734,7 +2734,7 @@ function fusionCardHTML(f, lv, avail, eqFus){
   var blockedByUse = !own && usedNames.length > 0;
   var craftable = lvOk && !aUsed && !bUsed;
   var unlocked = own || craftable;
-  var img = 'assets/weapons/' + f.file + '?v=' + (window.__questVersion || "3.6.103");
+  var img = 'assets/weapons/' + f.file + '?v=' + (window.__questVersion || "3.6.104");
   var foot;
   /* 만든 합성 무기는 영구 보유 — 지금 레벨과 관계없이 언제든 장착/재장착(무료) · ♻️ 분해로 재료 무기 2개 되돌리기 */
   if(own){
@@ -3734,7 +3734,7 @@ showView(bootView, false);
 navSeedHome(bootView);
 swPaint();
 syncBoot();
-window.__questVersion = "3.6.103";
+window.__questVersion = "3.6.104";
 try{ bgmInit(); }catch(e){}          /* 🎵 v3.6.103 — 배경음(BGM) 준비 · 기본 꺼짐 · 🎵 켠 상태에서만 첫 제스처 뒤 SOUND && bgmOn() 일 때 재생 */
 /* 🧪 테스트 모드 · 👀 v3.6.76~77 구경 모드 — 상단 바를 띄우고, 첫 진입이면 서버 사본으로 한 번 채웁니다(읽기 1회·쓰기 0회) */
 if(TEST_MODE || GUEST_MODE){

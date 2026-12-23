@@ -8703,3 +8703,11 @@ body.dojo-open .ptsbadge{display:none !important}
   .arm-sechead i{font-size:10.5px}
   .arm-sec + .arm-sec{margin-top:16px}
 }
+
+/* ═══════════════════════════════════════════════════════════════════
+   💬 v3.6.104 (2026-12-23) — 오늘의 한 마디 말풍선 확인 버튼을 살짝 아래로
+   · .bb-ok align-self center → flex-end : 버튼이 짧은 둘째 줄 옆 오른쪽 아래 여백으로 내려와
+     첫째 줄 글씨 끝과 바짝 붙어 보이던 것이 풀림 (말풍선 높이·글씨 크기·위치는 그대로)
+   ═══════════════════════════════════════════════════════════════════ */
+.lb-bubble .bb-ok{align-self:flex-end}
+

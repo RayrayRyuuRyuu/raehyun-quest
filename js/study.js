@@ -399,7 +399,7 @@ function voiceMp3URL(text, pack){
   try{
     if(typeof VOICE_RECORDED !== "undefined" && Array.isArray(VOICE_RECORDED) && VOICE_RECORDED.indexOf(k) < 0) return "";
   }catch(e){ return ""; }
-  return "assets/voices/" + pack.dir + "/" + k + ".mp3?v=" + ((typeof window !== "undefined" && window.__questVersion) || "3.6.111");
+  return "assets/voices/" + pack.dir + "/" + k + ".mp3?v=" + ((typeof window !== "undefined" && window.__questVersion) || "3.6.112");
 }
 function voiceAudioStop(){
   try{ if(RQ_VOICE_AUDIO){ RQ_VOICE_AUDIO.pause(); RQ_VOICE_AUDIO = null; try{ if(typeof bgmDuck === "function") bgmDuck(false); }catch(e){} } }catch(e){}
@@ -412,7 +412,7 @@ function voiceSampleSentence(){
 }
 function voiceSampleURL(pack){
   if(!pack || !pack.dir) return "";
-  return "assets/voices/" + pack.dir + "/sample.mp3?v=" + ((typeof window !== "undefined" && window.__questVersion) || "3.6.111");
+  return "assets/voices/" + pack.dir + "/sample.mp3?v=" + ((typeof window !== "undefined" && window.__questVersion) || "3.6.112");
 }
 function speakVoiceSample(pack, lang){
   var text = voiceSampleSentence();
@@ -615,6 +615,178 @@ var BATTLE_MONS = {
   m2:{file:"mon_2.webp", name:"아케인 드래곤"},
   m3:{file:"mon_3.webp", name:"불사조 기사"}
 };
+/* ══════════ 👾 v3.6.112 — 괴물 풀 · 자동 교체 로테이션 · 보스급 출현 로직 · 미니 말풍선 대사 ══════════
+   · 데이터: js/data-monsters.js (window.RQ_MONSTERS) — 4게임 완전 분리 풀 + 등장/사망 대사 240개
+   · 기록: localStorage 경량 키 rq_moblog_v1 (테스트·구경 모드는 tkey 로 분리 · 서버 스키마 무변경 · 새벽 2시 하루 경계)
+     { day:"YYYY-MM-DD", games:{ tp_ko:{dayRun,lastMobId,lastBossId}, tp_en:{...}, pathways:{...,round:{k,mobId,tier,dayRun,enterShown,deathShown}}, rp:{...} } }
+   · 자동 교체: 한 판이 끝나고 새 판을 시작할 때 직전에 나온 괴물(lastMobId)과 다른 괴물을 뽑습니다.
+   · 티어: 문항 수가 많거나(12+ / 20+) 오늘 2회차 이상 → 엘리트·👑보스 우선 · 3회차+ 또는 20문항+ → 보스 확정/높은 확률
+           · 첫 도전·적은 문항 → 일반·엘리트 위주 (가끔 깜짝 보스!) · 보스는 이름표에 👑 BOSS 배지
+   · 말풍선: #mobSay — 작은 반투명 미니 버블(pointer-events:none) · 2.4초 뒤 스르륵 fade-out · 화면·글씨 안 가림 */
+var MOB_LOG_KEY = "rq_moblog_v1";
+var MOB_SAY_MS = 2400;
+var MOB_TIMER = 0;
+function mobReg(){ return (typeof window !== "undefined" && window.RQ_MONSTERS) ? window.RQ_MONSTERS : null; }
+function mobPool(game){
+  var R = mobReg(); if(!R || !R.pools || !R.pools[game]) return [];
+  return (R.pools[game].monsters || []).slice();
+}
+function mobById(game, id){
+  var p = mobPool(game);
+  for(var i = 0; i < p.length; i++){ if(p[i].id === id) return p[i]; }
+  return null;
+}
+function mobLogLoad(){
+  var k = (typeof tkey === "function") ? tkey(MOB_LOG_KEY) : MOB_LOG_KEY;
+  var log = null;
+  try{ log = JSON.parse(localStorage.getItem(k) || "null"); }catch(e){ log = null; }
+  if(!log || typeof log !== "object") log = {};
+  if(!log.games || typeof log.games !== "object") log.games = {};
+  var day = (typeof bonusDay === "function") ? bonusDay() : "";
+  if(log.day !== day){ log.day = day; log.games = {}; }   /* 하루가 바뀌면 오늘 도전 회차(dayRun) 처음부터 */
+  return log;
+}
+function mobLogSave(log){
+  var k = (typeof tkey === "function") ? tkey(MOB_LOG_KEY) : MOB_LOG_KEY;
+  try{ localStorage.setItem(k, JSON.stringify(log)); }catch(e){}
+}
+function mobGameState(log, game){
+  if(!log.games[game] || typeof log.games[game] !== "object") log.games[game] = {};
+  var g = log.games[game];
+  g.dayRun = Number(g.dayRun) || 0;
+  if(typeof g.lastMobId !== "string") g.lastMobId = "";
+  if(typeof g.lastBossId !== "string") g.lastBossId = "";
+  return g;
+}
+/* 티어 확률 — boss = 👑보스 확률, elite = 엘리트 확률 (나머지 일반) */
+function mobTierPlan(total, dayRun){
+  total = Number(total) || 0; dayRun = Math.max(1, Number(dayRun) || 1);
+  if(dayRun >= 3 && total >= 20) return {boss:1, elite:0};        /* 3회차+ 이고 20문항+ → 👑 보스 확정 */
+  if(dayRun >= 3 || total >= 20) return {boss:0.85, elite:0.15};  /* 3회차+ 또는 20문항+ → 👑 보스 높은 확률 */
+  if(dayRun >= 2 || total >= 12) return {boss:0.40, elite:0.55};  /* 2회차+ 또는 12문항+ → 엘리트·👑보스 우선 */
+  return {boss:0.12, elite:0.33};                                 /* 첫 도전·적은 문항 → 일반·엘리트 위주 (가끔 깜짝 보스!) */
+}
+function mobPickTier(plan){
+  var r = Math.random();
+  if(r < plan.boss) return "boss";
+  if(r < plan.boss + plan.elite) return "elite";
+  return "normal";
+}
+function mobPickFromPool(game, tier, excludeId){
+  var pool = mobPool(game); if(!pool.length) return null;
+  var list = pool.filter(function(m){ return m.tier === tier && m.id !== excludeId; });
+  if(!list.length) list = pool.filter(function(m){ return m.id !== excludeId; });
+  if(!list.length) list = pool.slice();
+  return list[Math.floor(Math.random() * list.length)];
+}
+function mobBeginRun(log, g, game, total){
+  var dayRun = g.dayRun + 1; g.dayRun = dayRun;
+  var tier = mobPickTier(mobTierPlan(total, dayRun));
+  var mon = mobPickFromPool(game, tier, g.lastMobId) || mobPool(game)[0] || null;
+  if(mon){ g.lastMobId = mon.id; }
+  return {dayRun:dayRun, tier:tier, monster:mon};
+}
+/* Pathways · Reading Planet — 한 바퀴(라운드 key|round)마다 괴물 1마리 고정 · 새 바퀴면 자동 교체 */
+function mobEnsureRound(game, key, roundNo, total){
+  var log = mobLogLoad(), g = mobGameState(log, game);
+  var want = String(key) + "|" + String(roundNo);
+  var r = (g.round && typeof g.round === "object") ? g.round : null;
+  if(r && r.k === want){
+    var cur = mobById(game, r.mobId);
+    if(cur) return {monster:cur, round:r, isNew:false, dayRun:Number(r.dayRun) || g.dayRun};
+  }
+  var run = mobBeginRun(log, g, game, total);
+  var mon = run.monster;
+  g.round = r = {k:want, mobId:mon ? mon.id : "", tier:mon ? mon.tier : "normal", dayRun:run.dayRun, enterShown:false, deathShown:false};
+  mobLogSave(log);
+  return {monster:mon, round:r, isNew:true, dayRun:run.dayRun};
+}
+/* 라운드에 한 번만 — enterShown / deathShown 플래그를 켜고 true 를 돌려줍니다 */
+function mobRoundFlag(game, key, roundNo, flag){
+  var log = mobLogLoad(), g = mobGameState(log, game);
+  var r = (g.round && typeof g.round === "object") ? g.round : null;
+  if(!r || r.k !== (String(key) + "|" + String(roundNo))) return false;
+  if(r[flag]) return false;
+  r[flag] = true; mobLogSave(log); return true;
+}
+function mobLine(game, kind){
+  var R = mobReg(); var s = R && R.say && R.say[game];
+  var arr = s && s[kind]; if(!arr || !arr.length) return "";
+  return String(arr[Math.floor(Math.random() * arr.length)] || "");
+}
+function mobSayEl(){
+  var el = document.getElementById("mobSay");
+  if(!el){
+    el = document.createElement("div"); el.id = "mobSay"; el.className = "mob-say";
+    el.setAttribute("aria-hidden", "true");
+    el.innerHTML = '<span class="mob-say-tx"></span>';
+    (document.body || document.documentElement).appendChild(el);
+  }
+  return el;
+}
+function mobSayPlace(el, anchorSel, boss, opts){
+  var vw = (typeof innerWidth === "number" && innerWidth) || 390;
+  var vh = (typeof innerHeight === "number" && innerHeight) || 844;
+  var ar = null;
+  try{
+    var a = anchorSel ? document.querySelector(anchorSel) : null;
+    if(a){ var rc = a.getBoundingClientRect(); if(rc.width > 2 && rc.height > 2 && rc.bottom > 0 && rc.top < vh) ar = rc; }
+  }catch(e){}
+  el.style.left = "0px"; el.style.top = "0px";
+  var bw = el.offsetWidth || 120, bh = el.offsetHeight || 30;
+  var M = 6, x = -999, y = -999, ok = false;
+  function fits(px, py){ return px >= M && px + bw <= vw - M && py >= M && py + bh <= vh - M; }
+  if(ar && opts && opts.corner === "tr"){
+    /* 타자 우주 무대처럼 괴물이 화면 가운데 위에 뜨는 곳 — 무대 오른쪽 위 모서리(코인 칩 아래)에 양념처럼 */
+    x = ar.right - bw - 6; y = ar.top + (Number(opts.padTop) || 26);
+    if(!fits(x, y)){ x = ar.left + 6; y = ar.top + (Number(opts.padTop) || 26); }
+    ok = fits(x, y);
+  }else if(ar){
+    var cy = ar.top + ar.height / 2 - bh / 2;
+    var cs = [
+      {x: ar.right + 5, y: cy},                                   /* 괴물 오른쪽 */
+      {x: ar.left - bw - 5, y: cy},                               /* 괴물 왼쪽 */
+      {x: ar.left + ar.width / 2 - bw / 2, y: ar.bottom + 3},     /* 괴물 아래 */
+      {x: ar.left + ar.width / 2 - bw / 2, y: ar.top - bh - 5}    /* 괴물 위 */
+    ];
+    for(var i = 0; i < cs.length; i++){ if(fits(cs[i].x, cs[i].y)){ x = cs[i].x; y = cs[i].y; ok = true; break; } }
+    if(!ok){ x = cs[0].x; y = cs[0].y; }
+  }else{
+    x = vw - bw - 8; y = 84;
+  }
+  x = Math.max(M, Math.min(vw - bw - M, x));
+  y = Math.max(M, Math.min(vh - bh - M, y));
+  el.style.left = Math.round(x) + "px";
+  el.style.top = Math.round(y) + "px";
+  el.classList.toggle("boss", !!boss);
+}
+function mobSay(game, kind, anchorSel, boss, opts){
+  try{
+    var txt = mobLine(game, kind); if(!txt) return false;
+    var el = mobSayEl();
+    var tx = el.querySelector(".mob-say-tx"); if(tx) tx.textContent = txt;
+    el.classList.remove("on");
+    mobSayPlace(el, anchorSel || "", boss, opts);
+    void el.offsetWidth;
+    el.classList.add("on");
+    if(MOB_TIMER) clearTimeout(MOB_TIMER);
+    MOB_TIMER = setTimeout(function(){ try{ el.classList.remove("on"); }catch(e){} MOB_TIMER = 0; }, MOB_SAY_MS);
+    return true;
+  }catch(e){ return false; }
+}
+/* 라운드 완료(마지막 문제 처치) 순간 — 사망 대사 한 번만 */
+function mobRoundDeath(game, key, roundNo, total){
+  try{
+    if(!(Number(total) > 0)) return false;
+    if(!mobRoundFlag(game, key, roundNo, "deathShown")) return false;
+    var log = mobLogLoad(), g = mobGameState(log, game);
+    var mon = g.round ? mobById(game, g.round.mobId) : null;
+    var anchor = "#battleStage .bs-mon";
+    if(!document.querySelector(anchor)) anchor = "";
+    setTimeout(function(){ mobSay(game, "death", anchor, !!(mon && mon.tier === "boss")); }, 110);
+    return true;
+  }catch(e){ return false; }
+}
 function battleClear(){ BATTLE_COMBO = 0; BATTLE_PENDING = null; }
 function battleHit(exp, crit, tag){
   exp = Math.max(0, Math.round(Number(exp) || 0));
@@ -767,8 +939,9 @@ function battleStagePaint(el, o){
   var scene = o.scene || "rp";
   var mkey = battlePickMonster(scene, boss, o.idx != null ? o.idx : done);
   var mon = BATTLE_MONS[mkey] || BATTLE_MONS.m3;
+  if(o.mon && o.mon.file) mon = o.mon;   /* 👾 v3.6.112 — 게임별 풀에서 고른 괴물(자동 교체 · 티어) */
   var w = battleWeapon();
-  var ver = window.__questVersion || "3.6.111";
+  var ver = window.__questVersion || "3.6.112";
   var fx = BATTLE_PENDING; BATTLE_PENDING = null;
   var hit = !!(fx && fx.kind === "hit"), hurt = !!(fx && fx.kind === "hurt");
   var combo = Math.max(0, BATTLE_COMBO | 0);
@@ -779,6 +952,8 @@ function battleStagePaint(el, o){
   el.dataset.scene = scene;
   el.dataset.fx = fx ? fx.kind : "";
   el.dataset.boss = boss ? "1" : "0";
+  el.dataset.mob = (mon && mon.id) ? mon.id : mkey;   /* 👾 v3.6.112 — 지금 괴물 id */
+  el.dataset.tier = (mon && mon.tier) ? mon.tier : (boss ? "boss" : "normal");
   var sub = "";
   if(hit) sub = (hp <= 0) ? "🏆 STAGE CLEAR!" : (combo >= 2 ? "🔥 " + combo + " COMBO!" : "");
   var pop = "";
@@ -1045,6 +1220,7 @@ function renderStudyPath(){
     return;
   }
   if(st.all || !st.total){
+    mobRoundDeath("pathways", sc.key, st.round, st.total);   /* 👾 v3.6.112 — 마지막 단어 처치 → 사망 미니 말풍선 */
     body.innerHTML = stDoneCard("🎉", pathScopeShort(sc) + " 한 바퀴 완주!",
       st.total + "단어를 다 통과했어! 엄마한테 자랑해 봐 💪" + swRoundLine(sc) + stdoneCry("pw", sc.key, st.round), "pathNextRound", "🔄 " + pathScopeShort(sc) + " 다시 시작");
     tools.innerHTML = "";
@@ -1054,6 +1230,7 @@ function renderStudyPath(){
   const q = studyQueue("pathways", sc.list, function(w){ return roundDone(w.id, sc.key); }, "path|" + sc.key);
   const cur = q.ids.length ? sc.list.find(function(w){ return w.id === q.ids[0]; }) : null;
   if(!cur){
+    mobRoundDeath("pathways", sc.key, st.round, st.total);   /* 👾 v3.6.112 */
     body.innerHTML = stDoneCard("🎉", pathScopeShort(sc) + " 한 바퀴 완주!",
       st.total + "단어를 다 통과했어!" + swRoundLine(sc) + stdoneCry("pw", sc.key, st.round), "pathNextRound", "🔄 다시 시작");
     tools.innerHTML = "";
@@ -1062,7 +1239,11 @@ function renderStudyPath(){
   }
   const w = cur;
   stCurWord(w.id);
-  battleStagePaint($("#battleStage"), {scene:"path", total:st.total, done:st.done, idx:st.done});   /* ⚔️ v3.6.82 아케인 드래곤 */
+  var mobR = mobEnsureRound("pathways", sc.key, st.round, st.total);   /* 👾 v3.6.112 — 판마다 자동 교체 · 문항 수·회차 티어 */
+  battleStagePaint($("#battleStage"), {scene:"path", total:st.total, done:st.done, idx:st.done, mon:mobR.monster, boss:(mobR.monster && mobR.monster.tier === "boss")});
+  if(mobR.monster && !mobR.round.enterShown && mobRoundFlag("pathways", sc.key, st.round, "enterShown")){
+    setTimeout(function(){ mobSay("pathways", "enter", "#battleStage .bs-mon", mobR.monster.tier === "boss"); }, 80);   /* 등장 대사 한 번 */
+  }
   if(SW.on) swStart(sc.key);                   /* v3.6.12 — 켜 둔 스탑워치면 Pathways 카드가 열릴 때부터 흐름 */
   const isRev = revealed.has(w.id);
   body.innerHTML = '<div class="stcard">'
@@ -1219,6 +1400,7 @@ function stResetBtn(book){
   }
   if(st.all || !st.total){
     setPlay(false);
+    mobRoundDeath("rp", sc.key, st.round, st.total);   /* 👾 v3.6.112 — 마지막 단어 처치 → 사망 미니 말풍선 */
     body.innerHTML = stDoneCard("🎉", sc.label + " 한 바퀴 완주!",
       st.total + "단어를 다 썼어! 엄마한테 자랑해 봐 💪" + stdoneCry("rp", sc.key, st.round), "rpNextRound", "🔄 " + sc.label + " 다시 시작", "green");
     tools.innerHTML = "";
@@ -1233,6 +1415,7 @@ function stResetBtn(book){
   }
   if(!cur){
     setPlay(false);
+    mobRoundDeath("rp", sc.key, st.round, st.total);   /* 👾 v3.6.112 */
     body.innerHTML = stDoneCard("🎉", sc.label + " 한 바퀴 완주!",
       st.total + "단어를 다 썼어!" + stdoneCry("rp", sc.key, st.round), "rpNextRound", "🔄 다시 시작", "green");
     tools.innerHTML = "";
@@ -1245,7 +1428,11 @@ function stResetBtn(book){
   const isRev = revealed.has(w.id);
   const listening = (RPV.phase === "rec" && RPV.id === w.id);
   const vmiss = (RPV.phase === "miss" && RPV.id === w.id);
-  battleStagePaint($("#battleStage"), {scene:"rp", total:st.total, done:st.done, idx:st.done, word:w, sc:sc});   /* ⚔️ v3.6.87 풀 배틀 RPG HUD (말풍선 · 마법진) */
+  var mobRP = mobEnsureRound("rp", sc.key, st.round, st.total);   /* 👾 v3.6.112 — 유닛 바퀴마다 자동 교체 · 문항 수·회차 티어 */
+  battleStagePaint($("#battleStage"), {scene:"rp", total:st.total, done:st.done, idx:st.done, word:w, sc:sc, mon:mobRP.monster, boss:(mobRP.monster && mobRP.monster.tier === "boss")});   /* ⚔️ v3.6.87 풀 배틀 RPG HUD (말풍선 · 마법진) */
+  if(mobRP.monster && !mobRP.round.enterShown && mobRoundFlag("rp", sc.key, st.round, "enterShown")){
+    setTimeout(function(){ mobSay("rp", "enter", "#battleStage .bs-mon", mobRP.monster.tier === "boss"); }, 80);   /* 등장 대사 한 번 */
+  }
 
   /* ✍️ v3.6.106 — Reading Planet: 맨 위 컴팩트 배틀 + 아래 큰 뜻 카드(패스웨이/한자 고르기처럼 넓은 네모 박스) */
   const defTxt = String(w.d || "(뜻 없음)");
@@ -1351,7 +1538,7 @@ var TP = {mode:"ko", set:[], i:0, ok:0, miss:0, skips:0, combo:0, maxCombo:0, ch
           t0:0, locked:false, composing:false, started:false, done:false, tick:null,
           fb:"", fbOk:false, gain:0, cpm:0, secs:0, pendingSubmit:false,
           lastKeySnd:0, keyPitch:1, muteUntil:0, inLen:0, bonus:0, cry:0,
-          fx:null, wordT0:0};   /* v3.6.40 타자음 디바운스·피치 기록 · v3.6.45 완주 보너스 · v3.6.64 완주 수정 · 🚀 v3.6.84 우주 방어 연출(TP.fx)·단어 시작 시각(TP.wordT0) */
+          fx:null, wordT0:0, foes:[], game:"tp_ko", dayRun:0, deathShown:false};   /* v3.6.40 타자음 디바운스·피치 기록 · v3.6.45 완주 보너스 · v3.6.64 완주 수정 · 🚀 v3.6.84 우주 방어 연출(TP.fx)·단어 시작 시각(TP.wordT0) · 👾 v3.6.112 이번 판 괴물 10마리(TP.foes) */
 function tpModeObj(k){ return TYPE_MODE[k] || TYPE_MODE.ko; }function tpItem(){ return TP.set[TP.i] || {w:"", hint:""}; }function tpPool(mode){
   if(mode === "en") return TYPE_EN.map(function(w){ return {w:w, hint:""}; });
   return TYPE_KO.map(function(x){ return {w:x.w, hint:(x.h ? x.h + " · " : "") + x.m}; });
@@ -1398,12 +1585,53 @@ var TP_SPACE_ALIENS = [
   {file:"assets/space/alien_3.webp", name:"수정 딱정벌레"}
 ];
 var TP_SPACE_BOSS = {file:"assets/space/alien_boss.webp", name:"왕관 모함"};
-function tpSpaceVer(){ return (typeof window !== "undefined" && window.__questVersion) || "3.6.111"; }
+function tpSpaceVer(){ return (typeof window !== "undefined" && window.__questVersion) || "3.6.112"; }
+/* 👾 v3.6.112 — 이번 판(세트) 괴물 10마리: 게임별 풀(tp_ko / tp_en 완전 분리)에서 자동 교체 + 티어
+   · 첫 마리는 가끔(높은 회차에는 자주) 티어를 뽑아 일반/엘리트/👑보스로 등장 · 마지막 10번째는 아이지 보스(직전 판 보스와 다른 보스 우선) */
+function tpBuildFoes(mode){
+  var game = (mode === "en") ? "tp_en" : "tp_ko";
+  var pool = mobPool(game);
+  TP.game = game; TP.dayRun = 0; TP.leadTier = "";
+  if(!pool.length) return [];
+  var log = mobLogLoad(), g = mobGameState(log, game);
+  var dayRun = g.dayRun + 1; g.dayRun = dayRun;
+  var tier = mobPickTier(mobTierPlan(TYPE_SET_N, dayRun));
+  var lead = mobPickFromPool(game, tier, g.lastMobId) || pool[0];
+  g.lastMobId = lead.id;
+  TP.dayRun = dayRun; TP.leadTier = lead.tier;
+  var out = [lead];
+  var hi = (lead.tier === "boss" || lead.tier === "elite");
+  for(var i = 1; i < TYPE_SET_N - 1; i++){
+    var r = Math.random();
+    var want = hi ? (r < 0.42 ? "elite" : (r < 0.74 ? "normal" : "boss")) : (r < 0.24 ? "elite" : (r < 0.94 ? "normal" : "boss"));
+    var prevId = out[out.length - 1].id;
+    var cand = pool.filter(function(m){ return m.tier === want && m.id !== prevId; });
+    if(!cand.length) cand = pool.filter(function(m){ return m.id !== prevId; });
+    if(!cand.length) cand = pool;
+    out.push(cand[Math.floor(Math.random() * cand.length)]);
+  }
+  var bosses = pool.filter(function(m){ return m.tier === "boss"; });
+  var boss = null;
+  if(bosses.length){
+    var lastId = out[out.length - 1].id;
+    var bc = bosses.filter(function(m){ return m.id !== g.lastBossId && m.id !== lastId; });
+    if(!bc.length) bc = bosses.filter(function(m){ return m.id !== lastId; });
+    if(!bc.length) bc = bosses;
+    boss = bc[Math.floor(Math.random() * bc.length)];
+    g.lastBossId = boss.id;
+  }else{
+    boss = out[out.length - 1];
+  }
+  out.push(boss);
+  mobLogSave(log);
+  return out.map(function(m){ return {id:m.id, file:m.folder + m.file, name:m.name, tier:m.tier, boss:(m.tier === "boss"), key:m.id}; });
+}
 function tpFoeObj(i){
   i = Math.abs(Number(i) || 0);
-  if(i >= TYPE_SET_N - 1) return {file:TP_SPACE_BOSS.file, name:TP_SPACE_BOSS.name, boss:true, key:"boss"};
+  if(TP && TP.foes && TP.foes[i]) return TP.foes[i];   /* 👾 v3.6.112 — 이번 판 괴물 10마리 */
+  if(i >= TYPE_SET_N - 1) return {file:TP_SPACE_BOSS.file, name:TP_SPACE_BOSS.name, boss:true, key:"ko_boss_mother", id:"ko_boss_mother"};
   var k = i % 3;
-  return {file:TP_SPACE_ALIENS[k].file, name:TP_SPACE_ALIENS[k].name, boss:false, key:"alien" + (k + 1)};
+  return {file:TP_SPACE_ALIENS[k].file, name:TP_SPACE_ALIENS[k].name, boss:false, key:"alien" + (k + 1), id:"alien" + (k + 1)};
 }
 function tpDur(it){
   var pts = Number(tpWordPts(it)) || 0;
@@ -1584,11 +1812,14 @@ function typingEnterDirect(){
   TP.fb = ""; TP.fbOk = false; TP.gain = 0; TP.bonus = 0; TP.pendingSubmit = false; TP.cry = 0;
   TP.inLen = 0; TP.lastKeySnd = 0; TP.muteUntil = 0;
   TP.fx = null; TP.wordT0 = Date.now();            /* 🚀 v3.6.84 — 새 세트: 몬스터를 처음부터 다시 내려보냄 */
+  TP.foes = tpBuildFoes(mode);                     /* 👾 v3.6.112 — 이번 판 괴물 10마리 (자동 교체 + 티어) */
+  TP.deathShown = false;
   var _inp0 = document.getElementById("tyin"); if(_inp0){ try{ _inp0.value = ""; }catch(e){} }
   try{ tptroHide(); }catch(e){}
   save();
   renderStudyTyping();
   tpFocus();
+  try{ setTimeout(function(){ if(TP.started && !TP.done && TP.i === 0) mobSay(TP.game || ("tp_" + TP.mode), "enter", "#tpSpace", !!(TP.foes[0] && TP.foes[0].boss), {corner:"tr", padTop:28}); }, 70); }catch(e){}   /* 💬 등장 대사 */
 }function tpNext(){
   TP.locked = false; TP.fb = ""; TP.fbOk = false; TP.pendingSubmit = false; TP.composing = false;
   TP.inLen = 0; TP.lastKeySnd = 0; TP.muteUntil = 0;
@@ -1665,6 +1896,10 @@ function tpHitFx(it, gain, combo){
   TP.fx = {kind:"hit", gain:gain, combo:TP.combo, boss:(TP.i >= TYPE_SET_N - 1), p:pr};
   renderStudyTyping();
   tpHitFx(it, gain, TP.combo);
+  if(TP.i >= TYPE_SET_N - 1 && !TP.deathShown){   /* 👾💬 v3.6.112 — 마지막 괴물 처치 → 사망 미니 말풍선 */
+    TP.deathShown = true;
+    try{ setTimeout(function(){ mobSay(TP.game || ("tp_" + TP.mode), "death", "#tpSpace", true, {corner:"tr", padTop:28}); }, 40); }catch(e){}
+  }
   setTimeout(function(){ if(TP.started && !TP.done) tpNext(); }, 480);
 }function tpClearBad(){
   TP.fb = ""; TP.fbOk = false;
@@ -1779,6 +2014,7 @@ var TPTRO_TIMER = null;function tptroHide(){
   TPTRO_TIMER = setTimeout(function(){ tptroHide(); }, perfect ? 3400 : 2400);
 }function tpFinish(){
   TP.done = true; TP.started = false; TP.locked = false; TP.fx = null;
+  if(!TP.deathShown){ TP.deathShown = true; try{ mobSay(TP.game || ("tp_" + TP.mode), "death", "", true); }catch(e){} }   /* 👾💬 v3.6.112 — 사망 대사 늦게라도 한 번 */
   var st = tpStatObj(), day = bonusDay();
   if(st.day !== day){ st.day = day; st.sets = 0; }
   st.sets = st.sets + 1;
@@ -1862,7 +2098,7 @@ function tpGateHTML(){
   var mean = (it && it.hint) ? String(it.hint) : "";
   var fbTxt = (TP.fb && !TP.fbOk) ? TP.fb : "";
   return '<div class="tp-space' + (M.cls ? " " + M.cls : "") + (foe.boss ? " boss" : "") + (fx ? " hit" : "") + '" id="tpSpace"'
-    + ' data-i="' + TP.i + '" data-kind="' + foe.key + '" data-boss="' + (foe.boss ? "1" : "0") + '"'
+    + ' data-i="' + TP.i + '" data-kind="' + foe.key + '" data-mob="' + (foe.id || foe.key) + '" data-tier="' + (foe.tier || (foe.boss ? "boss" : "normal")) + '" data-boss="' + (foe.boss ? "1" : "0") + '"'
     + ' data-fx="' + (fx ? "hit" : "") + '" data-dur="' + dur.toFixed(1) + '"'
     + (fx ? ' data-prog="' + p.toFixed(2) + '"' : '')
     + ' style="--dur:' + dur.toFixed(1) + 's' + (fx ? ';--p:' + p.toFixed(3) : '') + '">'

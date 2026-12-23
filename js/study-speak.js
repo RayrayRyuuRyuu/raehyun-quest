@@ -165,7 +165,8 @@ function openSpeak(wordId, auto, mode){   /* auto=true — 🎤 카드에서 누
   const w = SPK.word;
   if(!w){ el.innerHTML = ""; battleStagePaint($("#spkBattle"), null); return; }
   var bst = roundStat();
-  battleStagePaint($("#spkBattle"), {scene:"path", total:bst.total, done:bst.done, idx:bst.done});   /* ⚔️ v3.6.82 — Pathways 말하기도 아케인 드래곤과 배틀 */
+  var mobS = (typeof mobEnsureRound === "function") ? mobEnsureRound("pathways", bst.key, bst.round, bst.total) : null;   /* 👾 v3.6.112 — 말하기 배틀도 Pathways 바퀴 괴물(자동 교체·티어) 그대로 */
+  battleStagePaint($("#spkBattle"), {scene:"path", total:bst.total, done:bst.done, idx:bst.done, mon:(mobS && mobS.monster) || null, boss:!!(mobS && mobS.monster && mobS.monster.tier === "boss")});   /* ⚔️ v3.6.82 — Pathways 말하기 배틀 */
   const head = '<div class="speakword">' + esc(w.w) + '</div>'
              + '<div class="speakpos">' + esc(w.p || "word") + '</div>';
   /* 단어만 보고 바로 말해야 해서, 녹음 전·중에는 영영 뜻을 보여 주지 않습니다 (끝난 뒤에 공개) */

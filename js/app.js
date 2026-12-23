@@ -359,6 +359,7 @@ function guestMissionSeed(){
   st.ownedVoices = VOICE_PACKS.map(function(v){ return v.id; });   /* 🗣️ v3.6.81 — 목소리 3종도 전부 보유 */
   st.ownedShips = SHIP_SKINS.map(function(s){ return s.id; });     /* 🚀 v3.6.88 — 우주선 스킨 4종도 전부 보유 */
   st.ownedFusions = WEAPON_FUSIONS.map(function(f){ return f.id; });
+  st.savedFusions = WEAPON_FUSIONS.map(function(f){ return f.id; });   /* ✨ v3.6.112 — 영구 소장 합성 무기도 전부 보유 */
   var now = Date.now(), floor = 0, log = {};
   WEAPON_FUSIONS.forEach(function(f){
     log[f.id] = {o:1, t:now};                 /* ♻️ mergeFusState 와 같은 형식 — 보유(o:1) */
@@ -397,6 +398,30 @@ function guestMissionSeed(){
   st.questAllClearDate = "";
   st.life10Date = "";
   st.guestFullDemo = 1;                      /* v3.6.77 구경 모드 세팅 완료 표식(서버로는 가지 않음) */
+  return true;
+}/* 🧪 v3.6.112 — 테스트 모드(?test=1) '모든 아이템 오픈': 상점 배경 9 · 이펙트 8 · 우주선 7 · 목소리 6 · 합성 무기 7(+영구 소장)
+   · 실계정·실DB 1도 안 건드림(테스트 저장소 raehyunQuestTestV1 · rqtest: 접두어만 · quest_kid_push 0건)
+   · 처음 한 번만(st.testFullDemo) 채우고, 그 뒤에는 테스트 검증 스크립트가 특정 항목을 "미보유"로 덮어쓸 수 있습니다. */
+function testFullOpen(st){
+  if(typeof TEST_MODE === "undefined" || !TEST_MODE) return false;
+  if(!st || typeof st !== "object" || st.testFullDemo) return false;
+  st.ownedBgs = LOBBY_BGS.map(function(b){ return b.id; });
+  st.ownedFx = LOBBY_FX.map(function(f){ return f.id; });
+  st.ownedVoices = VOICE_PACKS.map(function(v){ return v.id; });
+  st.ownedShips = SHIP_SKINS.map(function(s){ return s.id; });
+  st.ownedFusions = WEAPON_FUSIONS.map(function(f){ return f.id; });
+  st.savedFusions = WEAPON_FUSIONS.map(function(f){ return f.id; });
+  var now = Date.now(), floor = 0, log = {};
+  WEAPON_FUSIONS.forEach(function(f){ log[f.id] = {o:1, t:now}; floor += Number(f.price) || 0; });
+  st.fusLog = log;
+  st.fusSpent = Math.max(Math.max(0, Math.round(Number(st.fusSpent) || 0)), floor);
+  if(typeof st.equippedBg !== "string" || st.ownedBgs.indexOf(st.equippedBg) < 0) st.equippedBg = "altar";
+  if(typeof st.equippedFx !== "string" || st.ownedFx.indexOf(st.equippedFx) < 0) st.equippedFx = "star";
+  if(typeof st.equippedFusion !== "string" || st.ownedFusions.indexOf(st.equippedFusion) < 0) st.equippedFusion = null;
+  if(typeof st.voiceId !== "string" || st.ownedVoices.indexOf(st.voiceId) < 0) st.voiceId = "default";
+  if(typeof st.shipId !== "string" || st.ownedShips.indexOf(st.shipId) < 0) st.shipId = "default";
+  if(typeof st.shipsHidden !== "boolean") st.shipsHidden = false;
+  st.testFullDemo = true;
   return true;
 }
 function load(){
@@ -459,6 +484,10 @@ function load(){
   /* 👀 v3.6.77 — 구경 모드: 상점 전체 보유 + 구경용 미션 3개로 채웁니다. 저장소에 이미 있던 사본(서버 사본 · 이전 구경 저장소)에만
      바로 적어 두고, 저장소가 비어 첫 부팅 중일 때는 testInitFromServer 가 서버 사본을 받아 온 뒤의 load() 에서 적습니다. */
   if((typeof GUEST_MODE !== "undefined" && GUEST_MODE && !TEST_MODE) && guestFullSetup(S) && raw){
+    try{ localStorage.setItem(LS_KEY, JSON.stringify(S)); }catch(e){}
+  }
+  /* 🧪 v3.6.112 — 테스트 모드: 모든 아이템 오픈(한 번만 · 서버 사본을 받아 온 뒤 저장소에 적어 둡니다) */
+  if((typeof TEST_MODE !== "undefined" && TEST_MODE) && testFullOpen(S) && raw){
     try{ localStorage.setItem(LS_KEY, JSON.stringify(S)); }catch(e){}
   }
 }/* 👛 v3.6.17 — 축하 선물 상태(S.walletGifts)를 서버가 그대로 저장하는 hanjaRound 에 미러링합니다.

@@ -411,28 +411,121 @@ body.gm .tbar .tb-b.tb-out{background:#8fe3ff;color:#062a3d}
 .shoppop .shop-top{flex:0 0 auto; padding:13px 12px 0}
 .shoppop .shop-wallet{margin:8px 0 0}
 .shoppop .shop-body{flex:1 1 auto; min-height:0; overflow-y:auto; -webkit-overflow-scrolling:touch; padding:10px 12px 12px}
-.shop-tabs{display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:5px; margin:8px 0 0}
+/* ═══════════════════════════════════════════════════════════════════
+   👛 v3.6.111 (2026-12-24) — 상점 상단 리뉴얼: 지갑 카드(Crystal Vault) + 세그먼트 4탭
+   ① .sw-vault: 깊은 사파이어·인디고 그라데이션 카드 · 1px 은은한 하이라이트 보더 · 좌측 다이아 글로우
+      좌측 = 💎 빛나는 원형 칩 + 큼직한 보유 수정 숫자(tabular-nums) + 작게 '개' + 아래 '보유 수정' 라벨
+      우측 = '누적 N' 칩 + '내역 ▾' 버튼(열리면 ▴ 회전) · .sw-acc 아코디언(max-height/opacity 펼침) 3열×2행 통계 타일
+      타일 = 아이콘+이름 작게, 오른쪽 숫자 굵게 · 0 은 muted(.zero) · 쓴 항목은 밝게 강조
+   ② .shop-tabs: 하나의 어두운 둥근 트랙(레일) 안의 세그먼트 컨트롤 · Active = 입체 골드 그라데이션 + 진한 다크 브라운(#2D1800) 글씨
+   ═══════════════════════════════════════════════════════════════════ */
+.shop-tabs{display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:2px; margin:9px 0 0; padding:3px; border-radius:16px;
+  background:linear-gradient(180deg,#070A24 0%,#0C1136 100%); border:1px solid #2B3678;
+  box-shadow:inset 0 2px 5px rgba(0,0,0,.6), inset 0 -1px 0 rgba(120,140,255,.14), 0 1px 0 rgba(160,180,255,.08)}
 .shop-tab{position:relative; display:flex; align-items:center; justify-content:center; gap:3px; min-width:0; min-height:38px; padding:5px 2px 6px; border-radius:12px;
-  background:linear-gradient(180deg,#1B1E52 0%,#111336 100%); border:1.5px solid #4E59B4; color:#B9B8EA;
+  background:transparent; border:1px solid transparent; color:#B9BDEC;
   font-size:11.5px; font-weight:900; letter-spacing:-.3px; white-space:nowrap; cursor:pointer; touch-action:manipulation;
-  box-shadow:inset 0 1px 0 rgba(180,200,255,.12)}
+  transition:background .16s ease, color .16s ease, box-shadow .16s ease, transform .1s ease}
+@media (hover:hover){
+  .shop-tab:not(.on):hover{background:rgba(120,140,255,.14); color:#ECEEFF}
+}
 .shop-tab .st-ic{font-size:13px; line-height:1; flex:0 0 auto}
 .shop-tab .st-nm{line-height:1.1; min-width:0; overflow:hidden; text-overflow:ellipsis}
-.shop-tab .st-n{font-style:normal; font-size:8px; font-weight:900; color:#9FA6E0; align-self:flex-start; margin-top:1px; letter-spacing:0}
-.shop-tab.on{color:#FFF3C4; background:linear-gradient(180deg,#FFE066 0%,#FFB31E 100%); border-color:#FFF3C4; box-shadow:0 2.5px 0 #5E3600, 0 0 14px rgba(255,200,70,.45)}
-.shop-tab.on .st-n{color:#5E3600}
+.shop-tab .st-n{font-style:normal; font-size:8px; font-weight:900; line-height:1; color:#A7AEE6; background:rgba(150,165,255,.15); border-radius:99px; padding:2.5px 4px 2px; align-self:center; letter-spacing:0; flex:0 0 auto}
+/* 🏷️ v3.6.111 — Active 탭: 입체 골드 그라데이션 + 미세 이너 하이라이트 + 진한 다크 브라운(#2D1800) 굵은 글씨 (대비 확실!) */
+.shop-tab.on{color:#2D1800; background:linear-gradient(180deg,#FFF0A8 0%,#FFD257 38%,#FFB01F 78%,#F59500 100%);
+  border-color:rgba(255,246,200,.95);
+  box-shadow:inset 0 1.5px 0 rgba(255,255,255,.85), inset 0 -1.5px 0 rgba(150,80,0,.35), 0 2px 0 #6A3A00, 0 3px 7px rgba(0,0,0,.45), 0 0 14px rgba(255,190,60,.4)}
+.shop-tab.on .st-n{color:#2D1800; background:rgba(70,35,0,.18)}
 .shop-tab:active{transform:translateY(1px)}
+.shop-tab.on:active{transform:translateY(1.5px); box-shadow:inset 0 1.5px 0 rgba(255,255,255,.8), 0 1px 0 #6A3A00, 0 0 10px rgba(255,190,60,.35)}
 .shop-tab:focus-visible{outline:2px solid #9FF0FF; outline-offset:2px}
 .shop-pane[hidden]{display:none !important}
+
+/* 👛 ① 지갑 카드 — Crystal Vault */
+.shoppop .shop-wallet.sw-vault{position:relative; display:block; margin:8px 0 0; padding:8px 10px 8px 11px; border-radius:16px; overflow:hidden;
+  background:linear-gradient(135deg,#1C2F86 0%, #141D62 42%, #0C1140 100%);
+  border:1px solid rgba(146,176,255,.42);
+  box-shadow:inset 0 1px 0 rgba(200,220,255,.22), 0 3px 10px rgba(0,0,0,.38), 0 0 18px rgba(70,110,255,.16)}
+.sw-vault::before{content:""; position:absolute; left:-18px; top:50%; width:120px; height:120px; transform:translateY(-50%); pointer-events:none;
+  background:radial-gradient(circle, rgba(110,190,255,.38) 0%, rgba(110,190,255,.12) 42%, rgba(110,190,255,0) 70%)}
+.sw-vault::after{content:""; position:absolute; inset:0; pointer-events:none; border-radius:inherit;
+  background:linear-gradient(180deg, rgba(255,255,255,.07) 0%, rgba(255,255,255,0) 42%)}
+.sw-vault .sw-main{position:relative; z-index:1; display:flex; align-items:center; gap:8px; min-height:36px}
+.sw-vault .sw-gem{flex:0 0 auto; width:34px; height:34px; border-radius:50%; display:grid; place-items:center; border:1.5px solid rgba(190,225,255,.75);
+  background:radial-gradient(circle at 35% 30%, #9BE8FF 0%, #4A7BFF 46%, #21318F 100%);
+  box-shadow:0 0 14px rgba(100,190,255,.55), inset 0 1px 0 rgba(255,255,255,.55), inset 0 -2px 4px rgba(0,20,80,.5);
+  animation:swGemGlow 3.2s ease-in-out infinite}
+.sw-vault .sw-gem i{font-style:normal; font-size:18px; line-height:1; filter:drop-shadow(0 1px 1px rgba(0,10,50,.5))}
+@keyframes swGemGlow{0%,100%{box-shadow:0 0 10px rgba(100,190,255,.42), inset 0 1px 0 rgba(255,255,255,.55), inset 0 -2px 4px rgba(0,20,80,.5)}
+  50%{box-shadow:0 0 20px rgba(120,210,255,.78), inset 0 1px 0 rgba(255,255,255,.6), inset 0 -2px 4px rgba(0,20,80,.5)}}
+.sw-vault .sw-amt{display:flex; flex-direction:column; align-items:flex-start; line-height:1; margin-right:auto; min-width:0}
+.sw-vault .sw-big{display:inline-flex; align-items:baseline; color:#FFFFFF}
+.sw-vault .sw-big b{font-size:27px; font-weight:900; letter-spacing:-.6px; font-variant-numeric:tabular-nums; line-height:1;
+  color:#FFFFFF; text-shadow:0 0 12px rgba(150,210,255,.55), 0 1px 0 #0A0E33}
+.sw-vault .sw-big i{font-style:normal; font-size:11.5px; font-weight:800; color:#B9C4F5; margin-left:2px}
+.sw-vault .sw-lbl{font-size:9px; font-weight:800; letter-spacing:.5px; color:#8F9BD8; margin-top:3px; white-space:nowrap}
+.sw-vault .sw-total{flex:0 0 auto; display:inline-flex; align-items:baseline; gap:4px; padding:4px 8px 5px; border-radius:9px; white-space:nowrap;
+  background:rgba(7,10,36,.6); border:1px solid rgba(150,170,255,.28); font-size:9px; font-weight:800; color:#A9B2E8; letter-spacing:-.1px}
+.sw-vault .sw-total em{font-style:normal}
+.sw-vault .sw-total b{font-size:12px; font-weight:900; color:#E9E6FF; font-variant-numeric:tabular-nums}
+.sw-vault .sw-toggle{flex:0 0 auto; display:inline-flex; align-items:center; gap:3px; min-height:30px; padding:4px 9px 5px 11px; border-radius:10px;
+  background:linear-gradient(180deg,#3A46A0 0%,#232B6E 100%); border:1px solid #8C9BFF; color:#F1F0FF; font-size:10.5px; font-weight:900; letter-spacing:-.2px; white-space:nowrap; cursor:pointer; touch-action:manipulation;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.24), 0 2px 0 #070920;
+  transition:background .16s ease, border-color .16s ease, color .16s ease}
+.sw-vault .sw-toggle .sw-car{font-style:normal; display:inline-block; line-height:1; color:#FFE082; transition:transform .2s ease}
+.sw-vault .sw-toggle[aria-expanded="true"]{background:linear-gradient(180deg,#4A3A9C 0%,#2C2470 100%); border-color:#FFE066; color:#FFEFB8}
+.sw-vault .sw-toggle[aria-expanded="true"] .sw-car{transform:rotate(180deg)}
+.sw-vault .sw-toggle:active{transform:translateY(1px)}
+.sw-vault .sw-toggle:focus-visible{outline:2px solid #9FF0FF; outline-offset:2px}
+/* 아코디언 내역 패널 — max-height/opacity 로 부드럽게 펼침 */
+.sw-vault .sw-acc{position:relative; z-index:1; max-height:0; opacity:0; overflow:hidden; margin-top:0; visibility:hidden;
+  transition:max-height .28s ease, opacity .22s ease, margin-top .28s ease, visibility 0s linear .28s}
+.sw-vault.open .sw-acc{max-height:170px; opacity:1; margin-top:8px; padding-top:8px; border-top:1px solid rgba(140,160,255,.22); visibility:visible;
+  transition:max-height .28s ease, opacity .22s ease .04s, margin-top .28s ease, visibility 0s linear 0s}
+.sw-vault .sw-tiles{display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:5px}
+.sw-vault .sw-tile{display:flex; align-items:center; gap:3px; min-width:0; padding:6px 6px 6px 7px; border-radius:9px; overflow:hidden; white-space:nowrap;
+  background:rgba(20,26,74,.85); border:1px solid rgba(90,108,200,.42); font-size:9.5px; font-weight:800; color:#B9C0EE; letter-spacing:-.2px;
+  transition:background .16s ease, border-color .16s ease, opacity .16s ease}
+.sw-vault .sw-ti{font-size:11px; line-height:1; flex:0 0 auto}
+.sw-vault .sw-tn{min-width:0; overflow:hidden; text-overflow:ellipsis}
+.sw-vault .sw-tv{margin-left:auto; flex:0 0 auto; font-size:12.5px; font-weight:900; color:#FFE9A6; font-variant-numeric:tabular-nums}
+.sw-vault .sw-tile.zero{opacity:.5; background:rgba(14,18,54,.6)}
+.sw-vault .sw-tile.zero .sw-tv{color:#8892C8}
+.sw-vault .sw-tile:not(.zero){background:linear-gradient(180deg,#283494 0%,#1A2370 100%); border-color:#7C8FE8;
+  box-shadow:inset 0 1px 0 rgba(190,210,255,.2), 0 0 10px rgba(90,130,255,.18)}
+
 @media (max-width:380px){
   .shop-tab{font-size:10.5px; gap:2px; padding:5px 1px 6px}
   .shop-tab .st-ic{font-size:12px}
+  .shop-tab .st-n{font-size:7.5px; padding:2px 3.5px}
+  .sw-vault .sw-main{gap:6px}
+  .sw-vault .sw-gem{width:30px; height:30px}
+  .sw-vault .sw-gem i{font-size:16px}
+  .sw-vault .sw-big b{font-size:24px}
+  .sw-vault .sw-toggle{font-size:10px; padding:4px 8px 5px 9px}
+  .sw-vault .sw-total{font-size:8.5px; padding:4px 6px 5px}
+  .sw-vault .sw-tile{font-size:9px; padding:5px 5px}
+  .sw-vault .sw-tv{font-size:11.5px}
 }
 @media (min-width:600px){
   .shoppop .shop-top{padding:16px 15px 0}
   .shoppop .shop-body{padding:12px 15px 14px}
-  .shop-tabs{gap:7px; margin-top:9px}
+  .shop-tabs{gap:3px; margin-top:10px; padding:4px; border-radius:18px}
   .shop-tab{min-height:44px; font-size:13px; gap:4px; border-radius:13px}
   .shop-tab .st-ic{font-size:15px}
-  .shop-tab .st-n{font-size:9.5px}
+  .shop-tab .st-n{font-size:9.5px; padding:2.5px 5px 2px}
+  .sw-vault{padding:11px 13px 11px 14px; border-radius:18px}
+  .sw-vault .sw-main{gap:10px; min-height:40px}
+  .sw-vault .sw-gem{width:38px; height:38px}
+  .sw-vault .sw-gem i{font-size:20px}
+  .sw-vault .sw-big b{font-size:30px}
+  .sw-vault .sw-big i{font-size:13px}
+  .sw-vault .sw-lbl{font-size:10px}
+  .sw-vault .sw-total{font-size:10px; padding:5px 9px 6px}
+  .sw-vault .sw-total b{font-size:13.5px}
+  .sw-vault .sw-toggle{font-size:12px; min-height:32px; padding:5px 11px 6px 13px}
+  .sw-vault .sw-tile{font-size:11px; padding:7px 8px}
+  .sw-vault .sw-ti{font-size:12.5px}
+  .sw-vault .sw-tv{font-size:14px}
 }

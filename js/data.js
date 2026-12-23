@@ -827,14 +827,21 @@ const WEAPON_AURAS = [
 /* 🖼️ v3.6.65 — 💎 상점 로비 배경 테마 4종 (가격 = 수정 소모량, 기본 altar 는 무료 · 기본 해금)
    · 구매한 배경은 S.ownedBgs 에 쌓이고, 상점 소모량 crystalSpent() = 보유 배경 가격의 합 (중복 차감 없음)
    · 구매 목록 자체가 소모 내역이라 서버 병합(합집합)만으로 어느 기기에서도 잔액이 똑같아집니다 */
+/* 🖼️ v3.6.65 → v3.6.111 — 💎 상점 로비 배경 9종 (무료 → 10 → 20 → 25 → 35 가격 순)
+   · v3.6.111 ① 🔥 용암 화산 던전 리뉴얼(bg_lava.webp 같은 id·파일명 교체 → 이미 산 사람 자동 무료 업그레이드!)
+   · v3.6.111 ② 🌿 탐험 배경 3종 신규(고대 정글 유적 · 만년설 얼음 요새 · 심해 아틀란티스 유적 · 각 💎 25) */
 const LOBBY_BGS = [
-  {id:"altar", name:"별빛 고대 제단",   icon:"🌌", price:0,  file:"bg_altar.webp", desc:"별이 쏟아지는 고대 제단"},
-  {id:"storm", name:"번개 폭풍 성채",   icon:"⚡", price:10, file:"bg_storm.webp", desc:"번개가 내리치는 폭풍의 성채"},
-  {id:"lava",  name:"용암 화산 던전",   icon:"🔥", price:20, file:"bg_lava.webp",  desc:"불길이 솟는 용암 던전"},
+  {id:"altar",     name:"별빛 고대 제단",        icon:"🌌", price:0,  file:"bg_altar.webp",    desc:"별이 쏟아지는 고대 제단"},
+  {id:"storm",     name:"번개 폭풍 성채",        icon:"⚡", price:10, file:"bg_storm.webp",    desc:"번개가 내리치는 폭풍의 성채"},
+  {id:"lava",      name:"용암 화산 던전",        icon:"🔥", price:20, file:"bg_lava.webp",     desc:"용암 폭포와 불의 용 석상이 지키는 던전"},
+  /* 🌿 v3.6.111 — 탐험 배경 3종 신규 (각 💎 25) */
+  {id:"jungle",    name:"고대 정글 유적",        icon:"🌿", price:25, file:"bg_jungle.webp",   desc:"폭포와 덩굴에 감긴 비밀 피라미드 신전"},
+  {id:"ice",       name:"만년설 얼음 요새",      icon:"⛰️", price:25, file:"bg_ice.webp",      desc:"오로라 아래 빛나는 빙하 아치와 설산 성채"},
+  {id:"atlantis",  name:"심해 아틀란티스 유적",  icon:"🌊", price:25, file:"bg_atlantis.webp", desc:"황금 보물이 빛나는 에메랄드빛 수중 신전"},
   /* 👑 v3.6.109 — 신화급 배경 3대장 (전부 💎 35 · gold 는 같은 id·파일만 교체돼 이미 산 사람도 자동 무료 업그레이드!) */
-  {id:"gold",  name:"황금 신화의 전당", icon:"👑", price:35, file:"bg_gold.webp",  desc:"두 황금 용이 지키는 제왕의 왕좌전"},
-  {id:"olympus", name:"천상 올림포스 신전", icon:"🏛️", price:35, file:"bg_olympus.webp", desc:"구름 바다 위 찬란한 황금 신전"},
-  {id:"celestial", name:"우주 별하늘 궁전", icon:"🌌", price:35, file:"bg_celestial.webp", desc:"은하수 위 황금 천구 링의 성채"}
+  {id:"gold",      name:"황금 신화의 전당",      icon:"👑", price:35, file:"bg_gold.webp",     desc:"두 황금 용이 지키는 제왕의 왕좌전"},
+  {id:"olympus",   name:"천상 올림포스 신전",    icon:"🏛️", price:35, file:"bg_olympus.webp",  desc:"구름 바다 위 찬란한 황금 신전"},
+  {id:"celestial", name:"우주 별하늘 궁전",      icon:"🌌", price:35, file:"bg_celestial.webp", desc:"은하수 위 황금 천구 링의 성채"}
 ];
 /* ✨ v3.6.66 → v3.6.71 — 💎 상점 회전 이펙트 8종 (가격 = 수정 소모량, 기본 star 는 무료 · 기본 해금)
    · 로비 무기 주변의 빙글빙글 도는 궤도/마법진 레이어(.lb-fx)를 이 id 로 바꿔 끼웁니다.

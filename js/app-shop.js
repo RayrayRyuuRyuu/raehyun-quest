@@ -14,7 +14,7 @@ function armoryCardHTML(w, i, lv, eqTier, cry){
             : '<button class="arm-btn" type="button" data-act="armoryEquip" data-tier="' + i + '" aria-label="' + esc(w.name) + ' 장착하기">장착하기</button>')
       : '<span class="arm-lock">' + lockTxt + '</span>');
   return '<div class="arm-w' + (unlocked ? " on" : " lock") + (used ? " used" : "") + (on ? " equipped" : "") + '" data-tier="' + i + '" data-unlocked="' + (unlocked ? "1" : "0") + '" data-used="' + (used ? "1" : "0") + '">'
-    + '<div class="arm-imgwrap"><img src="assets/weapons/' + w.file + '?v=' + (window.__questVersion || "3.6.110") + '" alt="' + esc(w.name) + '"></div>'
+    + '<div class="arm-imgwrap"><img src="assets/weapons/' + w.file + '?v=' + (window.__questVersion || "3.6.111") + '" alt="' + esc(w.name) + '"></div>'
     + '<div class="arm-name">' + esc(w.name) + '</div>'
     + '<div class="arm-lv">' + lvTxt + '</div>'
     + foot
@@ -76,7 +76,7 @@ function closeArmory(){
 /* ══════════ 🖼️ v3.6.65 — 💎 상점 모달 (로비 배경 4종 미리보기 · 구매 · 장착) + ✨ v3.6.66 회전 이펙트 8종 ══════════ */
 function shopItemHTML(b, avail, eq){
   var own = ownedBg(b.id), on = own && eq === b.id;
-  var thumb = 'assets/bg/' + b.file + '?v=' + (window.__questVersion || "3.6.110");
+  var thumb = 'assets/bg/' + b.file + '?v=' + (window.__questVersion || "3.6.111");
   var foot;
   if(on) foot = '<span class="shop-btn on" aria-current="true">장착 중</span>';
   else if(own) foot = '<button class="shop-btn equip" type="button" data-act="shopEquip" data-bg="' + b.id + '" aria-label="' + esc(b.name) + ' 장착하기">장착하기</button>';
@@ -146,6 +146,17 @@ function shopShipItemHTML(s, avail, eq){
 /* 🗂️ v3.6.110 — 상점 상단 4탭 (배경 | 이펙트 | 우주선 | 목소리) · 선택 탭 구역만 표시 · 탭 전환 시 스크롤 맨 위로 */
 var SHOP_TABS = ["bg", "fx", "ship", "voice"];
 var activeShopTab = "bg";
+/* 👛 v3.6.111 — 상점 지갑 카드(Crystal Vault): 기본은 한 줄(💎 N개 · 보유 수정 ↔ 누적 N · 내역 ▾), '내역 ▾' 톡 누를 때만 아코디언(max-height/opacity)으로 3열×2행 통계 타일 펼침 */
+var shopCrysOpen = false;
+function shopCrysDetailSet(open){
+  shopCrysOpen = !!open;
+  var v = $("#shopVault"), d = $("#shopCrysDetail"), t = $("#shopCrysToggle");
+  if(v) v.classList.toggle("open", shopCrysOpen);
+  if(d) d.setAttribute("aria-hidden", shopCrysOpen ? "false" : "true");
+  if(t) t.setAttribute("aria-expanded", shopCrysOpen ? "true" : "false");
+  return shopCrysOpen;
+}
+function shopCrysToggle(){ return shopCrysDetailSet(!shopCrysOpen); }
 function shopTabSet(tab, opts){
   tab = String(tab || "");
   if(SHOP_TABS.indexOf(tab) < 0) tab = activeShopTab || "bg";
@@ -179,7 +190,15 @@ function renderShop(){
   var grid = $("#shopGrid"); if(!grid || !S) return;
   var avail = availableCrystals(), total = crystalCount(), spent = crystalSpent();
   var c = $("#shopCrys"); if(c) c.textContent = fmtP(avail);
-  var cs = $("#shopCrysSub"); if(cs) cs.textContent = "사용 가능한 수정 · 누적 " + fmtP(total) + "개 · 배경 " + fmtP(bgSpentCrystals()) + " · 이펙트 " + fmtP(fxSpentCrystals()) + " · 합성 " + fmtP(fusionSpentCrystals()) + " · 목소리 " + fmtP(voiceSpentCrystals()) + " · 우주선 " + fmtP(shipSpentCrystals()) + " · 영구소장 " + fmtP(savedSpentCrystals());
+  var cs = $("#shopCrysSub"); if(cs) cs.textContent = "사용 가능한 수정 · 누적 " + fmtP(total) + "개";
+  /* 👛 v3.6.111 — 누적 N 칩 + 내역 3열×2행 통계 타일(🏰 배경 · ✨ 이펙트 · 🚀 우주선 · ⚒️ 합성 · 🎙️ 목소리 · 💎 영구소장) · 0 인 항목은 .zero 로 은은하게 muted */
+  var ct = $("#shopCrysTotal"); if(ct) ct.textContent = fmtP(total);
+  var sp = {Bg: bgSpentCrystals(), Fx: fxSpentCrystals(), Ship: shipSpentCrystals(), Fus: fusionSpentCrystals(), Voice: voiceSpentCrystals(), Saved: savedSpentCrystals()};
+  Object.keys(sp).forEach(function(k){
+    var e = $("#shopSp" + k); if(e) e.textContent = fmtP(sp[k]);
+    var tile = document.querySelector('.sw-tile[data-sp="' + k + '"]'); if(tile) tile.classList.toggle("zero", !(Number(sp[k]) > 0));
+  });
+  shopCrysDetailSet(shopCrysOpen);
   var eq = equippedBgId();
   grid.innerHTML = LOBBY_BGS.map(function(b){ return shopItemHTML(b, avail, eq); }).join("");
   var fxg = $("#fxGrid");
@@ -194,6 +213,7 @@ function renderShop(){
   shopTabSet(activeShopTab, {scroll:false});
 }
 function openShop(){
+  shopCrysOpen = false;   /* 👛 v3.6.111 — 상점을 열면 지갑 내역은 접힌 한 줄부터 */
   renderShop();
   var pop = $("#shopPop"); if(!pop) return;
   pop.hidden = false; pop.setAttribute("aria-hidden", "false");
@@ -215,7 +235,7 @@ function closeShop(){
    · 닫기: 어두운 배경(.zoom-dim) 탭 · ✕(.zoom-x) · 폰 뒤로가기(popstate → closeTopOverlay → closeItemZoom) 모두 modalConsume 으로 기록 한 칸 정리 */
 function shopZoomData(kind, id){
   kind = String(kind || ""); id = String(id || "");
-  var ver = window.__questVersion || "3.6.110";
+  var ver = window.__questVersion || "3.6.111";
   if(kind === "bg"){
     var b = LOBBY_BGS.filter(function(x){ return x.id === id; })[0]; if(!b) return null;
     return {kind:"bg", id:id, icon:b.icon, name:b.name, desc:b.desc, price:Number(b.price) || 0,
@@ -264,7 +284,7 @@ function closeItemZoom(){
 }
 /* ══════════ ⚔️ v3.6.67 — 무기 합성 모달 (해금한 무기 2개 + 💎 수정 10개 → 합성 무기) ══════════ */
 function fusionMatHTML(w, unlocked, used){
-  var src = 'assets/weapons/' + w.file + '?v=' + (window.__questVersion || "3.6.110");
+  var src = 'assets/weapons/' + w.file + '?v=' + (window.__questVersion || "3.6.111");
   var locked = !unlocked && !used;   /* 소모된 재료는 🔒 대신 '사용됨' 표시 */
   return '<span class="fus-mat' + (locked ? " lock" : "") + (used ? " used" : "") + '"><img src="' + src + '" alt=""><i>' + (locked ? "🔒 " : "") + esc(w.name) + '</i>' + (used ? '<em class="fus-mat-used">사용됨</em>' : '') + '</span>';
 }
@@ -282,7 +302,7 @@ function fusionCardHTML(f, lv, avail, eqFus){
   var blockedByUse = !own && !kept && usedNames.length > 0;
   var craftable = lvOk && !aUsed && !bUsed;
   var unlocked = own || kept || craftable;
-  var img = 'assets/weapons/' + f.file + '?v=' + (window.__questVersion || "3.6.110");
+  var img = 'assets/weapons/' + f.file + '?v=' + (window.__questVersion || "3.6.111");
   var foot, keepRow = "";
   var eqBtn = on ? '<span class="fus-btn on" aria-current="true">장착 중</span>'
                  : '<button class="fus-btn equip" type="button" data-act="fusionEquip" data-fus="' + f.id + '" aria-label="' + esc(f.name) + ' 장착하기">장착하기</button>';

@@ -733,7 +733,7 @@ document.addEventListener("compositionstart", function(e){
 }, true);/* v3.6.40 — 모바일 한글 자판: 자모 하나 칠 때마다 "타닥" (compositionupdate · 30ms 디바운스) */
 document.addEventListener("compositionupdate", function(e){
   if(!e.target || e.target.id !== "tyin") return;
-  if(!TP.started || TP.done || TP.locked) return;
+  if(!TP.started || TP.done || TP.locked || TP.paused) return;   /* ⚔️ v3.6.118 — 탄 전환 버튼 배너를 기다리는 동안은 타자 채점·소리 대기 */
   var v = String(e.target.value || "");
   var it = tpItem();
   if(it && it.w && tpSame(v, it.w)){                  /* 🚀 v3.6.86 — 한글 IME 조합 중에도 정답과 일치하면 즉시 자동 발사 */
@@ -761,22 +761,22 @@ document.addEventListener("compositionupdate", function(e){
   if(!e.target || e.target.id !== "tyin") return;
   var val = String(e.target.value || "");
   if(TP.composing){                              /* 🚀 v3.6.86 — 조합 중에도 정답이면 확인 없이 바로 발사 (잔상은 tpPass·tpNext 가 초기화) */
-    if(TP.started && !TP.done && !TP.locked){
+    if(TP.started && !TP.done && !TP.locked && !TP.paused){
       var itc = tpItem();
       if(itc && itc.w && tpSame(val, itc.w)){ TP.inLen = val.length; tpOnInput(val); }
     }
     return;
   }
   if(/\s$/.test(val)){                           /* 스페이스바 = 확인! 끝 공백은 지우고 .trim() 으로 바로 채점 (타자음 없음) */
-    /* 🔤 v3.6.117 — 속담·격려 문장(kind==="sent")은 스페이스도 글자로 입력 (문장 중간 공백에서 오답 처리되지 않게) */
-    var _its = (typeof TP !== "undefined" && TP.started && !TP.done) ? tpItem() : null;
+    /* 🔤 v3.6.118 — 속담·격려 문장(kind==="sent")은 스페이스도 글자로 입력 (문장 중간 공백에서 오답 처리되지 않게) */
+    var _its = (typeof TP !== "undefined" && TP.started && !TP.done && !TP.paused) ? tpItem() : null;
     if(!(_its && _its.kind === "sent")){
       e.target.value = val.replace(/\s+$/, "");
       if(e.target.value) tpCheck();
       return;
     }
   }
-  if(TP.started && !TP.done && !TP.locked){
+  if(TP.started && !TP.done && !TP.locked && !TP.paused){
     var it = tpItem();
     var grew = val.length > (Number(TP.inLen) || 0);     /* 지우기(백스페이스)·자동 비우기는 소리 없음 */
     TP.inLen = val.length;
@@ -789,13 +789,14 @@ document.addEventListener("compositionupdate", function(e){
   tpOnInput(val);
 }, true);document.addEventListener("keydown", function(e){
   if(!e.target || e.target.id !== "tyin") return;
+  if(TP.paused) return;                         /* ⚔️ v3.6.118 — 버튼 배너를 기다리는 동안은 키보드 입력을 받지 않음 */
   if(e.key === "Backspace" || e.key === "Delete"){
     TP.muteUntil = Date.now() + 80;              /* 지우는 키에는 타자음 없음 */
     return;
   }
   if(e.key === " " || e.code === "Space"){
-    /* 🔤 v3.6.117 — 속담·격려 문장은 스페이스를 그대로 입력 (조합 중이어도 조합 확정+공백만 · 확인·오답 아님) */
-    var _itk = (typeof TP !== "undefined" && TP.started && !TP.done) ? tpItem() : null;
+    /* 🔤 v3.6.118 — 속담·격려 문장은 스페이스를 그대로 입력 (조합 중이어도 조합 확정+공백만 · 확인·오답 아님) */
+    var _itk = (typeof TP !== "undefined" && TP.started && !TP.done && !TP.paused) ? tpItem() : null;
     if(_itk && _itk.kind === "sent") return;
     if(e.isComposing || TP.composing){ TP.pendingSubmit = true; return; }   /* 조합 중 스페이스 → 조합 확정 뒤 확인 */
     e.preventDefault();                          /* 커서에 공백을 넣지 않고 바로 확인 */
@@ -871,7 +872,7 @@ showView(bootView, false);
 /* ✍️ v3.6.106 — navSeedHome(bootView) 는 없앴습니다: 이제 ensureBackGuard 가 손짓마다 제스처 가드를 맞춥니다 */
 swPaint();
 syncBoot();
-window.__questVersion = "3.6.117";
+window.__questVersion = "3.6.118";
 try{ bgmInit(); }catch(e){}          /* 🎵 v3.6.103 — 배경음(BGM) 준비 · 기본 꺼짐 · 🎵 켠 상태에서만 첫 제스처 뒤 SOUND && bgmOn() 일 때 재생 */
 /* 🧪 테스트 모드 · 👀 v3.6.76~77 구경 모드 — 상단 바를 띄우고, 첫 진입이면 서버 사본으로 한 번 채웁니다(읽기 1회·쓰기 0회) */
 if(TEST_MODE || GUEST_MODE){

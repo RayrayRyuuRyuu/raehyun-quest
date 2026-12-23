@@ -1569,15 +1569,15 @@ body.missions-mode .mcard.qcard.clear .qsp2{color:#FF8FB8;text-shadow:0 0 8px rg
 .lobby{background:#05061A;--bgimg:url("assets/bg/bg_altar.webp?v=3.6.90")}
 .lobby[data-bg="altar"]{--bgimg:url("assets/bg/bg_altar.webp?v=3.6.90")}
 .lobby[data-bg="storm"]{--bgimg:url("assets/bg/bg_storm.webp?v=3.6.90")}
-.lobby[data-bg="lava"]{--bgimg:url("assets/bg/bg_lava.webp?v=3.6.117")}
+.lobby[data-bg="lava"]{--bgimg:url("assets/bg/bg_lava.webp?v=3.6.118")}
 /* 🌿 v3.6.111 — 탐험 배경 3종 신규: 고대 정글 유적 · 만년설 얼음 요새 · 심해 아틀란티스 유적 (용암 화산 던전은 같은 파일명 교체로 자동 업그레이드) */
-.lobby[data-bg="jungle"]{--bgimg:url("assets/bg/bg_jungle.webp?v=3.6.117")}
-.lobby[data-bg="ice"]{--bgimg:url("assets/bg/bg_ice.webp?v=3.6.117")}
-.lobby[data-bg="atlantis"]{--bgimg:url("assets/bg/bg_atlantis.webp?v=3.6.117")}
+.lobby[data-bg="jungle"]{--bgimg:url("assets/bg/bg_jungle.webp?v=3.6.118")}
+.lobby[data-bg="ice"]{--bgimg:url("assets/bg/bg_ice.webp?v=3.6.118")}
+.lobby[data-bg="atlantis"]{--bgimg:url("assets/bg/bg_atlantis.webp?v=3.6.118")}
 .lobby[data-bg="gold"]{--bgimg:url("assets/bg/bg_gold.webp?v=3.6.90")}
 /* 👑 v3.6.109 — 신화급 배경 3대장: 천상 올림포스 신전 · 우주 별하늘 궁전 (gold 는 같은 파일명 교체로 자동 업그레이드) */
-.lobby[data-bg="olympus"]{--bgimg:url("assets/bg/bg_olympus.webp?v=3.6.117")}
-.lobby[data-bg="celestial"]{--bgimg:url("assets/bg/bg_celestial.webp?v=3.6.117")}
+.lobby[data-bg="olympus"]{--bgimg:url("assets/bg/bg_olympus.webp?v=3.6.118")}
+.lobby[data-bg="celestial"]{--bgimg:url("assets/bg/bg_celestial.webp?v=3.6.118")}
 .lobby::before{content:"";position:absolute;inset:0;z-index:0;pointer-events:none;
   background-color:#05061A;background-image:var(--bgimg);background-repeat:no-repeat;
   background-size:cover;background-position:center bottom}
@@ -1770,7 +1770,7 @@ body.missions-mode .mcard.qcard.clear .qsp2{color:#FF8FB8;text-shadow:0 0 8px rg
 /* ── 🌌 galaxy — 은하 소용돌이 (💎10): 보라·파랑·분홍 은하 마법진 · 34s 정회전 ── */
 .lb-fx.fd-galaxy{--fxh1:rgba(140,100,255,.55);--fxh2:rgba(63,168,255,.24);--fxspk:#C9B6FF;--fxspin:34s;--fxhp:4.6s}
 
-/* ── ⚔️🔥🐉💎 v3.6.117 — 신규 무기 오라·동반자 궤도 4종 (style:"static" · 절대 회전 없음!) ──
+/* ── ⚔️🔥🐉💎 v3.6.118 — 신규 무기 오라·동반자 궤도 4종 (style:"static" · 절대 회전 없음!) ──
    · 기존 마법진 링 7종(fire~galaxy)은 .fx-ringimg 가 fxSpinA 로 계속 회전하지만,
      이 4종(aura_sword · aura_flame · pet_dragons · pet_crystals)은 .lb-fx.fx-static 이 붙어 fxSpinA 를 끄고
      fxFloatA 로 은은하게 위아래 ±4px 둥둥 + 숨 쉬듯 발광(opacity .86~1 · drop-shadow)만 합니다.

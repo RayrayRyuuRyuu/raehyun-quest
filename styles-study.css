@@ -2565,7 +2565,7 @@
 }
 
 /* ═══════════════════════════════════════════════════════════════════
-   👑⚡ v3.6.117 (2026-12-24) — 괴물 HP 레이드 (일반 HP 1 · 엘리트 HP 3~5 · 👑보스 HP 10)
+   👑⚡ v3.6.118 (2026-12-24) — 괴물 HP 레이드 (일반 HP 1 · 엘리트 HP 3~5 · 👑보스 HP 10)
    ① 상단 가운데 HP 바(.tp-shp · #tpHpBar) — 👑 보스 / ⚡ 엘리트 · 맞을 때마다 매끈하게 줄어듦(tpHpDrop) · 30% 이하 붉게 깜빡(tpHpLow)
    ② HP 가 남아 있으면(.hit.survive) 괴물이 폭발해 사라지지 않고 피격 플래시 + 미세 흔들림(tpAlienSurvive · tpSurviveShake) + 작은 스파크
    ③ HP 0 (.hit.kill) → 기존 폭발(tpAlienHit · tpBoom) · 👑보스 마지막 일격만 황금 대방사형 대폭발(tp-sbossboom) + tpBossShake
@@ -2641,7 +2641,7 @@
 }
 
 /* ═══════════════════════════════════════════════════════════════════
-   ⌨️🔤⏭️ v3.6.117 (2026-12-24) — 타자 도전: 고급 어휘(사자성어·고급 영단어) · 속담/격려 문장 · 작은 글씨 한국어 뜻 · 스테이지 전환 배너
+   ⌨️🔤⏭️ v3.6.118 (2026-12-24) — 타자 도전: 고급 어휘(사자성어·고급 영단어) · 속담/격려 문장 · 작은 글씨 한국어 뜻 · 스테이지 전환 배너
    ① .tp-sword.adv  — 고급 어휘(금빛 글로우) · .tp-sword.sent — 속담·격려 1문장(여러 줄 허용 · 가운데 정렬 · 자동 축소)
    ② .tp-sfoe-mean.wr — 긴 뜻(문장 뜻 등)은 줄바꿈 허용 (잘림 0)
    ③ .tp-chip.tp-stage — 🎯 1탄 / ⚡ 2탄 / 👑 3탄 탄 배지
@@ -2664,9 +2664,10 @@
   .overlay.study.typing .tp-space .tp-scard .tp-sfoe-mean.wr{padding:4px 13px}
 }
 .tp-stageb{position:fixed; inset:0; z-index:9000; display:flex; align-items:center; justify-content:center; padding:20px;
-  cursor:pointer; pointer-events:auto; background:radial-gradient(60% 40% at 50% 50%, rgba(10,16,48,.62) 0%, rgba(4,6,20,.28) 55%, rgba(4,6,20,0) 100%);
-  animation:tpStagebIn 1.45s ease both}
-.tp-stageb-box{max-width:min(92vw, 520px); padding:18px 22px 16px; border-radius:22px; text-align:center;
+  cursor:default; pointer-events:auto; background:radial-gradient(62% 44% at 50% 50%, rgba(8,12,40,.72) 0%, rgba(4,6,20,.42) 58%, rgba(4,6,20,.12) 100%);
+  animation:tpStagebIn .26s ease both}
+.tp-stageb-box{max-width:min(92vw, 520px); padding:18px 22px 14px; border-radius:22px; text-align:center;
+  display:flex; flex-direction:column; align-items:center; box-sizing:border-box;
   background:linear-gradient(180deg, rgba(18,30,84,.96) 0%, rgba(8,12,40,.96) 100%);
   border:2px solid rgba(120,200,255,.65); box-shadow:0 10px 34px rgba(0,0,0,.6), 0 0 26px rgba(80,170,255,.4);
   animation:tpStagebPop .42s cubic-bezier(.2,1.5,.4,1) both}
@@ -2681,11 +2682,47 @@
 .tp-stageb.boss .tp-stageb-main{color:#FFF0C4; text-shadow:0 2px 0 rgba(0,0,0,.55), 0 0 16px rgba(255,180,60,.9)}
 .tp-stageb.normal .tp-stageb-box{border-color:rgba(90,240,200,.8); box-shadow:0 10px 34px rgba(0,0,0,.6), 0 0 30px rgba(60,220,180,.45)}
 .tp-stageb.normal .tp-stageb-main{color:#DBFFF4; text-shadow:0 2px 0 rgba(0,0,0,.55), 0 0 16px rgba(70,230,190,.85)}
-@keyframes tpStagebIn{0%{opacity:0} 10%{opacity:1} 82%{opacity:1} 100%{opacity:0}}
+/* ⚔️ v3.6.118 — 배너 안의 "무찌르러 가자" 버튼 (실제 <button>) · 탄별 색 · 살짝 맥박 · 누름 효과 · 6초 자동 시작 막대 */
+.tp-stageb-btn{display:inline-flex; align-items:center; justify-content:center; gap:.3em; width:auto;
+  min-width:min(80vw, 300px); max-width:100%; min-height:60px; margin-top:16px; padding:12px 24px; box-sizing:border-box;
+  font-family:inherit; font-size:clamp(19px, 5.6vw, 27px); font-weight:900; letter-spacing:-.4px; line-height:1.15; white-space:nowrap; word-break:keep-all;
+  color:#04241D; border:2.5px solid #D6FFF1; border-radius:18px;
+  background:linear-gradient(180deg, #7DF7D2 0%, #22D5A0 52%, #0EA37B 100%);
+  box-shadow:0 6px 0 #075A43, 0 12px 24px rgba(0,0,0,.5), 0 0 22px rgba(70,235,190,.45), inset 0 2px 0 rgba(255,255,255,.5);
+  cursor:pointer; touch-action:manipulation; -webkit-tap-highlight-color:transparent; user-select:none;
+  animation:tpStagebBtnPulse 1.15s ease-in-out infinite; transition:transform .08s ease, box-shadow .08s ease, filter .12s ease}
+.tp-stageb-btn:hover{filter:brightness(1.06)}
+.tp-stageb-btn:active{animation:none; transform:translateY(5px); filter:brightness(.97);
+  box-shadow:0 1px 0 #075A43, 0 4px 10px rgba(0,0,0,.45), inset 0 2px 0 rgba(255,255,255,.28)}
+.tp-stageb-btn:focus{outline:0}
+.tp-stageb-btn:focus-visible{outline:3px solid #FFFFFF; outline-offset:3px}
+.tp-stageb.elite .tp-stageb-btn{color:#1A0B42; border-color:#E4DAFF; background:linear-gradient(180deg, #C9B4FF 0%, #8E63FF 52%, #5E33D6 100%);
+  box-shadow:0 6px 0 #2E1479, 0 12px 24px rgba(0,0,0,.5), 0 0 24px rgba(170,130,255,.55), inset 0 2px 0 rgba(255,255,255,.5)}
+.tp-stageb.elite .tp-stageb-btn:active{box-shadow:0 1px 0 #2E1479, 0 4px 10px rgba(0,0,0,.45), inset 0 2px 0 rgba(255,255,255,.28)}
+.tp-stageb.boss .tp-stageb-btn{color:#3A1402; border-color:#FFF0C0; background:linear-gradient(180deg, #FFDD7A 0%, #FFA32E 52%, #E06A12 100%);
+  box-shadow:0 6px 0 #7A2E06, 0 12px 24px rgba(0,0,0,.5), 0 0 24px rgba(255,170,60,.6), inset 0 2px 0 rgba(255,255,255,.55)}
+.tp-stageb.boss .tp-stageb-btn:active{box-shadow:0 1px 0 #7A2E06, 0 4px 10px rgba(0,0,0,.45), inset 0 2px 0 rgba(255,255,255,.3)}
+.tp-stageb.normal .tp-stageb-btn{color:#04241D; border-color:#D6FFF1; background:linear-gradient(180deg, #7DF7D2 0%, #22D5A0 52%, #0EA37B 100%)}
+.tp-stageb-auto{width:min(86%, 340px); height:6px; margin-top:14px; border-radius:99px; background:rgba(255,255,255,.14); overflow:hidden}
+.tp-stageb-bar{display:block; height:100%; width:100%; border-radius:99px; background:linear-gradient(90deg, #8FF6FF, #3FA0FF 55%, #5B7BFF);
+  transform-origin:left center; animation:tpStagebDrain var(--tp-stageb-auto, 6s) linear forwards}
+.tp-stageb.elite .tp-stageb-bar{background:linear-gradient(90deg, #FFE38A, #B79CFF 55%, #7C4DFF)}
+.tp-stageb.boss .tp-stageb-bar{background:linear-gradient(90deg, #FFF0A8, #FF9E2C 55%, #FF5E2C)}
+.tp-stageb.normal .tp-stageb-bar{background:linear-gradient(90deg, #8FF6FF, #3FE0C0 55%, #19B58A)}
+.tp-stageb-hint{margin-top:6px; font-size:clamp(11px, 3vw, 13.5px); font-weight:800; letter-spacing:-.1px; color:rgba(220,235,255,.8)}
+.tp-stageb-hint b{font-weight:900; color:#FFFFFF}
+@keyframes tpStagebIn{0%{opacity:0} 100%{opacity:1}}
 @keyframes tpStagebPop{0%{transform:scale(.72) translateY(12px)} 60%{transform:scale(1.05) translateY(0)} 100%{transform:scale(1)}}
+@keyframes tpStagebBtnPulse{0%,100%{transform:scale(1)} 50%{transform:scale(1.035)}}
+@keyframes tpStagebDrain{0%{transform:scaleX(1)} 100%{transform:scaleX(0)}}
+/* ⚔️ v3.6.118 — "무찌르러 가자" 버튼 배너를 기다리는 동안 괴물·단어 카드 하강 정지 (CSS animation-play-state) */
+.overlay.study.typing .tp-space.tp-hold .tp-sfoe,
+.overlay.study.typing .tp-space.tp-hold .tp-scard{animation-play-state:paused}
 @media (prefers-reduced-motion: reduce){
   .tp-stageb{animation:none}
   .tp-stageb-box{animation:none}
+  .tp-stageb-btn{animation:none}
+  .tp-stageb-bar{animation:tpStagebDrain var(--tp-stageb-auto, 6s) steps(6, end) forwards}
 }
 /* 탄 배지 크기 — kb-open·tp-tiny 에서도 다른 칩과 같은 높이 (HUD 줄 넘침 0) */
 .overlay.study.typing.kb-open .tp-space .tp-chip.tp-stage,

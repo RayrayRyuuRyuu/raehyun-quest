@@ -361,7 +361,8 @@ var NH_CHO_LIST  = "ㄱㄲㄴㄷㄸㄹㅁㅂㅃㅅㅆㅇㅈㅉㅊㅋㅌㅍㅎ";v
    "겉"과 "것"·"걷"은 발음이 똑같아 아이가 분명히 말해도 STT가 다른 글자로 적어 보냅니다. */
 var NH_SIM = {
   cho:  [["ㄱ","ㄲ","ㅋ"],["ㄷ","ㄸ","ㅌ"],["ㅂ","ㅃ","ㅍ"],["ㅈ","ㅉ","ㅊ"],["ㅅ","ㅆ"],["ㅇ","ㅎ"]],
-  jung: [["ㅗ","ㅜ"],["ㅐ","ㅔ","ㅕ","ㅓ"]],
+  /* ⚡ v3.6.109 — 흔한 모음 오인식(ㅏ/ㅓ · ㅐ/ㅔ · ㅛ/ㅠ · ㅡ/ㅓ · ㅘ/ㅝ …)도 비슷한 소리로 넉넉히 허용 */
+  jung: [["ㅗ","ㅜ"],["ㅛ","ㅠ"],["ㅏ","ㅓ"],["ㅐ","ㅔ","ㅕ","ㅓ"],["ㅡ","ㅓ"],["ㅘ","ㅝ"],["ㅙ","ㅞ","ㅚ","ㅟ"]],
   jong: [
     ["ㅇ","ㅁ","ㄴ","ㄵ","ㄶ","ㄻ"],              /* ㄴ·ㅁ·ㅇ 대표음 (받↔반, 삶↔삼) */
     ["ㄹ","ㄴ","ㄽ","ㄾ","ㅀ","ㄼ"],              /* ㄹ 대표음 (핥↔할, 짧↔잘) */
@@ -424,13 +425,16 @@ function nhSayPairs(x){
   });
   return out;
 }/* 들은 말(h, 정규화됨) 속에 그 훈음이 몇 번 나왔는지 — 겹치지 않게 가장 많이 세기
-   한 번 = [훈(비슷해도 OK)] + [사이 0~2글자] + [음(초성·중성이 비슷하면 OK)] */
+   한 번 = [훈(비슷해도 OK)] + [사이 0~3글자] + [음(초성·중성이 비슷하면 OK)]
+   ⚡ v3.6.109 — "훈·음 중 핵심 글자 포함" 허용:
+     ① 훈 전체(비슷한 정도 70%→62% · 한 글자 85%→75%) + 사이 0~3글자 + 음
+     ② 훈이 두 글자 이상이면 **첫 핵심 글자**가 또렷하게(≥0.8) 들리고 바로 뒤(0~3글자)에 음이 들려도 OK */
 function nhSayHit(h, pair){
   var hun = pair.hun || "", eum = pair.eum || "";
   var n = h.length, hl = hun.length;
-  if(!n || !eum || n < hl + 1) return 0;
+  if(!n || !eum || n < 2) return 0;
   function matchEnd(i){                      /* i에서 시작해 가장 빨리 끝나는 한 번의 끝 위치 */
-    for(var g=0; g<=2; g++){
+    for(var g=0; g<=3; g++){
       var e = i + hl + g;                    /* 음 글자 위치 */
       if(e >= n) break;
       var ok = true;
@@ -443,11 +447,32 @@ function nhSayHit(h, pair){
         }
         if(ok){
           sc = sc / hl;
-          /* 훈 전체가 70% 이상 비슷해야 · 훈이 한 글자면 조금 더 또렷해야 */
-          ok = sc >= (hl === 1 ? 0.85 : 0.70);
+          /* 훈 전체가 62% 이상 비슷해야 · 훈이 한 글자면 조금 더 또렷해야 (75%) */
+          ok = sc >= (hl === 1 ? 0.75 : 0.62);
         }
       }
       if(ok && nhEumOK(h.charAt(e), eum)) return e + 1;
+    }
+    /* ② ⚡ v3.6.109 — 훈의 첫 핵심 글자만 또렷하게 들려도 OK + 바로 뒤 0~3글자 안에 음이 들리면 통과 */
+    if(hl >= 2){
+      var head = nhSylScore(h.charAt(i), hun.charAt(0));
+      if(head >= 0.8){
+        for(var g2=0; g2<=3; g2++){
+          var e2 = i + 1 + g2;
+          if(e2 >= n) break;
+          if(nhEumOK(h.charAt(e2), eum)) return e2 + 1;
+        }
+      }
+      /* ③ ⚡ v3.6.109 — 두 글자 이상 훈 전체를 또렷하게(≥75%) 말했으면 음을 빠뜨려도 OK (예: "하늘 공" → "하늘") */
+      if(i + hl <= n){
+        var sc3 = 0, ok3 = true;
+        for(var k3=0;k3<hl;k3++){
+          var one3 = nhSylScore(h.charAt(i + k3), hun.charAt(k3));
+          sc3 += one3;
+          if(!one3){ ok3 = false; break; }
+        }
+        if(ok3 && (sc3 / hl) >= 0.75) return i + hl;
+      }
     }
     return 0;
   }
@@ -718,7 +743,7 @@ function nhRewardNext(no){                  /* 이 세트의 다음 20문제 완
   const aplSent = NHV.sent || appealed;
   const wrOpen = !peel && !done && !aplSent && !!NHV.wrOpen;      /* ✍️ 훈음 쓰기 입력칸 (여의주 자리) */
   const sealOn = done && !appealed && !peel;                        /* 3/3 — 봉인 해제 반짝임 */
-  const ver = window.__questVersion || "3.6.108";
+  const ver = window.__questVersion || "3.6.109";
   /* 🐉 v3.6.94 — 기운 각성 연출: 새로 읽은 단계(0→1 · 1→2 · 2→3)가 이 카드에 걸려 있으면 화려한 빛·링·파티클 */
   const aw = (NHV.aw && NHV.aw.ch === card.ch) ? Math.max(0, Math.min(3, Number(NHV.aw.step) || 0)) : 0;
   /* 상단 바 아래 서브 바: N세트 · K번째 수련 | 💎 봉인 풀면 +5/+3 (현재 세트 회차 보상 동적 표시) */

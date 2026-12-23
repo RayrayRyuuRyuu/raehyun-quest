@@ -34,7 +34,7 @@
 .rp-arena-bg{position:absolute; inset:0; z-index:0; background-size:cover; background-position:center; opacity:.5}
 .battle-stage.rp-arena .rp-arena-fx.lb-fx{
   position:absolute; left:29%; top:56%; width:200px; height:200px; max-width:none;
-  transform:translate(-50%,-50%); --fxsz:200px; z-index:1; opacity:.95;
+  transform:translate(-50%,-50%); --fxsz:200px; z-index:1; opacity:.32;   /* ⚔️ v3.6.109 — .95 → .32: 무기를 잡아먹지 않는 은은한 배경 오라 */
 }
 .rp-hud{
   position:relative; z-index:4; flex:0 0 auto; display:flex; align-items:center; gap:5px;
@@ -69,7 +69,7 @@
 .battle-stage.rp-arena .bs-weapon{
   height:130px; max-width:92%; object-fit:contain; margin-top:14px;
   transform:rotate(22deg) translateY(1px);
-  filter:drop-shadow(0 5px 6px rgba(0,0,0,.65)) drop-shadow(0 0 12px rgba(140,170,255,.55));
+  filter:drop-shadow(0 5px 7px rgba(0,0,0,.72)) drop-shadow(0 0 4px rgba(255,255,255,.62)) drop-shadow(0 0 15px rgba(160,200,255,.9));   /* ⚔️ v3.6.109 — 선명한 밝은 광택·윤곽 하이라이트 */
 }
 .battle-stage.rp-arena .bs-mid{position:relative; height:auto; min-height:0; display:flex; align-items:center; justify-content:center}
 .battle-stage.rp-arena .bs-mid .bs-pop{top:50%}
@@ -140,28 +140,28 @@
 
 .rp-inputrow{display:flex; align-items:stretch; gap:7px}
 .overlay.study.rp.rp-play .rp-inputrow .rpwrite{
-  flex:1 1 auto; min-width:0; width:auto; height:48px; margin:0; padding:0 10px; border-radius:14px;
-  background:#081030; border:2px solid #2BE8B0; color:#fff; font-size:19px; font-weight:900; text-align:center;
+  flex:1 1 auto; min-width:0; width:auto; height:52px; margin:0; padding:0 10px; border-radius:14px;
+  background:#081030; border:2px solid #2BE8B0; color:#fff; font-size:20px; font-weight:900; text-align:center;
   letter-spacing:.2px; box-shadow:0 0 12px rgba(43,232,176,.22), inset 0 2px 6px rgba(0,0,0,.6); text-shadow:none;
 }
 .overlay.study.rp.rp-play .rp-inputrow .rpwrite:focus{
   outline:0; border-color:#5DF5CC; background:#0A1538;
   box-shadow:0 0 0 3px rgba(43,232,176,.22), 0 0 16px rgba(43,232,176,.35), inset 0 2px 6px rgba(0,0,0,.6);
 }
-.overlay.study.rp.rp-play .rp-inputrow .rpwrite::placeholder{color:#7D8CC4; font-weight:800; font-size:15px; letter-spacing:-.3px; text-shadow:none}
+.overlay.study.rp.rp-play .rp-inputrow .rpwrite::placeholder{color:#7D8CC4; font-weight:800; font-size:16px; letter-spacing:-.3px; text-shadow:none}
 .overlay.study.rp.rp-play .rp-inputrow .rpgo2{
-  flex:0 0 auto; width:auto; height:48px; min-height:0; margin:0; padding:0 14px; border-radius:14px;
+  flex:0 0 auto; width:auto; height:52px; min-height:0; margin:0; padding:0 14px; border-radius:14px;
   display:inline-flex; align-items:center; justify-content:center; gap:4px; white-space:nowrap;
   background:linear-gradient(180deg,#4CF7CB 0%,#12C795 60%,#0FB588 100%); border:2px solid #C8FFEF; color:#04281E;
-  font-size:16px; font-weight:900; letter-spacing:-.3px; text-shadow:none;
+  font-size:17px; font-weight:900; letter-spacing:-.3px; text-shadow:none;
   box-shadow:0 3px 0 #065B45, 0 0 14px rgba(43,232,176,.4);
 }
 .overlay.study.rp.rp-play .rp-inputrow .rpgo2:active{transform:translateY(3px); box-shadow:0 0 0 #065B45}
 
 .rp-skills{display:grid; gap:6px}
 .rp-skills .rpskill{
-  height:40px; min-width:0; padding:0 4px; border-radius:12px; display:inline-flex; align-items:center; justify-content:center;
-  gap:3px; font-size:12.5px; font-weight:900; letter-spacing:-.3px; white-space:nowrap; overflow:hidden; line-height:1.1; cursor:pointer;
+  height:44px; min-width:0; padding:0 4px; border-radius:12px; display:inline-flex; align-items:center; justify-content:center;
+  gap:3px; font-size:13.5px; font-weight:900; letter-spacing:-.3px; white-space:nowrap; overflow:hidden; line-height:1.1; cursor:pointer;
 }
 .rp-skills .rpskill.voice{
   background:linear-gradient(180deg,#F0436B 0%,#C2183E 55%,#9B0F30 100%); border:1.5px solid #FFC2CE; color:#fff;

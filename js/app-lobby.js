@@ -109,12 +109,12 @@ function equippedShipId(){
 function equippedShipObj(){ return lobbyShipOf(equippedShipId()); }
 function shipFileURL(id){
   var s = lobbyShipOf(id);
-  return "assets/space/" + s.file + "?v=" + (window.__questVersion || "3.6.108");
+  return "assets/space/" + s.file + "?v=" + (window.__questVersion || "3.6.109");
 }
 function shipSpentCrystals(){ var n = 0; ownedShipList().forEach(function(id){ n += Number(lobbyShipOf(id).price) || 0; }); return n; }
 function shipParkedURL(id){
   var s = lobbyShipOf(id);
-  return "assets/space/" + (s.parked || s.file) + "?v=" + (window.__questVersion || "3.6.108");
+  return "assets/space/" + (s.parked || s.file) + "?v=" + (window.__questVersion || "3.6.109");
 }
 /* 🚀 v3.6.103 — 로비 주차장: 보유 우주선 전부(최대 4대) 주차 · 우주선마다 독립 버튼 · id별 곡선 궤적 4종 · 비행 크기 1.5배 · 격납고 넣기/꺼내기 */
 var LB_SHIP_TRAJ = {
@@ -723,12 +723,27 @@ function buyLobbyBg(id){
   toast("🎉 " + b.icon + " " + b.name + " 구매 완료! 바로 장착했어!");
   return true;
 }
+/* 💎 v3.6.109 — 상점 모든 수정 구매에 "💎 OO개로 구매할까요?" 확인창 (실수 터치 방지 · 래현 요청)
+   · 미보유 아이템 구매 버튼 → 바로 결제하지 않고 확인 시트(취소 / 구매하기)를 띄우고, 구매하기를 눌러야 buyLobbyBg 실행
+   · 수정이 부족하면 확인창 없이 기존처럼 부족 토스트 + shake · 이미 보유한 아이템 장착은 확인 없이 즉시 장착 */
+function confirmLobbyBg(id){
+  id = String(id || "");
+  var b = LOBBY_BGS.filter(function(x){ return x.id === id; })[0];
+  if(!b) return false;
+  if(ownedBg(id)) return equipLobbyBg(id);
+  if(availableCrystals() < b.price) return buyLobbyBg(id);
+  needConfirm(b.icon + " " + b.name + "\n💎 수정 " + b.price + "개로 구매할까요?", "구매하기", function(){
+    closeSheet();
+    buyLobbyBg(id);
+  });
+  return true;
+}
 /* ✨ v3.6.66 — 회전 이펙트 레이어(.lb-fx) · 상점 썸네일 미리보기(.fx-mini) 공용 마크업
    ✨ v3.6.70 — 그림 마법진(file) 7종은 은은한 발광(.fx-halo) + 천천히 도는 그림 링(.fx-ringimg img) + 반짝임 점(.fx-spark ×4)
    · 그림이 없는 star(기본 별빛 궤도)는 기존 CSS 궤도(.fx-glow / .fx-ring r1~r3 / .fx-orb o1~o6) 그대로 */
 function fxLayerInnerHTML(fx){
   if(fx && fx.file){
-    var fsrc = "assets/fx/" + fx.file + "?v=" + (window.__questVersion || "3.6.108");
+    var fsrc = "assets/fx/" + fx.file + "?v=" + (window.__questVersion || "3.6.109");
     return '<span class="fx-halo"></span>'
       + '<span class="fx-ringimg"><img src="' + esc(fsrc) + '" alt="" draggable="false"></span>'
       + '<span class="fx-spark s1"></span><span class="fx-spark s2"></span><span class="fx-spark s3"></span><span class="fx-spark s4"></span>';
@@ -774,6 +789,18 @@ function buyLobbyFx(id){
   toast("🎉 " + f.icon + " " + f.name + " 구매 완료! 바로 장착했어!");
   return true;
 }
+function confirmLobbyFx(id){
+  id = String(id || "");
+  var f = LOBBY_FX.filter(function(x){ return x.id === id; })[0];
+  if(!f) return false;
+  if(ownedFx(id)) return equipLobbyFx(id);
+  if(availableCrystals() < f.price) return buyLobbyFx(id);
+  needConfirm(f.icon + " " + f.name + "\n💎 수정 " + f.price + "개로 구매할까요?", "구매하기", function(){
+    closeSheet();
+    buyLobbyFx(id);
+  });
+  return true;
+}
 /* 🗣️ v3.6.81 — 💎 상점 목소리: 구매 · 장착 · 미리 듣기 */
 function equipLobbyVoice(id){
   id = String(id || "");
@@ -803,6 +830,18 @@ function buyLobbyVoice(id){
   save();
   try{ renderShop(); renderHome(); renderGauge(); burst(14, ["💎","✨","🎉","🌟","🗣️"]); }catch(e){}
   toast("🎉 " + v.icon + " " + v.name + " 구매 완료! 바로 장착했어!");
+  return true;
+}
+function confirmLobbyVoice(id){
+  id = String(id || "");
+  var v = VOICE_PACKS.filter(function(x){ return x.id === id; })[0];
+  if(!v) return false;
+  if(ownedVoice(id)) return equipLobbyVoice(id);
+  if(availableCrystals() < v.price) return buyLobbyVoice(id);
+  needConfirm(v.icon + " " + v.name + "\n💎 수정 " + v.price + "개로 구매할까요?", "구매하기", function(){
+    closeSheet();
+    buyLobbyVoice(id);
+  });
   return true;
 }
 function previewLobbyVoice(id){
@@ -848,6 +887,18 @@ function buyLobbyShip(id){
   save();
   try{ renderShop(); renderHome(); burst(14, ["💎","🚀","✨","🎉","⭐"]); }catch(e){}
   toast("🎉 " + s.icon + " " + s.name + " 구매 완료! 바로 장착했어!");
+  return true;
+}
+function confirmLobbyShip(id){
+  id = String(id || "");
+  var sh = SHIP_SKINS.filter(function(x){ return x.id === id; })[0];
+  if(!sh) return false;
+  if(ownedShip(id)) return equipLobbyShip(id);
+  if(availableCrystals() < sh.price) return buyLobbyShip(id);
+  needConfirm(sh.icon + " " + sh.name + "\n💎 수정 " + sh.price + "개로 구매할까요?", "구매하기", function(){
+    closeSheet();
+    buyLobbyShip(id);
+  });
   return true;
 }
 /* ══════════ 💎 v3.6.64 — 메인화면 던전 독의 영어(Pathways·Reading Planet)·타자 도전 완료 시마다 💎 수정 +1개
@@ -1186,7 +1237,7 @@ function renderLobbyHud(sp){
   var img = $("#lobbyWeapon");
   if(img){
     var wKey = eqFus ? eqFus.id : String(eqTier);
-    var src = "assets/weapons/" + w.file + "?v=" + (window.__questVersion || "3.6.108");   /* ⚔️ v3.6.59 — 무기 일러스트 교체분이 캐시에 묶이지 않게 버전 쿼리 */
+    var src = "assets/weapons/" + w.file + "?v=" + (window.__questVersion || "3.6.109");   /* ⚔️ v3.6.59 — 무기 일러스트 교체분이 캐시에 묶이지 않게 버전 쿼리 */
     if(img.getAttribute("data-w") !== wKey){ img.setAttribute("src", src); img.setAttribute("data-w", wKey); }
     img.alt = w.name;
   }
@@ -1370,7 +1421,7 @@ function toast(msg, anchor){
    · 자동재생 정책 → 로드 직후·꺼짐 상태에서는 재생 금지, 첫 사용자 제스처(pointerdown·touchstart·keydown, once)에서 SOUND && bgmOn() 일 때만 play
    · 탭 숨김(visibilitychange hidden)=pause / 다시 보이면(SOUND && bgmOn() & 이미 열림) resume · 말소리(TTS·녹음 mp3) 중에는 볼륨을 살짝 낮췄다가(bgmDuck) 돌아옴 */
 var RQ_BGM = null, RQ_BGM_VOL = 0.30, RQ_BGM_DUCK = 1, RQ_BGM_PLAYING = false, RQ_BGM_GESTURED = false, RQ_BGM_FADE = null, RQ_BGM_FADE_TO = 0;
-function bgmURL(){ return "assets/audio/bgm.mp3?v=" + ((typeof window !== "undefined" && window.__questVersion) || "3.6.108"); }
+function bgmURL(){ return "assets/audio/bgm.mp3?v=" + ((typeof window !== "undefined" && window.__questVersion) || "3.6.109"); }
 function bgmEnsure(){
   if(RQ_BGM) return RQ_BGM;
   try{

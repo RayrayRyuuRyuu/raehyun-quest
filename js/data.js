@@ -784,16 +784,16 @@ const WEAPONS = [
   {idx:8, file:"w09.webp", name:"천상의 성창",   from:40, to:44,  color:"#ffe9a3", body:[0.433, 0.569]},
   {idx:9, file:"w10.webp", name:"★ 전설의 창 ★", from:45, to:50,  color:"#b9a2ff", body:[0.296, 0.729]},
   /* 🛡️ v3.6.107 — Lv.50~100(10~19단계)은 방패 10종 (사용자 확정 A안 · 기존 창 시리즈 이름 통일) */
-  {idx:10, file:"w11.webp", name:"용암의 방패",   from:50, to:54,  color:"#ff7a2a", body:[0.129, 0.849]},
-  {idx:11, file:"w12.webp", name:"뇌제의 방패",   from:55, to:59,  color:"#c9a6ff", body:[0.197, 0.774]},
-  {idx:12, file:"w13.webp", name:"흑염의 방패",   from:60, to:64,  color:"#ff3d52", body:[0.162, 0.842]},
-  {idx:13, file:"w14.webp", name:"마왕의 방패",   from:65, to:69,  color:"#e0304a", body:[0.323, 0.677]},
-  {idx:14, file:"w15.webp", name:"전쟁신의 방패", from:70, to:74,  color:"#d9483e", body:[0.144, 0.851]},
-  {idx:15, file:"w16.webp", name:"심연의 방패",   from:75, to:79,  color:"#3fd9c9", body:[0.129, 0.871]},
-  {idx:16, file:"w17.webp", name:"용신의 방패",   from:80, to:84,  color:"#ffd15a", body:[0.286, 0.714]},
-  {idx:17, file:"w18.webp", name:"신왕의 방패",   from:85, to:89,  color:"#ffc63d", body:[0.202, 0.798]},
-  {idx:18, file:"w19.webp", name:"태초의 방패",   from:90, to:94,  color:"#b06bff", body:[0.066, 0.733]},
-  {idx:19, file:"w20.webp", name:"★ 초월의 방패 ★", from:95, to:100, color:"#ffb347", body:[0.082, 0.796]}
+  {idx:10, file:"w11.webp", name:"용암의 방패",   from:50, to:54,  color:"#ff7a2a", body:[0.156, 0.844]},
+  {idx:11, file:"w12.webp", name:"뇌제의 방패",   from:55, to:59,  color:"#c9a6ff", body:[0.192, 0.808]},
+  {idx:12, file:"w13.webp", name:"흑염의 방패",   from:60, to:64,  color:"#ff3d52", body:[0.168, 0.833]},
+  {idx:13, file:"w14.webp", name:"마왕의 방패",   from:65, to:69,  color:"#e0304a", body:[0.176, 0.824]},
+  {idx:14, file:"w15.webp", name:"전쟁신의 방패", from:70, to:74,  color:"#d9483e", body:[0.015, 0.985]},
+  {idx:15, file:"w16.webp", name:"심연의 방패",   from:75, to:79,  color:"#3fd9c9", body:[0.158, 0.841]},
+  {idx:16, file:"w17.webp", name:"용신의 방패",   from:80, to:84,  color:"#ffd15a", body:[0.150, 0.850]},
+  {idx:17, file:"w18.webp", name:"신왕의 방패",   from:85, to:89,  color:"#ffc63d", body:[0.165, 0.834]},
+  {idx:18, file:"w19.webp", name:"태초의 방패",   from:90, to:94,  color:"#b06bff", body:[0.152, 0.850]},
+  {idx:19, file:"w20.webp", name:"★ 초월의 방패 ★", from:95, to:100, color:"#ffb347", body:[0.150, 0.850]}
 ];
 /* ⚔️ v3.6.67 — 무기 합성 7종 (해금한 무기 2개 + 💎 수정 10개 → 더 멋진 합성 무기 · v3.6.74 🔥 화염 강철 할버드 f7 추가)
    · a·b = 재료가 되는 기존 WEAPONS 의 0-based idx · 최소 레벨 = max(a,b) * WEAPON_EVO_LV (두 재료 무기를 모두 해금)
@@ -831,7 +831,10 @@ const LOBBY_BGS = [
   {id:"altar", name:"별빛 고대 제단",   icon:"🌌", price:0,  file:"bg_altar.webp", desc:"별이 쏟아지는 고대 제단"},
   {id:"storm", name:"번개 폭풍 성채",   icon:"⚡", price:10, file:"bg_storm.webp", desc:"번개가 내리치는 폭풍의 성채"},
   {id:"lava",  name:"용암 화산 던전",   icon:"🔥", price:20, file:"bg_lava.webp",  desc:"불길이 솟는 용암 던전"},
-  {id:"gold",  name:"황금 신화의 전당", icon:"👑", price:35, file:"bg_gold.webp",  desc:"황금빛 신들의 전당"}
+  /* 👑 v3.6.109 — 신화급 배경 3대장 (전부 💎 35 · gold 는 같은 id·파일만 교체돼 이미 산 사람도 자동 무료 업그레이드!) */
+  {id:"gold",  name:"황금 신화의 전당", icon:"👑", price:35, file:"bg_gold.webp",  desc:"두 황금 용이 지키는 제왕의 왕좌전"},
+  {id:"olympus", name:"천상 올림포스 신전", icon:"🏛️", price:35, file:"bg_olympus.webp", desc:"구름 바다 위 찬란한 황금 신전"},
+  {id:"celestial", name:"우주 별하늘 궁전", icon:"🌌", price:35, file:"bg_celestial.webp", desc:"은하수 위 황금 천구 링의 성채"}
 ];
 /* ✨ v3.6.66 → v3.6.71 — 💎 상점 회전 이펙트 8종 (가격 = 수정 소모량, 기본 star 는 무료 · 기본 해금)
    · 로비 무기 주변의 빙글빙글 도는 궤도/마법진 레이어(.lb-fx)를 이 id 로 바꿔 끼웁니다.

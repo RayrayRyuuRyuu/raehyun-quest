@@ -14,7 +14,7 @@ function armoryCardHTML(w, i, lv, eqTier, cry){
             : '<button class="arm-btn" type="button" data-act="armoryEquip" data-tier="' + i + '" aria-label="' + esc(w.name) + ' 장착하기">장착하기</button>')
       : '<span class="arm-lock">' + lockTxt + '</span>');
   return '<div class="arm-w' + (unlocked ? " on" : " lock") + (used ? " used" : "") + (on ? " equipped" : "") + '" data-tier="' + i + '" data-unlocked="' + (unlocked ? "1" : "0") + '" data-used="' + (used ? "1" : "0") + '">'
-    + '<div class="arm-imgwrap"><img src="assets/weapons/' + w.file + '?v=' + (window.__questVersion || "3.6.108") + '" alt="' + esc(w.name) + '"></div>'
+    + '<div class="arm-imgwrap"><img src="assets/weapons/' + w.file + '?v=' + (window.__questVersion || "3.6.109") + '" alt="' + esc(w.name) + '"></div>'
     + '<div class="arm-name">' + esc(w.name) + '</div>'
     + '<div class="arm-lv">' + lvTxt + '</div>'
     + foot
@@ -76,14 +76,14 @@ function closeArmory(){
 /* ══════════ 🖼️ v3.6.65 — 💎 상점 모달 (로비 배경 4종 미리보기 · 구매 · 장착) + ✨ v3.6.66 회전 이펙트 8종 ══════════ */
 function shopItemHTML(b, avail, eq){
   var own = ownedBg(b.id), on = own && eq === b.id;
-  var thumb = 'assets/bg/' + b.file + '?v=' + (window.__questVersion || "3.6.108");
+  var thumb = 'assets/bg/' + b.file + '?v=' + (window.__questVersion || "3.6.109");
   var foot;
   if(on) foot = '<span class="shop-btn on" aria-current="true">장착 중</span>';
   else if(own) foot = '<button class="shop-btn equip" type="button" data-act="shopEquip" data-bg="' + b.id + '" aria-label="' + esc(b.name) + ' 장착하기">장착하기</button>';
   else foot = '<button class="shop-btn buy' + (avail < b.price ? " lack" : "") + '" type="button" data-act="shopBuy" data-bg="' + b.id + '" aria-label="' + esc(b.name) + ' 수정 ' + b.price + '개로 구매">💎 ' + b.price + '개로 구매</button>';
   var tag = on ? '<span class="shop-eq">장착 중</span>' : (own ? '<span class="shop-own">보유</span>' : '<span class="shop-lock">🔒</span>');
   return '<div class="shop-item' + (on ? " equipped" : "") + (own ? " owned" : "") + '" data-bg="' + b.id + '" data-owned="' + (own ? "1" : "0") + '">'
-    + '<div class="shop-thumb" style="background-image:url(&quot;' + thumb + '&quot;)">' + tag + '</div>'
+    + '<div class="shop-thumb" style="background-image:url(&quot;' + thumb + '&quot;)" data-act="shopZoom" data-zoom-kind="bg" data-zoom-id="' + b.id + '" role="button" tabindex="0" aria-label="' + esc(b.name) + ' 크게 보기"><span class="shop-zoomhint" aria-hidden="true">🔍</span>' + tag + '</div>'
     + '<div class="shop-info">'
     +   '<b class="shop-name"><span class="si">' + b.icon + '</span>' + esc(b.name) + '</b>'
     +   '<span class="shop-desc">' + esc(b.desc) + '</span>'
@@ -99,7 +99,7 @@ function shopFxItemHTML(f, avail, eq){
   else foot = '<button class="shop-btn buy' + (avail < f.price ? " lack" : "") + '" type="button" data-act="shopFxBuy" data-fx="' + f.id + '" aria-label="' + esc(f.name) + ' 수정 ' + f.price + '개로 구매">💎 ' + f.price + '개로 구매</button>';
   var tag = on ? '<span class="shop-eq">장착 중</span>' : (own ? '<span class="shop-own">보유</span>' : '<span class="shop-lock">🔒</span>');
   return '<div class="shop-item fx-item' + (on ? " equipped" : "") + (own ? " owned" : "") + '" data-fx="' + f.id + '" data-owned="' + (own ? "1" : "0") + '">'
-    + '<div class="shop-thumb fx-thumb">' + fxLayerHTML(f.id, true) + tag + '</div>'
+    + '<div class="shop-thumb fx-thumb" data-act="shopZoom" data-zoom-kind="fx" data-zoom-id="' + f.id + '" role="button" tabindex="0" aria-label="' + esc(f.name) + ' 크게 보기">' + fxLayerHTML(f.id, true) + '<span class="shop-zoomhint" aria-hidden="true">🔍</span>' + tag + '</div>'
     + '<div class="shop-info">'
     +   '<b class="shop-name"><span class="si">' + f.icon + '</span>' + esc(f.name) + '</b>'
     +   '<span class="shop-desc">' + esc(f.desc) + '</span>'
@@ -135,7 +135,7 @@ function shopShipItemHTML(s, avail, eq){
   var tag = on ? '<span class="shop-eq">장착 중</span>' : (own ? '<span class="shop-own">보유</span>' : '<span class="shop-lock">🔒</span>');
   var src = shipFileURL(s.id);
   return '<div class="shop-item ship-item' + (on ? " equipped" : "") + (own ? " owned" : "") + '" data-ship="' + s.id + '" data-owned="' + (own ? "1" : "0") + '">'
-    + '<div class="shop-thumb ship-thumb" style="--sglow:' + s.glow + '"><img src="' + esc(src) + '" alt="" draggable="false">' + tag + '</div>'
+    + '<div class="shop-thumb ship-thumb" style="--sglow:' + s.glow + '" data-act="shopZoom" data-zoom-kind="ship" data-zoom-id="' + s.id + '" role="button" tabindex="0" aria-label="' + esc(s.name) + ' 크게 보기"><img src="' + esc(src) + '" alt="" draggable="false"><span class="shop-zoomhint" aria-hidden="true">🔍</span>' + tag + '</div>'
     + '<div class="shop-info">'
     +   '<b class="shop-name"><span class="si">' + s.icon + '</span>' + esc(s.name) + '</b>'
     +   '<span class="shop-desc">' + esc(s.desc) + '</span>'
@@ -171,9 +171,62 @@ function closeShop(){
   modalConsume();
   renderHome();
 }
+/* ══════════ 🔍 v3.6.109 — 상점 아이템(배경 · 회전 이펙트 · 우주선) 크게 보기 라이트박스 ══════════
+   · 상점에서 💎 수정으로 사는 것들만! (무기고의 창·방패·합성 무기에는 넣지 않음)
+   · 썸네일(.shop-thumb[data-act="shopZoom"])을 톡 누르면 #itemZoom 이 화면을 덮고 그림을 크게 보여 줍니다. (이름 · 가격 · 간단 설명 + ✕ 닫기)
+   · 닫기: 어두운 배경(.zoom-dim) 탭 · ✕(.zoom-x) · 폰 뒤로가기(popstate → closeTopOverlay → closeItemZoom) 모두 modalConsume 으로 기록 한 칸 정리 */
+function shopZoomData(kind, id){
+  kind = String(kind || ""); id = String(id || "");
+  var ver = window.__questVersion || "3.6.109";
+  if(kind === "bg"){
+    var b = LOBBY_BGS.filter(function(x){ return x.id === id; })[0]; if(!b) return null;
+    return {kind:"bg", id:id, icon:b.icon, name:b.name, desc:b.desc, price:Number(b.price) || 0,
+            img:"assets/bg/" + b.file + "?v=" + ver};
+  }
+  if(kind === "fx"){
+    var f = LOBBY_FX.filter(function(x){ return x.id === id; })[0]; if(!f) return null;
+    return {kind:"fx", id:id, icon:f.icon, name:f.name, desc:f.desc, price:Number(f.price) || 0};
+  }
+  if(kind === "ship"){
+    var sh = SHIP_SKINS.filter(function(x){ return x.id === id; })[0]; if(!sh) return null;
+    return {kind:"ship", id:id, icon:sh.icon, name:sh.name, desc:sh.desc, price:Number(sh.price) || 0,
+            img:shipFileURL(sh.id), glow:sh.glow || "#8fd8ff"};
+  }
+  return null;
+}
+function openShopZoom(kind, id){
+  var d = shopZoomData(kind, id); if(!d) return false;
+  var pop = $("#itemZoom"), stage = $("#zoomStage"); if(!pop || !stage) return false;
+  stage.className = "zoom-stage zoom-stage-" + d.kind;
+  if(d.kind === "bg"){
+    stage.innerHTML = '<div class="zoom-bgimg" aria-hidden="true" style="background-image:url(&quot;' + esc(d.img) + '&quot;)"></div>';
+  }else if(d.kind === "fx"){
+    stage.innerHTML = '<div class="zoom-fxwrap" aria-hidden="true">' + fxLayerHTML(d.id, false) + '</div>';
+  }else{
+    stage.innerHTML = '<div class="zoom-shipwrap" style="--sglow:' + esc(d.glow) + '"><img src="' + esc(d.img) + '" alt="' + esc(d.name) + '" draggable="false"></div>';
+  }
+  var tt = $("#zoomTitle"), ds = $("#zoomDesc"), pr = $("#zoomPrice");
+  if(tt) tt.textContent = d.icon + " " + d.name;
+  if(ds) ds.textContent = d.desc || "";
+  if(pr) pr.textContent = d.price ? ("💎 수정 " + d.price + "개") : "무료 · 기본";
+  pop.dataset.kind = d.kind; pop.dataset.id = d.id;
+  pop.hidden = false;
+  document.body.style.overflow = "hidden";
+  pushModal();
+  return true;
+}
+function closeItemZoom(){
+  var pop = $("#itemZoom"); if(!pop || pop.hidden) return false;
+  pop.hidden = true;
+  try{ var st = $("#zoomStage"); if(st) st.innerHTML = ""; }catch(e){}
+  document.body.style.overflow = ($("#quiz").hidden && $("#speak").hidden && $("#typer").hidden && $("#sheet").hidden
+    && $("#armoryPop").hidden && $("#shopPop").hidden && $("#fusionPop").hidden && $("#badgePop").hidden) ? "" : "hidden";
+  modalConsume();
+  return true;
+}
 /* ══════════ ⚔️ v3.6.67 — 무기 합성 모달 (해금한 무기 2개 + 💎 수정 10개 → 합성 무기) ══════════ */
 function fusionMatHTML(w, unlocked, used){
-  var src = 'assets/weapons/' + w.file + '?v=' + (window.__questVersion || "3.6.108");
+  var src = 'assets/weapons/' + w.file + '?v=' + (window.__questVersion || "3.6.109");
   var locked = !unlocked && !used;   /* 소모된 재료는 🔒 대신 '사용됨' 표시 */
   return '<span class="fus-mat' + (locked ? " lock" : "") + (used ? " used" : "") + '"><img src="' + src + '" alt=""><i>' + (locked ? "🔒 " : "") + esc(w.name) + '</i>' + (used ? '<em class="fus-mat-used">사용됨</em>' : '') + '</span>';
 }
@@ -191,7 +244,7 @@ function fusionCardHTML(f, lv, avail, eqFus){
   var blockedByUse = !own && !kept && usedNames.length > 0;
   var craftable = lvOk && !aUsed && !bUsed;
   var unlocked = own || kept || craftable;
-  var img = 'assets/weapons/' + f.file + '?v=' + (window.__questVersion || "3.6.108");
+  var img = 'assets/weapons/' + f.file + '?v=' + (window.__questVersion || "3.6.109");
   var foot, keepRow = "";
   var eqBtn = on ? '<span class="fus-btn on" aria-current="true">장착 중</span>'
                  : '<button class="fus-btn equip" type="button" data-act="fusionEquip" data-fus="' + f.id + '" aria-label="' + esc(f.name) + ' 장착하기">장착하기</button>';

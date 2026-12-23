@@ -7,6 +7,7 @@ var MODAL_PUSH = 0;      /* ♻️ v3.6.69 — 우리가 쌓아 둔 팝업 칸 �
       || !!($("#typer")  && !$("#typer").hidden)
       || !!($("#armoryPop") && !$("#armoryPop").hidden)
       || !!($("#shopPop") && !$("#shopPop").hidden)
+      || !!($("#itemZoom") && !$("#itemZoom").hidden)
       || !!($("#fusionPop") && !$("#fusionPop").hidden)
       || !!($("#badgePop") && !$("#badgePop").hidden)
       || !!($("#badgeCert") && !$("#badgeCert").hidden)
@@ -67,6 +68,7 @@ function modalBackOne(){
 }function closeSheet(){
   var _sh = $("#sheet"); if(!_sh || _sh.hidden) return;   /* ♻️ v3.6.69 — 이미 닫힌 시트를 또 닫아 기록 칸을 두 번 소모하지 않게 */
   _sh.hidden = true;
+  pendingConfirm = null;             /* 💎 v3.6.109 — 취소·뒤로가기로 닫은 확인 시트의 콜백은 남겨 두지 않음 */
   /* ♻️ v3.6.69 — 합성 모달 위에 확인 시트를 띄우므로, 다른 팝업(무기고·상점·합성·뱃지)이 떠 있으면 본문 스크롤 잠금 유지 */
   document.body.style.overflow = (($("#quiz").hidden && $("#speak").hidden && $("#typer").hidden)
     && (!$("#armoryPop") || $("#armoryPop").hidden)
@@ -183,17 +185,21 @@ async function handleAct(act, el){
     case "fusionBuy": confirmCraftFusion(el.dataset.fus); break;
     case "fusionDismantle": confirmDismantleFusion(el.dataset.fus); break;
     case "fusionEquip": equipFusion(el.dataset.fus); break;
-    case "shopBuy": buyLobbyBg(el.dataset.bg); break;
+    /* 💎 v3.6.109 — 상점 모든 수정 구매에 "💎 OO개로 구매할까요?" 확인창 (실수 터치 방지 · 보유 중 장착은 확인 없이 바로) */
+    case "shopBuy": confirmLobbyBg(el.dataset.bg); break;
     case "shopEquip": equipLobbyBg(el.dataset.bg); break;
-    case "shopFxBuy": buyLobbyFx(el.dataset.fx); break;
+    case "shopFxBuy": confirmLobbyFx(el.dataset.fx); break;
     case "shopFxEquip": equipLobbyFx(el.dataset.fx); break;
     /* 🗣️ v3.6.81 — 💎 상점 목소리 구매 · 장착 · 미리 듣기 */
-    case "shopVoiceBuy": buyLobbyVoice(el.dataset.voice); break;
+    case "shopVoiceBuy": confirmLobbyVoice(el.dataset.voice); break;
     case "shopVoiceEquip": equipLobbyVoice(el.dataset.voice); break;
     case "shopVoiceListen": previewLobbyVoice(el.dataset.voice); break;
     /* 🚀 v3.6.88 — 💎 상점 우주선 스킨 구매 · 장착 */
-    case "shopShipBuy": buyLobbyShip(el.dataset.ship); break;
+    case "shopShipBuy": confirmLobbyShip(el.dataset.ship); break;
     case "shopShipEquip": equipLobbyShip(el.dataset.ship); break;
+    /* 🔍 v3.6.109 — 상점 썸네일 크게 보기(배경 · 이펙트 · 우주선) 라이트박스 열기 · 닫기 */
+    case "shopZoom": openShopZoom(el.dataset.zoomKind, el.dataset.zoomId); break;
+    case "zoomClose": closeItemZoom(); break;
     case "soundToggle": soundToggle(); break;   /* 🔊 v3.6.95 — 효과음 ON/OFF 토글 */
     case "bgmToggle": bgmToggle(); break;       /* 🎵 v3.6.103 — 배경음만 따로 ON/OFF 토글 (기본 꺼짐) */
     case "lobbyShipTap": lobbyShipTakeoff(el); break;   /* 🚀 v3.6.103 — 누른 우주선(el)만 자기 궤적으로 이륙 */
@@ -856,7 +862,7 @@ showView(bootView, false);
 /* ✍️ v3.6.106 — navSeedHome(bootView) 는 없앴습니다: 이제 ensureBackGuard 가 손짓마다 제스처 가드를 맞춥니다 */
 swPaint();
 syncBoot();
-window.__questVersion = "3.6.108";
+window.__questVersion = "3.6.109";
 try{ bgmInit(); }catch(e){}          /* 🎵 v3.6.103 — 배경음(BGM) 준비 · 기본 꺼짐 · 🎵 켠 상태에서만 첫 제스처 뒤 SOUND && bgmOn() 일 때 재생 */
 /* 🧪 테스트 모드 · 👀 v3.6.76~77 구경 모드 — 상단 바를 띄우고, 첫 진입이면 서버 사본으로 한 번 채웁니다(읽기 1회·쓰기 0회) */
 if(TEST_MODE || GUEST_MODE){

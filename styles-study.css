@@ -997,7 +997,7 @@
 /* ── ② 전투 무대 (.battle-stage) ── */
 .battle-stage{
   position:relative; flex:0 0 auto; width:100%; max-width:460px; margin:0 auto;
-  height:116px; box-sizing:border-box; display:grid;
+  height:148px; box-sizing:border-box; display:grid;   /* ⚔️ v3.6.109 — Pathways 주인공(무기·몬스터)이 시원하게 보이도록 116 → 148 */
   grid-template-columns:minmax(0,1.02fr) 50px minmax(0,1.28fr);
   align-items:center; column-gap:2px; padding:0 2px;
   border-radius:18px; pointer-events:none; overflow:visible;
@@ -1413,7 +1413,7 @@
 }
 /* 폰 360(≤380px) — 조금 더 조여 한 화면에 */
 @media (max-width:380px){
-  .battle-stage{height:110px}
+  .battle-stage{height:140px}   /* ⚔️ v3.6.109 — 110 → 140 */
   .bs-weapon{height:80px}
   .bs-mon{height:78px}
   .bs-pop b{font-size:15px}

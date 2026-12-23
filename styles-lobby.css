@@ -1571,6 +1571,9 @@ body.missions-mode .mcard.qcard.clear .qsp2{color:#FF8FB8;text-shadow:0 0 8px rg
 .lobby[data-bg="storm"]{--bgimg:url("assets/bg/bg_storm.webp?v=3.6.90")}
 .lobby[data-bg="lava"]{--bgimg:url("assets/bg/bg_lava.webp?v=3.6.90")}
 .lobby[data-bg="gold"]{--bgimg:url("assets/bg/bg_gold.webp?v=3.6.90")}
+/* 👑 v3.6.109 — 신화급 배경 3대장: 천상 올림포스 신전 · 우주 별하늘 궁전 (gold 는 같은 파일명 교체로 자동 업그레이드) */
+.lobby[data-bg="olympus"]{--bgimg:url("assets/bg/bg_olympus.webp?v=3.6.109")}
+.lobby[data-bg="celestial"]{--bgimg:url("assets/bg/bg_celestial.webp?v=3.6.109")}
 .lobby::before{content:"";position:absolute;inset:0;z-index:0;pointer-events:none;
   background-color:#05061A;background-image:var(--bgimg);background-repeat:no-repeat;
   background-size:cover;background-position:center bottom}

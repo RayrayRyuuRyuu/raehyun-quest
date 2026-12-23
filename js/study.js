@@ -399,7 +399,7 @@ function voiceMp3URL(text, pack){
   try{
     if(typeof VOICE_RECORDED !== "undefined" && Array.isArray(VOICE_RECORDED) && VOICE_RECORDED.indexOf(k) < 0) return "";
   }catch(e){ return ""; }
-  return "assets/voices/" + pack.dir + "/" + k + ".mp3?v=" + ((typeof window !== "undefined" && window.__questVersion) || "3.6.108");
+  return "assets/voices/" + pack.dir + "/" + k + ".mp3?v=" + ((typeof window !== "undefined" && window.__questVersion) || "3.6.109");
 }
 function voiceAudioStop(){
   try{ if(RQ_VOICE_AUDIO){ RQ_VOICE_AUDIO.pause(); RQ_VOICE_AUDIO = null; try{ if(typeof bgmDuck === "function") bgmDuck(false); }catch(e){} } }catch(e){}
@@ -412,7 +412,7 @@ function voiceSampleSentence(){
 }
 function voiceSampleURL(pack){
   if(!pack || !pack.dir) return "";
-  return "assets/voices/" + pack.dir + "/sample.mp3?v=" + ((typeof window !== "undefined" && window.__questVersion) || "3.6.108");
+  return "assets/voices/" + pack.dir + "/sample.mp3?v=" + ((typeof window !== "undefined" && window.__questVersion) || "3.6.109");
 }
 function speakVoiceSample(pack, lang){
   var text = voiceSampleSentence();
@@ -768,7 +768,7 @@ function battleStagePaint(el, o){
   var mkey = battlePickMonster(scene, boss, o.idx != null ? o.idx : done);
   var mon = BATTLE_MONS[mkey] || BATTLE_MONS.m3;
   var w = battleWeapon();
-  var ver = window.__questVersion || "3.6.108";
+  var ver = window.__questVersion || "3.6.109";
   var fx = BATTLE_PENDING; BATTLE_PENDING = null;
   var hit = !!(fx && fx.kind === "hit"), hurt = !!(fx && fx.kind === "hurt");
   var combo = Math.max(0, BATTLE_COMBO | 0);
@@ -847,12 +847,14 @@ function openStudy(view){
   const el = $("#study");
   el.className = "overlay study" + (view === "rp" ? " rp" : view === "hanja" ? " hanja" : view === "typing" ? " typing" : "");
   if(view !== "typing"){ el.classList.remove("kb-open"); el.style.height = ""; el.style.top = ""; el.style.bottom = ""; }
+  try{ rpKbFastReset(); }catch(e){}   /* ⚡ v3.6.109 — 화면을 옮기면 0초 반응 상태도 정리 */
   el.hidden = false;
   renderStudy();
   if(view === "hanja"){ try{ setTimeout(function(){ if(typeof nhCryPopMaybe === "function") nhCryPopMaybe(); }, 140); }catch(e){} }
 }function closeStudy(){
   const el = $("#study");
   if(el){ el.hidden = true; el.classList.remove("kb-open", "typing-play", "rp-play", "dojo", "wr-open", "seal-open"); el.style.height = ""; el.style.top = ""; el.style.bottom = ""; }
+  try{ rpKbFastReset(); }catch(e){}   /* ⚡ v3.6.109 — 학습 화면을 닫으면 0초 반응 상태도 정리 */
   try{ if(document.body) document.body.classList.remove("typing-open", "dojo-open", "rp-kb-open"); }catch(e){}
   rpVoiceAbort();                     /* ✕·뒤로가기로 닫으면 듣기를 끔 */
   stClearCurWord();                   /* 다시 들어왔을 때 정답이 열려 있지 않게 */
@@ -1396,7 +1398,7 @@ var TP_SPACE_ALIENS = [
   {file:"assets/space/alien_3.webp", name:"수정 딱정벌레"}
 ];
 var TP_SPACE_BOSS = {file:"assets/space/alien_boss.webp", name:"왕관 모함"};
-function tpSpaceVer(){ return (typeof window !== "undefined" && window.__questVersion) || "3.6.108"; }
+function tpSpaceVer(){ return (typeof window !== "undefined" && window.__questVersion) || "3.6.109"; }
 function tpFoeObj(i){
   i = Math.abs(Number(i) || 0);
   if(i >= TYPE_SET_N - 1) return {file:TP_SPACE_BOSS.file, name:TP_SPACE_BOSS.name, boss:true, key:"boss"};
@@ -1493,16 +1495,52 @@ function tpFitSpace(){
     sp.style.setProperty("--tp-space-h", Math.round(h) + "px");
     sp.style.setProperty("--tp-travel", Math.round(travel) + "px");
   }catch(e){}
-}function tpViewportFit(){
+}
+/* ⚡ v3.6.109 — Reading Planet 타자 입력 칸 0초 반응 (류류님: "타자치려고 칸을 눌렀을 때 반응이 넘 느려. 화면 크기 줄어드는데 딜레이가 길엉")
+   · 폰에서 입력칸을 누르면 visualViewport 리사이즈가 끝날 때까지(한 박자 늦게) .kb-open 이 붙던 문제 해결.
+   · pointerdown / focusin 이 걸리는 즉시(0ms · 같은 호출 안에서) .kb-open + body.rp-kb-open 을 붙여 화면이 바로 컴팩트 모드로 줄어듭니다.
+   · blur(focusout) 땐 160ms 디바운스 뒤에 해제(다른 버튼을 잠깐 누르는 깜빡임 방지) — 그 사이 포커스가 입력칸으로 돌아오면 유지.
+   · 높이(--kb-h 대신 study.style.height)는 visualViewport resize 가 들어올 때만 tpViewportFit 이 자연스럽게 보정합니다. */
+var RP_KB_FAST = {on:false, t:null};
+function rpKbFastReset(){ RP_KB_FAST.on = false; if(RP_KB_FAST.t){ clearTimeout(RP_KB_FAST.t); RP_KB_FAST.t = null; } }
+function rpKbFastIsInput(t){ return !!(t && t.id && t.id.indexOf("rpin-") === 0); }
+function rpKbFastOn(t){
+  if(!rpKbFastIsInput(t)) return false;
+  var study = $("#study");
+  if(!study || !study.classList.contains("rp") || !study.classList.contains("rp-play")) return false;
+  if(RP_KB_FAST.t){ clearTimeout(RP_KB_FAST.t); RP_KB_FAST.t = null; }
+  RP_KB_FAST.on = true;
+  study.classList.add("kb-open");
+  try{ if(document.body) document.body.classList.add("rp-kb-open"); }catch(e){}
+  return true;
+}
+function rpKbFastOffLater(){
+  if(RP_KB_FAST.t){ clearTimeout(RP_KB_FAST.t); }
+  RP_KB_FAST.t = setTimeout(function(){
+    RP_KB_FAST.t = null;
+    if(rpKbFastIsInput(document.activeElement)) return;      /* 포커스가 입력칸에 남아 있으면 그대로 유지 */
+    RP_KB_FAST.on = false;
+    tpViewportFit();                                         /* 키보드가 실제로 내려갔을 때(kb<=100)만 .kb-open 해제 */
+  }, 160);
+}
+(function(){
+  if(typeof document === "undefined" || !document.addEventListener) return;
+  document.addEventListener("pointerdown", function(e){ try{ rpKbFastOn(e.target); }catch(x){} }, true);
+  document.addEventListener("focusin", function(e){ try{ rpKbFastOn(e.target); }catch(x){} }, true);
+  document.addEventListener("focusout", function(e){ try{ if(rpKbFastIsInput(e.target)) rpKbFastOffLater(); }catch(x){} }, true);
+})();
+function tpViewportFit(){
   try{
     var study = $("#study");
     if(!study) return;
     var vv = (typeof window !== "undefined") ? window.visualViewport : null;
     var isRpPlay = study.classList.contains("rp") && study.classList.contains("rp-play");
     var isDojo = study.classList.contains("dojo");        /* 🐉 v3.6.89 — 한자 수련장 ✍️ 쓰기 키보드(kb-open) */
+    /* ⚡ v3.6.109 — 0초 반응으로 켠 .kb-open 은 입력칸이 더 이상 포커스가 아니고 해제 예약도 없을 때만 정리 */
+    if(!isRpPlay || (!RP_KB_FAST.t && !rpKbFastIsInput(document.activeElement))) RP_KB_FAST.on = false;
     if((study.classList.contains("typing") || isRpPlay || isDojo) && vv){
       var kb = Math.max(0, (window.innerHeight || 0) - vv.height - (vv.offsetTop || 0));
-      var open = kb > 100;
+      var open = kb > 100 || (isRpPlay && RP_KB_FAST.on);   /* ⚡ v3.6.109 — 포커스 즉시: 키보드가 아직 안 올라왔어도 컴팩트 유지 */
       study.classList.toggle("kb-open", open);
       try{ if(document.body) document.body.classList.toggle("rp-kb-open", !!(open && isRpPlay)); }catch(e){}   /* ✍️ v3.6.106 — Reading Planet 키보드가 올라오면 XP 배지를 숨겨 상단 ✕·진행바가 가려지지 않게 */
       if(open){

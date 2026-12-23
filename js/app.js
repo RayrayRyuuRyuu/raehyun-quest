@@ -623,6 +623,7 @@ function closeTopOverlay(){
   if($("#badgeCert") && !$("#badgeCert").hidden){ closeBadgeCert(); return true; }   /* 🖨️ v3.6.50 상장 */
   if($("#badgePop") && !$("#badgePop").hidden){ closeBadges(); return true; }   /* 🏅 v3.6.50 뱃지 도감 */
   if($("#fusionPop") && !$("#fusionPop").hidden){ closeFusion(); return true; }   /* ⚔️ v3.6.67 무기 합성 (무기고 위에 뜸) */
+  if($("#itemZoom") && !$("#itemZoom").hidden){ closeItemZoom(); return true; }   /* 🔍 v3.6.109 상점 크게 보기 라이트박스 (상점 위) */
   if($("#shopPop") && !$("#shopPop").hidden){ closeShop(); return true; }   /* 🖼️ v3.6.65 상점 */
   if($("#armoryPop") && !$("#armoryPop").hidden){ closeArmory(); return true; }   /* ⚔️ v3.6.49 무기고 */
   if($("#quiz") && !$("#quiz").hidden){ closeQuiz(); return true; }

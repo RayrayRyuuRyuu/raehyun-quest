@@ -6,7 +6,25 @@
    대소문자·문장부호·공백 차이는 무시하고, 음성인식이 흔히 틀리는 한 글자·동음이의어는 살려 줍니다.
    예) "Unusual or surprising" 3단어에서 "unusual surprising" = 2/3 = 66.7% → 불통과
        10단어 중 9단어 = 90% → 통과 */
-const DEF_PASS_RATE = 0.9;
+/* ⚡ v3.6.109 (류류님: "영어도 한자도 음성인식 더 쉽게 허용범위 넓혀줘. 좀 틀려도 okay, 발음인식 좀 안되어도 이상하게 되어도 okay.")
+   → 90% → 65% · 관사(a/an/the)는 세지 않음 · 끝 s/es/ed/ing 차이 무시(어간) · 편집 거리(Levenshtein) 유사도 넉넉히 허용
+     (짧은 낱말 1글자 차이 · 긴 낱말 2글자 차이 · 60% 이상 닮으면 OK) · 1·2·3순위 후보(alternatives) 중 하나라도 닮으면 통과.
+   → 단, 완전 엉뚱한 딴소리·빈 문자열은 그대로 불통과 (뜻 낱말의 65%를 실제로 닮게 말해야 통과) */
+const DEF_PASS_RATE = 0.65;
+const SPEECH_SKIP = {a:1, an:1, the:1};   /* 관사는 채점에서 빼고 셉니다 */
+function levDist(a, b){
+  a = String(a || ""); b = String(b || "");
+  var m = a.length, n = b.length, prev = [], cur = [], i, j;
+  for(j=0;j<=n;j++) prev[j] = j;
+  for(i=1;i<=m;i++){
+    cur = [i];
+    for(j=1;j<=n;j++){
+      cur[j] = Math.min(prev[j] + 1, cur[j-1] + 1, prev[j-1] + (a.charAt(i-1) === b.charAt(j-1) ? 0 : 1));
+    }
+    prev = cur;
+  }
+  return prev[n];
+}
 function stem(w){
   w = String(w||"").toLowerCase().replace(/[^a-z']/g,"");
   if(w.length > 4 && w.endsWith("ing")) w = w.slice(0,-3);
@@ -45,19 +63,24 @@ const HOMOPHONES = [["know","no"],["write","right"],["one","won"],["see","sea"],
 function speechWords(s){
   return String(s||"").toLowerCase().replace(/[\u2019']/g,"").replace(/[^a-z0-9\s]/g," ")
     .split(/\s+/).filter(Boolean);
-}/* 같은 낱말로 볼지 — 정확히 같거나, 음성인식이 흔히 틀리는 범위(어간·동음이의어·한 글자)까지 */
+}/* 같은 낱말로 볼지 — 정확히 같거나, 음성인식이 흔히 틀리는 범위(어간·동음이의어·편집 거리 유사도)까지
+   ⚡ v3.6.109 — 짧은 낱말 1글자 차이 · 긴 낱말 2글자 차이 · 60% 이상 닮으면 OK (기존엔 5글자 이상 1글자 차이만) */
 function sameWord(t, k){
   if(t === k) return true;
   const ts = stem(t), ks = stem(k);
   if(!ts || !ks) return false;
   if(ts === ks) return true;
   if(isHomophone(ts, ks)) return true;                                   /* know ↔ no · write ↔ right … */
-  if(ts.length < 3 || ks.length < 3) return false;
-  if(ts.length >= 4 && ks.length >= 4 && (ts.includes(ks) || ks.includes(ts))) return true;
-  if(ks.length >= 5 && ts.length >= 5 && near1(ts, ks)) return true;     /* 5글자 이상은 한 글자 차이까지 */
-  return false;
+  const lo = Math.min(ts.length, ks.length), hi = Math.max(ts.length, ks.length);
+  if(lo < 2) return false;                                               /* 한 글자 낱말은 똑같을 때만 */
+  const d = levDist(ts, ks);
+  if(lo <= 4) return d <= 1;                                            /* 짧은 낱말: 1글자 차이까지 */
+  if(d <= 2) return true;                                               /* 긴 낱말: 2글자 차이까지 */
+  if(ts.includes(ks) || ks.includes(ts)) return true;
+  return (1 - d / hi) >= 0.60;                                          /* 60% 이상 닮으면 OK */
 }function gradeSpeech(heard, def){
-  const want = speechWords(def);
+  const wantAll = speechWords(def).filter(k=>!SPEECH_SKIP[k]);           /* ⚡ v3.6.109 — 관사(a/an/the)는 세지 않음 */
+  const want = wantAll.length ? wantAll : speechWords(def);
   const got = speechWords(heard);
   const used = got.map(()=>false);
   const hitIdx = want.map(()=>false);
@@ -74,11 +97,11 @@ function sameWord(t, k){
   });
   const matched = want.map((k, wi)=>({k:k, ok:hitIdx[wi]}));
   const hits = matched.filter(m=>m.ok).map(m=>m.k);
-  const need = want.length;                        /* 뜻 문장의 모든 단어 수 */
-  const gotAll = hits.length >= Math.ceil(need * DEF_PASS_RATE);   /* 90% 이상이면 통과 */
+  const need = want.length;                        /* 뜻 문장의 낱말 수 (관사 제외) */
+  const gotAll = hits.length >= Math.max(1, Math.ceil(need * DEF_PASS_RATE));   /* ⚡ v3.6.109 — 65% 이상이면 통과 */
   return { ok: need ? gotAll : true, hits, matched, kws:want, need, rate: need ? hits.length / need : 1 };
 }
-const SPK = { word:null, phase:"ready", hinted:false, heard:"", interim:"", finalText:"", rec:null, stream:null, chunks:[], sr:null, srError:"", blob:null, stopTimer:null, androidTimer:null, startAt:0, award:0, grade:null, roundKey:null, srUsed:false, srFatal:false, srRestarts:0, tries:0, outTimer:null, mode:"sentence", shown:false };/* 🎚️ Pathways 말하기 3단계 (2026-12-09 류류님) — 문장을 다 보면 3P, 앞 2~3단어만 보면 10P, 안 보고 하면 15P */
+const SPK = { word:null, phase:"ready", hinted:false, heard:"", interim:"", finalText:"", altParts:[], rec:null, stream:null, chunks:[], sr:null, srError:"", blob:null, stopTimer:null, androidTimer:null, startAt:0, award:0, grade:null, roundKey:null, srUsed:false, srFatal:false, srRestarts:0, tries:0, outTimer:null, mode:"sentence", shown:false };/* 🎚️ Pathways 말하기 3단계 (2026-12-09 류류님) — 문장을 다 보면 3P, 앞 2~3단어만 보면 10P, 안 보고 하면 15P */
 const SPK_MODES = {
   sentence: {pts:3,  em:"📄", name:"문장 보고 말하기",  btn:"문장 보기",   short:"문장 보고"},
   first:    {pts:10, em:"👀", name:"앞 2단어 보고 말하기", btn:"앞 2단어",   short:"앞 2단어"},
@@ -127,7 +150,7 @@ function openSpeak(wordId, auto, mode){   /* auto=true — 🎤 카드에서 누
   if(revealed.has(w.id)){ return; }   /* 👀 정답 보기(패스) */
   SPK.word = w; SPK.phase = "ready"; SPK.hinted = false; SPK.roundKey = key;
   SPK.tries = 0; SPK.shown = false; SPK.aplSent = false;
-  SPK.heard = ""; SPK.interim = ""; SPK.finalText = ""; SPK.blob = null; SPK.award = 0; SPK.srError = ""; SPK.grade = null;
+  SPK.heard = ""; SPK.interim = ""; SPK.finalText = ""; SPK.altParts = []; SPK.blob = null; SPK.award = 0; SPK.srError = ""; SPK.grade = null;
   SPK.srUsed = false; SPK.srFatal = false; SPK.srRestarts = 0;
   clearTimeout(SPK.stopTimer); clearTimeout(SPK.androidTimer);
   $("#speak").hidden = false;
@@ -296,7 +319,21 @@ function resetSilence(ms){
       음성인식에게 마이크를 독점시키고 녹음은 하지 않습니다.
    ② 안드로이드 크롬은 continuous=true가 불안정합니다. → 한 문장이 끝나면
       onend가 오고, 그때 바로 채점해 결과를 보여 줍니다. */
-function srCtor(){ return window.SpeechRecognition || window.webkitSpeechRecognition || null; }function isAndroidUA(){ return /Android/i.test(navigator.userAgent || ""); }function srFatalErr(code){ return code === "not-allowed" || code === "service-not-allowed"; }function addFinalText(t){
+function srCtor(){ return window.SpeechRecognition || window.webkitSpeechRecognition || null; }function isAndroidUA(){ return /Android/i.test(navigator.userAgent || ""); }function srFatalErr(code){ return code === "not-allowed" || code === "service-not-allowed"; }function spkHeardCandidates(){       /* ⚡ v3.6.109 — 들은 말(1순위) + 1·2·3순위 후보를 순위별로 이어 붙인 문장들 */
+  var out = [];
+  var prim = (SPK.finalText || SPK.interim || "").trim();
+  if(prim) out.push(prim);
+  var parts = SPK.altParts || [];
+  if(parts.length){
+    var max = 1;
+    parts.forEach(function(a){ if(a.length > max) max = a.length; });
+    for(var k=0;k<max;k++){
+      var s = parts.map(function(a){ return a[k] != null ? a[k] : a[0]; }).join(" ").replace(/\s+/g, " ").trim();
+      if(s && out.indexOf(s) < 0) out.push(s);
+    }
+  }
+  return out;
+}function addFinalText(t){
   const s2 = String(t || "").trim();
   if(!s2) return;
   if(SPK.finalText.toLowerCase().indexOf(s2.toLowerCase()) >= 0) return;   /* 같은 문장이 다시 와도 한 번만 */
@@ -309,13 +346,21 @@ function srCtor(){ return window.SpeechRecognition || window.webkitSpeechRecogni
   sr.lang = "en-US";
   sr.interimResults = true;
   sr.continuous = !android;                      /* 안드로이드 크롬은 false가 훨씬 안정적 */
-  sr.maxAlternatives = 1;
+  sr.maxAlternatives = 3;            /* ⚡ v3.6.109 — 1 → 3: 2·3순위 후보에 정답이 닮아 있으면 그것도 OK */
   sr.onstart = ()=>{ SPK.srUsed = true; };
   sr.onresult = ev=>{
     let interim = "";
     for(let i=ev.resultIndex; i<ev.results.length; i++){
       const r = ev.results[i];
-      if(r.isFinal) addFinalText(r[0].transcript);
+      if(r.isFinal){
+        addFinalText(r[0].transcript);
+        const alts = [];
+        for(let k=0;k<(r.length || 1);k++){
+          const t = (r[k] && r[k].transcript != null) ? String(r[k].transcript).trim() : "";
+          if(t && alts.indexOf(t) < 0) alts.push(t);
+        }
+        if(alts.length) SPK.altParts.push(alts);   /* ⚡ v3.6.109 — 후보 문장들(1·2·3순위)도 함께 채점 */
+      }
       else interim += r[0].transcript;
     }
     SPK.interim = (SPK.finalText + " " + interim).trim();
@@ -357,7 +402,7 @@ function srCtor(){ return window.SpeechRecognition || window.webkitSpeechRecogni
 }async function startSpeak(){
   const w = SPK.word;
   if(!w) return;
-  SPK.phase = "rec"; SPK.heard = ""; SPK.interim = ""; SPK.finalText = ""; SPK.blob = null; SPK.chunks = [];
+  SPK.phase = "rec"; SPK.heard = ""; SPK.interim = ""; SPK.finalText = ""; SPK.altParts = []; SPK.blob = null; SPK.chunks = [];
   SPK.srError = ""; SPK.startAt = Date.now(); SPK.grade = null;
   SPK.srUsed = false; SPK.srFatal = false; SPK.srRestarts = 0;
   clearTimeout(SPK.androidTimer);
@@ -406,7 +451,13 @@ function srCtor(){ return window.SpeechRecognition || window.webkitSpeechRecogni
   const w = SPK.word;
   if(!heard){ SPK.phase = "nosr"; renderSpeak(); return; }
   if(!SPK.srUsed){ SPK.phase = "nosr"; renderSpeak(); return; }
-  const g = gradeSpeech(heard, w.d);
+  /* ⚡ v3.6.109 — 들은 말 + 1·2·3순위 후보(alternatives) 중 하나라도 기준을 넘으면 통과 */
+  let g = null;
+  spkHeardCandidates().forEach(function(c){
+    const gg = gradeSpeech(c, w.d);
+    if(!g || (gg.ok && !g.ok) || (gg.ok === g.ok && (gg.rate || 0) > (g.rate || 0))) g = gg;
+  });
+  if(!g) g = gradeSpeech(heard, w.d);
   SPK.grade = g;
   if(g.ok){ passSpeak(); return; }
   /* 실제로 틀린 답을 했으니 이번 도전을 셉니다 — nosr(못 들었을 때)은 세지 않음 */
@@ -530,13 +581,30 @@ function rpVoiceMissText(){
   return "🎤 잘 안 들렸어!";
 }/* 들은 말 → 정답 확인: 후보(alternatives)의 문장이나 단어 어느 쪽이든 맞으면 통과.
    복수·단수 정도의 작은 차이(earplug / earplugs)는 봐 줍니다. */
+/* ⚡ v3.6.109 — RP 단어 말하기도 넉넉히: 끝 s/es/ed/ing 차이(어간) 무시 · 편집 거리(짧은 낱말 1글자 · 긴 낱말 2글자 · 62% 이상 닮으면 OK)
+   · 후보(alternatives)의 문장이나 낱말 어느 쪽이든 하나라도 닮으면 통과 (rpVoiceMatched 가 모든 후보를 돌며 이 함수로 확인) */
 function rpVoiceSame(heard, target){
   const t = normWord(target);
   const h = normWord(heard);
   if(!t || !h) return false;
   if(h === t) return true;
-  if(h === t + "s" || h === t + "es") return true;
-  if(t === h + "s" || t === h + "es") return true;
+  const hs = stem(h), ts = stem(t);
+  if(hs && ts && hs === ts) return true;
+  const pairs = [[h, t], [hs, ts]];
+  for(let i=0;i<pairs.length;i++){
+    const a = pairs[i][0], b = pairs[i][1];
+    if(!a || !b) continue;
+    const lo = Math.min(a.length, b.length), hi = Math.max(a.length, b.length);
+    if(lo < 2) continue;
+    if(Math.abs(a.length - b.length) > 2) continue;
+    const d = levDist(a, b);
+    if(lo <= 3) return d <= 1;                           /* 1~3글자: 1글자 차이까지 */
+    if(lo === 4) return d <= 2;                          /* 4글자: 2글자 차이까지 */
+    if(d <= 2) return true;                              /* 긴 낱말: 2글자 차이까지 */
+    if(a.indexOf(b) >= 0 || b.indexOf(a) >= 0) return true;
+    if((1 - d / hi) >= 0.62) return true;                /* 62% 이상 닮으면 OK */
+    return false;
+  }
   return false;
 }function rpVoiceMatched(alts, target){
   for(let i=0; i<(alts||[]).length; i++){

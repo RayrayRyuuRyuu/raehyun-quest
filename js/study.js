@@ -423,7 +423,7 @@ function voiceMp3URL(text, pack){
   try{
     if(typeof VOICE_RECORDED !== "undefined" && Array.isArray(VOICE_RECORDED) && VOICE_RECORDED.indexOf(k) < 0) return "";
   }catch(e){ return ""; }
-  return "assets/voices/" + pack.dir + "/" + k + ".mp3?v=" + ((typeof window !== "undefined" && window.__questVersion) || "3.6.115");
+  return "assets/voices/" + pack.dir + "/" + k + ".mp3?v=" + ((typeof window !== "undefined" && window.__questVersion) || "3.6.116");
 }
 function voiceAudioStop(){
   try{ if(RQ_VOICE_AUDIO){ RQ_VOICE_AUDIO.pause(); RQ_VOICE_AUDIO = null; try{ if(typeof bgmDuck === "function") bgmDuck(false); }catch(e){} } }catch(e){}
@@ -436,7 +436,7 @@ function voiceSampleSentence(){
 }
 function voiceSampleURL(pack){
   if(!pack || !pack.dir) return "";
-  return "assets/voices/" + pack.dir + "/sample.mp3?v=" + ((typeof window !== "undefined" && window.__questVersion) || "3.6.115");
+  return "assets/voices/" + pack.dir + "/sample.mp3?v=" + ((typeof window !== "undefined" && window.__questVersion) || "3.6.116");
 }
 function speakVoiceSample(pack, lang){
   var text = voiceSampleSentence();
@@ -766,7 +766,7 @@ function mobSayPlace(el, anchorSel, boss, opts){
     var padT = Number(opts.padTop) || 26;
     var fboxes = [];
     try{
-      var parts = document.querySelectorAll("#tpSpace .tp-salien, #tpSpace .tp-scard, #tpSpace .tp-sship, #tpSpace .tp-shud-tl, #tpSpace .tp-shud-tr");
+      var parts = document.querySelectorAll("#tpSpace .tp-salien, #tpSpace .tp-scard, #tpSpace .tp-sship, #tpSpace .tp-shud-tl, #tpSpace .tp-shud-tr, #tpSpace .tp-shp, #tpSpace .tp-shitpop");
       for(var pi = 0; pi < parts.length; pi++){
         var pb = parts[pi].getBoundingClientRect();
         if(pb.width < 2 && pb.height < 2) continue;
@@ -775,7 +775,7 @@ function mobSayPlace(el, anchorSel, boss, opts){
     }catch(e){}
     var topY = ar.top + padT;
     try{
-      var hudEls = document.querySelectorAll("#tpSpace .tp-shud-tl, #tpSpace .tp-shud-tr");
+      var hudEls = document.querySelectorAll("#tpSpace .tp-shud-tl, #tpSpace .tp-shud-tr, #tpSpace .tp-shp, #tpSpace .tp-shitpop");
       for(var hi2 = 0; hi2 < hudEls.length; hi2++){ var hb2 = hudEls[hi2].getBoundingClientRect().bottom + 6; if(hb2 > topY) topY = hb2; }
     }catch(e){}
     var cands = [
@@ -1000,7 +1000,7 @@ function battleStagePaint(el, o){
   var mon = BATTLE_MONS[mkey] || BATTLE_MONS.m3;
   if(o.mon && o.mon.file) mon = o.mon;   /* 👾 v3.6.113 — 게임별 풀에서 고른 괴물(자동 교체 · 티어) */
   var w = battleWeapon();
-  var ver = window.__questVersion || "3.6.115";
+  var ver = window.__questVersion || "3.6.116";
   var fx = BATTLE_PENDING; BATTLE_PENDING = null;
   var hit = !!(fx && fx.kind === "hit"), hurt = !!(fx && fx.kind === "hurt");
   var combo = Math.max(0, BATTLE_COMBO | 0);
@@ -1598,7 +1598,8 @@ var TP = {mode:"ko", set:[], i:0, ok:0, miss:0, skips:0, combo:0, maxCombo:0, ch
           fb:"", fbOk:false, gain:0, cpm:0, secs:0, pendingSubmit:false,
           lastKeySnd:0, keyPitch:1, muteUntil:0, inLen:0, bonus:0, cry:0,
           fx:null, wordT0:0, foes:[], game:"tp_ko", dayRun:0, deathShown:false,
-          laneBag:[], laneI:-1, lay:null, shipPrev:"", shipAng:null, collideT:null, aimT:null};   /* v3.6.40 타자음 디바운스·피치 기록 · v3.6.45 완주 보너스 · v3.6.64 완주 수정 · 🚀 v3.6.84 우주 방어 연출(TP.fx)·단어 시작 시각(TP.wordT0) · 👾 v3.6.113 이번 판 괴물 10마리(TP.foes) · 🧭 v3.6.113 360° 8방향(dirBag·dirI)·레이아웃(TP.lay)·우주선 각도(shipPrev/shipAng) */
+          laneBag:[], laneI:-1, lay:null, shipPrev:"", shipAng:null, collideT:null, aimT:null,
+          forceKind:"", raidKind:""};   /* v3.6.40 타자음 디바운스·피치 기록 · v3.6.45 완주 보너스 · v3.6.64 완주 수정 · 🚀 v3.6.84 우주 방어 연출(TP.fx)·단어 시작 시각(TP.wordT0) · 👾 v3.6.113 이번 판 괴물 10마리(TP.foes) · 🧭 v3.6.113 360° 8방향(dirBag·dirI)·레이아웃(TP.lay)·우주선 각도(shipPrev/shipAng) · 👑⚡ v3.6.116 HP 레이드(forceKind 테스트 강제 · raidKind boss/elite) */
 function tpModeObj(k){ return TYPE_MODE[k] || TYPE_MODE.ko; }function tpItem(){ return TP.set[TP.i] || {w:"", hint:""}; }function tpPool(mode){
   if(mode === "en") return TYPE_EN.map(function(w){ return {w:w, hint:""}; });
   return TYPE_KO.map(function(x){ return {w:x.w, hint:(x.h ? x.h + " · " : "") + x.m}; });
@@ -1645,53 +1646,109 @@ var TP_SPACE_ALIENS = [
   {file:"assets/space/alien_3.webp", name:"수정 딱정벌레"}
 ];
 var TP_SPACE_BOSS = {file:"assets/space/alien_boss.webp", name:"왕관 모함"};
-function tpSpaceVer(){ return (typeof window !== "undefined" && window.__questVersion) || "3.6.115"; }
-/* 👾 v3.6.113 — 이번 판(세트) 괴물 10마리: 게임별 풀(tp_ko / tp_en 완전 분리)에서 자동 교체 + 티어
-   · 첫 마리는 가끔(높은 회차에는 자주) 티어를 뽑아 일반/엘리트/👑보스로 등장 · 마지막 10번째는 아이지 보스(직전 판 보스와 다른 보스 우선) */
+function tpSpaceVer(){ return (typeof window !== "undefined" && window.__questVersion) || "3.6.116"; }
+/* ⚔️👑⚡ v3.6.116 — 괴물 HP 레이드 (general HP 1 · elite HP 3~5 · 👑 boss HP 10)
+   · 일반: HP 1 (한 방에 시원하게 처치)
+   · 엘리트: HP 3~5 (남은 세트 문제 수보다 크면 남은 문제 수로 자동 클램프 — 마지막 문제에서 깔끔하게 처치)
+   · 👑 보스: HP 10 (세트 문제 수 n ≥ 10 → 10 · n < 10 인 작은 세트 → n, 마지막 문제에서 딱 죽게)
+   · 세트 종류(TP.raidKind) — 오늘 1·3·5회차 = 👑 보스 레이드(같은 보스 1마리가 세트 10문제를 버팀) · 2·4·6회차 = ⚡ 엘리트 세트(엘리트 1~2마리 + 일반 괴물들)
+   · TP.foes[i] 는 i번째 문제의 괴물 한 칸 — 같은 괴물의 HP 문제들은 hp 가 hpMax→1 로 내려가며 같은 id/name/file 을 공유 (게임별 풀 tp_ko / tp_en 완전 분리 유지) */
+function tpRaidKind(dayRun){
+  if(TP && (TP.forceKind === "boss" || TP.forceKind === "elite")) return TP.forceKind;   /* 테스트·구경용 강제 */
+  if((Number(dayRun) || 1) <= 1) return "boss";            /* 오늘 첫 판 = 👑 보스 HP 10 레이드 */
+  return ((Number(dayRun) % 2) === 0) ? "elite" : "boss";  /* 2·4회차 = ⚡ 엘리트 · 3·5회차 = 👑 보스 */
+}
+function tpPickMon(list, excludeId){
+  var c = (list || []).filter(function(m){ return m && m.id !== excludeId; });
+  if(!c.length) c = (list || []).slice();
+  if(!c.length) return null;
+  return c[Math.floor(Math.random() * c.length)];
+}
+function tpFoeRow(m, hp, hpMax){
+  hpMax = Math.max(1, Number(hpMax) || 1);
+  hp = Math.max(1, Math.min(hpMax, Number(hp) || 1));
+  return { id:m.id, folder:m.folder || "assets/space/", file:(m.folder || "assets/space/") + m.file, name:m.name,
+           tier:m.tier, boss:(m.tier === "boss"), elite:(m.tier === "elite"), key:m.id, hp:hp, hpMax:hpMax };
+}
+function tpFoeHp(foe){
+  var hpMax = Math.max(1, Number(foe && foe.hpMax) || 1);
+  var hp = Math.max(1, Math.min(hpMax, Number(foe && foe.hp) || 1));
+  return {hp:hp, hpMax:hpMax};
+}
 function tpBuildFoes(mode){
   var game = (mode === "en") ? "tp_en" : "tp_ko";
   var pool = mobPool(game);
-  TP.game = game; TP.dayRun = 0; TP.leadTier = "";
+  TP.game = game; TP.dayRun = 0; TP.leadTier = ""; TP.raidKind = "";
   if(!pool.length) return [];
   var log = mobLogLoad(), g = mobGameState(log, game);
   var dayRun = g.dayRun + 1; g.dayRun = dayRun;
-  var tier = mobPickTier(mobTierPlan(TYPE_SET_N, dayRun));
-  var lead = mobPickFromPool(game, tier, g.lastMobId) || pool[0];
-  g.lastMobId = lead.id;
-  TP.dayRun = dayRun; TP.leadTier = lead.tier;
-  var out = [lead];
-  var hi = (lead.tier === "boss" || lead.tier === "elite");
-  for(var i = 1; i < TYPE_SET_N - 1; i++){
-    var r = Math.random();
-    var want = hi ? (r < 0.42 ? "elite" : (r < 0.74 ? "normal" : "boss")) : (r < 0.24 ? "elite" : (r < 0.94 ? "normal" : "boss"));
-    var prevId = out[out.length - 1].id;
-    var cand = pool.filter(function(m){ return m.tier === want && m.id !== prevId; });
-    if(!cand.length) cand = pool.filter(function(m){ return m.id !== prevId; });
-    if(!cand.length) cand = pool;
-    out.push(cand[Math.floor(Math.random() * cand.length)]);
-  }
+  TP.dayRun = dayRun;
+  var n = Math.max(1, Number(TYPE_SET_N) || 10);
+  var kind = tpRaidKind(dayRun);
+  TP.raidKind = kind;
   var bosses = pool.filter(function(m){ return m.tier === "boss"; });
-  var boss = null;
-  if(bosses.length){
-    var lastId = out[out.length - 1].id;
-    var bc = bosses.filter(function(m){ return m.id !== g.lastBossId && m.id !== lastId; });
-    if(!bc.length) bc = bosses.filter(function(m){ return m.id !== lastId; });
-    if(!bc.length) bc = bosses;
-    boss = bc[Math.floor(Math.random() * bc.length)];
-    g.lastBossId = boss.id;
-  }else{
-    boss = out[out.length - 1];
+  var elites = pool.filter(function(m){ return m.tier === "elite"; });
+  var normals = pool.filter(function(m){ return m.tier === "normal"; });
+  var out = [];
+  if(kind === "boss" && bosses.length){
+    var boss = tpPickMon(bosses, g.lastBossId) || tpPickMon(pool, g.lastMobId) || pool[0];
+    var hpMax = Math.max(1, Math.min(10, n));               /* n ≥ 10 → HP 10 · n < 10 → n (마지막 문제에서 딱 죽게) */
+    for(var bi = 0; bi < n; bi++) out.push(tpFoeRow(boss, hpMax - bi, hpMax));
+    g.lastBossId = boss.id; g.lastMobId = boss.id;
+    TP.leadTier = "boss";
+    mobLogSave(log);
+    return out;
   }
-  out.push(boss);
+  /* ⚡ 엘리트 세트 — 엘리트 1~2마리(HP 3~5 · 남은 문제 수로 클램프) + 남은 문제는 일반 괴물(HP 1) */
+  var budget = n, seq = [], prev = g.lastMobId || "";
+  var eliteCap = 2;
+  while(budget >= 3 && seq.length < eliteCap){
+    if(seq.length >= 1 && Math.random() < 0.45) break;
+    var e = tpPickMon(elites, prev) || tpPickMon(pool, prev);
+    if(!e) break;
+    var hp = 3 + Math.floor(Math.random() * 3);              /* 3·4·5 */
+    if(hp > budget) hp = budget;                             /* 남은 문제 수보다 크면 자동 클램프 */
+    if(seq.length >= 1 && hp >= budget) hp = budget - 1;     /* 두 번째 엘리트 뒤에 일반 괴물 한 마리는 남김 */
+    if(seq.length >= 1 && hp < 3) break;
+    if(hp < 1) break;
+    seq.push({m:e, hp:hp});
+    prev = e.id;
+    budget -= hp;
+  }
+  var guard = 0;
+  while(budget > 0 && guard < 30){
+    guard++;
+    var nm = tpPickMon(normals.length ? normals : pool, prev) || pool[0];
+    if(!nm) break;
+    seq.push({m:nm, hp:1});
+    prev = nm.id;
+    budget -= 1;
+  }
+  seq.forEach(function(s){
+    for(var k = 0; k < s.hp; k++) out.push(tpFoeRow(s.m, s.hp - k, s.hp));
+  });
+  while(out.length < n){                                     /* 안전 빈칸 — 남은 칸은 일반 괴물 HP 1 */
+    var fb = tpPickMon(normals.length ? normals : pool, prev) || pool[0];
+    if(!fb) break;
+    out.push(tpFoeRow(fb, 1, 1)); prev = fb.id;
+  }
+  if(out.length > n) out = out.slice(0, n);
+  if(out.length){
+    TP.leadTier = out[0].tier || "normal";
+    g.lastMobId = out[out.length - 1].id;
+  }
   mobLogSave(log);
-  return out.map(function(m){ return {id:m.id, file:m.folder + m.file, name:m.name, tier:m.tier, boss:(m.tier === "boss"), key:m.id}; });
+  return out;
 }
 function tpFoeObj(i){
   i = Math.abs(Number(i) || 0);
-  if(TP && TP.foes && TP.foes[i]) return TP.foes[i];   /* 👾 v3.6.113 — 이번 판 괴물 10마리 */
-  if(i >= TYPE_SET_N - 1) return {file:TP_SPACE_BOSS.file, name:TP_SPACE_BOSS.name, boss:true, key:"ko_boss_mother", id:"ko_boss_mother"};
+  if(TP && TP.foes && TP.foes[i]) return TP.foes[i];   /* 👾 v3.6.116 — 이번 판 문제별 괴물(HP) */
+  if(i >= TYPE_SET_N - 1){
+    var bh = Math.max(1, Math.min(10, TYPE_SET_N));
+    return {file:TP_SPACE_BOSS.file, name:TP_SPACE_BOSS.name, boss:true, elite:false, tier:"boss", key:"ko_boss_mother", id:"ko_boss_mother", hp:bh, hpMax:bh};
+  }
   var k = i % 3;
-  return {file:TP_SPACE_ALIENS[k].file, name:TP_SPACE_ALIENS[k].name, boss:false, key:"alien" + (k + 1), id:"alien" + (k + 1)};
+  return {file:TP_SPACE_ALIENS[k].file, name:TP_SPACE_ALIENS[k].name, boss:false, elite:false, tier:"normal", key:"alien" + (k + 1), id:"alien" + (k + 1), hp:1, hpMax:1};
 }
 function tpDur(it){
   var pts = Number(tpWordPts(it)) || 0;
@@ -1765,7 +1822,7 @@ function tpLaneLayout(keepTiny){
     var ch = card ? (card.offsetHeight || 0) : 0;
     /* 상단 HUD 칩(언어·BOSS·COMBO·EXP) — 괴물은 칩 아래에서 시작 */
     var hudB = 0;
-    var huds = sp.querySelectorAll(".tp-shud-tl, .tp-shud-tr");
+    var huds = sp.querySelectorAll(".tp-shud-tl, .tp-shud-tr, .tp-shp");
     for(var hi = 0; hi < huds.length; hi++){
       var hr = huds[hi]; if(!hr) continue;
       var hb = hr.offsetTop + hr.offsetHeight;
@@ -2152,17 +2209,30 @@ function tpHitFx(it, gain, combo){
   TP.lastKeySnd = Date.now(); TP.inLen = 0;      /* 채점 직후 자판 클릭음이 성공음과 겹치지 않게 */
   tpSndGood(TP.combo);
   tpCollideCancel();
-  /* 🧭 v3.6.113 — 정답 순간: 우주선이 괴물 방향으로 조준(회전) → 레이저 빔 → 폭발: 괴물이 지금쯤 온 위치(--p 0~1)를 계산해 TP.fx 에 담아 렌더에서 한 번 소비 */
+  /* 🧭 v3.6.113 — 정답 순간: 우주선이 괴물 방향으로 조준(회전) → 레이저 빔 → 폭발: 괴물이 지금쯤 온 위치(--p 0~1)를 계산해 TP.fx 에 담아 렌더에서 한 번 소비
+     👑⚡ v3.6.116 — HP 레이드: HP > 1 이면 안 죽고 제자리에서 피격 플래시 + 미세 흔들림 + 작은 스파크 + ⚡ HIT! -1 HP · HP 0 이면 폭발 + 사망 대사 */
   var pr = Math.max(0.06, Math.min(1, tpProgressNow()));
-  var bossHit = (TP.i >= TYPE_SET_N - 1);
+  var foe = tpFoeObj(TP.i), fh = tpFoeHp(foe);
+  var hpBefore = fh.hp, hpMax = fh.hpMax, hpAfter = Math.max(0, hpBefore - 1);
+  var lethal = (hpBefore <= 1);
+  var isBoss = !!foe.boss;
+  var isElite = !isBoss && (foe.tier === "elite" || hpMax > 1);
   var critHit = (TP.combo >= 3);
-  TP.fx = {kind:"hit", gain:gain, combo:TP.combo, boss:bossHit, crit:critHit, p:pr};
-  tpSndLaser(bossHit, critHit);
+  TP.fx = {kind:"hit", gain:gain, combo:TP.combo, boss:isBoss, elite:isElite, crit:critHit, p:pr,
+           hpBefore:hpBefore, hpAfter:hpAfter, hpMax:hpMax, lethal:lethal, tier:(foe.tier || (isBoss ? "boss" : "normal"))};
+  tpSndLaser(lethal && isBoss, critHit || (lethal && hpMax > 1));
   renderStudyTyping();
   tpHitFx(it, gain, TP.combo);
-  if(TP.i >= TYPE_SET_N - 1 && !TP.deathShown){   /* 👾💬 v3.6.113 — 마지막 괴물 처치 → 사망 미니 말풍선 */
-    TP.deathShown = true;
-    try{ setTimeout(function(){ mobSay(TP.game || ("tp_" + TP.mode), "death", "#tpSpace", true, {corner:"tr", padTop:28}); }, 40); }catch(e){}
+  /* 👾💬 v3.6.116 — 생존 피격 → 피격 리액션("아얏!" 등) · 처치 → 사망 대사(엘리트·보스 처치 또는 세트 마지막 괴물) */
+  var game = TP.game || ("tp_" + TP.mode);
+  if(lethal){
+    var special = isBoss || hpMax > 1;
+    if(special || TP.i >= TYPE_SET_N - 1){
+      TP.deathShown = true;
+      setTimeout(function(){ try{ mobSay(game, "death", "#tpSpace", isBoss, {corner:"tr", padTop:28}); }catch(e){} }, 40);
+    }
+  }else{
+    setTimeout(function(){ try{ mobSay(game, "hurt", "#tpSpace", isBoss, {corner:"tr", padTop:28}); }catch(e){} }, 30);
   }
   setTimeout(function(){ if(TP.started && !TP.done) tpNext(); }, 480);
 }function tpClearBad(){
@@ -2355,7 +2425,10 @@ function tpGateHTML(){
 }function tpSpaceHTML(){
   /* 🚀 v3.6.84 — 타자 우주 방어 무대 · 🚀 v3.6.86 — 풀 아케이드 · 🫧 v3.6.114 — 버블슈터형(아래 중앙 우주선 + 위 5레인 하강)
      · 우리 우주선은 무대 아래쪽 가운데 고정 · 괴물의 현재 중심을 향해 부드럽게 회전 조준(atan2+90°)
-     · 카드(.tp-scard)는 괴물 바로 아래 · 단어·뜻이 함께 붙어 다닌다 · 중앙 레이더 대신 은은한 반원 점선 조준 호(.tp-pad) */
+     · 카드(.tp-scard)는 괴물 바로 아래 · 단어·뜻이 함께 붙어 다닌다 · 중앙 레이더 대신 은은한 반원 점선 조준 호(.tp-pad)
+     👑⚡ v3.6.116 — HP 레이드: 상단 가운데 HP 바(.tp-shp · #tpHpBar: 👑 보스 이름 · HP 10/10 / ⚡ 엘리트 이름 · HP 3/4)
+     · HP 가 남아 있으면(.survive) 괴물이 폭발해 사라지지 않고 제자리에서 피격 플래시 + 작은 스파크 + ⚡ HIT! -1 HP
+     · HP === 0 (.kill) 일 때만 폭발 + 사망 대사 · 보스 마지막 일격은 황금 대방사형 대폭발(tp-sbossboom) + 👑 BOSS CLEAR! */
   var it = tpItem(), v = tpSpaceVer(), M = tpModeObj(TP.mode);
   var foe = tpFoeObj(TP.i);
   var dur = tpDur(it);
@@ -2363,32 +2436,72 @@ function tpGateHTML(){
   var p = fx ? Math.max(0.05, Math.min(1, Number(fx.p) || 0.5)) : 0;
   var combo = Math.max(0, Number(TP.combo) || 0);
   var lane = tpLaneNow();
+  var fh = tpFoeHp(foe);
+  var hpMax = fh.hpMax, hpShow = fh.hp;
+  if(fx){
+    hpMax = Math.max(1, Number(fx.hpMax) || hpMax);
+    hpShow = Math.max(0, Number(fx.hpAfter) || 0);
+  }
+  var multi = hpMax > 1;
+  var isBossFoe = !!foe.boss || !!(fx && fx.boss);
+  var isEliteFoe = !isBossFoe && (foe.tier === "elite" || multi || !!(fx && fx.elite));
+  var lethalFx = !!(fx && fx.lethal);
+  var surviveFx = !!(fx && !fx.lethal);
+  var killBoss = !!(fx && fx.boss && fx.lethal);
+  var killElite = !!(fx && fx.elite && fx.lethal);
+  var hpLow = multi && hpShow > 0 && (hpShow * 10 <= hpMax * 3);       /* 30% 이하 → 붉게 깜빡임 */
   var sub = "";
-  if(fx) sub = fx.boss ? "👑 BOSS CLEAR!" : (fx.combo >= 3 ? "💥 CRITICAL!" : (fx.combo >= 2 ? "🔥 " + fx.combo + " COMBO!" : ""));
+  if(fx){
+    if(killBoss) sub = "👑 BOSS CLEAR!";
+    else if(killElite) sub = "⚡ ELITE DOWN!";
+    else if(fx.combo >= 3) sub = "💥 CRITICAL!";
+    else if(fx.combo >= 2) sub = "🔥 " + fx.combo + " COMBO!";
+    else if(surviveFx) sub = "+" + (Number(fx.gain) || 0) + " EXP";
+  }
+  var popMain = fx ? ((multi && !lethalFx) ? "⚡ HIT! -1 HP" : ("⚡ HIT! +" + (Number(fx.gain) || 0) + " EXP")) : "";
   var wlen = String(it.w || "").length;
   var mean = (it && it.hint) ? String(it.hint) : "";
   var fbTxt = (TP.fb && !TP.fbOk) ? TP.fb : "";
   var ship = tpShipNow();
   var sparks = "";
   if(fx){
-    var nsp = fx.boss ? 18 : 10;
+    var nsp = lethalFx ? (fx.boss ? 18 : (killElite ? 14 : 10)) : 6;
     var cols = ["#fff3a8","#ffd24a","#8ff6ff","#ff9a5c","#c9a8ff"];
     for(var si = 0; si < nsp; si++){
       var sa = Math.round(360 * si / nsp + (Math.random() * 24 - 12));
-      var sdist = (fx.boss ? 46 : 30) + Math.floor(Math.random() * (fx.boss ? 46 : 26));
+      var sd0 = fx.boss ? 46 : (killElite ? 36 : (surviveFx ? 24 : 30));
+      var sdR = fx.boss ? 46 : (killElite ? 30 : (surviveFx ? 18 : 26));
+      var sdist = sd0 + Math.floor(Math.random() * sdR);
       sparks += '<i class="tp-spark" style="--a:' + sa + 'deg;--d:' + sdist + 'px;--c:' + cols[si % cols.length] + '"></i>';
     }
   }
-  return '<div class="tp-space' + (M.cls ? " " + M.cls : "") + (foe.boss ? " boss" : "") + (fx ? " hit" : "") + '" id="tpSpace"'
-    + ' data-i="' + TP.i + '" data-kind="' + foe.key + '" data-mob="' + (foe.id || foe.key) + '" data-tier="' + (foe.tier || (foe.boss ? "boss" : "normal")) + '" data-boss="' + (foe.boss ? "1" : "0") + '"'
+  var hpBar = "";
+  if(multi){
+    var hpB0 = fx ? (Number(fx.hpBefore) || fh.hp) : fh.hp;
+    var pctB = Math.max(0, Math.min(100, Math.round(hpB0 / hpMax * 100)));
+    var pctA = Math.max(0, Math.min(100, Math.round(hpShow / hpMax * 100)));
+    var hpStyle = fx ? ("--hp-before:" + pctB + ";--hp-after:" + pctA + ";--hp-w:" + pctA + "%") : ("--hp-w:" + pctA + "%");
+    hpBar = '<div class="tp-shp' + (isBossFoe ? " boss" : " elite") + (hpLow ? " low" : "") + '" id="tpHpBar" data-hp="' + hpShow + '" data-hpmax="' + hpMax + '">'
+      + '<div class="tp-shp-top"><span class="tp-shp-name">' + (isBossFoe ? "👑 " : "⚡ ") + esc(foe.name) + ' · </span><span class="tp-shp-num">HP ' + hpShow + '/' + hpMax + '</span></div>'
+      + '<span class="tp-shp-track"><i class="tp-shp-fill" style="' + hpStyle + '"></i></span>'
+      + '</div>';
+  }
+  var spCls = "tp-space" + (M.cls ? " " + M.cls : "") + (isBossFoe ? " boss" : "") + (isEliteFoe ? " elite" : "")
+    + (fx ? " hit" : "") + (surviveFx ? " survive" : "") + (fx && lethalFx ? " kill" : "")
+    + (killBoss ? " bosskill" : "") + (killElite ? " elitekill" : "");
+  return '<div class="' + spCls + '" id="tpSpace"'
+    + ' data-i="' + TP.i + '" data-kind="' + foe.key + '" data-mob="' + (foe.id || foe.key) + '" data-tier="' + (foe.tier || (foe.boss ? "boss" : "normal")) + '" data-boss="' + (foe.boss ? "1" : "0") + '" data-elite="' + (isEliteFoe ? "1" : "0") + '"'
+    + ' data-hp="' + hpShow + '" data-hpmax="' + hpMax + '" data-lethal="' + (lethalFx ? "1" : "0") + '" data-raid="' + (TP.raidKind || "") + '"'
     + ' data-lane="' + (TP.laneI != null ? TP.laneI : 2) + '" data-lane-x="' + Math.round(lane * 100) + '"'
     + ' data-fx="' + (fx ? "hit" : "") + '" data-dur="' + dur.toFixed(1) + '"'
     + (fx ? ' data-prog="' + p.toFixed(2) + '"' : '')
     + ' style="--dur:' + dur.toFixed(1) + 's' + (fx ? ';--p:' + p.toFixed(3) : '') + ';--ship-prev:' + (TP.shipPrev || "0deg") + ';--ship-ang:' + (TP.shipPrev || "0deg") + '">'
     + '<div class="tp-pad" aria-hidden="true"><i class="tp-pad-arc"></i></div>'
+    + hpBar
     + '<div class="tp-shud-tl">'
     +   '<span class="tp-chip tp-lang">' + M.emoji + ' ' + esc(M.name) + '</span>'
-    +   (foe.boss ? '<span class="tp-chip tp-sboss">👑 BOSS</span>' : '')
+    +   (isBossFoe ? '<span class="tp-chip tp-sboss">👑 BOSS</span>' : '')
+    +   (isEliteFoe ? '<span class="tp-chip tp-selite">⚡ ELITE</span>' : '')
     +   (combo >= 2 && !fx ? '<span class="tp-chip tp-scombo">🔥 ' + combo + ' COMBO!</span>' : '')
     + '</div>'
     + '<div class="tp-shud-tr"><span class="tp-coin" id="tyPts">⚡ +' + tpWordPts(it) + ' EXP</span></div>'
@@ -2398,10 +2511,10 @@ function tpGateHTML(){
     +     '<span class="tp-sword tp-sfoe-word' + (wlen > 7 ? " long" : "") + (wlen > 10 ? " xlong" : "") + '">' + esc(it.w) + '</span>'
     +     (mean ? '<span class="tp-sfoe-mean">' + esc(mean) + '</span>' : '')
     +   '</div>'
-    +   (fx ? '<span class="tp-sboom" aria-hidden="true">' + (fx.boss ? "🌟" : "💥") + '</span>' : '')
+    +   (fx ? '<span class="tp-sboom' + (surviveFx ? " small" : "") + '" aria-hidden="true">' + (fx.boss ? "🌟" : "💥") + '</span>' : '')
     + '</div>'
     + (fx ? '<span class="tp-sshock" aria-hidden="true"></span>' : '')
-    + (fx && fx.boss ? '<span class="tp-sbossboom" aria-hidden="true"></span>' : '')
+    + (killBoss ? '<span class="tp-sbossboom" aria-hidden="true"></span>' : '')
     + (fx ? sparks : '')
     + (fx ? '<span class="tp-slaser" aria-hidden="true"></span>' : '')
     + '<div class="tp-sship" data-ship="' + esc(ship.id) + '">'
@@ -2412,7 +2525,7 @@ function tpGateHTML(){
     + '<span class="tp-claser" aria-hidden="true"></span>'
     + '<span class="tp-spop" aria-hidden="true">💢</span>'
     + '<span class="tp-dmg" aria-hidden="true">💔</span>'
-    + (fx ? '<div class="tp-shitpop"><b>⚡ HIT! +' + (Number(fx.gain) || 0) + ' EXP</b>' + (sub ? '<i>' + esc(sub) + '</i>' : '') + '</div>' : '')
+    + (fx ? '<div class="tp-shitpop"><b>' + esc(popMain) + '</b>' + (sub ? '<i>' + esc(sub) + '</i>' : '') + '</div>' : '')
     + '<div class="tp-fb' + (fbTxt ? ' no' : '') + '">' + esc(fbTxt) + '</div>'
     + '</div>';
 }

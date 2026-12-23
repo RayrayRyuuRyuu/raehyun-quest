@@ -1,18 +1,21 @@
 "use strict";
 /* ═══════════════════════════════════════════════════════════════════
-   👾💬 v3.6.113 (2026-12-24) — 괴물 도감 데이터 (별도 경량 파일)
+   👾💬 v3.6.116 (2026-12-24) — 괴물 도감 데이터 (별도 경량 파일)
    ① 4개 게임별 **완전 분리** 괴물 풀 (서로 1마리도 안 겹침!)
-      · tp_ko   — 🇰🇷 타자 한국어 (#tpSpace · KO) : 우주 생물 8종 (일반 4 · 엘리트 2 · 👑보스 2)
-      · tp_en   — 🇺🇸 타자 영어 (#tpSpace · EN)  : 메카·사이버 함대 4종 (일반 1 · 엘리트 2 · 👑보스 1)
+      · tp_ko   — 🇰🇷 타자 한국어 (#tpSpace · KO) : 우주 생물 12종 (일반 6 · 엘리트 3 · 👑보스 3)
+      · tp_en   — 🇺🇸 타자 영어 (#tpSpace · EN)  : 메카·사이버 함대 10종 (일반 4 · 엘리트 4 · 👑보스 2)
       · pathways — 📘 Pathways (#pwArena)         : 판타지 괴물 4종 (일반 2 · 엘리트 1 · 👑보스 1)
       · rp      — 🪐 Reading Planet (#rpArena)    : 판타지 괴물 3종 (일반 1 · 엘리트 1 · 👑보스 1)
-      ※ 기존 mon_1·mon_2·mon_3 는 게임별로 갈라 배정(중복 없음): mon_1·mon_3 → Pathways, mon_2 → Reading Planet
-   ② 등장(처음) · 사망(마지막 처치) 미니 말풍선 대사 — 4게임 × (등장 30 + 사망 30) = **총 240개**
-      초2 눈높이 · 반말 도발/유머 · 게임별 세계관 말투 · 빈 문자열/중복 0
+      ※ v3.6.116 — 확장팩 2탄 10종 추가 (tp_ko +4 · tp_en +6 · 256px 경량 WebP 165.9KB)
+   ② 미니 말풍선 대사 — 게임별 등장(enter) · 피격(hurt) · 사망(death)
+      · tp_ko : 한국어 (enter 30 · hurt 26 · death 30)
+      · tp_en : **영어 전용** ("Bring it on!" · "Ouch!" · "Nooo!") — enter 32 · hurt 26 · death 32
+      · pathways / rp : 한국어 (enter 30 · hurt 20 · death 30)
+      초2~3 눈높이 · 반말/짧은 영어 · 빈 문자열/중복 0
    · 이 파일은 window.RQ_MONSTERS 전역 하나만 만듭니다. (다른 코드 건드리지 않음)
    ═══════════════════════════════════════════════════════════════════ */
 window.RQ_MONSTERS = {
-  version: "3.6.115",
+  version: "3.6.116",
   tiers: { normal: "일반", elite: "엘리트", boss: "보스" },
   pools: {
     tp_ko: {
@@ -22,19 +25,29 @@ window.RQ_MONSTERS = {
         { id: "ko_alien2", folder: "assets/space/", file: "alien_2.webp", name: "퍼플 UFO", tier: "normal" },
         { id: "ko_alien3", folder: "assets/space/", file: "alien_3.webp", name: "수정 딱정벌레", tier: "normal" },
         { id: "ko_slime_mech", folder: "assets/space/", file: "alien_slime_mech.webp", name: "강철 슬라임 드론", tier: "normal" },
+        { id: "ko_star_octopus", folder: "assets/space/", file: "ko_star_octopus.webp", name: "별빛 문어", tier: "normal" },
+        { id: "ko_lava_worm", folder: "assets/space/", file: "ko_lava_worm.webp", name: "용암 애벌레", tier: "normal" },
         { id: "ko_plasma_jelly", folder: "assets/space/", file: "alien_plasma_jelly.webp", name: "플라즈마 해파리", tier: "elite" },
         { id: "ko_meteor_golem", folder: "assets/space/", file: "alien_meteor_golem.webp", name: "운석 골렘", tier: "elite" },
+        { id: "ko_crystal_moth", folder: "assets/space/", file: "ko_crystal_moth.webp", name: "수정 나방", tier: "elite" },
         { id: "ko_boss_mother", folder: "assets/space/", file: "alien_boss.webp", name: "왕관 모함", tier: "boss" },
-        { id: "ko_boss_kraken", folder: "assets/space/", file: "alien_boss_kraken.webp", name: "우주 크라켄 제왕", tier: "boss" }
+        { id: "ko_boss_kraken", folder: "assets/space/", file: "alien_boss_kraken.webp", name: "우주 크라켄 제왕", tier: "boss" },
+        { id: "ko_boss_dragon", folder: "assets/space/", file: "ko_boss_dragon.webp", name: "성운 드래곤 군주", tier: "boss" }
       ]
     },
     tp_en: {
       game: "타자 영어", emoji: "🇺🇸", folder: "assets/space/",
       monsters: [
         { id: "en_cyber_beetle", folder: "assets/space/", file: "alien_cyber_beetle.webp", name: "사이버 딱정벌레", tier: "normal" },
+        { id: "en_mini_drone", folder: "assets/space/", file: "en_mini_drone.webp", name: "네온 정찰 드론", tier: "normal" },
+        { id: "en_gear_spider", folder: "assets/space/", file: "en_gear_spider.webp", name: "기어 거미 로봇", tier: "normal" },
+        { id: "en_laser_turret", folder: "assets/space/", file: "en_laser_turret.webp", name: "플라즈마 포탑선", tier: "normal" },
         { id: "en_neon_stingray", folder: "assets/space/", file: "alien_neon_stingray.webp", name: "네온 스팅레이", tier: "elite" },
         { id: "en_iron_skull", folder: "assets/space/", file: "alien_iron_skull_warship.webp", name: "아이언 스컬 전함", tier: "elite" },
-        { id: "en_boss_mothership", folder: "assets/space/", file: "alien_boss_mothership.webp", name: "데스 타이탄 모선", tier: "boss" }
+        { id: "en_volt_viper", folder: "assets/space/", file: "en_volt_viper.webp", name: "볼트 바이퍼 메카", tier: "elite" },
+        { id: "en_omega_crab", folder: "assets/space/", file: "en_omega_crab.webp", name: "오메가 크랩 요새", tier: "elite" },
+        { id: "en_boss_mothership", folder: "assets/space/", file: "alien_boss_mothership.webp", name: "데스 타이탄 모선", tier: "boss" },
+        { id: "en_boss_dreadnought", folder: "assets/space/", file: "en_boss_dreadnought.webp", name: "사이버 드레드노트", tier: "boss" }
       ]
     },
     pathways: {
@@ -55,7 +68,7 @@ window.RQ_MONSTERS = {
       ]
     }
   },
-  /* 💬 미니 말풍선 대사 — 게임별 [등장 30 · 사망 30] = 240개 (겹침 0) */
+  /* 💬 미니 말풍선 대사 — 게임별 enter · hurt · death (겹침 0) */
   say: {
     tp_ko: {
       enter: [
@@ -89,6 +102,34 @@ window.RQ_MONSTERS = {
         "우주 괴물 특공대 출동!",
         "타자 천재라고 소문났더라?",
         "자, 한 판 붙어 보실까!"
+      ],
+      hurt: [
+        "아얏!",
+        "으악, 아파!",
+        "따가워!",
+        "제법인데?",
+        "윽! 방어막이!",
+        "오! 그걸 치네?",
+        "아앗, 아직 안 끝났어!",
+        "찌릿! 아야야!",
+        "이야, 손 빠른걸?",
+        "큭… 한 대 맞았다!",
+        "앗 뜨거!",
+        "아야! 거기 아파!",
+        "삐빅— 손상 경고!",
+        "흥, 이 정도는 안 아파!",
+        "야! 반칙이야!",
+        "쿨럭… 아직 버텨!",
+        "으으, 겨우 한 칸!",
+        "앗, 내 껍질에 금 갔어!",
+        "아얏! 좀 봐 주라!",
+        "쐐액— 따끔해!",
+        "오호, 제법이군!",
+        "아파도 난 계속 싸워!",
+        "방금 건 좀 아팠어…",
+        "으엑, 모래가 들어갔어!",
+        "앗! 내 왕관이 흔들렸어!",
+        "히잉, 조금 더 버티면 돼!"
       ],
       death: [
         "꾸에엑… 타자가 너무 빨라!",
@@ -125,68 +166,100 @@ window.RQ_MONSTERS = {
     },
     tp_en: {
       enter: [
-        "Beep— 타깃 락온! 출격한다!",
-        "기계는 감정이 없지만… 오늘은 이기고 싶다!",
-        "영어 실력, 스캔 시작!",
-        "삐빅, 침입자 발견! 요격 준비!",
-        "영단어가 내 무기다! 덤벼!",
-        "사이버 함대, 일제히 출격!",
-        "철갑 로봇은 물러서지 않아!",
-        "오늘은 딱 한 번만 이기게 해 줄게!",
-        "삐리리— 회로 가동 완료!",
-        "타이핑 속도, 측정 불가… 좋아, 재밌겠네!",
-        "네가 영어를 잘하면… 내가 뭘 이기겠어!",
-        "전자 회로가 두근거린다…?",
-        "팔 하나로도 널 누를 수 있어!",
-        "스펠링 실수는 곧 폭발이다!",
-        "경고! 영문 천재 접근 중!",
-        "데스 타이탄 모선님이 지켜보신다!",
-        "후훗, 기계도 도발할 줄 안다고!",
-        "틀리면 내 레이저가 출동해!",
-        "잠금 해제! 전투 모드 온!",
-        "오늘은 특별히 보스 모드로 간다!",
-        "A부터 Z까지 다 쳐 봐!",
-        "삐빅— 도전을 수락한다!",
-        "네 손가락은 과연 몇 단어나 버틸까?",
-        "강철로 만든 날 이길 생각이야?",
-        "English battle, start!",
-        "우리 함대는 하나도 안 무섭지?",
-        "포탑 대신 글자로 맞서 볼 테냐!",
-        "삐비빅! 영단어 침공 시작!",
-        "코어가 뜨겁다! 전력 100%!",
-        "후후, 이기는 쪽은 우리 함대!"
+        "Bring it on!",
+        "Ready to type?",
+        "Here I come!",
+        "Watch out!",
+        "Can you beat me?",
+        "Beep boop! Hello!",
+        "Target locked!",
+        "Let's go, kid!",
+        "Too slow!",
+        "Type faster!",
+        "I'm the boss here!",
+        "Fear my lasers!",
+        "Zap zap zap!",
+        "You can't stop me!",
+        "Game on!",
+        "Catch me if you can!",
+        "I'm charging up!",
+        "Say hello to my cannons!",
+        "Beep! Intruder alert!",
+        "Is that all you've got?",
+        "I will win this time!",
+        "Look at my shiny armor!",
+        "Pow! Pow! Ready?",
+        "Nobody beats a robot!",
+        "I'm super fast!",
+        "Try to spell this!",
+        "My circuits are hot!",
+        "You dare challenge me?",
+        "I'll blast your keyboard!",
+        "Three, two, one... go!",
+        "Warning! Danger ahead!",
+        "I never miss!"
+      ],
+      hurt: [
+        "Ouch!",
+        "Hey, that hurt!",
+        "Whoa!",
+        "Nice hit!",
+        "My shields!",
+        "Not bad, kid!",
+        "Yikes!",
+        "Bzzzt! Ow!",
+        "Still standing!",
+        "Ouchie!",
+        "Hey! No fair!",
+        "That stings!",
+        "Oof! Right in the armor!",
+        "Zap! Too hot!",
+        "Argh! My circuits!",
+        "Whoa, easy there!",
+        "I felt that one!",
+        "Grr! You'll pay!",
+        "Beep! I'm hit!",
+        "Okay, okay, ouch!",
+        "That was a sneaky hit!",
+        "My gears are smoking!",
+        "Hey, watch the paint!",
+        "Yowch! Still going!",
+        "One more hit...? Oh no!",
+        "Bzzt! Rude!"
       ],
       death: [
-        "Beep— 회로 과부하!",
-        "철판이… 뚫렸다…",
-        "삐비빅… 자가 수리를 해야겠어…",
-        "영어 천재한테 당했다…!",
-        "내 포탑이… 녹아내려…",
-        "타이핑이 너무 빨라서 어안이 벙벙…",
-        "시스템 종료… 안녕…!",
-        "이 스펠링, 대체 뭐야…!",
-        "삐… 리… 리… 신호 상실…",
-        "다음엔 더 단단한 갑옷을 입고 올게…",
-        "오늘은 내 회로가 엉망이었어…",
-        "네 손가락이 레이저보다 빠르다니!",
-        "함대, 잠시 후퇴한다…!",
-        "모선님께 보고해… '강하다'…",
-        "삐빅… 남은 부품이… 없어…",
-        "타자 실력, 정말 상급이야…",
-        "내가… 지다니…!",
-        "냉각 장치가… 덜컥…",
-        "A to Z… 너무 빠르잖아…",
-        "다음 판엔 꼭 이긴다… 설계 변경한다!",
-        "기계도 눈물이 난다…",
-        "엔진 출력… 제로…",
-        "오늘의 승자는… 너로 확정…",
-        "삐빅 — 격추되었습니다…",
-        "코어가 꺼진다… 영어는… 무섭다…",
-        "보스인 내가… 무너지다니…!",
-        "내 철갑이… 종이처럼…",
-        "수리 요청… 수리 요청…",
-        "다음에 다시… 붙어 주자…",
-        "삐… 빅… 빅… (전원 꺼짐)"
+        "Nooo!",
+        "You got me!",
+        "Systems down!",
+        "GG! Nice typing!",
+        "Boom! I'm out!",
+        "Beaten by a kid?!",
+        "Power off...",
+        "I'll be back!",
+        "My armor is broken!",
+        "Beep... boop... bye...",
+        "You type like lightning!",
+        "I'm melting!",
+        "Call me a taxi!",
+        "That was a great fight!",
+        "I'm going home!",
+        "Oh no, my bolts!",
+        "Crash and burn!",
+        "What a fast finger!",
+        "My laser is empty!",
+        "I'm out of power!",
+        "Well played, human!",
+        "Bzzzt... good game!",
+        "I lost to a spelling star!",
+        "My circuits are fried!",
+        "I'm off to the scrapyard!",
+        "You win this round!",
+        "Boom! Goodbye!",
+        "Tell my robot friends bye!",
+        "I need a recharge!",
+        "Beep... system off...",
+        "You're too fast for me!",
+        "Next time I'll win!"
       ]
     },
     pathways: {
@@ -221,6 +294,28 @@ window.RQ_MONSTERS = {
         "룬을 읽고, 뜻을 말하고, 나를 이겨 봐!",
         "마법서가 펼쳐지고… 대결이 시작된다!",
         "자, 영영 뜻으로 도전해 볼까!"
+      ],
+      hurt: [
+        "윽! 룬빛이 흔들려!",
+        "아얏! 주문이 끊겼어!",
+        "크윽, 제법인데?",
+        "불꽃이 튀었어!",
+        "따가워! 얼음이 녹아!",
+        "아직 마법은 안 끝났어!",
+        "오, 그 주문을 외웠구나!",
+        "방패가 깜빡였어!",
+        "윽, 룬이 금이 갔어!",
+        "쿨럭, 주문이 밀렸어!",
+        "얼음 갑옷에 금이!",
+        "이야, 빠르게 말하네?",
+        "흥, 이 정도 마법이야!",
+        "앗, 마법서가 탔어!",
+        "아앗, 마법진이 흔들려!",
+        "윗! 발음이 정확하네!",
+        "불꽃이 사그라들 뻔했어!",
+        "크윽, 한 발 남았어!",
+        "따끔해! 룬의 반격이다!",
+        "제법인데, 마법사!"
       ],
       death: [
         "크아악… 룬빛이 꺼져…",
@@ -287,6 +382,28 @@ window.RQ_MONSTERS = {
         "마지막 별빛이 반짝… 대결 시작!",
         "아케인 드래곤, 포효 준비 완료!",
         "자, 오늘의 단어를 맞혀 봐!"
+      ],
+      hurt: [
+        "아얏! 별빛이 흔들려!",
+        "크르릉, 제법인데?",
+        "윽! 비늘에 금이 갔어!",
+        "따가워! 모래가 튀었어!",
+        "아직 끝나지 않았어!",
+        "오, 철자를 맞히네?",
+        "윽, 독침이 부러질 뻔했어!",
+        "앗, 검은 갑옷이 긁혔어!",
+        "쿨럭, 어둠이 밀려났어!",
+        "아앗, 별자리가 흔들려!",
+        "으악, 별빛이 따가워!",
+        "흥, 이 정도 글자쯤이야!",
+        "윽, 집게가 욱신거려!",
+        "발음이 정확하네!",
+        "앗, 모래폭풍이 흔들려!",
+        "따끔해! 황금 껍질이!",
+        "크윽, 한 방 남았어!",
+        "제법이군, 작은 마법사!",
+        "아얏, 날개가 뜨거워!",
+        "흥, 다시 써 봐!"
       ],
       death: [
         "크르릉… 별빛이 흐려진다…",

@@ -1319,3 +1319,35 @@ body.rp-kb-open .ptsbadge{display:none !important}   /* ✍️ v3.6.106 — Read
 .battle-stage.rp-arena .bs-mon{
   filter:drop-shadow(0 5px 7px rgba(0,0,0,.7)) drop-shadow(0 0 10px rgba(150,180,255,.55)) brightness(1.06);
 }
+
+/* ═══════════════════════════════════════════════════════════════════
+   🚀 v3.6.110 (2026-12-24) — 로비 왼쪽 버튼 3종(넣기 · 상점 · 무기고) 세로 왼쪽 정렬
+   · 같은 left(4px) · 같은 간격(8px) 세로 스택 — 가운데 무기·마법진 바깥쪽으로 시원하게
+   · 넣기(.lb-ship-toggle)도 상점·무기고와 같은 알약(pill) 모양으로 통일 (+44px 터치 영역)
+   ═══════════════════════════════════════════════════════════════════ */
+.lobby .lb-ship-toggle{
+  left:4px; bottom:152px; width:auto; height:auto; min-height:20px; padding:2px 8px 3px; border-radius:99px;
+  flex-direction:row; gap:3px;
+}
+.lobby .lb-ship-toggle .lst-ico{font-size:10px}
+.lobby .lb-ship-toggle .lst-tx{font-size:9px; margin-top:0; letter-spacing:-.1px}
+.lobby .lb-ship-toggle::before{content:""; position:absolute; left:50%; top:50%; width:max(100%,88px); height:44px; transform:translate(-50%,-50%)}
+.lobby .lb-armhint, .lobby .lb-shop{left:4px; right:auto; transform:none; margin-left:0}
+.lobby .lb-armhint{bottom:92px}
+.lobby .lb-shop{bottom:122px}
+.lobby .lb-armhint:active, .lobby .lb-shop:active{transform:scale(.94)}
+@media (max-width:380px){
+  .lobby .lb-ship-toggle{bottom:142px; padding:2px 7px 2px}
+  .lobby .lb-ship-toggle .lst-ico{font-size:9px}
+  .lobby .lb-ship-toggle .lst-tx{font-size:8px}
+  .lobby .lb-armhint{bottom:86px}
+  .lobby .lb-shop{bottom:114px}
+}
+@media (min-width:600px){
+  .lobby .lb-ship-toggle{left:4px; bottom:192px; min-height:26px; padding:4px 12px 5px; border-radius:99px; gap:4px}
+  .lobby .lb-ship-toggle .lst-ico{font-size:13px}
+  .lobby .lb-ship-toggle .lst-tx{font-size:12px}
+  .lobby .lb-ship-toggle::before{width:max(100%,104px); height:44px}
+  .lobby .lb-armhint{bottom:122px}
+  .lobby .lb-shop{bottom:158px}
+}

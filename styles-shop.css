@@ -401,3 +401,38 @@ body.gm .tbar .tb-b.tb-out{background:#8fe3ff;color:#062a3d}
   .zoom-x{width:44px;height:44px;font-size:18px;border-radius:14px}
   .zoom-fxwrap .lb-fx{width:min(56vw,480px);height:min(56vw,480px);--fxsz:min(56vw,480px)}
 }
+
+/* ═══════════════════════════════════════════════════════════════════
+   🗂️ v3.6.110 (2026-12-24) — 상점 상단 4탭 (🏰 배경 | ✨ 이펙트 | 🚀 우주선 | 🎙️ 목소리)
+   · .shop-card = 세로 flex(스크롤은 .shop-body 만) · .shop-top(헤더·지갑·탭)은 스크롤 밖 고정
+   · 선택 탭(.shop-tab.on)만 표시 · 나머지 .shop-pane[hidden] 숨김 · 390px에서 4탭 한 줄(넘침 0)
+   ═══════════════════════════════════════════════════════════════════ */
+.shoppop .shop-card{display:flex; flex-direction:column; overflow:hidden; padding:0}
+.shoppop .shop-top{flex:0 0 auto; padding:13px 12px 0}
+.shoppop .shop-wallet{margin:8px 0 0}
+.shoppop .shop-body{flex:1 1 auto; min-height:0; overflow-y:auto; -webkit-overflow-scrolling:touch; padding:10px 12px 12px}
+.shop-tabs{display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:5px; margin:8px 0 0}
+.shop-tab{position:relative; display:flex; align-items:center; justify-content:center; gap:3px; min-width:0; min-height:38px; padding:5px 2px 6px; border-radius:12px;
+  background:linear-gradient(180deg,#1B1E52 0%,#111336 100%); border:1.5px solid #4E59B4; color:#B9B8EA;
+  font-size:11.5px; font-weight:900; letter-spacing:-.3px; white-space:nowrap; cursor:pointer; touch-action:manipulation;
+  box-shadow:inset 0 1px 0 rgba(180,200,255,.12)}
+.shop-tab .st-ic{font-size:13px; line-height:1; flex:0 0 auto}
+.shop-tab .st-nm{line-height:1.1; min-width:0; overflow:hidden; text-overflow:ellipsis}
+.shop-tab .st-n{font-style:normal; font-size:8px; font-weight:900; color:#9FA6E0; align-self:flex-start; margin-top:1px; letter-spacing:0}
+.shop-tab.on{color:#FFF3C4; background:linear-gradient(180deg,#FFE066 0%,#FFB31E 100%); border-color:#FFF3C4; box-shadow:0 2.5px 0 #5E3600, 0 0 14px rgba(255,200,70,.45)}
+.shop-tab.on .st-n{color:#5E3600}
+.shop-tab:active{transform:translateY(1px)}
+.shop-tab:focus-visible{outline:2px solid #9FF0FF; outline-offset:2px}
+.shop-pane[hidden]{display:none !important}
+@media (max-width:380px){
+  .shop-tab{font-size:10.5px; gap:2px; padding:5px 1px 6px}
+  .shop-tab .st-ic{font-size:12px}
+}
+@media (min-width:600px){
+  .shoppop .shop-top{padding:16px 15px 0}
+  .shoppop .shop-body{padding:12px 15px 14px}
+  .shop-tabs{gap:7px; margin-top:9px}
+  .shop-tab{min-height:44px; font-size:13px; gap:4px; border-radius:13px}
+  .shop-tab .st-ic{font-size:15px}
+  .shop-tab .st-n{font-size:9.5px}
+}

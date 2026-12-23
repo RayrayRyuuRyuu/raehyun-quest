@@ -109,14 +109,14 @@ function equippedShipId(){
 function equippedShipObj(){ return lobbyShipOf(equippedShipId()); }
 function shipFileURL(id){
   var s = lobbyShipOf(id);
-  return "assets/space/" + s.file + "?v=" + (window.__questVersion || "3.6.109");
+  return "assets/space/" + s.file + "?v=" + (window.__questVersion || "3.6.110");
 }
 function shipSpentCrystals(){ var n = 0; ownedShipList().forEach(function(id){ n += Number(lobbyShipOf(id).price) || 0; }); return n; }
 function shipParkedURL(id){
   var s = lobbyShipOf(id);
-  return "assets/space/" + (s.parked || s.file) + "?v=" + (window.__questVersion || "3.6.109");
+  return "assets/space/" + (s.parked || s.file) + "?v=" + (window.__questVersion || "3.6.110");
 }
-/* 🚀 v3.6.103 — 로비 주차장: 보유 우주선 전부(최대 4대) 주차 · 우주선마다 독립 버튼 · id별 곡선 궤적 4종 · 비행 크기 1.5배 · 격납고 넣기/꺼내기 */
+/* 🚀 v3.6.103 — 로비 주차장: 보유 우주선 중 최대 2대 주차(v3.6.110) · 우주선마다 독립 버튼 · id별 곡선 궤적 4종 · 비행 크기 1.5배 · 격납고 넣기/꺼내기 */
 var LB_SHIP_TRAJ = {
   default: {ms:3200, a:0.10, sb:300, wmax:560},   /* 래현 호 — 큰 반시계 루프 */
   plasma:  {ms:2700, a:0.06, sb:240, wmax:620},   /* 플라즈마 팔콘 — 번개 지그재그 */
@@ -146,11 +146,11 @@ var LB_SHIP_DESIGN = {
 function lobbyShipTraj(id){ return LB_SHIP_TRAJ[id] || LB_SHIP_TRAJ["default"]; }
 function lbShipSmooth(t){ t = t < 0 ? 0 : (t > 1 ? 1 : t); return t * t * (3 - 2 * t); }
 function lbShipClamp(v, a, b){ return Math.max(a, Math.min(b, v)); }
-/* 주차 순서: 1번 자리(대표·오른쪽 아래)=장착 우주선, 나머지는 SHIP_SKINS 순서로 보조 자리에 (최대 4대) */
+/* 주차 순서: 1번 자리(대표·오른쪽 아래)=장착 우주선, 나머지는 SHIP_SKINS 순서로 보조 자리에 (🚀 v3.6.110 — 메인에는 최대 2대까지만! 보유 4~7대여도 2대만 주차 · 다른 우주선은 상점에서 장착 변경) */
 function lobbyShipSlots(){
   var eq = equippedShipId(), out = [eq];
   ownedShipList().forEach(function(x){ if(out.indexOf(x) < 0) out.push(x); });
-  return out.slice(0, 4);
+  return out.slice(0, 2);
 }
 function lobbyShipsHidden(){ return !!(S && S.shipsHidden === true); }
 function lobbyShipHTML(id, slot){
@@ -743,7 +743,7 @@ function confirmLobbyBg(id){
    · 그림이 없는 star(기본 별빛 궤도)는 기존 CSS 궤도(.fx-glow / .fx-ring r1~r3 / .fx-orb o1~o6) 그대로 */
 function fxLayerInnerHTML(fx){
   if(fx && fx.file){
-    var fsrc = "assets/fx/" + fx.file + "?v=" + (window.__questVersion || "3.6.109");
+    var fsrc = "assets/fx/" + fx.file + "?v=" + (window.__questVersion || "3.6.110");
     return '<span class="fx-halo"></span>'
       + '<span class="fx-ringimg"><img src="' + esc(fsrc) + '" alt="" draggable="false"></span>'
       + '<span class="fx-spark s1"></span><span class="fx-spark s2"></span><span class="fx-spark s3"></span><span class="fx-spark s4"></span>';
@@ -1237,7 +1237,7 @@ function renderLobbyHud(sp){
   var img = $("#lobbyWeapon");
   if(img){
     var wKey = eqFus ? eqFus.id : String(eqTier);
-    var src = "assets/weapons/" + w.file + "?v=" + (window.__questVersion || "3.6.109");   /* ⚔️ v3.6.59 — 무기 일러스트 교체분이 캐시에 묶이지 않게 버전 쿼리 */
+    var src = "assets/weapons/" + w.file + "?v=" + (window.__questVersion || "3.6.110");   /* ⚔️ v3.6.59 — 무기 일러스트 교체분이 캐시에 묶이지 않게 버전 쿼리 */
     if(img.getAttribute("data-w") !== wKey){ img.setAttribute("src", src); img.setAttribute("data-w", wKey); }
     img.alt = w.name;
   }
@@ -1421,7 +1421,7 @@ function toast(msg, anchor){
    · 자동재생 정책 → 로드 직후·꺼짐 상태에서는 재생 금지, 첫 사용자 제스처(pointerdown·touchstart·keydown, once)에서 SOUND && bgmOn() 일 때만 play
    · 탭 숨김(visibilitychange hidden)=pause / 다시 보이면(SOUND && bgmOn() & 이미 열림) resume · 말소리(TTS·녹음 mp3) 중에는 볼륨을 살짝 낮췄다가(bgmDuck) 돌아옴 */
 var RQ_BGM = null, RQ_BGM_VOL = 0.30, RQ_BGM_DUCK = 1, RQ_BGM_PLAYING = false, RQ_BGM_GESTURED = false, RQ_BGM_FADE = null, RQ_BGM_FADE_TO = 0;
-function bgmURL(){ return "assets/audio/bgm.mp3?v=" + ((typeof window !== "undefined" && window.__questVersion) || "3.6.109"); }
+function bgmURL(){ return "assets/audio/bgm.mp3?v=" + ((typeof window !== "undefined" && window.__questVersion) || "3.6.110"); }
 function bgmEnsure(){
   if(RQ_BGM) return RQ_BGM;
   try{

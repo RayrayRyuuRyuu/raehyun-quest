@@ -14,7 +14,7 @@ function armoryCardHTML(w, i, lv, eqTier, cry){
             : '<button class="arm-btn" type="button" data-act="armoryEquip" data-tier="' + i + '" aria-label="' + esc(w.name) + ' 장착하기">장착하기</button>')
       : '<span class="arm-lock">' + lockTxt + '</span>');
   return '<div class="arm-w' + (unlocked ? " on" : " lock") + (used ? " used" : "") + (on ? " equipped" : "") + '" data-tier="' + i + '" data-unlocked="' + (unlocked ? "1" : "0") + '" data-used="' + (used ? "1" : "0") + '">'
-    + '<div class="arm-imgwrap"><img src="assets/weapons/' + w.file + '?v=' + (window.__questVersion || "3.6.109") + '" alt="' + esc(w.name) + '"></div>'
+    + '<div class="arm-imgwrap"><img src="assets/weapons/' + w.file + '?v=' + (window.__questVersion || "3.6.110") + '" alt="' + esc(w.name) + '"></div>'
     + '<div class="arm-name">' + esc(w.name) + '</div>'
     + '<div class="arm-lv">' + lvTxt + '</div>'
     + foot
@@ -76,7 +76,7 @@ function closeArmory(){
 /* ══════════ 🖼️ v3.6.65 — 💎 상점 모달 (로비 배경 4종 미리보기 · 구매 · 장착) + ✨ v3.6.66 회전 이펙트 8종 ══════════ */
 function shopItemHTML(b, avail, eq){
   var own = ownedBg(b.id), on = own && eq === b.id;
-  var thumb = 'assets/bg/' + b.file + '?v=' + (window.__questVersion || "3.6.109");
+  var thumb = 'assets/bg/' + b.file + '?v=' + (window.__questVersion || "3.6.110");
   var foot;
   if(on) foot = '<span class="shop-btn on" aria-current="true">장착 중</span>';
   else if(own) foot = '<button class="shop-btn equip" type="button" data-act="shopEquip" data-bg="' + b.id + '" aria-label="' + esc(b.name) + ' 장착하기">장착하기</button>';
@@ -143,6 +143,38 @@ function shopShipItemHTML(s, avail, eq){
     +   foot
     + '</div></div>';
 }
+/* 🗂️ v3.6.110 — 상점 상단 4탭 (배경 | 이펙트 | 우주선 | 목소리) · 선택 탭 구역만 표시 · 탭 전환 시 스크롤 맨 위로 */
+var SHOP_TABS = ["bg", "fx", "ship", "voice"];
+var activeShopTab = "bg";
+function shopTabSet(tab, opts){
+  tab = String(tab || "");
+  if(SHOP_TABS.indexOf(tab) < 0) tab = activeShopTab || "bg";
+  activeShopTab = tab;
+  var pop = $("#shopPop");
+  if(pop){
+    var tabs = pop.querySelectorAll(".shop-tab");
+    for(var i = 0; i < tabs.length; i++){
+      var on = tabs[i].getAttribute("data-tab") === tab;
+      tabs[i].classList.toggle("on", on);
+      tabs[i].setAttribute("aria-selected", on ? "true" : "false");
+      tabs[i].tabIndex = on ? 0 : -1;
+    }
+    var panes = pop.querySelectorAll(".shop-pane");
+    for(var j = 0; j < panes.length; j++){
+      if(panes[j].getAttribute("data-pane") === tab) panes[j].removeAttribute("hidden");
+      else panes[j].setAttribute("hidden", "");
+    }
+  }
+  if(opts && opts.scroll){
+    var body = $("#shopBody");
+    if(body){
+      if(body.scrollTo){ try{ body.scrollTo({top:0, behavior:"smooth"}); }catch(e){ body.scrollTop = 0; } }
+      else body.scrollTop = 0;
+    }
+  }
+  return tab;
+}
+function shopTabJump(tab){ return shopTabSet(tab, {scroll:true}); }
 function renderShop(){
   var grid = $("#shopGrid"); if(!grid || !S) return;
   var avail = availableCrystals(), total = crystalCount(), spent = crystalSpent();
@@ -156,11 +188,17 @@ function renderShop(){
   if(sg){ var eqShip = equippedShipId(); sg.innerHTML = SHIP_SKINS.map(function(s){ return shopShipItemHTML(s, avail, eqShip); }).join(""); }
   var vg = $("#voiceGrid");
   if(vg){ var eqV = equippedVoiceId(); vg.innerHTML = VOICE_PACKS.map(function(v){ return shopVoiceItemHTML(v, avail, eqV); }).join(""); }
+  /* 🗂️ v3.6.110 — 탭 숫자 배지(배경 6 · 이펙트 8 · 우주선 7 · 목소리 6) 최신화 + 현재 탭 적용 */
+  var cnts = {bg: LOBBY_BGS.length, fx: LOBBY_FX.length, ship: SHIP_SKINS.length, voice: VOICE_PACKS.length};
+  Object.keys(cnts).forEach(function(k){ var e = $("#shopCnt" + k.charAt(0).toUpperCase() + k.slice(1)); if(e) e.textContent = String(cnts[k]); });
+  shopTabSet(activeShopTab, {scroll:false});
 }
 function openShop(){
   renderShop();
   var pop = $("#shopPop"); if(!pop) return;
   pop.hidden = false; pop.setAttribute("aria-hidden", "false");
+  shopTabSet(activeShopTab, {scroll:false});
+  var body = $("#shopBody"); if(body) body.scrollTop = 0;
   document.body.style.overflow = "hidden";
   pushModal();
 }
@@ -177,7 +215,7 @@ function closeShop(){
    · 닫기: 어두운 배경(.zoom-dim) 탭 · ✕(.zoom-x) · 폰 뒤로가기(popstate → closeTopOverlay → closeItemZoom) 모두 modalConsume 으로 기록 한 칸 정리 */
 function shopZoomData(kind, id){
   kind = String(kind || ""); id = String(id || "");
-  var ver = window.__questVersion || "3.6.109";
+  var ver = window.__questVersion || "3.6.110";
   if(kind === "bg"){
     var b = LOBBY_BGS.filter(function(x){ return x.id === id; })[0]; if(!b) return null;
     return {kind:"bg", id:id, icon:b.icon, name:b.name, desc:b.desc, price:Number(b.price) || 0,
@@ -226,7 +264,7 @@ function closeItemZoom(){
 }
 /* ══════════ ⚔️ v3.6.67 — 무기 합성 모달 (해금한 무기 2개 + 💎 수정 10개 → 합성 무기) ══════════ */
 function fusionMatHTML(w, unlocked, used){
-  var src = 'assets/weapons/' + w.file + '?v=' + (window.__questVersion || "3.6.109");
+  var src = 'assets/weapons/' + w.file + '?v=' + (window.__questVersion || "3.6.110");
   var locked = !unlocked && !used;   /* 소모된 재료는 🔒 대신 '사용됨' 표시 */
   return '<span class="fus-mat' + (locked ? " lock" : "") + (used ? " used" : "") + '"><img src="' + src + '" alt=""><i>' + (locked ? "🔒 " : "") + esc(w.name) + '</i>' + (used ? '<em class="fus-mat-used">사용됨</em>' : '') + '</span>';
 }
@@ -244,7 +282,7 @@ function fusionCardHTML(f, lv, avail, eqFus){
   var blockedByUse = !own && !kept && usedNames.length > 0;
   var craftable = lvOk && !aUsed && !bUsed;
   var unlocked = own || kept || craftable;
-  var img = 'assets/weapons/' + f.file + '?v=' + (window.__questVersion || "3.6.109");
+  var img = 'assets/weapons/' + f.file + '?v=' + (window.__questVersion || "3.6.110");
   var foot, keepRow = "";
   var eqBtn = on ? '<span class="fus-btn on" aria-current="true">장착 중</span>'
                  : '<button class="fus-btn equip" type="button" data-act="fusionEquip" data-fus="' + f.id + '" aria-label="' + esc(f.name) + ' 장착하기">장착하기</button>';

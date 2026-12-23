@@ -879,12 +879,16 @@ const VOICE_RECORDED = [
   "significantly","slightly","outrageous","exploit","aside","wage","astounded","compensate",
   "frontier","territory","obvious","weakness"
 ];
-/* 🚀 v3.6.88 — 💎 상점 우주선 스킨 4종 (기본 래현 호 무료 · 3종 수정 구매)
+/* 🚀 v3.6.88 → v3.6.110 — 💎 상점 우주선 스킨 7종 (기본 래현 호 무료 · 6종 수정 구매)
    · 구매한 스킨은 S.ownedShips · 장착은 S.shipId · 상점 소모량 crystalSpent() = ... + 보유 우주선 가격 합
-   · 장착한 스킨은 타자 도전 우주 슈팅(#tpSpace 플레이어 우주선)과 로비 타자 도전 수정구에 그대로 반영됩니다 */
+   · 장착한 스킨은 타자 도전 우주 슈팅(#tpSpace 플레이어 우주선)과 로비 타자 도전 수정구에 그대로 반영됩니다
+   · v3.6.110 신규 3종: ❄️ 아크틱 글레이셔(25) · 🐉 에메랄드 드래곤쉽(28) · 🌌 블랙홀 노바(35 · 바깥 황금 천구 링 제거본) */
 const SHIP_SKINS = [
   {id:"default", name:"래현 호",        icon:"🚀", price:0,  file:"ship.webp",   parked:"ship_parked.webp",   glow:"#8fd8ff", desc:"하늘빛 쌍발 전투기 · 기본 우주선"},
   {id:"plasma",  name:"플라즈마 팔콘", icon:"⚡", price:10, file:"ship_2.webp", parked:"ship_parked_2.webp", glow:"#ff5cf0", desc:"보랏빛 기체에 마젠타 플라즈마 날개"},
   {id:"phoenix", name:"피닉스 파이터", icon:"🔥", price:15, file:"ship_3.webp", parked:"ship_parked_3.webp", glow:"#ff8a3d", desc:"불꽃 깃털 날개를 활짝 편 붉은 전투기"},
-  {id:"gold",    name:"골드 크라운쉽", icon:"👑", price:20, file:"ship_4.webp", parked:"ship_parked_4.webp", glow:"#ffd24a", desc:"왕관을 이고 빛나는 황금 왕실 기함"}
+  {id:"gold",    name:"골드 크라운쉽", icon:"👑", price:20, file:"ship_4.webp", parked:"ship_parked_4.webp", glow:"#ffd24a", desc:"왕관을 이고 빛나는 황금 왕실 기함"},
+  {id:"ice",     name:"아크틱 글레이셔", icon:"❄️", price:25, file:"ship_5.webp", parked:"ship_parked_5.webp", glow:"#6ce5ff", desc:"얼음 결정 크리스탈 날개의 냉기 전투기"},
+  {id:"dragon",  name:"에메랄드 드래곤쉽", icon:"🐉", price:28, file:"ship_6.webp", parked:"ship_parked_6.webp", glow:"#3dff9e", desc:"용 비늘 갑옷과 날개를 단 드래곤 기체"},
+  {id:"nova",    name:"블랙홀 노바",    icon:"🌌", price:35, file:"ship_7.webp", parked:"ship_parked_7.webp", glow:"#b388ff", desc:"은하수 특이점 코어를 품은 끝판왕 기함"}
 ];

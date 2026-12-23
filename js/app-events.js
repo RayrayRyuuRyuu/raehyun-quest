@@ -180,6 +180,7 @@ async function handleAct(act, el){
     case "armoryClose": closeArmory(); break;
     case "shopOpen": openShop(); break;
     case "shopClose": closeShop(); break;
+    case "shopTab": shopTabJump(el.dataset.tab); break;   /* 🗂️ v3.6.110 — 상점 상단 4탭 전환 */
     case "fusionOpen": openFusion(); break;
     case "fusionClose": closeFusion(); break;
     case "fusionBuy": confirmCraftFusion(el.dataset.fus); break;
@@ -862,7 +863,7 @@ showView(bootView, false);
 /* ✍️ v3.6.106 — navSeedHome(bootView) 는 없앴습니다: 이제 ensureBackGuard 가 손짓마다 제스처 가드를 맞춥니다 */
 swPaint();
 syncBoot();
-window.__questVersion = "3.6.109";
+window.__questVersion = "3.6.110";
 try{ bgmInit(); }catch(e){}          /* 🎵 v3.6.103 — 배경음(BGM) 준비 · 기본 꺼짐 · 🎵 켠 상태에서만 첫 제스처 뒤 SOUND && bgmOn() 일 때 재생 */
 /* 🧪 테스트 모드 · 👀 v3.6.76~77 구경 모드 — 상단 바를 띄우고, 첫 진입이면 서버 사본으로 한 번 채웁니다(읽기 1회·쓰기 0회) */
 if(TEST_MODE || GUEST_MODE){

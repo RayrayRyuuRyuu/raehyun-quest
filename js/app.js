@@ -548,10 +548,16 @@ function showView(view, push){
       /* 🧭 v3.6.90 — 화면을 열 때는 기록을 한 칸 **쌓는다**(pushState). 이 pushState 는 탭(사용자 제스처) 안에서
          일어나므로 안드로이드 크롬이 뒤로가기에서 이 칸을 건너뛰지 않습니다(History Manipulation Intervention).
          v3.6.26 은 replaceState 만 써서, 부팅 때 제스처 없이 쌓인 칸이 그대로 미션 화면이 되어
-         폰 뒤로가기가 앱을 닫았습니다. 같은 화면이 이미 적혀 있으면 겹쳐 쌓지 않습니다. */
+         폰 뒤로가기가 앱을 닫았습니다. 같은 화면이 이미 적혀 있으면 겹쳐 쌓지 않습니다.
+         ✍️ v3.6.106 — 이 칸이 '사용자 제스처 안에서 쌓인 칸' 임을 g:1 로 적어 둡니다(ensureBackGuard 가 봄). */
+      keep.g = (typeof navigator !== "undefined" && navigator.userActivation) ? (navigator.userActivation.isActive ? 1 : 0) : 1;
       history.pushState(keep, "", "#" + view);
+    }else if(_prev && _prev.rq && _prev.view === view && !_prev.modal && !_prev.hj && (_prev.g || _prev.base)){
+      /* ✍️ v3.6.106 — popstate 안에서 replaceState 를 다시 하면 제스처 표시(g:1)·바닥 표시가 사라져
+         다음 탭의 ensureBackGuard 가 기록을 한 칸 더 만들게 됩니다. 이미 같은 모양의 칸이면 그대로 둡니다. */
     }else{
       if(_prev && _prev.base) keep.base = 1;      /* v3.6.26 — 앱의 바닥 칸은 바닥으로 남긴다 */
+      if(_prev && _prev.g && _prev.view === view) keep.g = 1;
       history.replaceState(keep, "", "#" + view);
     }
   }catch(e){}
@@ -623,32 +629,41 @@ function closeTopOverlay(){
   if($("#speak") && !$("#speak").hidden){ closeSpeak(); return true; }
   if($("#typer") && !$("#typer").hidden){ closeTyping(); return true; }   /* v3.6.22 — ✍️ 쓰기 팝업도 */
   return false;
-}var BACKNOOP = 0;          /* 첫 칸에서 뒤로가기를 누른 시각 — 2.5초 안에 또 누르면 나간다 *//* v3.6.26 — 뒤로가기를 받을 **화면 칸**을 다시 깔아 둡니다(홈 바닥 바로 위). */
-function navPushHome(){
-  try{ history.pushState({view:"home", rq:1}, "", "#home"); }catch(e){}
-}/* v3.6.26 — 보던 화면으로 바로 열렸을 때: **손대기 전에 쌓은 칸**은 안드로이드 크롬이 뒤로가기에서
-   건너뜁니다(History Manipulation Intervention). 그래서 첫 손짓(탭·키)이 들어오는 순간, 그 화면 칸을
-   홈 바닥 위에 다시 올려 둡니다 — 그때부터는 폰 뒤로가기가 확실히 앱 안 홈으로 옵니다. */
-var NAV_SEEDED = false;function navSeedHome(v){
-  if(!v || v === "home"){ NAV_SEEDED = true; return; }
-  var seed = function(){
-    if(NAV_SEEDED) return;
-    NAV_SEEDED = true;
-    document.removeEventListener("pointerdown", seed, true);
-    document.removeEventListener("touchstart", seed, true);
-    document.removeEventListener("keydown", seed, true);
-    try{
-      if(overlayOpen()) return;                        /* 팝업을 여는 손짓이면 그대로 */
-      var st = history.state;
-      if(!st || st.base || st.view !== VIEW) return;   /* 이미 바닥 위 칸임 */
-      history.replaceState({view:"home", base:1, rq:1}, "", "#home");   /* 지금 칸 = 홈 바닥 */
-      history.pushState(st, "", "#" + VIEW);                            /* 보던 화면을 그 위에 */
-    }catch(e){}
-  };
-  document.addEventListener("pointerdown", seed, true);
-  document.addEventListener("touchstart", seed, true);
-  document.addEventListener("keydown", seed, true);
-}window.addEventListener("popstate", function(e){
+}var BACKNOOP = 0;          /* 첫 칸에서 뒤로가기를 누른 시각 — 2.5초 안에 또 누르면 나간다 */
+/* ✍️ v3.6.106 — 상시 제스처 가드(ensureBackGuard). 류류님 "아직도 퀘스트 화면에서 뒤로가기하면 꺼져"(4번째)
+   안드로이드 크롬은 **사용자 제스처 없이** 만들어진 기록 칸을 뒤로가기에서 통째로 건너뛰고(History
+   Manipulation Intervention), 건너뛸 칸밖에 없으면 앱 밖으로 나가 버립니다. v3.6.26 의 navSeedHome 은
+   첫 손짓에 한 번만 돌았고, popstate 안의 navPushHome() 은 제스처가 없어 또 건너뛰어졌습니다.
+   → 이제는 문서 어디를 누르든(pointerdown·touchstart·keydown 캡처) 그 **제스처 안에서**
+     기록 꼭대기를 "바닥 칸(base:1) 바로 위 + 지금 화면 칸(g:1)" 모양으로 맞춰 둡니다.
+     그래야 폰 뒤로가기가 항상 앱 안의 바닥 칸에 닿고(→ 홈 또는 "한 번 더" 안내), 앱이 꺼지지 않습니다. */
+function ensureBackGuard(){
+  try{
+    if(typeof history === "undefined" || !history.pushState) return;
+    if(overlayOpen() || MODAL_PUSH || MODAL_TIMER) return;   /* 팝업이 떠 있으면 팝업 칸을 건드리지 않는다 */
+    var st = history.state;
+    if(st && (st.modal || st.hj)) return;                    /* 팝업 칸·한자 하위 칸도 그대로 */
+    if(st && st.rq && !st.base && st.view === VIEW && st.g) return;   /* 이미 제스처로 쌓은 지금 화면 칸 */
+    if(st && st.rq && st.base){
+      /* 바닥 칸 위 — 지금 화면 칸을 이 제스처 안에서 새로 쌓는다 */
+      history.pushState({view: VIEW, rq:1, g:1}, "", "#" + VIEW);
+      return;
+    }
+    /* 지금 칸이 제스처 없이 적힌 칸(부팅 직후 등)이거나 화면과 어긋났을 때:
+       이 칸을 바닥 칸으로 바꾸고, 그 위에 지금 화면 칸을 제스처 안에서 새로 쌓는다 */
+    history.replaceState({view:"home", base:1, rq:1}, "", "#home");
+    history.pushState({view: VIEW, rq:1, g:1}, "", "#" + VIEW);
+  }catch(e){}
+}
+(function(){
+  try{
+    if(typeof document === "undefined" || typeof history === "undefined" || !history.pushState) return;
+    document.addEventListener("pointerdown", ensureBackGuard, true);
+    document.addEventListener("touchstart", ensureBackGuard, true);
+    document.addEventListener("keydown", ensureBackGuard, true);
+  }catch(e){}
+})();
+window.addEventListener("popstate", function(e){
   /* v3.6.26 — 뒤로가기 한 번 = 한 칸.
      ① 우리가 정리한 칸이면 아무 것도 하지 않음 ② 팝업이 떠 있으면 팝업만 닫기(화면 그대로)
      ③ 학습 하위 화면이면 그 위 화면 ④ 바닥 칸·모르는 칸이면 **홈**으로(앱은 꺼지지 않는다)
@@ -664,18 +679,20 @@ var NAV_SEEDED = false;function navSeedHome(v){
   var st = e.state || null;
   var v = (st && st.view) || "home";
   if(st && st.base){
-    /* 앱의 바닥 칸 — 어떤 화면이 적혀 있든 홈으로. 다음 뒤로가기를 받을 칸을 다시 깔아 둔다 */
-    if(VIEW !== "home"){ BACKNOOP = 0; showView("home", false); navPushHome(); return; }
+    /* 앱의 바닥 칸 — 어떤 화면이 적혀 있든 홈으로.
+       ✍️ v3.6.106 — 여기서 pushState(navPushHome) 하지 않습니다: popstate 안의 pushState 는 제스처가 없어
+       안드로이드 크롬이 다음 뒤로가기에서 그대로 건너뛰고 앱이 꺼졌습니다.
+       가드 칸 다시 깔기는 다음 탭 때 ensureBackGuard 가 제스처 안에서 맡습니다. */
+    if(VIEW !== "home"){ BACKNOOP = 0; showView("home", false); return; }
     var nowT = Date.now();
     if(BACKNOOP && nowT - BACKNOOP < 2500){ BACKNOOP = 0; try{ history.back(); }catch(x){} return; }
     BACKNOOP = nowT;
-    navPushHome();
     toast("한 번 더 누르면 앱을 닫아요");
     return;
   }
   if(!st){
-    /* 우리 칸이 아닌 자리로 돌아왔을 때 — 화면은 살아 있으니 홈으로 두고 칸을 다시 깐다 */
-    BACKNOOP = 0; showView("home", false); navPushHome(); return;
+    /* 우리 칸이 아닌 자리로 돌아왔을 때 — 화면은 살아 있으니 홈으로 둔다(가드는 다음 탭에서) */
+    BACKNOOP = 0; showView("home", false); return;
   }
   if(v === "hanja"){
     /* 입장 화면 → 고르기/쓰기 사이의 뒤로가기 (v3.2) */
@@ -3041,16 +3058,24 @@ function modalConsume(){
   if(MODAL_TIMER){ clearTimeout(MODAL_TIMER); MODAL_TIMER = null; }
   if(overlayOpen()){
     /* ♻️ v3.6.69 — 다른 팝업이 아직 떠 있으면(겹친 팝업 중 하나만 닫힘) 그 팝업의 칸 하나만 바로 정리 */
-    POP_SELF = true;
-    try{ history.back(); }catch(e){ POP_SELF = false; }
+    modalBackOne();
     return;
   }
   MODAL_TIMER = setTimeout(function(){
     MODAL_TIMER = null;
     if(overlayOpen() || MODAL_PUSH) return;  /* 그 사이에 새 팝업이 열렸다 */
+    modalBackOne();
+  }, 120);
+}
+/* ✍️ v3.6.106 — history.back() 안전장치: 지금 칸이 정말 '팝업 칸'(state.modal)일 때만 되돌립니다.
+   팝업 칸이 아닌데 history.back() 을 부르면 화면 칸이나 앱 자체를 밀어내 앱이 꺼질 수 있습니다. */
+function modalBackOne(){
+  try{
+    var st = history.state;
+    if(!st || !st.modal){ MODAL_PUSH = 0; return; }
     POP_SELF = true;
     try{ history.back(); }catch(e){ POP_SELF = false; }
-  }, 120);
+  }catch(e){}
 }function openSheet(title, html){
   $("#sheetTitle").textContent = title;
   $("#sheetBody").innerHTML = html;
@@ -3846,7 +3871,7 @@ try{
   history.pushState({view:bootView, rq:1}, "", "#" + bootView);
 }catch(e){ bootView = "home"; }
 showView(bootView, false);
-navSeedHome(bootView);
+/* ✍️ v3.6.106 — navSeedHome(bootView) 는 없앴습니다: 이제 ensureBackGuard 가 손짓마다 제스처 가드를 맞춥니다 */
 swPaint();
 syncBoot();
 window.__questVersion = "3.6.106";

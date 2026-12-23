@@ -843,13 +843,16 @@ const LOBBY_BGS = [
   {id:"olympus",   name:"천상 올림포스 신전",    icon:"🏛️", price:35, file:"bg_olympus.webp",  desc:"구름 바다 위 찬란한 황금 신전"},
   {id:"celestial", name:"우주 별하늘 궁전",      icon:"🌌", price:35, file:"bg_celestial.webp", desc:"은하수 위 황금 천구 링의 성채"}
 ];
-/* ✨ v3.6.66 → v3.6.71 — 💎 상점 회전 이펙트 8종 (가격 = 수정 소모량, 기본 star 는 무료 · 기본 해금)
+/* ✨ v3.6.66 → v3.6.115 — 💎 상점 이펙트 12종 (가격 = 수정 소모량, 기본 star 는 무료 · 기본 해금)
    · 로비 무기 주변의 빙글빙글 도는 궤도/마법진 레이어(.lb-fx)를 이 id 로 바꿔 끼웁니다.
    · 구매한 이펙트는 S.ownedFx 에 쌓이고, 상점 소모량 crystalSpent() = 보유 배경 가격 합 + 보유 이펙트 가격 합.
    · v3.6.70: star 를 뺀 7종은 마법진 일러스트(file = assets/fx/ 파일명 · 512×512 RGBA WebP)를 천천히 회전시켜 보여 줍니다.
      그림이 없는 star(기본 별빛 궤도)는 기존 CSS 궤도 마크업(.fx-glow/.fx-ring/.fx-orb · parts 입자 글자 6개) 그대로.
      색·회전 속도·발광은 styles.css 의 .lb-fx.fd-<id> 가 정합니다.
-   · v3.6.71(2026-12-20): 살 수 있는 회전 이펙트 7종(fire~galaxy) 가격을 모두 💎 수정 10개로 통일 · star 무료 기본(0) 그대로. */
+   · v3.6.71(2026-12-20): 살 수 있는 회전 이펙트 7종(fire~galaxy) 가격을 모두 💎 수정 10개로 통일 · star 무료 기본(0) 그대로.
+   · ⚔️🔥🐉💎 v3.6.115(2026-12-24): 신규 무기 오라·동반자 궤도 4종 추가(각 💎15 · style:"static" → 회전 없이 둥둥+발광 · cat = 분류)
+     - 무기 오라: aura_sword(청백 검기 오라) · aura_flame(흑적 오라 불씨 · 밝기 보정)  /  동반자 궤도: pet_dragons(쌍둥이 수호 드래곤) · pet_crystals(부유 수호 수정)
+     - 그림은 assets/fx/fx_*.webp (512×512 투명 WebP · 가운데 80×80 알파 0) · style 이 "static" 이면 .lb-fx.fx-static 이 붙어 fxSpinA 대신 fxFloatA(위아래 ±4px 둥둥 + 숨 쉬듯 발광)가 돌아갑니다. */
 const LOBBY_FX = [
   {id:"star",    name:"별빛 궤도",       icon:"✨", price:0,  desc:"반짝이는 기본 궤도",         parts:["✦","✧","✦","✧","✦","✧"]},
   {id:"fire",    name:"불꽃 소용돌이",   icon:"🔥", price:10, desc:"활활 타오르는 불꽃 회오리",   file:"fx_fire.webp"},
@@ -858,7 +861,13 @@ const LOBBY_FX = [
   {id:"moon",    name:"달빛 마법진",     icon:"🌙", price:10, desc:"은은한 달빛 룬 마법진",       file:"fx_moon.webp"},
   {id:"rainbow", name:"무지개 소용돌이", icon:"🌈", price:10, desc:"일곱 빛깔 무지개 회오리",     file:"fx_rainbow.webp"},
   {id:"royal",   name:"황금 룬 마법진",  icon:"👑", price:10, desc:"황금빛 별 마법진",           file:"fx_royal.webp"},
-  {id:"galaxy",  name:"은하 소용돌이",   icon:"🌌", price:10, desc:"우주를 닮은 은하 회오리",     file:"fx_galaxy.webp"}
+  {id:"galaxy",  name:"은하 소용돌이",   icon:"🌌", price:10, desc:"우주를 닮은 은하 회오리",     file:"fx_galaxy.webp"},
+  /* ⚔️🔥 v3.6.115 — 무기 오라 2종 (비회전 · 둥둥+발광) */
+  {id:"aura_sword",   name:"청백 검기 오라",     icon:"⚔️", price:15, desc:"날카로운 청백 검기 실선과 빛가루",         file:"fx_aura_sword.webp",   style:"static", cat:"무기 오라"},
+  {id:"aura_flame",   name:"흑적 오라 불씨",     icon:"🔥", price:15, desc:"좌우로 타오르는 붉은·황금 불꽃 리본",       file:"fx_aura_flame.webp",   style:"static", cat:"무기 오라"},
+  /* 🐉💎 v3.6.115 — 동반자 궤도 2종 (비회전 · 둥둥+발광) */
+  {id:"pet_dragons",  name:"쌍둥이 수호 드래곤", icon:"🐉", price:15, desc:"푸른 용·황금 용이 좌우를 지키는 궤도",   file:"fx_pet_dragons.webp",  style:"static", cat:"동반자 궤도"},
+  {id:"pet_crystals", name:"부유 수호 수정",     icon:"💎", price:15, desc:"보라·시안 수정과 황금 깃털이 둥둥",       file:"fx_pet_crystals.webp", style:"static", cat:"동반자 궤도"}
 ];
 /* 🗣️ v3.6.88 — 💎 상점 목소리: 기본 TTS(무료) + 진짜 사람 목소리 녹음 팩 (v3.6.95 🎀 피피 · 🤵 영국 신사 · 🌟 밝은 원어민 쌤 전부 6수정 통일 · v3.6.103 🧒 남자아이 친구 · 👧 여자아이 친구 6수정 추가 — 총 5팩)
    · 구매한 목소리는 S.ownedVoices 에 쌓이고, 상점 소모량 crystalSpent() = 보유 배경 + 이펙트 + 합성 + 우주선 + 목소리 가격 합 (중복 차감 없음)

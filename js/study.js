@@ -423,7 +423,7 @@ function voiceMp3URL(text, pack){
   try{
     if(typeof VOICE_RECORDED !== "undefined" && Array.isArray(VOICE_RECORDED) && VOICE_RECORDED.indexOf(k) < 0) return "";
   }catch(e){ return ""; }
-  return "assets/voices/" + pack.dir + "/" + k + ".mp3?v=" + ((typeof window !== "undefined" && window.__questVersion) || "3.6.114");
+  return "assets/voices/" + pack.dir + "/" + k + ".mp3?v=" + ((typeof window !== "undefined" && window.__questVersion) || "3.6.115");
 }
 function voiceAudioStop(){
   try{ if(RQ_VOICE_AUDIO){ RQ_VOICE_AUDIO.pause(); RQ_VOICE_AUDIO = null; try{ if(typeof bgmDuck === "function") bgmDuck(false); }catch(e){} } }catch(e){}
@@ -436,7 +436,7 @@ function voiceSampleSentence(){
 }
 function voiceSampleURL(pack){
   if(!pack || !pack.dir) return "";
-  return "assets/voices/" + pack.dir + "/sample.mp3?v=" + ((typeof window !== "undefined" && window.__questVersion) || "3.6.114");
+  return "assets/voices/" + pack.dir + "/sample.mp3?v=" + ((typeof window !== "undefined" && window.__questVersion) || "3.6.115");
 }
 function speakVoiceSample(pack, lang){
   var text = voiceSampleSentence();
@@ -932,7 +932,7 @@ function rpArenaInnerHTML(el, wd, scOpt, hp, boss, mon, wpn, hit, hurt, combo, p
      영어 뜻은 아레나 아래 넓은 네모 카드(#stBody .rp-defcard · .rp-defbig)에 큼직하게 보여 줍니다. */
   return ''
     + '<div class="rp-arena-bg" aria-hidden="true" style="background-image:url(\'assets/bg/' + esc(bgFile) + '?v=' + esc(ver) + '\')"></div>'
-    + '<div class="rp-arena-fx lb-fx fd-' + esc(fxId) + '" aria-hidden="true">' + fxHtml + '</div>'
+    + '<div class="rp-arena-fx lb-fx fd-' + esc(fxId) + ((fxObj && fxObj.style === "static") ? " fx-static" : "") + '" aria-hidden="true">' + fxHtml + '</div>'
     + '<div class="rp-hud">'
     +   '<span class="rp-hud-l">' + evChip + '</span>'
     +   '<span class="rpttl">Reading Planet · 단어 쓰기</span>'
@@ -1000,7 +1000,7 @@ function battleStagePaint(el, o){
   var mon = BATTLE_MONS[mkey] || BATTLE_MONS.m3;
   if(o.mon && o.mon.file) mon = o.mon;   /* 👾 v3.6.113 — 게임별 풀에서 고른 괴물(자동 교체 · 티어) */
   var w = battleWeapon();
-  var ver = window.__questVersion || "3.6.114";
+  var ver = window.__questVersion || "3.6.115";
   var fx = BATTLE_PENDING; BATTLE_PENDING = null;
   var hit = !!(fx && fx.kind === "hit"), hurt = !!(fx && fx.kind === "hurt");
   var combo = Math.max(0, BATTLE_COMBO | 0);
@@ -1645,7 +1645,7 @@ var TP_SPACE_ALIENS = [
   {file:"assets/space/alien_3.webp", name:"수정 딱정벌레"}
 ];
 var TP_SPACE_BOSS = {file:"assets/space/alien_boss.webp", name:"왕관 모함"};
-function tpSpaceVer(){ return (typeof window !== "undefined" && window.__questVersion) || "3.6.114"; }
+function tpSpaceVer(){ return (typeof window !== "undefined" && window.__questVersion) || "3.6.115"; }
 /* 👾 v3.6.113 — 이번 판(세트) 괴물 10마리: 게임별 풀(tp_ko / tp_en 완전 분리)에서 자동 교체 + 티어
    · 첫 마리는 가끔(높은 회차에는 자주) 티어를 뽑아 일반/엘리트/👑보스로 등장 · 마지막 10번째는 아이지 보스(직전 판 보스와 다른 보스 우선) */
 function tpBuildFoes(mode){

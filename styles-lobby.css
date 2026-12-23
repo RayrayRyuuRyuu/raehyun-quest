@@ -1569,15 +1569,15 @@ body.missions-mode .mcard.qcard.clear .qsp2{color:#FF8FB8;text-shadow:0 0 8px rg
 .lobby{background:#05061A;--bgimg:url("assets/bg/bg_altar.webp?v=3.6.90")}
 .lobby[data-bg="altar"]{--bgimg:url("assets/bg/bg_altar.webp?v=3.6.90")}
 .lobby[data-bg="storm"]{--bgimg:url("assets/bg/bg_storm.webp?v=3.6.90")}
-.lobby[data-bg="lava"]{--bgimg:url("assets/bg/bg_lava.webp?v=3.6.114")}
+.lobby[data-bg="lava"]{--bgimg:url("assets/bg/bg_lava.webp?v=3.6.115")}
 /* 🌿 v3.6.111 — 탐험 배경 3종 신규: 고대 정글 유적 · 만년설 얼음 요새 · 심해 아틀란티스 유적 (용암 화산 던전은 같은 파일명 교체로 자동 업그레이드) */
-.lobby[data-bg="jungle"]{--bgimg:url("assets/bg/bg_jungle.webp?v=3.6.114")}
-.lobby[data-bg="ice"]{--bgimg:url("assets/bg/bg_ice.webp?v=3.6.114")}
-.lobby[data-bg="atlantis"]{--bgimg:url("assets/bg/bg_atlantis.webp?v=3.6.114")}
+.lobby[data-bg="jungle"]{--bgimg:url("assets/bg/bg_jungle.webp?v=3.6.115")}
+.lobby[data-bg="ice"]{--bgimg:url("assets/bg/bg_ice.webp?v=3.6.115")}
+.lobby[data-bg="atlantis"]{--bgimg:url("assets/bg/bg_atlantis.webp?v=3.6.115")}
 .lobby[data-bg="gold"]{--bgimg:url("assets/bg/bg_gold.webp?v=3.6.90")}
 /* 👑 v3.6.109 — 신화급 배경 3대장: 천상 올림포스 신전 · 우주 별하늘 궁전 (gold 는 같은 파일명 교체로 자동 업그레이드) */
-.lobby[data-bg="olympus"]{--bgimg:url("assets/bg/bg_olympus.webp?v=3.6.114")}
-.lobby[data-bg="celestial"]{--bgimg:url("assets/bg/bg_celestial.webp?v=3.6.114")}
+.lobby[data-bg="olympus"]{--bgimg:url("assets/bg/bg_olympus.webp?v=3.6.115")}
+.lobby[data-bg="celestial"]{--bgimg:url("assets/bg/bg_celestial.webp?v=3.6.115")}
 .lobby::before{content:"";position:absolute;inset:0;z-index:0;pointer-events:none;
   background-color:#05061A;background-image:var(--bgimg);background-repeat:no-repeat;
   background-size:cover;background-position:center bottom}
@@ -1770,6 +1770,29 @@ body.missions-mode .mcard.qcard.clear .qsp2{color:#FF8FB8;text-shadow:0 0 8px rg
 /* ── 🌌 galaxy — 은하 소용돌이 (💎10): 보라·파랑·분홍 은하 마법진 · 34s 정회전 ── */
 .lb-fx.fd-galaxy{--fxh1:rgba(140,100,255,.55);--fxh2:rgba(63,168,255,.24);--fxspk:#C9B6FF;--fxspin:34s;--fxhp:4.6s}
 
+/* ── ⚔️🔥🐉💎 v3.6.115 — 신규 무기 오라·동반자 궤도 4종 (style:"static" · 절대 회전 없음!) ──
+   · 기존 마법진 링 7종(fire~galaxy)은 .fx-ringimg 가 fxSpinA 로 계속 회전하지만,
+     이 4종(aura_sword · aura_flame · pet_dragons · pet_crystals)은 .lb-fx.fx-static 이 붙어 fxSpinA 를 끄고
+     fxFloatA 로 은은하게 위아래 ±4px 둥둥 + 숨 쉬듯 발광(opacity .86~1 · drop-shadow)만 합니다.
+   · 로비(#lobbyFx) · 상점 썸네일(.fx-mini) · 크게 보기(.zoom-fxwrap) · 아레나(.rp-arena-fx) 모두 같은 규칙
+   · .fx-halo 는 기존 fxHaloPulse 로 호흡, .fx-spark 는 반짝임 — 모두 회전 없음
+   · aura_flame 은 원본이 어두워(평균 밝기 37) img 에 brightness(1.25) saturate(1.1) 보정 */
+.lb-fx.fd-aura_sword{--fxh1:rgba(120,225,255,.58);--fxh2:rgba(70,140,255,.22);--fxspk:#E8FBFF;--fxhp:3.8s;--fxfl:3.8s}
+.lb-fx.fd-aura_flame{--fxh1:rgba(255,96,44,.52);--fxh2:rgba(255,176,48,.22);--fxspk:#FFD27A;--fxhp:3.1s;--fxfl:4.0s}
+.lb-fx.fd-pet_dragons{--fxh1:rgba(96,176,255,.5);--fxh2:rgba(255,200,70,.22);--fxspk:#FFF3C4;--fxhp:4.2s;--fxfl:4.4s}
+.lb-fx.fd-pet_crystals{--fxh1:rgba(172,124,255,.52);--fxh2:rgba(90,220,255,.24);--fxspk:#E9D8FF;--fxhp:4.6s;--fxfl:4.0s}
+.lb-fx.fx-static .fx-ringimg{animation:fxFloatA var(--fxfl,4s) ease-in-out infinite}
+@keyframes fxFloatA{
+  0%,100%{transform:translate(-50%,-50%) translateY(-4px);opacity:.86;filter:drop-shadow(0 0 8px var(--fxh1, rgba(140,190,255,.55)))}
+  50%{transform:translate(-50%,-50%) translateY(4px);opacity:1;filter:drop-shadow(0 0 16px var(--fxh1, rgba(140,190,255,.55))) drop-shadow(0 0 28px var(--fxh2, rgba(120,120,255,.24)))}
+}
+.lb-fx.fd-aura_flame .fx-ringimg img{filter:brightness(1.25) saturate(1.1)}
+.lb-fx.fx-mini.fx-static .fx-ringimg{animation-name:fxFloatAmini}
+@keyframes fxFloatAmini{
+  0%,100%{transform:translate(-50%,-50%) translateY(-2px);opacity:.86;filter:drop-shadow(0 0 4px var(--fxh1, rgba(140,190,255,.55)))}
+  50%{transform:translate(-50%,-50%) translateY(2px);opacity:1;filter:drop-shadow(0 0 8px var(--fxh1, rgba(140,190,255,.55)))}
+}
+
 /* ── 상점 카드 썸네일 안 미니 미리보기(.fx-thumb + .lb-fx.fx-mini) ── */
 .shop-thumb.fx-thumb{background:radial-gradient(circle at 50% 46%, #1D2260 0%, #0B0C28 72%);display:flex;align-items:center;justify-content:center}
 .lb-fx.fx-mini{position:absolute;left:50%;top:50%;width:54px;height:54px;max-width:none;transform:translate(-50%,-50%);--fxsz:54px;z-index:0}
@@ -1805,6 +1828,7 @@ body.missions-mode .mcard.qcard.clear .qsp2{color:#FF8FB8;text-shadow:0 0 8px rg
 @media (prefers-reduced-motion: reduce){
   .lb-fx .fx-glow,.lb-fx .fx-ring,.lb-fx .fx-orb,.lb-fx .fx-orb i,
   .lb-fx .fx-halo,.lb-fx .fx-ringimg,.lb-fx .fx-spark{animation:none !important}
+  .lb-fx.fx-static .fx-ringimg{transform:translate(-50%,-50%)}
 }
 
 

@@ -1,12 +1,13 @@
 "use strict";
 /* ═══════════════════════════════════════════════════════════════════
-   👾💬 v3.6.116 (2026-12-24) — 괴물 도감 데이터 (별도 경량 파일)
+   👾💬 v3.6.117 (2026-12-24) — 괴물 도감 데이터 (별도 경량 파일)
    ① 4개 게임별 **완전 분리** 괴물 풀 (서로 1마리도 안 겹침!)
-      · tp_ko   — 🇰🇷 타자 한국어 (#tpSpace · KO) : 우주 생물 12종 (일반 6 · 엘리트 3 · 👑보스 3)
-      · tp_en   — 🇺🇸 타자 영어 (#tpSpace · EN)  : 메카·사이버 함대 10종 (일반 4 · 엘리트 4 · 👑보스 2)
+      · tp_ko   — 🇰🇷 타자 한국어 (#tpSpace · KO) : 우주 생물 16종 (일반 10 · 엘리트 3 · 👑보스 3)
+      · tp_en   — 🇺🇸 타자 영어 (#tpSpace · EN)  : 메카·사이버 함대 16종 (일반 10 · 엘리트 4 · 👑보스 2)
       · pathways — 📘 Pathways (#pwArena)         : 판타지 괴물 4종 (일반 2 · 엘리트 1 · 👑보스 1)
       · rp      — 🪐 Reading Planet (#rpArena)    : 판타지 괴물 3종 (일반 1 · 엘리트 1 · 👑보스 1)
       ※ v3.6.116 — 확장팩 2탄 10종 추가 (tp_ko +4 · tp_en +6 · 256px 경량 WebP 165.9KB)
+      ※ v3.6.117 — 확장팩 3탄 10종 추가 · 일반 괴물 각 10종 완성 (tp_ko 일반 +4 · tp_en 일반 +6 · 256px 경량 WebP 137.8KB)
    ② 미니 말풍선 대사 — 게임별 등장(enter) · 피격(hurt) · 사망(death)
       · tp_ko : 한국어 (enter 30 · hurt 26 · death 30)
       · tp_en : **영어 전용** ("Bring it on!" · "Ouch!" · "Nooo!") — enter 32 · hurt 26 · death 32
@@ -15,7 +16,7 @@
    · 이 파일은 window.RQ_MONSTERS 전역 하나만 만듭니다. (다른 코드 건드리지 않음)
    ═══════════════════════════════════════════════════════════════════ */
 window.RQ_MONSTERS = {
-  version: "3.6.116",
+  version: "3.6.117",
   tiers: { normal: "일반", elite: "엘리트", boss: "보스" },
   pools: {
     tp_ko: {
@@ -27,6 +28,10 @@ window.RQ_MONSTERS = {
         { id: "ko_slime_mech", folder: "assets/space/", file: "alien_slime_mech.webp", name: "강철 슬라임 드론", tier: "normal" },
         { id: "ko_star_octopus", folder: "assets/space/", file: "ko_star_octopus.webp", name: "별빛 문어", tier: "normal" },
         { id: "ko_lava_worm", folder: "assets/space/", file: "ko_lava_worm.webp", name: "용암 애벌레", tier: "normal" },
+        { id: "ko_comet_bat", folder: "assets/space/", file: "ko_comet_bat.webp", name: "혜성 박쥐", tier: "normal" },
+        { id: "ko_bubble_crab", folder: "assets/space/", file: "ko_bubble_crab.webp", name: "별거품 게", tier: "normal" },
+        { id: "ko_ring_snail", folder: "assets/space/", file: "ko_ring_snail.webp", name: "토성 고리 달팽이", tier: "normal" },
+        { id: "ko_spark_fox", folder: "assets/space/", file: "ko_spark_fox.webp", name: "번개 우주 여우", tier: "normal" },
         { id: "ko_plasma_jelly", folder: "assets/space/", file: "alien_plasma_jelly.webp", name: "플라즈마 해파리", tier: "elite" },
         { id: "ko_meteor_golem", folder: "assets/space/", file: "alien_meteor_golem.webp", name: "운석 골렘", tier: "elite" },
         { id: "ko_crystal_moth", folder: "assets/space/", file: "ko_crystal_moth.webp", name: "수정 나방", tier: "elite" },
@@ -42,6 +47,12 @@ window.RQ_MONSTERS = {
         { id: "en_mini_drone", folder: "assets/space/", file: "en_mini_drone.webp", name: "네온 정찰 드론", tier: "normal" },
         { id: "en_gear_spider", folder: "assets/space/", file: "en_gear_spider.webp", name: "기어 거미 로봇", tier: "normal" },
         { id: "en_laser_turret", folder: "assets/space/", file: "en_laser_turret.webp", name: "플라즈마 포탑선", tier: "normal" },
+        { id: "en_pixel_cube", folder: "assets/space/", file: "en_pixel_cube.webp", name: "픽셀 큐브 봇", tier: "normal" },
+        { id: "en_magnet_saucer", folder: "assets/space/", file: "en_magnet_saucer.webp", name: "자석 비행접시", tier: "normal" },
+        { id: "en_rotor_bug", folder: "assets/space/", file: "en_rotor_bug.webp", name: "프로펠러 비틀봇", tier: "normal" },
+        { id: "en_radar_eye", folder: "assets/space/", file: "en_radar_eye.webp", name: "레이더 아이 드론", tier: "normal" },
+        { id: "en_saw_disc", folder: "assets/space/", file: "en_saw_disc.webp", name: "블레이드 원반선", tier: "normal" },
+        { id: "en_battery_imp", folder: "assets/space/", file: "en_battery_imp.webp", name: "볼트 배터리 봇", tier: "normal" },
         { id: "en_neon_stingray", folder: "assets/space/", file: "alien_neon_stingray.webp", name: "네온 스팅레이", tier: "elite" },
         { id: "en_iron_skull", folder: "assets/space/", file: "alien_iron_skull_warship.webp", name: "아이언 스컬 전함", tier: "elite" },
         { id: "en_volt_viper", folder: "assets/space/", file: "en_volt_viper.webp", name: "볼트 바이퍼 메카", tier: "elite" },

@@ -423,7 +423,7 @@ function voiceMp3URL(text, pack){
   try{
     if(typeof VOICE_RECORDED !== "undefined" && Array.isArray(VOICE_RECORDED) && VOICE_RECORDED.indexOf(k) < 0) return "";
   }catch(e){ return ""; }
-  return "assets/voices/" + pack.dir + "/" + k + ".mp3?v=" + ((typeof window !== "undefined" && window.__questVersion) || "3.6.116");
+  return "assets/voices/" + pack.dir + "/" + k + ".mp3?v=" + ((typeof window !== "undefined" && window.__questVersion) || "3.6.117");
 }
 function voiceAudioStop(){
   try{ if(RQ_VOICE_AUDIO){ RQ_VOICE_AUDIO.pause(); RQ_VOICE_AUDIO = null; try{ if(typeof bgmDuck === "function") bgmDuck(false); }catch(e){} } }catch(e){}
@@ -436,7 +436,7 @@ function voiceSampleSentence(){
 }
 function voiceSampleURL(pack){
   if(!pack || !pack.dir) return "";
-  return "assets/voices/" + pack.dir + "/sample.mp3?v=" + ((typeof window !== "undefined" && window.__questVersion) || "3.6.116");
+  return "assets/voices/" + pack.dir + "/sample.mp3?v=" + ((typeof window !== "undefined" && window.__questVersion) || "3.6.117");
 }
 function speakVoiceSample(pack, lang){
   var text = voiceSampleSentence();
@@ -1000,7 +1000,7 @@ function battleStagePaint(el, o){
   var mon = BATTLE_MONS[mkey] || BATTLE_MONS.m3;
   if(o.mon && o.mon.file) mon = o.mon;   /* 👾 v3.6.113 — 게임별 풀에서 고른 괴물(자동 교체 · 티어) */
   var w = battleWeapon();
-  var ver = window.__questVersion || "3.6.116";
+  var ver = window.__questVersion || "3.6.117";
   var fx = BATTLE_PENDING; BATTLE_PENDING = null;
   var hit = !!(fx && fx.kind === "hit"), hurt = !!(fx && fx.kind === "hurt");
   var combo = Math.max(0, BATTLE_COMBO | 0);
@@ -1068,22 +1068,66 @@ function battleLiveHurt(){
     var p2 = el.querySelector(".bs-pop"); if(p2 && p2.parentNode) p2.parentNode.removeChild(p2);
   }, 850);
 }
+/* 🔁 v3.6.117 — 영역 게임에 새로 들어오면(홈에서 다시 들어올 때) 이어 하지 않고 조용히 1번부터 새 한 판
+   · Pathways · Reading Planet · 한자 복습(고르기·쓰기) — 이번 바퀴 done 을 비우고 바퀴 수 +1 · 문제 순서는 새로 랜덤 섞기
+   · 포인트 · 누적 기록 · 오늘 푼 개수 통계는 그대로 (절대 되돌리지 않음 · 완주 보상은 온전한 한 판을 끝까지 했을 때만)
+   · 안내 팝업·문구 없음 (조용히) */
+function studyFreshRound(book){
+  try{
+    if(book === "pathways"){
+      const sc = pathScope();
+      const R = pathRound(sc.key);
+      R.round = Math.max(1, Number(R.round) || 1) + 1;
+      R.done = {};
+      wq.pathways = null;
+      try{ localStorage.removeItem(tkey(QUEUE_LS.pathways)); }catch(e){}
+      ST.pin = null;
+      save();
+    }else if(book === "reading_planet"){
+      const sc = rpScope();
+      const R = rpRoundFor(sc);
+      R.round = Math.max(1, Number(R.round) || 1) + 1;
+      R.done = {};
+      wq.reading_planet = null;
+      try{ localStorage.removeItem(tkey(QUEUE_LS.reading_planet)); }catch(e){}
+      ST.pin = null; RPKR.open = false; RPKR.id = null;
+      save();
+    }else if(book === "hanja"){
+      const R = hanjaRoundObj();
+      R.round = Math.max(1, Number(R.round) || 1) + 1;
+      R.done = {};
+      hq.key = ""; hq.ids = [];
+      const W = hanjaWriteObj();
+      W.round = Math.max(1, Number(W.round) || 1) + 1;
+      W.done = {};
+      hwq.key = ""; hwq.ids = [];
+      HJ.c = null; HJ.picked = null; HJ.inp = "";
+      save();
+    }
+  }catch(e){}
+}
 function openStudy(view){
   const book = view === "path" ? "pathways" : view === "rp" ? "reading_planet" : view === "hanja" ? "hanja"
              : view === "typing" ? "typing" : null;
   if(!book) return;
+  const sameArea = (ST.book === book);       /* 🔁 v3.6.117 — 같은 영역 안(한자 입장↔고르기 등)에서는 새 판 규칙을 다시 걸지 않음 */
   if(view !== "path") swStop();               /* 스탑워치는 Pathways 말하기 전용 */
   rpVoiceAbort();                     /* 다른 과목으로 옮기면 듣던 말은 끔 */
   ST.book = book; ST.view = view; ST.pin = null; ST.q++;
   battleClear();                      /* ⚔️ v3.6.82 — 새 학습 화면에 들어가면 콤보·타격 연출 초기화 */
   stClearCurWord();                   /* 다른 과목으로 옮기면 보던 정답은 다시 가림 */
   if(view === "hanja"){ HJ.mode = "gate"; HJ.c = null; HJ.picked = null; HJ.inp = ""; }
+  if(!sameArea && book !== "typing") studyFreshRound(book);   /* 🔁 v3.6.117 — 밖에서 새로 들어오면 조용히 1번부터 (랜덤 순서) */
   const el = $("#study");
   el.className = "overlay study" + (view === "rp" ? " rp" : view === "hanja" ? " hanja" : view === "typing" ? " typing" : "");
   if(view !== "typing"){ el.classList.remove("kb-open"); el.style.height = ""; el.style.top = ""; el.style.bottom = ""; }
   try{ rpKbFastReset(); }catch(e){}   /* ⚡ v3.6.109 — 화면을 옮기면 0초 반응 상태도 정리 */
   el.hidden = false;
   renderStudy();
+  if(view === "typing" && !sameArea && typeof TP !== "undefined" && TP.started && !TP.done){
+    /* 🔁 v3.6.117 — 타자: 중간에 나갔다 들어오면 하던 세트를 버리고 조용히 1/10 새 한 판 (랜덤 순서 · 같은 탄 유지) */
+    try{ tpStart(TP.mode || "ko"); }catch(e){}
+  }
   if(view === "hanja"){ try{ setTimeout(function(){ if(typeof nhCryPopMaybe === "function") nhCryPopMaybe(); }, 140); }catch(e){} }
 }function closeStudy(){
   const el = $("#study");
@@ -1599,14 +1643,64 @@ var TP = {mode:"ko", set:[], i:0, ok:0, miss:0, skips:0, combo:0, maxCombo:0, ch
           lastKeySnd:0, keyPitch:1, muteUntil:0, inLen:0, bonus:0, cry:0,
           fx:null, wordT0:0, foes:[], game:"tp_ko", dayRun:0, deathShown:false,
           laneBag:[], laneI:-1, lay:null, shipPrev:"", shipAng:null, collideT:null, aimT:null,
-          forceKind:"", raidKind:""};   /* v3.6.40 타자음 디바운스·피치 기록 · v3.6.45 완주 보너스 · v3.6.64 완주 수정 · 🚀 v3.6.84 우주 방어 연출(TP.fx)·단어 시작 시각(TP.wordT0) · 👾 v3.6.113 이번 판 괴물 10마리(TP.foes) · 🧭 v3.6.113 360° 8방향(dirBag·dirI)·레이아웃(TP.lay)·우주선 각도(shipPrev/shipAng) · 👑⚡ v3.6.116 HP 레이드(forceKind 테스트 강제 · raidKind boss/elite) */
-function tpModeObj(k){ return TYPE_MODE[k] || TYPE_MODE.ko; }function tpItem(){ return TP.set[TP.i] || {w:"", hint:""}; }function tpPool(mode){
-  if(mode === "en") return TYPE_EN.map(function(w){ return {w:w, hint:""}; });
-  return TYPE_KO.map(function(x){ return {w:x.w, hint:(x.h ? x.h + " · " : "") + x.m}; });
-}function tpBuildSet(mode){ return shuffle(tpPool(mode)).slice(0, TYPE_SET_N); }function tpNorm(v){ return String(v == null ? "" : v).replace(/\s+/g, ""); }function tpSame(a, b){
-  var x = tpNorm(a), y = tpNorm(b);
-  if(TP.mode === "en") return x.toLowerCase() === y.toLowerCase();
-  return x === y;
+          forceKind:"", raidKind:""};   /* v3.6.40 타자음 디바운스·피치 기록 · v3.6.45 완주 보너스 · v3.6.64 완주 수정 · 🚀 v3.6.84 우주 방어 연출(TP.fx)·단어 시작 시각(TP.wordT0) · 👾 v3.6.113 이번 판 괴물 10마리(TP.foes) · 🧭 v3.6.113 360° 8방향(dirBag·dirI)·레이아웃(TP.lay)·우주선 각도(shipPrev/shipAng) · 👑⚡ v3.6.117 HP 레이드(forceKind 테스트 강제 · raidKind boss/elite) */
+function tpModeObj(k){ return TYPE_MODE[k] || TYPE_MODE.ko; }function tpItem(){ return TP.set[TP.i] || {w:"", hint:"", kind:"word"}; }function tpPool(mode){
+  /* ⌨️ v3.6.117 — 모든 영단어(tp_en)에도 아래 작은 글씨로 한국어 뜻을 붙입니다 (TYPE_EN_KO) */
+  if(mode === "en") return TYPE_EN.map(function(w){ return {w:w, hint:(typeof TYPE_EN_KO !== "undefined" && TYPE_EN_KO[w]) ? TYPE_EN_KO[w] : "", kind:"word"}; });
+  return TYPE_KO.map(function(x){ return {w:x.w, hint:(x.h ? x.h + " · " : "") + x.m, kind:"word"}; });
+}
+/* ⌨️ v3.6.117 — 고급 어휘(사자성어·고급 영단어) / 속담·격려 문장 풀 */
+function tpSpecialList(mode, type){
+  var src = (type === "sent") ? ((mode === "en") ? TYPE_EN_SENT : TYPE_KO_SENT) : ((mode === "en") ? TYPE_EN_ADV : TYPE_KO_ADV);
+  return (src || []).map(function(x){
+    var hint = (x.h ? x.h + " · " : "") + x.m;
+    return {w:x.w, hint:hint, kind:(type === "sent" ? "sent" : "adv")};
+  });
+}
+/* ⚡👑 v3.6.117 — 스테이지별 한 세트 10문제 만들기
+   · 🎯 1탄(일반): 일반 단어 10문제 · 🇺🇸 영어는 짧고 쉬운 단어(3~5글자) 위주로 시원하게
+   · ⚡ 2탄(엘리트): 10번 문제(마지막) = 고급 어휘 (한국어 사자성어 · 영어 고급 영단어)
+   · 👑 3탄(보스): 5번 문제 = 고급 어휘 · 10번 문제(마지막 일격) = 속담·격려 1문장 */
+function tpBuildSet(mode, stageNo, kind){
+  var n = Math.max(1, Number(TYPE_SET_N) || 10);
+  var st = Math.max(1, Number(stageNo) || 1);
+  var kd = kind || tpRaidKind(st);
+  var pool = tpPool(mode);
+  if(mode === "en" && kd === "normal"){
+    var shortP = pool.filter(function(x){ return String(x.w).length <= 5; });
+    if(shortP.length >= n) pool = shortP;
+  }else if(mode === "en" && (kd === "elite" || kd === "boss")){
+    /* ⚡👑 2탄(엘리트)→3탄(보스)은 조금 더 긴 영단어(6글자 이상) 위주로 살짝 난이도 업 */
+    var longP = pool.filter(function(x){ return String(x.w).length >= 6; });
+    if(longP.length >= n) pool = longP;
+  }
+  var slots = [];
+  if(kd === "elite") slots.push({i:n - 1, t:"adv"});
+  else if(kd === "boss"){ slots.push({i:4, t:"adv"}); slots.push({i:n - 1, t:"sent"}); }
+  var spec = [], usedW = {};
+  slots.forEach(function(sl){
+    var list = tpSpecialList(mode, sl.t).filter(function(x){ return !usedW[String(x.w).toLowerCase()]; });
+    if(!list.length) list = tpSpecialList(mode, sl.t);
+    if(!list.length) return;
+    var it = list[Math.floor(Math.random() * list.length)];
+    usedW[String(it.w).toLowerCase()] = 1;
+    spec.push({i:sl.i, it:it});
+  });
+  var base = shuffle(pool.filter(function(x){ return !usedW[String(x.w).toLowerCase()]; }));
+  var out = base.slice(0, n);
+  while(out.length < n) out.push({w:"", hint:"", kind:"word"});
+  spec.forEach(function(sl){ if(sl.i >= 0 && sl.i < n) out[sl.i] = sl.it; });
+  return out;
+}
+function tpNorm(v){ return String(v == null ? "" : v).replace(/\s+/g, ""); }
+function tpClean(v){   /* 🔤 v3.6.117 — 문장 채점 관대 처리: 끝 마침표·느낌표·물음표 유무 무시 · 영문은 소문자 */
+  var s = tpNorm(v).replace(/[.!?]+$/g, "");
+  if(TP && TP.mode === "en") s = s.toLowerCase();
+  return s;
+}
+function tpSame(a, b){
+  var x = tpClean(a), y = tpClean(b);
+  return !!x && x === y;
 }/* 한글 음절 → 2벌식 자모(타수): 초성 1 (쌍자음도 1) · 중성 1 (ㅘㅙㅚㅝㅞㅟㅢ 는 2)
    · 종성 없음 0 / 홑받침(ㄲ·ㅆ 포함) 1 / 겹받침(ㄳㄵㄶㄺㄻㄼㄽㄾㄿㅀㅄ) 2
    예) 도서 = ㄷ+ㅗ + ㅅ+ㅓ = 4 · 학교 = ㅎ+ㅏ+ㄱ + ㄱ+ㅛ = 5 · 관찰 = ㄱ+ㅗ+ㅏ+ㄴ + ㅊ+ㅏ+ㄹ = 7 */
@@ -1646,17 +1740,58 @@ var TP_SPACE_ALIENS = [
   {file:"assets/space/alien_3.webp", name:"수정 딱정벌레"}
 ];
 var TP_SPACE_BOSS = {file:"assets/space/alien_boss.webp", name:"왕관 모함"};
-function tpSpaceVer(){ return (typeof window !== "undefined" && window.__questVersion) || "3.6.116"; }
-/* ⚔️👑⚡ v3.6.116 — 괴물 HP 레이드 (general HP 1 · elite HP 3~5 · 👑 boss HP 10)
-   · 일반: HP 1 (한 방에 시원하게 처치)
+function tpSpaceVer(){ return (typeof window !== "undefined" && window.__questVersion) || "3.6.117"; }
+/* ⚔️👑⚡ v3.6.117 — 스테이지 전환: 🎯 1탄(일반) → ⚡ 2탄(엘리트 HP 3~5) → 👑 3탄(보스 HP 10) → 4탄(일반) → 5탄(엘리트) → 6탄(보스) … 3탄씩 순환
+   · 일반: HP 1 (한 방에 시원하게 처치) — 1탄은 일반 괴물 10종을 한 마리씩 골고루 출현
    · 엘리트: HP 3~5 (남은 세트 문제 수보다 크면 남은 문제 수로 자동 클램프 — 마지막 문제에서 깔끔하게 처치)
    · 👑 보스: HP 10 (세트 문제 수 n ≥ 10 → 10 · n < 10 인 작은 세트 → n, 마지막 문제에서 딱 죽게)
-   · 세트 종류(TP.raidKind) — 오늘 1·3·5회차 = 👑 보스 레이드(같은 보스 1마리가 세트 10문제를 버팀) · 2·4·6회차 = ⚡ 엘리트 세트(엘리트 1~2마리 + 일반 괴물들)
+   · TP.dayRun = 이번 세트의 탄 번호(오늘 완주한 세트 수 + 1 · 세트를 끝까지 완주하면 tpFinish 에서 +1)
    · TP.foes[i] 는 i번째 문제의 괴물 한 칸 — 같은 괴물의 HP 문제들은 hp 가 hpMax→1 로 내려가며 같은 id/name/file 을 공유 (게임별 풀 tp_ko / tp_en 완전 분리 유지) */
 function tpRaidKind(dayRun){
-  if(TP && (TP.forceKind === "boss" || TP.forceKind === "elite")) return TP.forceKind;   /* 테스트·구경용 강제 */
-  if((Number(dayRun) || 1) <= 1) return "boss";            /* 오늘 첫 판 = 👑 보스 HP 10 레이드 */
-  return ((Number(dayRun) % 2) === 0) ? "elite" : "boss";  /* 2·4회차 = ⚡ 엘리트 · 3·5회차 = 👑 보스 */
+  if(TP && (TP.forceKind === "boss" || TP.forceKind === "elite" || TP.forceKind === "normal")) return TP.forceKind;   /* 테스트·구경용 강제 */
+  var st = Math.max(1, Number(dayRun) || 1);
+  var m = (st - 1) % 3;                                      /* 1·4·7…탄 = 일반 · 2·5·8…탄 = 엘리트 · 3·6·9…탄 = 보스 */
+  if(m === 1) return "elite";
+  if(m === 2) return "boss";
+  return "normal";
+}
+/* ⚡👑 v3.6.117 — 스테이지 전환 배너 (1.45초 자동으로 사라짐 · 탭하면 바로 닫힘 · 게임 흐름을 막지 않음)
+   · 1탄 클리어 → 2탄 진입: "⚡ 2탄 · 엘리트를 무찌르러 가자!" / "⚡ Stage 2 · Elite Incoming!"
+   · 2탄 클리어 → 3탄 진입: "👑 3탄 · 보스가 나타났다!" / "👑 Stage 3 · Boss Alert!"
+   · 3탄 클리어 → 다음 모험:  "🎉 보스 격파! 다음 모험으로!" / "🎉 Boss defeated! Next adventure!" */
+var TP_BANNER_TIMER = null;
+function tpStageBannerHide(){
+  if(TP_BANNER_TIMER){ clearTimeout(TP_BANNER_TIMER); TP_BANNER_TIMER = null; }
+  var o = document.getElementById("tpStageBanner");
+  if(o && o.parentNode) o.parentNode.removeChild(o);
+}
+function tpStageText(kind, stage, mode){
+  var en = (mode === "en");
+  if(kind === "elite") return en ? ("⚡ Stage " + stage + " · Elite Incoming!") : ("⚡ " + stage + "탄 · 엘리트를 무찌르러 가자!");
+  if(kind === "boss") return en ? ("👑 Stage " + stage + " · Boss Alert!") : ("👑 " + stage + "탄 · 보스가 나타났다!");
+  return en ? "🎉 Boss defeated! Next adventure!" : "🎉 보스 격파! 다음 모험으로!";
+}
+function tpStageSub(kind, stage, mode){
+  var en = (mode === "en");
+  if(kind === "elite") return en ? ("Stage " + stage + " · Beat the Elite! (HP 3~5)") : (stage + "탄 · HP 3~5 엘리트 괴물을 무찌르자!");
+  if(kind === "boss") return en ? ("Stage " + stage + " · Beat the Boss! (HP 10)") : (stage + "탄 · HP 10 보스를 마지막 일격으로!");
+  return en ? ("Stage " + stage + " · Normal Monsters!") : (stage + "탄 · 일반 괴물들이 기다려!");
+}
+function tpStageBannerShow(kind, stage, mode){
+  try{
+    tpStageBannerHide();
+    var el = document.createElement("div");
+    el.id = "tpStageBanner";
+    el.className = "tp-stageb " + (kind === "boss" ? "boss" : (kind === "elite" ? "elite" : "normal"));
+    el.setAttribute("role", "status");
+    el.setAttribute("data-stage", String(stage));
+    el.setAttribute("data-kind", String(kind || "normal"));
+    el.innerHTML = '<div class="tp-stageb-box"><div class="tp-stageb-main">' + esc(tpStageText(kind, stage, mode)) + '</div>'
+      + '<div class="tp-stageb-sub">' + esc(tpStageSub(kind, stage, mode)) + '</div></div>';
+    el.addEventListener("click", function(){ try{ tpStageBannerHide(); }catch(e){} });
+    (document.body || document.documentElement).appendChild(el);
+    TP_BANNER_TIMER = setTimeout(function(){ try{ tpStageBannerHide(); }catch(e){} }, 1450);
+  }catch(e){}
 }
 function tpPickMon(list, excludeId){
   var c = (list || []).filter(function(m){ return m && m.id !== excludeId; });
@@ -1681,7 +1816,7 @@ function tpBuildFoes(mode){
   TP.game = game; TP.dayRun = 0; TP.leadTier = ""; TP.raidKind = "";
   if(!pool.length) return [];
   var log = mobLogLoad(), g = mobGameState(log, game);
-  var dayRun = g.dayRun + 1; g.dayRun = dayRun;
+  var dayRun = (Number(g.dayRun) || 0) + 1;      /* 👑⚡ v3.6.117 — 오늘 완주한 세트(탄) 수 + 1 = 이번 세트의 탄 번호 (세트 시작이 아니라 완주(tpFinish) 때 +1) */
   TP.dayRun = dayRun;
   var n = Math.max(1, Number(TYPE_SET_N) || 10);
   var kind = tpRaidKind(dayRun);
@@ -1690,6 +1825,22 @@ function tpBuildFoes(mode){
   var elites = pool.filter(function(m){ return m.tier === "elite"; });
   var normals = pool.filter(function(m){ return m.tier === "normal"; });
   var out = [];
+  if(kind === "normal" && normals.length){
+    /* 🎯 1탄(일반) — 일반 괴물을 한 마리씩 골고루(10종이면 10문제 모두 다른 괴물!) · 모두 HP 1 */
+    var bag = shuffle(normals);
+    if(bag.length > 1 && bag[0].id === g.lastMobId){ var tmpB = bag[0]; bag[0] = bag[1]; bag[1] = tmpB; }
+    for(var nni = 0; nni < n; nni++){
+      var nmg = bag[nni % bag.length];
+      if(!nmg) break;
+      out.push(tpFoeRow(nmg, 1, 1));
+    }
+    if(out.length){
+      TP.leadTier = "normal";
+      g.lastMobId = out[out.length - 1].id;
+    }
+    mobLogSave(log);
+    return out;
+  }
   if(kind === "boss" && bosses.length){
     var boss = tpPickMon(bosses, g.lastBossId) || tpPickMon(pool, g.lastMobId) || pool[0];
     var hpMax = Math.max(1, Math.min(10, n));               /* n ≥ 10 → HP 10 · n < 10 → n (마지막 문제에서 딱 죽게) */
@@ -1742,7 +1893,7 @@ function tpBuildFoes(mode){
 }
 function tpFoeObj(i){
   i = Math.abs(Number(i) || 0);
-  if(TP && TP.foes && TP.foes[i]) return TP.foes[i];   /* 👾 v3.6.116 — 이번 판 문제별 괴물(HP) */
+  if(TP && TP.foes && TP.foes[i]) return TP.foes[i];   /* 👾 v3.6.117 — 이번 판 문제별 괴물(HP) */
   if(i >= TYPE_SET_N - 1){
     var bh = Math.max(1, Math.min(10, TYPE_SET_N));
     return {file:TP_SPACE_BOSS.file, name:TP_SPACE_BOSS.name, boss:true, elite:false, tier:"boss", key:"ko_boss_mother", id:"ko_boss_mother", hp:bh, hpMax:bh};
@@ -1752,6 +1903,7 @@ function tpFoeObj(i){
 }
 function tpDur(it){
   var pts = Number(tpWordPts(it)) || 0;
+  if(it && it.kind === "sent") return Math.max(24, Math.min(60, 15 + 2.4 * pts));   /* 🔤 v3.6.117 — 속담·격려 문장은 넉넉하게 (최대 60초) */
   return Math.max(10, Math.min(28, 10 + 1.5 * pts));
 }
 /* ══════════ 🫧 v3.6.114 — 타자 버블슈터형 우주 디펜스 (레이아웃·조준·피격 연출) ══════════
@@ -2104,23 +2256,23 @@ function tpViewportFit(){
 /* ── 시작 · 다음 · 채점 ─────────────────────────── */
 /* ⌨️ v3.6.103 — 로비 타자 도전 포탈을 누르면 중간 시작 카드 없이 바로 출격.
    같은 클릭 제스처(동기 스택) 안에서 tpStart → renderStudyTyping → tpFocus 로 키보드까지 즉시 열립니다.
-   이미 하던 세트가 있으면(중간에 ✕ 로 나왔던 경우) 그 세트를 그대로 이어서 포커스만 잡습니다. */
+   🔁 v3.6.117 — 중간에 나갔다 들어와도 이어 하지 않고 항상 1/10 새 한 판(랜덤 순서)으로 시작합니다. (openStudy 가 이미 새 판을 시작해 둠 · 안내 문구 0) */
 function typingEnterDirect(){
   if(typeof TP === "undefined") return;
-  if(!TP.started || TP.done) tpStart(TP.mode || "ko");
-  else tpFocus();
+  if(TP.started && !TP.done){ tpFocus(); return; }
+  tpStart(TP.mode || "ko");
 }function tpStart(mode){
   if(mode !== "ko" && mode !== "en") mode = TP.mode || "ko";
   var st = tpStatObj();
   TP.mode = mode; st.mode = mode;
-  TP.set = tpBuildSet(mode);
+  TP.foes = tpBuildFoes(mode);                     /* 👾 v3.6.113 — 이번 판 괴물 10마리 (자동 교체 + 티어) · 👑⚡ v3.6.117 탄 번호/종류 먼저 결정 */
+  TP.set = tpBuildSet(mode, TP.dayRun, TP.raidKind);   /* ⌨️ v3.6.117 — 스테이지별 문제: 엘리트 10번·보스 5번 고급 어휘 · 보스 10번 속담/격려 문장 · 영어 1탄은 짧은 단어 */
   TP.i = 0; TP.ok = 0; TP.miss = 0; TP.skips = 0; TP.combo = 0; TP.maxCombo = 0;
   TP.locked = false; TP.composing = false;
   TP.started = true; TP.done = false;
   TP.fb = ""; TP.fbOk = false; TP.gain = 0; TP.bonus = 0; TP.pendingSubmit = false; TP.cry = 0;
   TP.inLen = 0; TP.lastKeySnd = 0; TP.muteUntil = 0;
   TP.fx = null; TP.wordT0 = Date.now();            /* 🚀 v3.6.84 — 새 세트: 몬스터를 처음부터 다시 내려보냄 */
-  TP.foes = tpBuildFoes(mode);                     /* 👾 v3.6.113 — 이번 판 괴물 10마리 (자동 교체 + 티어) */
   TP.deathShown = false;
   TP.laneBag = []; TP.laneI = -1; tpLaneNext();   /* 🫧 v3.6.114 — 첫 괴물 레인(위쪽 5레인 가방) */
   TP.lay = null; TP.shipPrev = (TP.shipAng != null) ? (Number(TP.shipAng).toFixed(1) + "deg") : "0deg";
@@ -2132,6 +2284,8 @@ function typingEnterDirect(){
   tpFocus();
   tpCollideArm();
   try{ setTimeout(function(){ if(TP.started && !TP.done && TP.i === 0) mobSay(TP.game || ("tp_" + TP.mode), "enter", "#tpSpace", !!(TP.foes[0] && TP.foes[0].boss), {corner:"tr", padTop:28}); }, 70); }catch(e){}   /* 💬 등장 대사 */
+  /* ⚡👑 v3.6.117 — 2탄부터: 탄이 넘어갔다는 짧은 전환 배너 (1.45초 자동 · 탭하면 닫힘) */
+  if((Number(TP.dayRun) || 1) >= 2) tpStageBannerShow(TP.raidKind, TP.dayRun, TP.mode);
 }function tpNext(){
   TP.locked = false; TP.fb = ""; TP.fbOk = false; TP.pendingSubmit = false; TP.composing = false;
   TP.inLen = 0; TP.lastKeySnd = 0; TP.muteUntil = 0;
@@ -2210,7 +2364,7 @@ function tpHitFx(it, gain, combo){
   tpSndGood(TP.combo);
   tpCollideCancel();
   /* 🧭 v3.6.113 — 정답 순간: 우주선이 괴물 방향으로 조준(회전) → 레이저 빔 → 폭발: 괴물이 지금쯤 온 위치(--p 0~1)를 계산해 TP.fx 에 담아 렌더에서 한 번 소비
-     👑⚡ v3.6.116 — HP 레이드: HP > 1 이면 안 죽고 제자리에서 피격 플래시 + 미세 흔들림 + 작은 스파크 + ⚡ HIT! -1 HP · HP 0 이면 폭발 + 사망 대사 */
+     👑⚡ v3.6.117 — HP 레이드: HP > 1 이면 안 죽고 제자리에서 피격 플래시 + 미세 흔들림 + 작은 스파크 + ⚡ HIT! -1 HP · HP 0 이면 폭발 + 사망 대사 */
   var pr = Math.max(0.06, Math.min(1, tpProgressNow()));
   var foe = tpFoeObj(TP.i), fh = tpFoeHp(foe);
   var hpBefore = fh.hp, hpMax = fh.hpMax, hpAfter = Math.max(0, hpBefore - 1);
@@ -2223,7 +2377,7 @@ function tpHitFx(it, gain, combo){
   tpSndLaser(lethal && isBoss, critHit || (lethal && hpMax > 1));
   renderStudyTyping();
   tpHitFx(it, gain, TP.combo);
-  /* 👾💬 v3.6.116 — 생존 피격 → 피격 리액션("아얏!" 등) · 처치 → 사망 대사(엘리트·보스 처치 또는 세트 마지막 괴물) */
+  /* 👾💬 v3.6.117 — 생존 피격 → 피격 리액션("아얏!" 등) · 처치 → 사망 대사(엘리트·보스 처치 또는 세트 마지막 괴물) */
   var game = TP.game || ("tp_" + TP.mode);
   if(lethal){
     var special = isBoss || hpMax > 1;
@@ -2372,6 +2526,12 @@ var TPTRO_TIMER = null;function tptroHide(){
   /* 💎 v3.6.64 — 타자 도전 한 세트(10문제) 완주할 때마다 💎 수정 +1개 (하루 제한 없음 · 판마다 새 키) */
   var cryGot = crystalGiftAward("ty:" + (TP.mode === "en" ? "en" : "ko") + ":" + Date.now().toString(36) + "-" + Math.random().toString(36).slice(2, 5), "⌨️ 타자 도전 10문제 완주");
   TP.cry = cryGot ? 1 : 0;
+  /* ⚡👑 v3.6.117 — 한 세트를 끝까지(1~10) 완주했으니 오늘 탄 번호 +1 → 다음 세트는 다음 탄(1탄→2탄→3탄→4탄…) */
+  try{
+    var _lg = mobLogLoad(), _g = mobGameState(_lg, TP.game || ("tp_" + TP.mode));
+    _g.dayRun = (Number(_g.dayRun) || 0) + 1;
+    mobLogSave(_lg);
+  }catch(e){}
   save();
   tpSndWin();
   renderStudyTyping();
@@ -2426,7 +2586,7 @@ function tpGateHTML(){
   /* 🚀 v3.6.84 — 타자 우주 방어 무대 · 🚀 v3.6.86 — 풀 아케이드 · 🫧 v3.6.114 — 버블슈터형(아래 중앙 우주선 + 위 5레인 하강)
      · 우리 우주선은 무대 아래쪽 가운데 고정 · 괴물의 현재 중심을 향해 부드럽게 회전 조준(atan2+90°)
      · 카드(.tp-scard)는 괴물 바로 아래 · 단어·뜻이 함께 붙어 다닌다 · 중앙 레이더 대신 은은한 반원 점선 조준 호(.tp-pad)
-     👑⚡ v3.6.116 — HP 레이드: 상단 가운데 HP 바(.tp-shp · #tpHpBar: 👑 보스 이름 · HP 10/10 / ⚡ 엘리트 이름 · HP 3/4)
+     👑⚡ v3.6.117 — HP 레이드: 상단 가운데 HP 바(.tp-shp · #tpHpBar: 👑 보스 이름 · HP 10/10 / ⚡ 엘리트 이름 · HP 3/4)
      · HP 가 남아 있으면(.survive) 괴물이 폭발해 사라지지 않고 제자리에서 피격 플래시 + 작은 스파크 + ⚡ HIT! -1 HP
      · HP === 0 (.kill) 일 때만 폭발 + 사망 대사 · 보스 마지막 일격은 황금 대방사형 대폭발(tp-sbossboom) + 👑 BOSS CLEAR! */
   var it = tpItem(), v = tpSpaceVer(), M = tpModeObj(TP.mode);
@@ -2461,6 +2621,11 @@ function tpGateHTML(){
   var popMain = fx ? ((multi && !lethalFx) ? "⚡ HIT! -1 HP" : ("⚡ HIT! +" + (Number(fx.gain) || 0) + " EXP")) : "";
   var wlen = String(it.w || "").length;
   var mean = (it && it.hint) ? String(it.hint) : "";
+  var wkind = (it && it.kind) ? it.kind : "word";                 /* 🔤 v3.6.117 — word · adv(고급 어휘) · sent(속담·격려 문장) */
+  var isSent = (wkind === "sent");
+  var isAdv = (wkind === "adv");
+  var meanLong = isSent || mean.length > 16;
+  var stageLbl = (TP.raidKind === "boss" ? "👑 " + (TP.dayRun || 1) + "탄" : (TP.raidKind === "elite" ? "⚡ " + (TP.dayRun || 1) + "탄" : "🎯 " + (TP.dayRun || 1) + "탄"));
   var fbTxt = (TP.fb && !TP.fbOk) ? TP.fb : "";
   var ship = tpShipNow();
   var sparks = "";
@@ -2492,6 +2657,7 @@ function tpGateHTML(){
   return '<div class="' + spCls + '" id="tpSpace"'
     + ' data-i="' + TP.i + '" data-kind="' + foe.key + '" data-mob="' + (foe.id || foe.key) + '" data-tier="' + (foe.tier || (foe.boss ? "boss" : "normal")) + '" data-boss="' + (foe.boss ? "1" : "0") + '" data-elite="' + (isEliteFoe ? "1" : "0") + '"'
     + ' data-hp="' + hpShow + '" data-hpmax="' + hpMax + '" data-lethal="' + (lethalFx ? "1" : "0") + '" data-raid="' + (TP.raidKind || "") + '"'
+    + ' data-stage="' + (TP.dayRun || 1) + '" data-wkind="' + wkind + '"'
     + ' data-lane="' + (TP.laneI != null ? TP.laneI : 2) + '" data-lane-x="' + Math.round(lane * 100) + '"'
     + ' data-fx="' + (fx ? "hit" : "") + '" data-dur="' + dur.toFixed(1) + '"'
     + (fx ? ' data-prog="' + p.toFixed(2) + '"' : '')
@@ -2500,6 +2666,7 @@ function tpGateHTML(){
     + hpBar
     + '<div class="tp-shud-tl">'
     +   '<span class="tp-chip tp-lang">' + M.emoji + ' ' + esc(M.name) + '</span>'
+    +   '<span class="tp-chip tp-stage">' + stageLbl + '</span>'
     +   (isBossFoe ? '<span class="tp-chip tp-sboss">👑 BOSS</span>' : '')
     +   (isEliteFoe ? '<span class="tp-chip tp-selite">⚡ ELITE</span>' : '')
     +   (combo >= 2 && !fx ? '<span class="tp-chip tp-scombo">🔥 ' + combo + ' COMBO!</span>' : '')
@@ -2508,8 +2675,8 @@ function tpGateHTML(){
     + '<div class="tp-sfoe">'
     +   '<img class="tp-salien" src="' + foe.file + '?v=' + v + '" alt="' + esc(foe.name) + '" draggable="false">'
     +   '<div class="tp-scard">'
-    +     '<span class="tp-sword tp-sfoe-word' + (wlen > 7 ? " long" : "") + (wlen > 10 ? " xlong" : "") + '">' + esc(it.w) + '</span>'
-    +     (mean ? '<span class="tp-sfoe-mean">' + esc(mean) + '</span>' : '')
+    +     '<span class="tp-sword tp-sfoe-word' + (isSent ? " sent" : (isAdv ? " adv" : "")) + (!isSent && wlen > 7 ? " long" : "") + (!isSent && wlen > 10 ? " xlong" : "") + '">' + esc(it.w) + '</span>'
+    +     (mean ? '<span class="tp-sfoe-mean' + (meanLong ? " wr" : "") + '">' + esc(mean) + '</span>' : '')
     +   '</div>'
     +   (fx ? '<span class="tp-sboom' + (surviveFx ? " small" : "") + '" aria-hidden="true">' + (fx.boss ? "🌟" : "💥") + '</span>' : '')
     + '</div>'
@@ -2538,6 +2705,7 @@ function tpCockpitHTML(){
     + '<button type="button" class="tp-pass" data-act="tpSkip">⏭️ 패스</button>'
     + '<div class="tp-inwrap">'
     +   '<input class="tp-in' + (TP.fb && !TP.fbOk ? " bad" : "") + '" id="tyin" type="text" inputmode="text"'
+    +     ' maxlength="' + Math.max(24, String(it.w || "").length + 12) + '"'
     +     ' autocorrect="off" autocapitalize="off" autocomplete="off" spellcheck="false" enterkeyhint="done"'
     +     ' aria-label="' + readonlyAria + '" placeholder="여기에 쳐 봐">'
     +   '<span class="tp-okmsg"' + (TP.locked ? '' : ' hidden') + '>✓ ' + esc(TP.fb || "정답!") + '</span>'
@@ -2589,6 +2757,7 @@ function tpSyncCockpit(){
     inp.classList.toggle("bad", !!(TP.fb && !TP.fbOk && !TP.locked));
     inp.classList.remove("tp-good");
     if(it && it.w) inp.setAttribute("aria-label", it.w + " 를 그대로 쳐 봐");
+    try{ inp.maxLength = Math.max(24, String((it && it.w) || "").length + 12); }catch(e){}   /* 🔤 v3.6.117 — 긴 문장도 입력칸에 다 쳐지게 maxlength 를 문제마다 넉넉히 */
   }
   var okm = cp.querySelector(".tp-okmsg");
   if(okm){ okm.hidden = !TP.locked; if(TP.locked) okm.textContent = "✓ " + (TP.fb || "정답!"); }

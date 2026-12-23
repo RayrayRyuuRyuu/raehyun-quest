@@ -2565,7 +2565,7 @@
 }
 
 /* ═══════════════════════════════════════════════════════════════════
-   👑⚡ v3.6.116 (2026-12-24) — 괴물 HP 레이드 (일반 HP 1 · 엘리트 HP 3~5 · 👑보스 HP 10)
+   👑⚡ v3.6.117 (2026-12-24) — 괴물 HP 레이드 (일반 HP 1 · 엘리트 HP 3~5 · 👑보스 HP 10)
    ① 상단 가운데 HP 바(.tp-shp · #tpHpBar) — 👑 보스 / ⚡ 엘리트 · 맞을 때마다 매끈하게 줄어듦(tpHpDrop) · 30% 이하 붉게 깜빡(tpHpLow)
    ② HP 가 남아 있으면(.hit.survive) 괴물이 폭발해 사라지지 않고 피격 플래시 + 미세 흔들림(tpAlienSurvive · tpSurviveShake) + 작은 스파크
    ③ HP 0 (.hit.kill) → 기존 폭발(tpAlienHit · tpBoom) · 👑보스 마지막 일격만 황금 대방사형 대폭발(tp-sbossboom) + tpBossShake
@@ -2638,4 +2638,59 @@
   .overlay.study.typing .tp-space.hit.survive,
   .overlay.study.typing .tp-space.hit.survive .tp-salien{animation:none}
   .overlay.study.typing .tp-space.hit.survive .tp-salien{opacity:1; filter:brightness(1.8)}
+}
+
+/* ═══════════════════════════════════════════════════════════════════
+   ⌨️🔤⏭️ v3.6.117 (2026-12-24) — 타자 도전: 고급 어휘(사자성어·고급 영단어) · 속담/격려 문장 · 작은 글씨 한국어 뜻 · 스테이지 전환 배너
+   ① .tp-sword.adv  — 고급 어휘(금빛 글로우) · .tp-sword.sent — 속담·격려 1문장(여러 줄 허용 · 가운데 정렬 · 자동 축소)
+   ② .tp-sfoe-mean.wr — 긴 뜻(문장 뜻 등)은 줄바꿈 허용 (잘림 0)
+   ③ .tp-chip.tp-stage — 🎯 1탄 / ⚡ 2탄 / 👑 3탄 탄 배지
+   ④ .tp-stageb — 스테이지 전환 배너 (1.45초 자동 사라짐 · 탭하면 바로 닫힘)
+   ═══════════════════════════════════════════════════════════════════ */
+.overlay.study.typing .tp-space .tp-scard .tp-sword.adv{
+  color:#FFE9A8; white-space:nowrap; font-size:calc(var(--tp-word-fs) - 4px); letter-spacing:-.4px;
+  text-shadow:0 2px 0 rgba(60,26,0,.92), 0 0 12px rgba(255,190,60,.95), 0 0 24px rgba(255,140,30,.55)}
+.overlay.study.typing .tp-space .tp-scard .tp-sword.sent{
+  white-space:normal; word-break:keep-all; overflow-wrap:anywhere; max-width:100%; text-align:center;
+  font-size:calc(var(--tp-word-fs) * .66); line-height:1.16; letter-spacing:-.4px;
+  text-shadow:0 2px 0 rgba(6,10,40,.92), 0 0 10px rgba(255,220,120,.75), 0 0 20px rgba(255,170,60,.45)}
+.overlay.study.typing .tp-space .tp-scard .tp-sfoe-mean.wr{
+  white-space:normal; word-break:keep-all; overflow:visible; text-overflow:clip; text-align:center;
+  line-height:1.24; border-radius:12px; max-width:100%; padding:3px 10px}
+.overlay.study.typing .tp-space .tp-chip.tp-stage{position:static; left:auto; top:auto; padding:3px 9px; font-size:11px;
+  color:#D8F6FF; background:rgba(8,24,62,.86); border:1.5px solid rgba(120,210,255,.55)}
+@media (min-width:600px){
+  .overlay.study.typing .tp-space .tp-chip.tp-stage{font-size:13px; padding:4px 11px}
+  .overlay.study.typing .tp-space .tp-scard .tp-sfoe-mean.wr{padding:4px 13px}
+}
+.tp-stageb{position:fixed; inset:0; z-index:9000; display:flex; align-items:center; justify-content:center; padding:20px;
+  cursor:pointer; pointer-events:auto; background:radial-gradient(60% 40% at 50% 50%, rgba(10,16,48,.62) 0%, rgba(4,6,20,.28) 55%, rgba(4,6,20,0) 100%);
+  animation:tpStagebIn 1.45s ease both}
+.tp-stageb-box{max-width:min(92vw, 520px); padding:18px 22px 16px; border-radius:22px; text-align:center;
+  background:linear-gradient(180deg, rgba(18,30,84,.96) 0%, rgba(8,12,40,.96) 100%);
+  border:2px solid rgba(120,200,255,.65); box-shadow:0 10px 34px rgba(0,0,0,.6), 0 0 26px rgba(80,170,255,.4);
+  animation:tpStagebPop .42s cubic-bezier(.2,1.5,.4,1) both}
+.tp-stageb-main{font-size:clamp(20px, 6.2vw, 34px); font-weight:900; letter-spacing:-.5px; color:#EAF4FF; line-height:1.2; word-break:keep-all;
+  text-shadow:0 2px 0 rgba(0,0,0,.55), 0 0 14px rgba(120,200,255,.7)}
+.tp-stageb-sub{margin-top:7px; font-size:clamp(12px, 3.4vw, 16px); font-weight:800; letter-spacing:-.2px; color:#BFD6FF}
+.tp-stageb.elite .tp-stageb-box{border-color:rgba(185,160,255,.8); background:linear-gradient(180deg, rgba(50,30,110,.96) 0%, rgba(16,10,44,.96) 100%);
+  box-shadow:0 10px 34px rgba(0,0,0,.6), 0 0 30px rgba(150,110,255,.55)}
+.tp-stageb.elite .tp-stageb-main{color:#F0E9FF; text-shadow:0 2px 0 rgba(0,0,0,.55), 0 0 16px rgba(170,140,255,.9)}
+.tp-stageb.boss .tp-stageb-box{border-color:rgba(255,190,90,.85); background:linear-gradient(180deg, rgba(96,26,16,.96) 0%, rgba(34,10,8,.96) 100%);
+  box-shadow:0 10px 34px rgba(0,0,0,.6), 0 0 30px rgba(255,150,50,.55)}
+.tp-stageb.boss .tp-stageb-main{color:#FFF0C4; text-shadow:0 2px 0 rgba(0,0,0,.55), 0 0 16px rgba(255,180,60,.9)}
+.tp-stageb.normal .tp-stageb-box{border-color:rgba(90,240,200,.8); box-shadow:0 10px 34px rgba(0,0,0,.6), 0 0 30px rgba(60,220,180,.45)}
+.tp-stageb.normal .tp-stageb-main{color:#DBFFF4; text-shadow:0 2px 0 rgba(0,0,0,.55), 0 0 16px rgba(70,230,190,.85)}
+@keyframes tpStagebIn{0%{opacity:0} 10%{opacity:1} 82%{opacity:1} 100%{opacity:0}}
+@keyframes tpStagebPop{0%{transform:scale(.72) translateY(12px)} 60%{transform:scale(1.05) translateY(0)} 100%{transform:scale(1)}}
+@media (prefers-reduced-motion: reduce){
+  .tp-stageb{animation:none}
+  .tp-stageb-box{animation:none}
+}
+/* 탄 배지 크기 — kb-open·tp-tiny 에서도 다른 칩과 같은 높이 (HUD 줄 넘침 0) */
+.overlay.study.typing.kb-open .tp-space .tp-chip.tp-stage,
+.overlay.study.typing .tp-space.tp-tiny .tp-chip.tp-stage{font-size:9.5px; padding:2px 7px}
+@media (min-width:600px){
+  .overlay.study.typing.kb-open .tp-space .tp-chip.tp-stage,
+  .overlay.study.typing .tp-space.tp-tiny .tp-chip.tp-stage{font-size:11.5px; padding:3px 9px}
 }

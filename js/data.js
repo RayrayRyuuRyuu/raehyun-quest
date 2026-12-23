@@ -755,6 +755,106 @@ var TYPE_EN = [
 "responsibility"
 ];
 
+/* ⌨️ v3.6.117 — 타자 도전 고급 어휘 · 속담/격려 문장 + 영어 단어 한국어 뜻
+   · 엘리트 세트 10번 · 👑보스 레이드 5번 = 고급 어휘 (한국어 사자성어 · 영어 고급 영단어)
+   · 👑보스 레이드 10번(마지막 일격) = 속담 · 격려 1문장 (한국어 · 영어)
+   · TYPE_EN_KO — 일반 영단어 218개 한국어 뜻 (모든 tp_en 단어 아래 작은 글씨로 표시) */
+var TYPE_EN_KO = {
+"apple":"사과", "music":"음악", "river":"강", "cloud":"구름", "tiger":"호랑이", "brave":"용감한", "dream":"꿈", "smile":"미소",
+"earth":"지구", "ocean":"바다", "forest":"숲", "planet":"행성", "rocket":"로켓", "bridge":"다리", "garden":"정원", "castle":"성",
+"silver":"은", "golden":"황금빛의", "friend":"친구", "school":"학교", "pencil":"연필", "window":"창문", "mirror":"거울", "shadow":"그림자",
+"puzzle":"퍼즐", "energy":"에너지", "memory":"기억", "future":"미래", "moment":"순간", "nature":"자연", "animal":"동물", "season":"계절",
+"summer":"여름", "winter":"겨울", "spring":"봄", "autumn":"가을", "island":"섬", "desert":"사막", "valley":"계곡", "canyon":"협곡",
+"rescue":"구조", "wonder":"경이로움", "symbol":"상징", "rhythm":"리듬", "dragon":"용", "knight":"기사", "pirate":"해적", "wizard":"마법사",
+"shield":"방패", "temple":"신전", "travel":"여행", "camera":"카메라", "museum":"박물관", "library":"도서관", "science":"과학", "history":"역사",
+"culture":"문화", "balance":"균형", "respect":"존중", "courage":"용기", "honest":"정직한", "polite":"예의 바른", "gentle":"부드러운", "clever":"영리한",
+"active":"활발한", "bright":"밝은", "silent":"조용한", "sudden":"갑작스러운", "simple":"단순한", "modern":"현대의", "ancient":"고대의", "secret":"비밀",
+"treasure":"보물", "journey":"여정", "discover":"발견하다", "explore":"탐험하다", "imagine":"상상하다", "inspire":"영감을 주다", "create":"창조하다", "protect":"지키다",
+"connect":"연결하다", "improve":"향상시키다", "achieve":"이루다", "support":"돕다", "promise":"약속", "believe":"믿다", "curious":"궁금한", "patient":"참을성 있는",
+"careful":"조심하는", "cheerful":"씩씩한", "grateful":"감사하는", "picture":"그림", "question":"질문", "answer":"대답", "morning":"아침", "evening":"저녁",
+"holiday":"휴일", "birthday":"생일", "festival":"축제", "mountain":"산", "distance":"거리", "together":"함께", "favorite":"가장 좋아하는", "computer":"컴퓨터",
+"painting":"그림 그리기", "sentence":"문장", "language":"언어", "family":"가족", "brother":"형제", "sister":"자매", "grandma":"할머니", "grandpa":"할아버지",
+"teacher":"선생님", "student":"학생", "practice":"연습", "homework":"숙제", "notebook":"공책", "alphabet":"알파벳", "dinosaur":"공룡", "elephant":"코끼리",
+"kangaroo":"캥거루", "penguin":"펭귄", "dolphin":"돌고래", "turtle":"거북이", "rabbit":"토끼", "monkey":"원숭이", "flower":"꽃", "book":"책",
+"tree":"나무", "star":"별", "moon":"달", "rain":"비", "wind":"바람", "fire":"불", "bear":"곰", "bird":"새",
+"fish":"물고기", "lion":"사자", "wolf":"늑대", "deer":"사슴", "door":"문", "room":"방", "hand":"손", "park":"공원",
+"city":"도시", "lake":"호수", "leaf":"잎", "milk":"우유", "cake":"케이크", "king":"왕", "time":"시간", "game":"놀이",
+"ball":"공", "play":"놀다", "blue":"파란", "gift":"선물", "ship":"배", "bread":"빵", "chair":"의자", "table":"탁자",
+"train":"기차", "house":"집", "mouse":"쥐", "horse":"말", "sheep":"양", "snack":"간식", "water":"물", "honey":"꿀",
+"party":"파티", "story":"이야기", "happy":"행복한", "sugar":"설탕", "sunshine":"햇살", "starfish":"불가사리", "sandwich":"샌드위치", "umbrella":"우산",
+"backpack":"책가방", "adventure":"모험", "lightning":"번개", "butterfly":"나비", "wonderful":"놀라운", "beautiful":"아름다운", "delicious":"맛있는", "dangerous":"위험한",
+"important":"중요한", "different":"다른", "strawberry":"딸기", "watermelon":"수박", "vocabulary":"어휘", "dictionary":"사전", "playground":"놀이터", "lighthouse":"등대",
+"rainforest":"열대 우림", "basketball":"농구", "helicopter":"헬리콥터", "experiment":"실험", "microscope":"현미경", "celebration":"축하", "electricity":"전기", "imagination":"상상력",
+"environment":"환경", "grandmother":"할머니", "grandfather":"할아버지", "championship":"선수권 대회", "encyclopedia":"백과사전", "thanksgiving":"추수감사절", "neighborhood":"이웃 동네", "kindergarten":"유치원",
+"architecture":"건축", "communication":"의사소통", "concentration":"집중", "determination":"굳은 결심", "encouragement":"격려", "understanding":"이해", "constellation":"별자리", "pronunciation":"발음",
+"extraordinary":"비범한", "responsibility":"책임"
+};
+var TYPE_KO_ADV = [
+{w:"일석이조", h:"一石二鳥", m:"돌 하나를 던져 새 두 마리를 잡음 · 한 번에 두 가지 이득"},
+{w:"고진감래", h:"苦盡甘來", m:"쓴 것이 다하면 단 것이 옴 · 고생 끝에 즐거움이 옴"},
+{w:"대기만성", h:"大器晩成", m:"큰 그릇은 늦게 이루어짐 · 큰 인물은 오래 노력해 이룸"},
+{w:"역지사지", h:"易地思之", m:"상대의 처지를 바꾸어 생각함"},
+{w:"금상첨화", h:"錦上添花", m:"좋은 일 위에 더 좋은 일이 더해짐"},
+{w:"백문불여일견", h:"百聞不如一見", m:"백 번 듣는 것보다 한 번 보는 게 나음"},
+{w:"유비무환", h:"有備無患", m:"미리 준비하면 걱정이 없음"},
+{w:"결초보은", h:"結草報恩", m:"입은 은혜를 꼭 갚음"},
+{w:"십시일반", h:"十匙一飯", m:"열 사람이 한 숟갈씩 보태 도움"},
+{w:"타산지석", h:"他山之石", m:"다른 산의 돌 · 다른 사람의 실수로 배움을 얻음"},
+{w:"권선징악", h:"勸善懲惡", m:"착한 일을 권하고 나쁜 일을 벌함"},
+{w:"상부상조", h:"相扶相助", m:"서로 도와 줌"},
+{w:"와신상담", h:"臥薪嘗膽", m:"섶에 누워 쓸개를 맛봄 · 원수를 갚으려고 고난을 참음"},
+{w:"청출어람", h:"靑出於藍", m:"쪽에서 뽑은 푸른 빛 · 제자가 스승보다 더 나음"},
+{w:"자업자득", h:"自業自得", m:"자기가 한 일의 결과를 자기가 받음"}
+];
+var TYPE_EN_ADV = [
+{w:"resilience", m:"회복탄력성 · 다시 일어서는 힘"},
+{w:"extraordinary", m:"비범한 · 정말 특별한"},
+{w:"magnificent", m:"웅장한 · 장엄한"},
+{w:"consequence", m:"결과 · 대가"},
+{w:"ingenuity", m:"기발한 창의력 · 재치"},
+{w:"accomplishment", m:"성취 · 해낸 일"},
+{w:"persistence", m:"끈기 · 포기하지 않음"},
+{w:"astonishing", m:"깜짝 놀랄 만큼 대단한"},
+{w:"compassion", m:"연민 · 타인의 아픔을 이해하는 마음"},
+{w:"perseverance", m:"끈기 · 끝까지 해내는 힘"},
+{w:"determination", m:"굳은 결심"},
+{w:"curiosity", m:"호기심"},
+{w:"responsibility", m:"책임감"},
+{w:"imagination", m:"상상력"},
+{w:"confidence", m:"자신감"},
+{w:"generosity", m:"너그러움"},
+{w:"splendid", m:"화려한 · 훌륭한"},
+{w:"ambitious", m:"야망 있는 · 꿈이 큰"}
+];
+var TYPE_KO_SENT = [
+{w:"천 리 길도 한 걸음부터", m:"아무리 먼 길도 첫걸음부터 시작"},
+{w:"꾸준한 노력이 큰 꿈을 만든다", m:"포기하지 않는 노력이 꿈을 이뤄"},
+{w:"시작이 반이다", m:"일단 시작하면 절반은 이룬 것"},
+{w:"티끌 모아 태산", m:"작은 것도 모이면 큰 것이 됨"},
+{w:"원숭이도 나무에서 떨어진다", m:"잘하는 사람도 실수할 수 있음"},
+{w:"하늘은 스스로 돕는 자를 돕는다", m:"스스로 노력하는 사람이 이룸"},
+{w:"실패는 성공의 어머니", m:"실패를 통해 성공을 배움"},
+{w:"가는 말이 고와야 오는 말이 곱다", m:"말을 고운 게 해야 좋은 말을 듣음"},
+{w:"백지장도 맞들면 낫다", m:"함께하면 쉬워짐"},
+{w:"할 수 있다고 믿으면 반은 이룬 것", m:"자신감이 꿈을 이루게 함"},
+{w:"돌다리도 두들겨 보고 건너라", m:"아는 일도 조심해서 하라"},
+{w:"낮말은 새가 듣고 밤말은 쥐가 듣는다", m:"비밀은 꼭 지켜야 함"}
+];
+var TYPE_EN_SENT = [
+{w:"Practice makes perfect.", m:"연습이 완벽을 만든다"},
+{w:"Never give up on your dream.", m:"꿈을 절대 포기하지 마"},
+{w:"Every step counts.", m:"한 걸음 하나하나가 소중해"},
+{w:"Believe in yourself today.", m:"오늘 너 자신을 믿어 봐"},
+{w:"Hard work always pays off.", m:"노력은 언제나 보답받아"},
+{w:"Mistakes help us grow stronger.", m:"실수는 우리를 더 강하게 키워"},
+{w:"Stay curious and keep learning.", m:"호기심을 갖고 계속 배워"},
+{w:"Small steps lead to big wins.", m:"작은 걸음이 큰 승리를 만들어"},
+{w:"Better late than never.", m:"늦더라도 안 하는 것보다 나아"},
+{w:"Actions speak louder than words.", m:"말보다 행동이 앞선다"},
+{w:"You are braver than you think.", m:"너는 생각보다 용감해"},
+{w:"Today's effort builds tomorrow's dream.", m:"오늘의 노력이 내일의 꿈을 만든다"}
+];
+
 /* ══════════ ⚔️ v3.6.49 무기 진화 20단계 (v3.6.103 Lv.51~100 확장 → 🛡️ v3.6.107 방패 10종 교체) · 수정 오라 ══════════
    · v3.6.103 — 창 계열을 Lv.100까지 연장: 10~19단계 새 창 10종 · 이미지 고화질 1024px(alpha 크롭)
    · 🛡️ v3.6.107 — 래현 요청("레벨 51~100은 방패로 해달래. 그다음에 101부터 다시 창을 생각하재")으로 10~19단계(Lv.50~100)를 방패 10종으로 교체
@@ -843,14 +943,14 @@ const LOBBY_BGS = [
   {id:"olympus",   name:"천상 올림포스 신전",    icon:"🏛️", price:35, file:"bg_olympus.webp",  desc:"구름 바다 위 찬란한 황금 신전"},
   {id:"celestial", name:"우주 별하늘 궁전",      icon:"🌌", price:35, file:"bg_celestial.webp", desc:"은하수 위 황금 천구 링의 성채"}
 ];
-/* ✨ v3.6.66 → v3.6.116 — 💎 상점 이펙트 12종 (가격 = 수정 소모량, 기본 star 는 무료 · 기본 해금)
+/* ✨ v3.6.66 → v3.6.117 — 💎 상점 이펙트 12종 (가격 = 수정 소모량, 기본 star 는 무료 · 기본 해금)
    · 로비 무기 주변의 빙글빙글 도는 궤도/마법진 레이어(.lb-fx)를 이 id 로 바꿔 끼웁니다.
    · 구매한 이펙트는 S.ownedFx 에 쌓이고, 상점 소모량 crystalSpent() = 보유 배경 가격 합 + 보유 이펙트 가격 합.
    · v3.6.70: star 를 뺀 7종은 마법진 일러스트(file = assets/fx/ 파일명 · 512×512 RGBA WebP)를 천천히 회전시켜 보여 줍니다.
      그림이 없는 star(기본 별빛 궤도)는 기존 CSS 궤도 마크업(.fx-glow/.fx-ring/.fx-orb · parts 입자 글자 6개) 그대로.
      색·회전 속도·발광은 styles.css 의 .lb-fx.fd-<id> 가 정합니다.
    · v3.6.71(2026-12-20): 살 수 있는 회전 이펙트 7종(fire~galaxy) 가격을 모두 💎 수정 10개로 통일 · star 무료 기본(0) 그대로.
-   · ⚔️🔥🐉💎 v3.6.116(2026-12-24): 신규 무기 오라·동반자 궤도 4종 추가(각 💎15 · style:"static" → 회전 없이 둥둥+발광 · cat = 분류)
+   · ⚔️🔥🐉💎 v3.6.117(2026-12-24): 신규 무기 오라·동반자 궤도 4종 추가(각 💎15 · style:"static" → 회전 없이 둥둥+발광 · cat = 분류)
      - 무기 오라: aura_sword(청백 검기 오라) · aura_flame(흑적 오라 불씨 · 밝기 보정)  /  동반자 궤도: pet_dragons(쌍둥이 수호 드래곤) · pet_crystals(부유 수호 수정)
      - 그림은 assets/fx/fx_*.webp (512×512 투명 WebP · 가운데 80×80 알파 0) · style 이 "static" 이면 .lb-fx.fx-static 이 붙어 fxSpinA 대신 fxFloatA(위아래 ±4px 둥둥 + 숨 쉬듯 발광)가 돌아갑니다. */
 const LOBBY_FX = [
@@ -862,10 +962,10 @@ const LOBBY_FX = [
   {id:"rainbow", name:"무지개 소용돌이", icon:"🌈", price:10, desc:"일곱 빛깔 무지개 회오리",     file:"fx_rainbow.webp"},
   {id:"royal",   name:"황금 룬 마법진",  icon:"👑", price:10, desc:"황금빛 별 마법진",           file:"fx_royal.webp"},
   {id:"galaxy",  name:"은하 소용돌이",   icon:"🌌", price:10, desc:"우주를 닮은 은하 회오리",     file:"fx_galaxy.webp"},
-  /* ⚔️🔥 v3.6.116 — 무기 오라 2종 (비회전 · 둥둥+발광) */
+  /* ⚔️🔥 v3.6.117 — 무기 오라 2종 (비회전 · 둥둥+발광) */
   {id:"aura_sword",   name:"청백 검기 오라",     icon:"⚔️", price:15, desc:"날카로운 청백 검기 실선과 빛가루",         file:"fx_aura_sword.webp",   style:"static", cat:"무기 오라"},
   {id:"aura_flame",   name:"흑적 오라 불씨",     icon:"🔥", price:15, desc:"좌우로 타오르는 붉은·황금 불꽃 리본",       file:"fx_aura_flame.webp",   style:"static", cat:"무기 오라"},
-  /* 🐉💎 v3.6.116 — 동반자 궤도 2종 (비회전 · 둥둥+발광) */
+  /* 🐉💎 v3.6.117 — 동반자 궤도 2종 (비회전 · 둥둥+발광) */
   {id:"pet_dragons",  name:"쌍둥이 수호 드래곤", icon:"🐉", price:15, desc:"푸른 용·황금 용이 좌우를 지키는 궤도",   file:"fx_pet_dragons.webp",  style:"static", cat:"동반자 궤도"},
   {id:"pet_crystals", name:"부유 수호 수정",     icon:"💎", price:15, desc:"보라·시안 수정과 황금 깃털이 둥둥",       file:"fx_pet_crystals.webp", style:"static", cat:"동반자 궤도"}
 ];

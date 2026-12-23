@@ -768,9 +768,13 @@ document.addEventListener("compositionupdate", function(e){
     return;
   }
   if(/\s$/.test(val)){                           /* 스페이스바 = 확인! 끝 공백은 지우고 .trim() 으로 바로 채점 (타자음 없음) */
-    e.target.value = val.replace(/\s+$/, "");
-    if(e.target.value) tpCheck();
-    return;
+    /* 🔤 v3.6.117 — 속담·격려 문장(kind==="sent")은 스페이스도 글자로 입력 (문장 중간 공백에서 오답 처리되지 않게) */
+    var _its = (typeof TP !== "undefined" && TP.started && !TP.done) ? tpItem() : null;
+    if(!(_its && _its.kind === "sent")){
+      e.target.value = val.replace(/\s+$/, "");
+      if(e.target.value) tpCheck();
+      return;
+    }
   }
   if(TP.started && !TP.done && !TP.locked){
     var it = tpItem();
@@ -791,6 +795,9 @@ document.addEventListener("compositionupdate", function(e){
   }
   if(e.key === " " || e.code === "Space"){
     if(e.isComposing || TP.composing){ TP.pendingSubmit = true; return; }   /* 조합 중 스페이스 → 조합 확정 뒤 확인 */
+    /* 🔤 v3.6.117 — 속담·격려 문장은 스페이스를 그대로 입력 (문장 공백에서 확인·오답이 되지 않게) */
+    var _itk = (typeof TP !== "undefined" && TP.started && !TP.done) ? tpItem() : null;
+    if(_itk && _itk.kind === "sent") return;
     e.preventDefault();                          /* 커서에 공백을 넣지 않고 바로 확인 */
     e.target.value = String(e.target.value || "").replace(/\s+$/, "");
     tpCheck();
@@ -864,7 +871,7 @@ showView(bootView, false);
 /* ✍️ v3.6.106 — navSeedHome(bootView) 는 없앴습니다: 이제 ensureBackGuard 가 손짓마다 제스처 가드를 맞춥니다 */
 swPaint();
 syncBoot();
-window.__questVersion = "3.6.116";
+window.__questVersion = "3.6.117";
 try{ bgmInit(); }catch(e){}          /* 🎵 v3.6.103 — 배경음(BGM) 준비 · 기본 꺼짐 · 🎵 켠 상태에서만 첫 제스처 뒤 SOUND && bgmOn() 일 때 재생 */
 /* 🧪 테스트 모드 · 👀 v3.6.76~77 구경 모드 — 상단 바를 띄우고, 첫 진입이면 서버 사본으로 한 번 채웁니다(읽기 1회·쓰기 0회) */
 if(TEST_MODE || GUEST_MODE){

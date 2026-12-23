@@ -12,7 +12,7 @@
    · 이 파일은 window.RQ_MONSTERS 전역 하나만 만듭니다. (다른 코드 건드리지 않음)
    ═══════════════════════════════════════════════════════════════════ */
 window.RQ_MONSTERS = {
-  version: "3.6.113",
+  version: "3.6.114",
   tiers: { normal: "일반", elite: "엘리트", boss: "보스" },
   pools: {
     tp_ko: {

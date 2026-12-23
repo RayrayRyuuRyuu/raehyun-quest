@@ -1569,15 +1569,15 @@ body.missions-mode .mcard.qcard.clear .qsp2{color:#FF8FB8;text-shadow:0 0 8px rg
 .lobby{background:#05061A;--bgimg:url("assets/bg/bg_altar.webp?v=3.6.90")}
 .lobby[data-bg="altar"]{--bgimg:url("assets/bg/bg_altar.webp?v=3.6.90")}
 .lobby[data-bg="storm"]{--bgimg:url("assets/bg/bg_storm.webp?v=3.6.90")}
-.lobby[data-bg="lava"]{--bgimg:url("assets/bg/bg_lava.webp?v=3.6.113")}
+.lobby[data-bg="lava"]{--bgimg:url("assets/bg/bg_lava.webp?v=3.6.114")}
 /* 🌿 v3.6.111 — 탐험 배경 3종 신규: 고대 정글 유적 · 만년설 얼음 요새 · 심해 아틀란티스 유적 (용암 화산 던전은 같은 파일명 교체로 자동 업그레이드) */
-.lobby[data-bg="jungle"]{--bgimg:url("assets/bg/bg_jungle.webp?v=3.6.113")}
-.lobby[data-bg="ice"]{--bgimg:url("assets/bg/bg_ice.webp?v=3.6.113")}
-.lobby[data-bg="atlantis"]{--bgimg:url("assets/bg/bg_atlantis.webp?v=3.6.113")}
+.lobby[data-bg="jungle"]{--bgimg:url("assets/bg/bg_jungle.webp?v=3.6.114")}
+.lobby[data-bg="ice"]{--bgimg:url("assets/bg/bg_ice.webp?v=3.6.114")}
+.lobby[data-bg="atlantis"]{--bgimg:url("assets/bg/bg_atlantis.webp?v=3.6.114")}
 .lobby[data-bg="gold"]{--bgimg:url("assets/bg/bg_gold.webp?v=3.6.90")}
 /* 👑 v3.6.109 — 신화급 배경 3대장: 천상 올림포스 신전 · 우주 별하늘 궁전 (gold 는 같은 파일명 교체로 자동 업그레이드) */
-.lobby[data-bg="olympus"]{--bgimg:url("assets/bg/bg_olympus.webp?v=3.6.113")}
-.lobby[data-bg="celestial"]{--bgimg:url("assets/bg/bg_celestial.webp?v=3.6.113")}
+.lobby[data-bg="olympus"]{--bgimg:url("assets/bg/bg_olympus.webp?v=3.6.114")}
+.lobby[data-bg="celestial"]{--bgimg:url("assets/bg/bg_celestial.webp?v=3.6.114")}
 .lobby::before{content:"";position:absolute;inset:0;z-index:0;pointer-events:none;
   background-color:#05061A;background-image:var(--bgimg);background-repeat:no-repeat;
   background-size:cover;background-position:center bottom}

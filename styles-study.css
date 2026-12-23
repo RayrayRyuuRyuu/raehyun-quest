@@ -2325,36 +2325,32 @@
 @media (prefers-reduced-motion: reduce){ .mob-say{transition:opacity .22s ease; transform:none;} }
 
 /* ═══════════════════════════════════════════════════════════════════
-   🧭 v3.6.113 (2026-12-24) — 타자 도전 360° 전방위 우주 디펜스 + 타격감·폭발·반격 업그레이드
-   ① 우리 우주선은 무대 정중앙 — 새 괴물이 나오면 그 방향으로 휙! 회전 조준 (rotate = atan2(dy,dx)+90°)
-   ② 괴물은 가장자리 8방향(상·하·좌·우·4대각선) 중 매번 다른 곳에서 우주선을 향해 다가옴
-      · 단어·뜻 카드(.tp-scard)는 괴물 아래(아래쪽 방향은 위로 flip) · 좌우는 무대 안으로 자동 보정(transform)
-   ③ 정답: 레이저 빔(.tp-slaser) + 피격 플래시 + 스파크 + 쇼크웨이브 + 무대 흔들림 · 보스는 황금 대폭발
-   ④ 오답·충돌: 붉은 반격 빔(.tp-claser) + 우주선 피격 플래시(.tp-sflash) + 💔 + 흔들림
-   ⑤ 좌표는 tpRadialLayout() 이 실측(W·H·카드 크기·우주선 반지름)해서 CSS 변수로 설정
+   🫧 v3.6.114 (2026-12-24) — 타자 도전 「버블슈터형」 우주 디펜스 + 타격감·폭발·반격
+   ① 우리 우주선은 무대 아래쪽 가운데 고정(발사대) — 괴물의 현재 중심을 향해 atan2(dy,dx)+90° 로 부드럽게 회전 조준
+      · 중앙 원형 레이더(4겹 + 스캔 스윕) 제거 → 아래 우주선 위 아주 은은한 반원 점선 조준 호(.tp-pad)만
+   ② 괴물은 무대 위쪽 5개 레인(18·34·50·66·82%) 가방에서 매번 다른 레인으로 → 아래로 수직 하강
+      · 단어·뜻 카드(.tp-scard)는 괴물 바로 아래 · 좌우는 무대 안으로 자동 보정 · 하강 끝은 우주선 바로 위(겹침 0)
+   ③ 정답: 우주선 코 끝 → 괴물까지 사선 레이저 빔(.tp-slaser) + 피격 플래시 + 스파크 + 쇼크웨이브 + 흔들림 · 보스 황금 대폭발
+   ④ 오답·패스·충돌: 괴물 → 우주선 붉은 반격 빔(.tp-claser) + 우주선 피격 플래시(.tp-sflash) + 💔 + 흔들림
+   ⑤ 좌표는 tpLaneLayout() 이 실측(W·H·카드 크기·우주선 크기)해서 CSS 변수로 설정
    ═══════════════════════════════════════════════════════════════════ */
-.overlay.study.typing{--tp-ship-size:72px; --tp-alien-h:64px; --tp-word-fs:28px; --tp-card-gap:9px}
+.overlay.study.typing{--tp-ship-size:76px; --tp-alien-h:64px; --tp-word-fs:28px; --tp-card-gap:9px; --tp-ship-pad:6px}
 
-/* ── 레이더 링 (중앙 장식, z 0) ── */
-.overlay.study.typing .tp-space .tp-radar{position:absolute; left:50%; top:50%; width:calc(var(--tp-ship-size) * 3.5); height:calc(var(--tp-ship-size) * 3.5);
-  margin:calc(var(--tp-ship-size) * -1.75) 0 0 calc(var(--tp-ship-size) * -1.75); z-index:0; pointer-events:none; border-radius:50%; overflow:hidden; opacity:.8}
-.overlay.study.typing .tp-space .tp-radar i{position:absolute; display:block; border-radius:50%}
-.overlay.study.typing .tp-space .tp-radar .r1{inset:0; border:1.5px dashed rgba(120,220,255,.26)}
-.overlay.study.typing .tp-space .tp-radar .r2{inset:16%; border:1.5px solid rgba(120,220,255,.16)}
-.overlay.study.typing .tp-space .tp-radar .r3{inset:32%; border:1.5px solid rgba(120,255,225,.24); box-shadow:0 0 14px rgba(80,230,255,.18)}
-.overlay.study.typing .tp-space .tp-radar .sw{inset:0; border:0; background:conic-gradient(from 0deg, rgba(110,230,255,0) 0deg, rgba(110,230,255,0) 296deg, rgba(110,230,255,.20) 352deg, rgba(150,250,255,.02) 360deg); animation:tpRadarSweep 6s linear infinite}
-@keyframes tpRadarSweep{to{transform:rotate(360deg)}}
+/* ── 발사대: 아래 중앙 은은한 글로우 + 반원 점선 조준 호 (z 1 · 우주선 중심 기준) ── */
+.overlay.study.typing .tp-space .tp-pad{position:absolute; left:50%; bottom:calc(var(--tp-ship-pad, 6px) + var(--tp-ship-size) * .5);
+  width:calc(var(--tp-ship-size) * 2.12); height:calc(var(--tp-ship-size) * 1.06); margin-left:calc(var(--tp-ship-size) * -1.06);
+  z-index:1; pointer-events:none;
+  background:radial-gradient(58% 96% at 50% 100%, rgba(90,240,255,.20) 0%, rgba(60,170,255,.08) 46%, rgba(20,40,120,0) 74%)}
+.overlay.study.typing .tp-space .tp-pad-arc{position:absolute; inset:0; display:block; border-bottom:0;
+  border-radius:calc(var(--tp-ship-size) * 1.06) calc(var(--tp-ship-size) * 1.06) 0 0 / calc(var(--tp-ship-size) * 1.06) calc(var(--tp-ship-size) * 1.06) 0 0;
+  border:2px dashed rgba(120,225,255,.27)}
 
-/* ── 중앙 우주선 + 원형 방패 링 ── */
-.overlay.study.typing .tp-space .tp-sshield{position:absolute; left:50%; right:auto; top:50%; bottom:auto; width:calc(var(--tp-ship-size) * 1.02); height:calc(var(--tp-ship-size) * 1.02);
-  margin:calc(var(--tp-ship-size) * -0.51) 0 0 calc(var(--tp-ship-size) * -0.51); z-index:2; border-radius:50%; border:2px solid rgba(95,245,220,.55);
-  background:radial-gradient(circle, rgba(90,240,255,0) 58%, rgba(90,240,255,.12) 78%, rgba(140,250,255,.28) 100%);
-  box-shadow:0 0 16px rgba(53,240,255,.5), inset 0 0 16px rgba(53,240,255,.25); animation:tpShieldPulse 2.4s ease-in-out infinite; pointer-events:none}
-.overlay.study.typing .tp-space .tp-sship{position:absolute; left:50%; top:50%; bottom:auto; width:var(--tp-ship-size); height:var(--tp-ship-size);
-  margin:calc(var(--tp-ship-size) * -0.5) 0 0 calc(var(--tp-ship-size) * -0.5); transform:none; z-index:3; display:block; pointer-events:none}
-.overlay.study.typing .tp-space .tp-sship-rot{position:absolute; inset:0; transform:rotate(var(--ship-ang, -90deg));
-  animation:tpShipTurn .26s cubic-bezier(.22,1.2,.36,1) both; will-change:transform}
-@keyframes tpShipTurn{from{transform:rotate(var(--ship-prev, -90deg))} to{transform:rotate(var(--ship-ang, -90deg))}}
+/* ── 아래 중앙 고정 우주선 (괴물의 현재 중심을 향해 부드럽게 회전 조준) ── */
+.overlay.study.typing .tp-space .tp-sship{position:absolute; left:50%; bottom:var(--tp-ship-pad, 6px); top:auto; width:var(--tp-ship-size); height:var(--tp-ship-size);
+  margin:0 0 0 calc(var(--tp-ship-size) * -0.5); transform:none; z-index:3; display:block; pointer-events:none}
+.overlay.study.typing .tp-space .tp-sship-rot{position:absolute; inset:0; transform:rotate(var(--ship-ang, 0deg));
+  transition:transform .34s cubic-bezier(.22,1.05,.36,1); animation:tpShipTurn .28s cubic-bezier(.22,1.2,.36,1); will-change:transform}
+@keyframes tpShipTurn{from{transform:rotate(var(--ship-prev, 0deg))} to{transform:rotate(var(--ship-ang, 0deg))}}
 .overlay.study.typing .tp-space .tp-sship-img{width:100%; height:100%; max-width:none; object-fit:contain; display:block;
   filter:drop-shadow(0 3px 6px rgba(0,0,0,.6)) drop-shadow(0 0 12px rgba(90,170,255,.65)); animation:tpShipHover 2.6s ease-in-out infinite}
 .overlay.study.typing .tp-space.hit .tp-sship-img{animation:tpShipFire .44s ease-out both}
@@ -2363,10 +2359,10 @@
   background:radial-gradient(circle, #ffffff 0%, #d8fcff 26%, rgba(110,235,255,.75) 48%, rgba(110,235,255,0) 72%)}
 .overlay.study.typing .tp-space.hit .tp-sship-muzzle{animation:tpMuzzle .46s ease-out both}
 @keyframes tpMuzzle{0%{opacity:0; transform:scale(.3)} 14%{opacity:1; transform:scale(1.25)} 45%{opacity:.85; transform:scale(1)} 100%{opacity:0; transform:scale(.7)}}
-.overlay.study.typing .tp-space .tp-sship-lb{position:absolute; left:50%; bottom:-4px; top:auto; transform:translateX(-50%); margin:0; padding:0 5px; font-size:8.5px; font-weight:900; line-height:1.25;
+.overlay.study.typing .tp-space .tp-sship-lb{position:absolute; left:calc(100% + 4px); bottom:6px; top:auto; transform:none; margin:0; padding:0 5px; font-size:8.5px; font-weight:900; line-height:1.25;
   letter-spacing:.1px; color:#EAF6FF; background:rgba(8,14,44,.9); border:1px solid rgba(125,230,255,.55); border-radius:99px; white-space:nowrap; z-index:4}
 
-/* ── 괴물: 0×0 기준점(.tp-sfoe)이 시작점 → 도착점으로 이동 · 이미지·카드는 그 기준점 기준 ── */
+/* ── 괴물: 0×0 기준점(.tp-sfoe)이 시작점 → 도착점으로 하강 · 이미지·카드는 그 기준점 기준 ── */
 .overlay.study.typing .tp-space .tp-sfoe{position:absolute; left:0; top:0; right:auto; width:0; height:0; z-index:2; display:block; pointer-events:none; will-change:transform;
   transform:translate(calc(var(--sx, 50) * 1px), calc(var(--sy, 50) * 1px));
   animation:tpApproach var(--dur, 16s) linear forwards}
@@ -2379,7 +2375,6 @@
   width:max-content; max-width:calc(100vw - 20px); pointer-events:none; transform:translateX(calc(-50% + var(--dxs, 0px)));
   animation:tpCardSlide var(--dur, 16s) linear forwards}
 @keyframes tpCardSlide{0%{transform:translateX(calc(-50% + var(--dxs, 0px)))} 100%{transform:translateX(calc(-50% + var(--dxe, 0px)))}}
-.overlay.study.typing .tp-space .tp-sfoe.flip .tp-scard{top:auto; bottom:calc(var(--tp-alien-h) / 2 + var(--tp-card-gap, 8px))}
 .overlay.study.typing .tp-space.hit .tp-scard{animation:none; transform:translateX(calc(-50% + var(--dxh, 0px)))}
 .overlay.study.typing .tp-space .tp-scard .tp-sword{display:block; margin-top:0; font-size:var(--tp-word-fs); font-weight:900; line-height:1.18; letter-spacing:-.5px;
   color:#fff; white-space:nowrap; text-shadow:0 2px 0 rgba(6,10,40,.9), 0 0 10px rgba(90,200,255,.9), 0 0 20px rgba(90,150,255,.55)}
@@ -2388,7 +2383,7 @@
 .overlay.study.typing .tp-space .tp-scard .tp-sfoe-mean{margin-top:0; max-width:100%; padding:2px 10px; border-radius:99px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; box-sizing:border-box;
   font-size:12px; font-weight:800; letter-spacing:-.2px; color:#DCE6FF; background:rgba(6,12,40,.8); border:1px solid rgba(140,170,255,.38)}
 
-/* ── 정답 순간 — 레이저 빔 · 쇼크웨이브 · 스파크 · 💥 폭발 ── */
+/* ── 정답 순간 — 우주선 코 끝 → 괴물 사선 레이저 빔 · 쇼크웨이브 · 스파크 · 💥 폭발 ── */
 .overlay.study.typing .tp-space .tp-slaser{position:absolute; left:var(--las-x, 50%); top:var(--las-y, 50%); width:var(--las-len, 80px); height:9px; margin:-4.5px 0 0 0; bottom:auto; z-index:4;
   pointer-events:none; transform-origin:0 50%; transform:rotate(var(--las-ang, 0deg)); border-radius:99px; opacity:0;
   background:linear-gradient(90deg, #ffffff 0%, #d9fdff 14%, #63f1ff 42%, #7c9bff 72%, #ff7ae0 100%);
@@ -2429,15 +2424,15 @@
 .overlay.study.typing .tp-space.hit.boss{animation:tpBossShake .6s ease}
 @keyframes tpBossShake{0%,100%{transform:translate(0,0) rotate(0deg)} 8%{transform:translate(-7px,4px) rotate(-.7deg)} 20%{transform:translate(7px,-4px) rotate(.7deg)} 34%{transform:translate(-6px,-3px) rotate(-.5deg)} 48%{transform:translate(5px,3px) rotate(.5deg)} 64%{transform:translate(-3px,2px) rotate(-.25deg)} 80%{transform:translate(2px,-1px) rotate(0deg)}}
 
-/* ── 오답·충돌 순간 — 붉은 반격 빔 · 우주선 피격 플래시 · 💔 · 흔들림 ── */
+/* ── 오답·패스·충돌 순간 — 괴물 → 우주선 붉은 반격 빔 · 우주선 피격 플래시 · 💔 · 흔들림 ── */
 .overlay.study.typing .tp-space .tp-claser{position:absolute; left:var(--cl-x, 50%); top:var(--cl-y, 50%); width:var(--cl-len, 60px); height:8px; margin:-4px 0 0 0; z-index:4; pointer-events:none;
   transform-origin:0 50%; transform:rotate(var(--cl-ang, 0deg)); border-radius:99px; opacity:0;
   background:linear-gradient(90deg, #ffb3c0 0%, #ff3b5c 26%, #ff1f4b 72%, #ffe1e6 100%);
   box-shadow:0 0 10px #ff4d6b, 0 0 24px rgba(255,40,80,.85)}
 .overlay.study.typing .tp-space.tp-miss .tp-claser,.overlay.study.typing .tp-space.tp-collide .tp-claser{animation:tpCounterBeam .52s ease-out both}
 @keyframes tpCounterBeam{0%{opacity:0; transform:rotate(var(--cl-ang, 0deg)) scaleX(0)} 16%{opacity:1; transform:rotate(var(--cl-ang, 0deg)) scaleX(1.04)} 58%{opacity:1; transform:rotate(var(--cl-ang, 0deg)) scaleX(1)} 100%{opacity:0; transform:rotate(var(--cl-ang, 0deg)) scaleX(1)}}
-.overlay.study.typing .tp-space .tp-sflash{position:absolute; left:50%; top:50%; width:calc(var(--tp-ship-size) * 2.4); height:calc(var(--tp-ship-size) * 2.4);
-  margin:calc(var(--tp-ship-size) * -1.2) 0 0 calc(var(--tp-ship-size) * -1.2); z-index:4; border-radius:50%; pointer-events:none; opacity:0;
+.overlay.study.typing .tp-space .tp-sflash{position:absolute; left:50%; top:auto; bottom:calc(var(--tp-ship-pad, 6px) - var(--tp-ship-size) * 0.7); width:calc(var(--tp-ship-size) * 2.4); height:calc(var(--tp-ship-size) * 2.4);
+  margin:0 0 0 calc(var(--tp-ship-size) * -1.2); z-index:4; border-radius:50%; pointer-events:none; opacity:0;
   background:radial-gradient(circle, rgba(255,90,110,.85) 0%, rgba(255,50,80,.5) 32%, rgba(255,40,70,0) 66%)}
 .overlay.study.typing .tp-space.tp-miss .tp-sflash,.overlay.study.typing .tp-space.tp-collide .tp-sflash{animation:tpFlash .52s ease-out both}
 @keyframes tpFlash{0%{opacity:0; transform:scale(.45)} 18%{opacity:1; transform:scale(1.05)} 100%{opacity:0; transform:scale(1.3)}}
@@ -2454,40 +2449,44 @@
 .overlay.study.typing .tp-space .tp-spop{position:absolute; left:var(--fx-x, 50%); top:var(--fx-y, 50%); z-index:7; transform:translate(-50%,-50%); font-size:26px; line-height:1; pointer-events:none; opacity:0; animation:none; filter:drop-shadow(0 2px 4px rgba(0,0,0,.5))}
 .overlay.study.typing .tp-space.tp-miss .tp-spop,.overlay.study.typing .tp-space.tp-collide .tp-spop{animation:tpMissPop .6s ease-out both}
 @keyframes tpMissPop{0%{opacity:0; transform:translate(-50%,-50%) scale(.5)} 25%{opacity:1; transform:translate(-50%,-50%) scale(1.2)} 70%{opacity:1} 100%{opacity:0; transform:translate(-50%,-140%) scale(1)}}
-.overlay.study.typing .tp-space .tp-dmg{position:absolute; left:50%; top:50%; z-index:7; pointer-events:none; font-size:22px; font-weight:900; line-height:1; white-space:nowrap; opacity:0; transform:translate(-50%,-50%);
+.overlay.study.typing .tp-space .tp-dmg{position:absolute; left:50%; top:auto; bottom:calc(var(--tp-ship-pad, 6px) + var(--tp-ship-size) * 0.5); z-index:7; pointer-events:none; font-size:22px; font-weight:900; line-height:1; white-space:nowrap; opacity:0; transform:translate(-50%,-50%);
   color:#ffd0d8; text-shadow:0 2px 0 #5a0010, 0 0 12px rgba(255,60,90,.95)}
 .overlay.study.typing .tp-space.tp-miss .tp-dmg,.overlay.study.typing .tp-space.tp-collide .tp-dmg{animation:tpDmg .7s ease-out both}
 @keyframes tpDmg{0%{opacity:0; transform:translate(-50%,-30%) scale(.6)} 20%{opacity:1; transform:translate(-50%,-90%) scale(1.2)} 100%{opacity:0; transform:translate(-50%,-190%) scale(1)}}
 
-/* ── HIT 팝업·안내 문구 자리 (무대 중앙 우주선과 겹치지 않게) ── */
-.overlay.study.typing .tp-space .tp-shitpop{top:max(40px, 11%)}
-.overlay.study.typing .tp-space .tp-fb{bottom:10px; top:auto}
+/* ── HIT 팝업(괴물이 맞은 자리에서 위로 톡) · 안내 문구(왼쪽 아래, 우주선과 겹치지 않게) ── */
+.overlay.study.typing .tp-space .tp-shitpop{position:absolute; left:var(--pop-x, 50%); top:var(--pop-y, 50%); z-index:6; transform:translate(-50%,-50%);
+  pointer-events:none; text-align:center; white-space:nowrap; animation:tpHitPop .5s ease-out both}
+@keyframes tpHitPop{0%{opacity:0; transform:translate(-50%,-30%) scale(.6)} 22%{opacity:1; transform:translate(-50%,-95%) scale(1.12)} 70%{opacity:1} 100%{opacity:0; transform:translate(-50%,-180%) scale(1)}}
+.overlay.study.typing .tp-space .tp-fb{position:absolute; left:8px; bottom:8px; top:auto; transform:none; z-index:6;
+  margin:0; min-height:0; padding:4px 10px; border-radius:99px; white-space:nowrap; pointer-events:none;
+  font-size:12px; font-weight:900; letter-spacing:-.2px; color:#FFD0D8; background:rgba(40,10,22,.88); border:1.5px solid rgba(255,120,140,.6)}
 
 /* ── 작은 폰(≤380) ── */
 @media (max-width:380px){
-  .overlay.study.typing{--tp-ship-size:60px; --tp-alien-h:56px; --tp-word-fs:25px; --tp-card-gap:8px}
+  .overlay.study.typing{--tp-ship-size:72px; --tp-alien-h:56px; --tp-word-fs:25px; --tp-card-gap:8px}
   .overlay.study.typing .tp-space .tp-scard .tp-sfoe-mean{font-size:11px; padding:1px 8px}
   .overlay.study.typing .tp-space .tp-sship-lb{font-size:7.5px}
   .overlay.study.typing .tp-space .tp-dmg{font-size:19px}
   .overlay.study.typing .tp-space .tp-spop{font-size:22px}
 }
-/* ── 키보드가 올라온 폰(≤599 · .kb-open): 무대가 낮아져도 중앙 우주선·괴물·단어가 안 가리게 작고 단단하게 ── */
-@media (max-width:599px){
-  .overlay.study.typing.kb-open{--tp-ship-size:48px; --tp-alien-h:38px; --tp-word-fs:20px; --tp-card-gap:10px}
-  .overlay.study.typing.kb-open .tp-space .tp-scard .tp-sfoe-mean{font-size:10.5px; padding:1px 8px}
-  .overlay.study.typing.kb-open .tp-space .tp-sship-lb{font-size:7px; bottom:-4px; padding:0 4px}
-  .overlay.study.typing.kb-open .tp-space .tp-dmg{font-size:17px}
-  .overlay.study.typing.kb-open .tp-space .tp-spop{font-size:20px}
-  .overlay.study.typing.kb-open .tp-space .tp-shitpop b{font-size:15px}
-  .overlay.study.typing.kb-open .tp-space .tp-shitpop i{font-size:11px}
-  .overlay.study.typing.kb-open .tp-space .tp-slaser{height:7px; margin-top:-3.5px}
-  .overlay.study.typing.kb-open .tp-space .tp-claser{height:6px; margin-top:-3px}
-  .overlay.study.typing.kb-open .tp-space .tp-sshock{border-width:2px}
-  .overlay.study.typing.kb-open .tp-space .tp-spark{width:5px; height:5px; margin:-2.5px 0 0 -2.5px}
-  .overlay.study.typing.kb-open .tp-space .tp-shitpop{top:34px}
-  .overlay.study.typing.kb-open .tp-space .tp-fb{bottom:6px; font-size:11px; padding:3px 10px}
+/* ── 키보드가 올라온 컴팩트 화면(.kb-open · 폰 48~52px): 무대가 낮아도 우주선·괴물·단어가 안 가리게 ── */
+.overlay.study.typing.kb-open{--tp-ship-size:52px; --tp-alien-h:38px; --tp-word-fs:20px; --tp-card-gap:10px; --tp-ship-pad:4px}
+@media (max-width:380px){
+  .overlay.study.typing.kb-open{--tp-ship-size:48px}
 }
-/* ── 패드·넓은 화면(≥600) ── */
+.overlay.study.typing.kb-open .tp-space .tp-scard .tp-sfoe-mean{font-size:10.5px; padding:1px 8px}
+.overlay.study.typing.kb-open .tp-space .tp-sship-lb{font-size:7px; bottom:3px; padding:0 4px}
+.overlay.study.typing.kb-open .tp-space .tp-dmg{font-size:17px}
+.overlay.study.typing.kb-open .tp-space .tp-spop{font-size:20px}
+.overlay.study.typing.kb-open .tp-space .tp-shitpop b{font-size:15px}
+.overlay.study.typing.kb-open .tp-space .tp-shitpop i{font-size:11px}
+.overlay.study.typing.kb-open .tp-space .tp-slaser{height:7px; margin-top:-3.5px}
+.overlay.study.typing.kb-open .tp-space .tp-claser{height:6px; margin-top:-3px}
+.overlay.study.typing.kb-open .tp-space .tp-sshock{border-width:2px}
+.overlay.study.typing.kb-open .tp-space .tp-spark{width:5px; height:5px; margin:-2.5px 0 0 -2.5px}
+.overlay.study.typing.kb-open .tp-space .tp-fb{left:6px; bottom:4px; font-size:11px; padding:3px 9px}
+/* ── 패드·넓은 화면(≥600 · 태블릿 100px) ── */
 @media (min-width:600px){
   .overlay.study.typing{--tp-ship-size:100px; --tp-alien-h:92px; --tp-word-fs:42px; --tp-card-gap:11px}
   .overlay.study.typing .tp-space .tp-scard .tp-sfoe-mean{font-size:14px; padding:3px 12px}
@@ -2498,19 +2497,22 @@
   .overlay.study.typing .tp-space .tp-claser{height:11px; margin-top:-5.5px}
   .overlay.study.typing .tp-space .tp-spark{width:10px; height:10px; margin:-5px 0 0 -5px}
   .overlay.study.typing .tp-space .tp-sshock{border-width:4px}
-  .overlay.study.typing .tp-space .tp-shitpop{top:max(52px, 10%)}
-  .overlay.study.typing .tp-space .tp-fb{bottom:14px}
+  .overlay.study.typing .tp-space .tp-fb{left:12px; bottom:12px; font-size:14px}
 }
-/* ── 패드 가로(높이 860 이하) ── */
+/* ── 패드 가로(높이 860 이하 · 96px) ── */
 @media (min-width:600px) and (max-height:860px){
-  .overlay.study.typing{--tp-ship-size:80px; --tp-alien-h:74px; --tp-word-fs:34px; --tp-card-gap:9px}
+  .overlay.study.typing{--tp-ship-size:96px; --tp-alien-h:74px; --tp-word-fs:34px; --tp-card-gap:9px}
   .overlay.study.typing .tp-space .tp-scard .tp-sfoe-mean{font-size:12.5px; padding:2px 10px}
+}
+/* ── 태블릿 키보드(.kb-open · 56px) ── */
+@media (min-width:600px){
+  .overlay.study.typing.kb-open{--tp-ship-size:56px; --tp-alien-h:46px; --tp-word-fs:24px; --tp-card-gap:9px; --tp-ship-pad:5px}
 }
 
 /* ── 무대가 아주 낮을 때(.tp-tiny — JS가 세로 여유를 보고 자동으로 붙임): 한 단계 더 작게 ── */
-.overlay.study.typing .tp-space.tp-tiny{--tp-ship-size:46px; --tp-alien-h:34px; --tp-word-fs:18px; --tp-card-gap:9px}
+.overlay.study.typing .tp-space.tp-tiny{--tp-ship-size:48px; --tp-alien-h:34px; --tp-word-fs:18px; --tp-card-gap:9px}
 .overlay.study.typing .tp-space.tp-tiny .tp-scard .tp-sfoe-mean{font-size:9.5px; padding:1px 7px}
-.overlay.study.typing .tp-space.tp-tiny .tp-sship-lb{font-size:6.5px; bottom:-3px; padding:0 4px}
+.overlay.study.typing .tp-space.tp-tiny .tp-sship-lb{font-size:6.5px; bottom:2px; padding:0 4px}
 .overlay.study.typing .tp-space.tp-tiny .tp-chip,.overlay.study.typing .tp-space.tp-tiny .tp-coin{font-size:9.5px; padding:2px 7px}
 .overlay.study.typing .tp-space.tp-tiny .tp-shud-tl{left:7px; top:7px}
 .overlay.study.typing .tp-space.tp-tiny .tp-shud-tr{right:7px; top:7px}
@@ -2522,10 +2524,9 @@
 .overlay.study.typing .tp-space.tp-tiny .tp-claser{height:5px; margin-top:-2.5px}
 .overlay.study.typing .tp-space.tp-tiny .tp-spark{width:5px; height:5px; margin:-2.5px 0 0 -2.5px}
 .overlay.study.typing .tp-space.tp-tiny .tp-sshock{border-width:2px}
-.overlay.study.typing .tp-space.tp-tiny .tp-shitpop{top:30px}
-.overlay.study.typing .tp-space.tp-tiny .tp-fb{bottom:4px; font-size:10px; padding:2px 8px}
+.overlay.study.typing .tp-space.tp-tiny .tp-fb{left:4px; bottom:4px; font-size:10px; padding:2px 8px}
 @media (min-width:600px){
-  .overlay.study.typing .tp-space.tp-tiny{--tp-ship-size:60px; --tp-alien-h:48px; --tp-word-fs:26px; --tp-card-gap:10px}
+  .overlay.study.typing .tp-space.tp-tiny{--tp-ship-size:56px; --tp-alien-h:48px; --tp-word-fs:26px; --tp-card-gap:10px}
   .overlay.study.typing .tp-space.tp-tiny .tp-scard .tp-sfoe-mean{font-size:12px; padding:2px 9px}
   .overlay.study.typing .tp-space.tp-tiny .tp-sship-lb{font-size:8.5px}
   .overlay.study.typing .tp-space.tp-tiny .tp-chip,.overlay.study.typing .tp-space.tp-tiny .tp-coin{font-size:11.5px; padding:3px 9px}
@@ -2536,7 +2537,6 @@
   .overlay.study.typing .tp-space .tp-sfoe{animation:none; transform:translate(calc(var(--hx, var(--sx, 50)) * 1px), calc(var(--hy, var(--sy, 50)) * 1px))}
   .overlay.study.typing .tp-space .tp-scard{animation:none; transform:translateX(calc(-50% + var(--dxh, 0px)))}
   .overlay.study.typing .tp-space .tp-sship-rot{animation:none}
-  .overlay.study.typing .tp-space .tp-radar .sw{animation:none}
   .overlay.study.typing .tp-space .tp-sship-img{animation:none}
   .overlay.study.typing .tp-space.hit .tp-slaser,
   .overlay.study.typing .tp-space.hit .tp-sshock,
@@ -2561,4 +2561,5 @@
   .overlay.study.typing .tp-space.hit .tp-slaser{opacity:.55}
   .overlay.study.typing .tp-space.tp-miss .tp-claser,.overlay.study.typing .tp-space.tp-collide .tp-claser{opacity:.5}
   .overlay.study.typing .tp-space.tp-miss .tp-dmg,.overlay.study.typing .tp-space.tp-collide .tp-dmg{opacity:1; transform:translate(-50%,-90%)}
+  .overlay.study.typing .tp-space.hit .tp-shitpop{opacity:1}
 }

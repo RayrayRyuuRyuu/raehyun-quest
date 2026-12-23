@@ -449,7 +449,7 @@ main{padding:10px 12px 0}
 .hanjacard{background:linear-gradient(135deg,#fffaf0,#fff1d8);border:2px solid #f3d9a4;border-radius:24px;padding:16px 16px 14px;text-align:center;box-shadow:var(--shadow);margin-bottom:10px}
 .hj-top{display:flex;align-items:center;gap:8px;justify-content:center}
 .hj-num{margin-left:auto;font-size:11px;font-weight:800;color:#a8894f;white-space:nowrap}
-.hj-char{font-size:86px;font-weight:900;color:#3a2408;line-height:1.12;margin:6px 0 2px;font-family:"Apple SD Gothic Neo","Malgun Gothic","Noto Serif KR",serif}
+.hj-char{font-size:86px;font-weight:900;color:#3a2408;line-height:1.12;margin:6px 0 2px;font-family:"Noto Sans KR","Noto Sans TC","Apple SD Gothic Neo","Malgun Gothic",sans-serif}
 .hj-ask{font-size:12.5px;font-weight:800;color:#8a6d3b;margin-bottom:10px}
 .hjopts{display:grid;grid-template-columns:1fr 1fr;gap:7px}
 .hstats{display:flex;gap:8px;margin-bottom:10px}
@@ -481,7 +481,7 @@ main{padding:10px 12px 0}
 .quz-card{background:#fff;border-radius:26px;padding:18px 16px 16px;box-shadow:0 18px 40px rgba(0,0,0,.3)}
 .quz-hint{font-size:12.5px;font-weight:900;color:#9a93b8;text-align:center;margin-bottom:8px}
 .quz-main{text-align:center;min-height:96px;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:6px}
-.hchar{font-size:88px;line-height:1;font-weight:900;color:#241b52;font-family:"Apple SD Gothic Neo","Malgun Gothic","Noto Serif KR",serif;letter-spacing:2px}
+.hchar{font-size:88px;line-height:1;font-weight:900;color:#241b52;font-family:"Noto Sans KR","Noto Sans TC","Apple SD Gothic Neo","Malgun Gothic",sans-serif;letter-spacing:2px}
 .qdef{font-size:18px;font-weight:900;line-height:1.35;color:#241b52;word-break:keep-all}
 .qpos{font-size:11px;font-weight:900;color:#6a3df5;background:#efe9ff;padding:3px 9px;border-radius:8px}
 .qex{font-size:12.5px;color:#8a85a8;font-weight:700;font-style:italic}
@@ -981,7 +981,7 @@ body.missions-mode .sheet-head .x,body.mail-mode .sheet-head .x,body.lobby-mode 
 .sthintline{margin:7px 0 0;text-align:center;font-size:13px;font-weight:900;color:#0b7d5c;letter-spacing:1.4px}
 /* 한자 카드 */
 .hjc{text-align:center}
-.hjchar2{font-size:96px;font-weight:900;color:#20164f;line-height:1.06;margin:2px 0 4px;font-family:"Apple SD Gothic Neo","Malgun Gothic","Noto Serif KR",serif}
+.hjchar2{font-size:96px;font-weight:900;color:#20164f;line-height:1.06;margin:2px 0 4px;font-family:"Noto Sans KR","Noto Sans TC","Apple SD Gothic Neo","Malgun Gothic",sans-serif}
 .hjask2{font-size:13px;font-weight:800;color:#8a7ba8;margin-bottom:14px}
 .hjopt2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .qopt2{padding:15px 6px;border-radius:14px;background:#f7f5ff;border:2px solid #e6dfff;font-size:17px;font-weight:900;color:#2b2350}
@@ -1048,7 +1048,7 @@ body.missions-mode .sheet-head .x,body.mail-mode .sheet-head .x,body.lobby-mode 
 .nhdok{display:grid;grid-template-columns:repeat(5,1fr);gap:5px}
 .ncard{position:relative;aspect-ratio:1/1;display:flex;align-items:center;justify-content:center;border-radius:12px;
   background:#f2efe7;border:2px solid #e6e1d4;color:#cfc9bb;font-size:22px;font-weight:900;
-  font-family:"Apple SD Gothic Neo","Malgun Gothic","Noto Serif KR",serif;letter-spacing:-1px}
+  font-family:"Noto Sans KR","Noto Sans TC","Apple SD Gothic Neo","Malgun Gothic",sans-serif;letter-spacing:-1px}
 .ncard:active{transform:scale(.97)}
 .ncard.seen{background:#eaf3ff;border-color:#5a9bff;color:#1c4f9c}
 .ncard.got{background:linear-gradient(140deg,#ffe9a8,#f5b93a);border-color:#c98a0a;color:#5a3300;box-shadow:0 3px 10px rgba(201,138,10,.3)}
@@ -1127,7 +1127,7 @@ body.missions-mode .sheet-head .x,body.mail-mode .sheet-head .x,body.lobby-mode 
 .nhc{text-align:center}
 .nhsetline{font-size:12px;font-weight:900;color:#b09468;letter-spacing:-.2px;margin-bottom:2px}
 .nhchar{font-size:104px;font-weight:900;color:#20164f;line-height:1.05;margin:0 0 2px;
-  font-family:"Apple SD Gothic Neo","Malgun Gothic","Noto Serif KR",serif}
+  font-family:"Noto Sans KR","Noto Sans TC","Apple SD Gothic Neo","Malgun Gothic",sans-serif}
 .nhhun{font-size:29px;font-weight:900;color:#a1500a;letter-spacing:-.5px}
 .nhwords{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;margin-top:10px}
 .nhword{background:#fff6e3;border:1.5px solid #f3dfb8;border-radius:11px;padding:6px 10px;font-size:14.5px;font-weight:900;color:#6b4a10;letter-spacing:-.3px}
@@ -7581,7 +7581,7 @@ body.dojo-open .ptsbadge{display:none !important}
   cursor:pointer;-webkit-tap-highlight-color:transparent}
 .overlay.study.dojo .dj-disc:active{transform:scale(.985)}
 .overlay.study.dojo .dj-hanja{font-size:94px;font-weight:900;line-height:1;color:#FFE885;text-shadow:0 5px 0 #4A2800,0 0 30px rgba(255,210,74,.68);
-  font-family:"Apple SD Gothic Neo","Malgun Gothic","Noto Serif KR",serif}
+  font-family:"Noto Sans KR","Noto Sans TC","Apple SD Gothic Neo","Malgun Gothic",sans-serif}
 .overlay.study.dojo .dj-hun{font-size:24px;font-weight:900;color:#fff;margin-top:4px;letter-spacing:1.2px;line-height:1.2}
 .overlay.study.dojo .dj-seal{font-size:11px;font-weight:900;color:#78F2CB;letter-spacing:.4px;margin-top:4px;white-space:nowrap}
 .overlay.study.dojo .dj-orb{position:absolute;z-index:3;width:44px;height:44px;border-radius:50%;display:flex;align-items:center;justify-content:center;
@@ -8711,3 +8711,36 @@ body.dojo-open .ptsbadge{display:none !important}
    ═══════════════════════════════════════════════════════════════════ */
 .lb-bubble .bb-ok{align-self:flex-end}
 
+
+/* ═══════════════════════════════════════════════════════════════════
+   ✨ v3.6.105 (2026-12-23) — 무기 영구 소장 (💎10)
+   · .arm-kept-tag   무기고 카드 그림 위 "✨ 영구 소장" 뱃지
+   · .arm-keep       무기고 카드의 "✨ 영구 소장 (💎10)" 버튼 · .done = "✨ 영구 소장됨"
+   · .fus-keepbox    합성 카드 안내 "합성 전에 영구 소장해 두면 계속 쓸 수 있어요 (💎10)" + 바로 누르는 버튼
+   · .fus-mat.kept / .fus-mat-kept   합성 재료 칩의 "✨ 소장" 표시
+   · .histrow.cryrow.cryspend   포인트 내역에서 수정을 쓴 줄 (💎 −N개 칩)
+   ═══════════════════════════════════════════════════════════════════ */
+.arm-imgwrap{position:relative}
+.arm-kept-tag{position:absolute;top:3px;left:3px;z-index:1;padding:1px 5px;border-radius:99px;font-size:7.5px;font-weight:900;letter-spacing:-.2px;
+  color:#06322C;background:linear-gradient(180deg,#9FF8EA 0%,#36CFC0 100%);border:1px solid #DCFFF9;box-shadow:0 1px 4px rgba(0,0,0,.35);white-space:nowrap}
+.arm-w.kept:not(.equipped){border-color:#5FE0D0;box-shadow:0 0 12px rgba(80,220,200,.32), inset 0 1px 0 rgba(190,255,245,.18)}
+.arm-keep{margin-top:3px;width:100%;padding:5px 3px;border-radius:9px;font-size:9.5px;font-weight:900;letter-spacing:-.2px;color:#06322C;white-space:nowrap;
+  background:linear-gradient(180deg,#9FF8EA 0%,#36CFC0 100%);border:1.5px solid #DCFFF9;box-shadow:0 2.5px 0 #0A4A46}
+.arm-keep:active{transform:translateY(2px)}
+.arm-keep.done{color:#B8FFF3;background:#123B3A;border:1.5px solid #3B9C92;box-shadow:none}
+.arm-w.shake{animation:shopShake .36s ease}
+.fus-mat.kept{border-color:#3B9C92}
+.fus-mat .fus-mat-kept{flex:0 0 auto;font-style:normal;font-size:7px;font-weight:900;color:#06322C;background:linear-gradient(180deg,#9FF8EA,#36CFC0);border:1px solid #DCFFF9;border-radius:5px;padding:0 3px;line-height:1.55;margin-left:auto}
+.fus-keepbox{display:flex;flex-direction:column;gap:3px;margin-top:3px;padding:4px 5px;border-radius:8px;background:rgba(80,220,200,.08);border:1px dashed rgba(120,230,210,.5)}
+.fus-keepmsg{font-size:8.5px;font-weight:800;color:#BFF7EF;line-height:1.25;letter-spacing:-.2px}
+.fus-keepbtn{display:block;width:100%;padding:4px 5px;border-radius:7px;font-size:9px;font-weight:900;letter-spacing:-.2px;color:#06322C;
+  background:linear-gradient(180deg,#9FF8EA 0%,#36CFC0 100%);border:1.5px solid #DCFFF9;box-shadow:0 2px 0 #0A4A46;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fus-keepbtn:active{transform:translateY(1px)}
+.fus-keepok{display:block;margin-top:3px;padding:3px 5px;border-radius:8px;font-size:8.5px;font-weight:900;color:#B8FFF3;background:rgba(18,59,58,.7);border:1px solid #3B9C92;letter-spacing:-.2px}
+.histrow.cryrow.cryspend b{color:#c0264a}
+@media (min-width:600px){
+  .arm-keep{font-size:10.5px;padding:6px 4px}
+  .fus-keepmsg{font-size:9.5px}
+  .fus-keepbtn{font-size:10px}
+  .arm-kept-tag{font-size:8px;padding:2px 6px}
+}

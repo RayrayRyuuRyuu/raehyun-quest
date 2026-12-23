@@ -259,6 +259,9 @@ function isRoundScope(v){ return !!v && typeof v === "object" && !!v.done && typ
       var _okId = function(x){ return LOBBY_BGS.some(function(b){ return b.id === x; }); };
       var _okFx = function(x){ return (typeof LOBBY_FX !== "undefined") && LOBBY_FX.some(function(f){ return f.id === x; }); };
       var _okFus = function(x){ return (typeof WEAPON_FUSIONS !== "undefined") && WEAPON_FUSIONS.some(function(f){ return f.id === x; }); };
+      /* ✨ v3.6.105 — 영구 소장한 기본 무기 단계(saved): 0~WEAPON_TIERS-1 숫자만 · 합집합(어느 기기에서든 사라지지 않음) */
+      var _okTier = function(x){ var n = Number(x); return isFinite(n) && Math.floor(n) === n && n >= 0 && n < WEAPON_TIERS; };
+      var _saved = unionIdsArr(_ss && _ss.saved, _ls && _ls.saved, 100).filter(_okTier).map(function(x){ return Number(x); });
       var _bgs = unionIdsArr(_ss && _ss.bgs, _ls && _ls.bgs, 100).filter(_okId);
       if(_bgs.indexOf("altar") < 0) _bgs.unshift("altar");
       var _leq = (_ls && typeof _ls.eqBg === "string") ? _ls.eqBg : "";
@@ -295,7 +298,7 @@ function isRoundScope(v){ return !!v && typeof v === "object" && !!v.done && typ
       var _lv = (_ls && typeof _ls.eqVoice === "string") ? _ls.eqVoice : "";
       var _sv = (_ss && typeof _ss.eqVoice === "string") ? _ss.eqVoice : "";
       var _eqv = (_lv && _lv !== "default" && _voices.indexOf(_lv) >= 0) ? _lv : ((_sv && _voices.indexOf(_sv) >= 0) ? _sv : "default");
-      o.shop = {bgs: _bgs, eqBg: _eq, fxs: _fxs, eqFx: _eqfx, fus: _fus, eqFus: _eqfus, fusSpent: _fusSpent, fusLog: _fusM.log, fxPaid: _fxPaid, ships: _ships, eqShip: _eqsh, voices: _voices, eqVoice: _eqv};
+      o.shop = {bgs: _bgs, eqBg: _eq, fxs: _fxs, eqFx: _eqfx, fus: _fus, eqFus: _eqfus, fusSpent: _fusSpent, fusLog: _fusM.log, fxPaid: _fxPaid, ships: _ships, eqShip: _eqsh, voices: _voices, eqVoice: _eqv, saved: _saved};
     }
   }
   /* 🎉 v3.6.73 — 뱃지 해금 시각(bea): 아는 뱃지만 · 둘 다 있으면 더 이른 시각(처음 딴 때)이 이깁니다 */

@@ -193,7 +193,7 @@ function kidSeenMergeLocal(){
   return '<div class="rqcard chest' + (kind === "treasure" ? " treasure" : "") + ' isnew" data-chest="' + esc(g.id) + '">'
     + '<div class="rqrow"><span class="rqkind">' + ttl + '</span>'
     + '<span class="rqrowR"><span class="rqnewb">NEW</span></span></div>'
-    + '<div class="chestrow"><img class="chestmini" src="' + (kind === "treasure" ? ("box_treasure.webp?v=" + (window.__questVersion || "3.6.118")) : ("box_gift.webp?v=" + (window.__questVersion || "3.6.118"))) + '" alt="">'
+    + '<div class="chestrow"><img class="chestmini" src="' + (kind === "treasure" ? ("box_treasure.webp?v=" + (window.__questVersion || "3.6.119")) : ("box_gift.webp?v=" + (window.__questVersion || "3.6.119"))) + '" alt="">'
     + '<div class="rqmomp"><span class="rqpts">+' + fmtP(amt) + ' EXP</span>'
     + '<span class="rqwhy">' + (kind === "treasure" ? "10,000 EXP 달성! 보물상자를 열어 봐!" : "1,000 EXP 달성! 선물상자를 열어 봐!") + '</span></div></div>'
     + '<div class="rqfoot"><span class="rqmeta">' + (isNaN(ms) ? "" : whenStr(ms)) + '</span>'
@@ -641,8 +641,8 @@ function lifeTenTotal(){
   if(msg){ msg.hidden = true; msg.textContent = ""; }
   if(btn) btn.textContent = "열기!";
   var ic = $("#chestImgClosed"), io = $("#chestImgOpen");
-  if(ic) ic.src = isTreasure ? ("box_treasure.webp?v=" + (window.__questVersion || "3.6.118")) : ("box_gift.webp?v=" + (window.__questVersion || "3.6.118"));
-  if(io) io.src = isTreasure ? ("box_treasure_open.webp?v=" + (window.__questVersion || "3.6.118")) : ("box_gift_open.webp?v=" + (window.__questVersion || "3.6.118"));
+  if(ic) ic.src = isTreasure ? ("box_treasure.webp?v=" + (window.__questVersion || "3.6.119")) : ("box_gift.webp?v=" + (window.__questVersion || "3.6.119"));
+  if(io) io.src = isTreasure ? ("box_treasure_open.webp?v=" + (window.__questVersion || "3.6.119")) : ("box_gift_open.webp?v=" + (window.__questVersion || "3.6.119"));
   var stage = $("#chestStage");
   if(stage) stage.setAttribute("aria-label", (isTreasure ? "보물상자" : (isPipi ? "피피 칭찬 선물상자" : "선물상자")) + " 열기");
 }/* 🎁 v3.6.63 — 상자 입구에서 💎 수정(SVG)·⚡ 번개(SVG)가 뿅! 솟아오르는 연출 + 아래 결과 칩 pop-in

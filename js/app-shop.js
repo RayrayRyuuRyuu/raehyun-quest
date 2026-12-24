@@ -14,7 +14,7 @@ function armoryCardHTML(w, i, lv, eqTier, cry){
             : '<button class="arm-btn" type="button" data-act="armoryEquip" data-tier="' + i + '" aria-label="' + esc(w.name) + ' 장착하기">장착하기</button>')
       : '<span class="arm-lock">' + lockTxt + '</span>');
   return '<div class="arm-w' + (unlocked ? " on" : " lock") + (used ? " used" : "") + (on ? " equipped" : "") + '" data-tier="' + i + '" data-unlocked="' + (unlocked ? "1" : "0") + '" data-used="' + (used ? "1" : "0") + '">'
-    + '<div class="arm-imgwrap"><img src="assets/weapons/' + w.file + '?v=' + (window.__questVersion || "3.6.118") + '" alt="' + esc(w.name) + '"></div>'
+    + '<div class="arm-imgwrap"><img src="assets/weapons/' + w.file + '?v=' + (window.__questVersion || "3.6.119") + '" alt="' + esc(w.name) + '"></div>'
     + '<div class="arm-name">' + esc(w.name) + '</div>'
     + '<div class="arm-lv">' + lvTxt + '</div>'
     + foot
@@ -76,7 +76,7 @@ function closeArmory(){
 /* ══════════ 🖼️ v3.6.65 — 💎 상점 모달 (로비 배경 4종 미리보기 · 구매 · 장착) + ✨ v3.6.66 회전 이펙트 8종 ══════════ */
 function shopItemHTML(b, avail, eq){
   var own = ownedBg(b.id), on = own && eq === b.id;
-  var thumb = 'assets/bg/' + b.file + '?v=' + (window.__questVersion || "3.6.118");
+  var thumb = 'assets/bg/' + b.file + '?v=' + (window.__questVersion || "3.6.119");
   var foot;
   if(on) foot = '<span class="shop-btn on" aria-current="true">장착 중</span>';
   else if(own) foot = '<button class="shop-btn equip" type="button" data-act="shopEquip" data-bg="' + b.id + '" aria-label="' + esc(b.name) + ' 장착하기">장착하기</button>';
@@ -235,7 +235,7 @@ function closeShop(){
    · 닫기: 어두운 배경(.zoom-dim) 탭 · ✕(.zoom-x) · 폰 뒤로가기(popstate → closeTopOverlay → closeItemZoom) 모두 modalConsume 으로 기록 한 칸 정리 */
 function shopZoomData(kind, id){
   kind = String(kind || ""); id = String(id || "");
-  var ver = window.__questVersion || "3.6.118";
+  var ver = window.__questVersion || "3.6.119";
   if(kind === "bg"){
     var b = LOBBY_BGS.filter(function(x){ return x.id === id; })[0]; if(!b) return null;
     return {kind:"bg", id:id, icon:b.icon, name:b.name, desc:b.desc, price:Number(b.price) || 0,
@@ -284,7 +284,7 @@ function closeItemZoom(){
 }
 /* ══════════ ⚔️ v3.6.67 — 무기 합성 모달 (해금한 무기 2개 + 💎 수정 10개 → 합성 무기) ══════════ */
 function fusionMatHTML(w, unlocked, used){
-  var src = 'assets/weapons/' + w.file + '?v=' + (window.__questVersion || "3.6.118");
+  var src = 'assets/weapons/' + w.file + '?v=' + (window.__questVersion || "3.6.119");
   var locked = !unlocked && !used;   /* 소모된 재료는 🔒 대신 '사용됨' 표시 */
   return '<span class="fus-mat' + (locked ? " lock" : "") + (used ? " used" : "") + '"><img src="' + src + '" alt=""><i>' + (locked ? "🔒 " : "") + esc(w.name) + '</i>' + (used ? '<em class="fus-mat-used">사용됨</em>' : '') + '</span>';
 }
@@ -302,7 +302,7 @@ function fusionCardHTML(f, lv, avail, eqFus){
   var blockedByUse = !own && !kept && usedNames.length > 0;
   var craftable = lvOk && !aUsed && !bUsed;
   var unlocked = own || kept || craftable;
-  var img = 'assets/weapons/' + f.file + '?v=' + (window.__questVersion || "3.6.118");
+  var img = 'assets/weapons/' + f.file + '?v=' + (window.__questVersion || "3.6.119");
   var foot, keepRow = "";
   var eqBtn = on ? '<span class="fus-btn on" aria-current="true">장착 중</span>'
                  : '<button class="fus-btn equip" type="button" data-act="fusionEquip" data-fus="' + f.id + '" aria-label="' + esc(f.name) + ' 장착하기">장착하기</button>';

@@ -799,6 +799,11 @@ function confirmLobbyFx(id){
   var f = LOBBY_FX.filter(function(x){ return x.id === id; })[0];
   if(!f) return false;
   if(ownedFx(id)) return equipLobbyFx(id);
+  /* 🎄 v3.6.125 — 크리스마스 한정 이펙트는 이벤트 기간(12/25~27)에만 살 수 있음 */
+  if(f.xmasOnly && !((typeof xmasEventOn === "function") && xmasEventOn())){
+    toast("🎄 " + f.icon + " " + f.name + " 은(는) 크리스마스 이벤트(12/25~27) 때만 살 수 있어!");
+    return false;
+  }
   if(availableCrystals() < f.price) return buyLobbyFx(id);
   needConfirm(f.icon + " " + f.name + "\n💎 수정 " + f.price + "개로 구매할까요?", "구매하기", function(){
     closeSheet();
@@ -1182,6 +1187,55 @@ function xmasPopClose(){
   try{ open = overlayOpen(); }catch(e){}
   document.body.style.overflow = open ? "hidden" : "";
   try{ modalConsume(); }catch(e){}
+}
+/* 🎄 v3.6.125 — 크리스마스 출석 선물 (25~27 매일 첫 열림 💎1 · 3일 모두 받으면 보너스 💎1) */
+function xmasAttendHas(day){ return crystalGiftKeys().some(function(k){ return String(k).indexOf(":xm:att:" + day) >= 0; }); }
+function xmasAttendBonusHas(){ return crystalGiftKeys().some(function(k){ return String(k).indexOf(":xm:att:bonus") >= 0; }); }
+function xmasAttendCheck(){
+  if(!S || typeof xmasEventOn !== "function" || !xmasEventOn()) return false;
+  var day = xmasDayKeyOf();
+  if(!xmasAttendHas(day)){
+    var got = crystalGiftAward("xm:att:" + day, "🎄 크리스마스 출석 선물 (" + (Number(day.slice(8)) || "") + "일)", 1);
+    if(got){
+      try{ burst(22, ["🎁","🎄","❄️","💎","✨"]); if(typeof chime === "function") chime(true); }catch(e){}
+      toast("🎁 크리스마스 출석 선물! 💎 수정 +1개 받았어!");
+    }
+  }
+  if(XMAS_DAYS.every(xmasAttendHas) && !xmasAttendBonusHas()){
+    var gb = crystalGiftAward("xm:att:bonus", "🏆 크리스마스 3일 모두 출석 보너스", 1);
+    if(gb){
+      try{ burst(30, ["🏆","🎁","💎","🎄","✨"]); if(typeof chime === "function") chime(true); }catch(e){}
+      toast("🏆 3일 모두 출석! 보너스 💎 수정 +1개!!");
+    }
+  }
+  return true;
+}
+/* 🎄 v3.6.125 — 💌 산타 할아버지의 편지 (전령함 · 이벤트 기간 한정 · 한 번만 💎1 동봉) */
+function xmasSantaHas(){ return crystalGiftKeys().some(function(k){ return String(k).indexOf(":xm:santa") >= 0; }); }
+function xmasSantaCardHTML(){
+  if(typeof xmasEventOn !== "function" || !xmasEventOn()) return "";
+  var has = xmasSantaHas();
+  return '<div class="rqcard santa' + (has ? "" : " isnew") + '" id="xmasSantaCard">'
+    + '<div class="rqrow"><span class="rqkind">🎅 산타 할아버지의 편지</span>'
+    + '<span class="rqrowR">' + (has ? '<span class="rqok gray">읽음 ✓</span>' : '<span class="rqnewb">NEW</span>') + '</span></div>'
+    + '<div class="santa-body">'
+    +   '<div class="santa-em" aria-hidden="true">🎅💌</div>'
+    +   '<p>사랑하는 래현아, 메리 크리스마스! 🎄</p>'
+    +   '<p>산타 할아버지가 북극에서 편지를 썼단다. 올 한 해 동안 래현이는 매일 조금씩 씩씩하게 자랐어. 어려운 한자도, 영어 단어도, 손가락으로 타자 치는 것도 정말 열심히 해 봤지. 잘하는 날만 있는 건 아니어도 <b>다시 해 보는 마음</b>이 정말 예뻤어.</p>'
+    +   '<p>크리스마스 3일 동안은 맛있는 거 많이 먹고, 가족과 웃음이 가득한 시간을 보내렴. 산타는 래현이를 언제나 응원한단다! 🎁</p>'
+    +   '<p class="santa-sign">— 산타 할아버지가 🎅</p>'
+    + '</div>'
+    + '<div class="rqfoot"><span class="rqmeta">🎄 12/25~27 한정 · 💎 수정 1개 동봉</span>'
+    + (has ? '<span class="rqok gray">받았어 ✓</span>' : '<button class="rqok giftbtn" type="button" data-act="xmasSantaClaim">💌 편지 열어 보기!</button>')
+    + '</div></div>';
+}
+function xmasSantaClaim(){
+  if(xmasSantaHas()){ toast("이 편지는 이미 받았어! 💌"); return false; }
+  var got = crystalGiftAward("xm:santa", "🎅 산타 할아버지의 편지", 1);
+  try{ burst(26, ["💌","🎅","🎄","💎","✨","🎁"]); if(typeof chime === "function") chime(true); }catch(e){}
+  toast(got ? "💌 산타 할아버지의 편지! 💎 수정 +1개 동봉!" : "💌 편지를 받았어!");
+  try{ if(typeof renderRequestPane === "function") renderRequestPane(); }catch(e){}
+  return got;
 }
 /* 🎄 v3.6.124 — 이벤트 기간에만 로비 배너 · 홈/미션/학습 칩 · 오브 ×2 배지 표시(body.xmas-on) */
 function renderXmasUI(){

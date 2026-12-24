@@ -220,8 +220,11 @@ function kidSeenMergeLocal(){
     .concat(pipis.map(function(it){ return {at:it.at||"", k:"pipi", it:it}; }))
     .concat(reqs.map(function(r){ return {at:r.at||"", k:"req", r:r}; }));
   all.sort(function(a,b){ return String(b.at||"").localeCompare(String(a.at||"")); });
-  if(!all.length) return '<div class="empty" style="padding:16px">여왕 폐하의 서신도, 참모 피피의 보급품도, 회신도 아직 없어요.<br>공적 보고서를 올리면 여왕 폐하가 답장해요! 📜</div>';
-  return all.map(function(x){
+  /* 🎄 v3.6.125 — 크리스마스 기간에는 전령함 맨 위에 산타 할아버지의 편지 카드 */
+  var xmasCard = "";
+  try{ if(typeof xmasSantaCardHTML === "function") xmasCard = xmasSantaCardHTML(); }catch(e){}
+  if(!all.length) return xmasCard + '<div class="empty" style="padding:16px">여왕 폐하의 서신도, 참모 피피의 보급품도, 회신도 아직 없어요.<br>공적 보고서를 올리면 여왕 폐하가 답장해요! 📜</div>';
+  return xmasCard + all.map(function(x){
     return x.k === "mom" ? rqMomWrap(x.h)
          : x.k === "pipi" ? rqPipiWrap(x.it)
          : x.k === "chest" ? rqChestCard(x.g)
@@ -543,14 +546,14 @@ var CHESTQ = [], CHESTOPEN = null, CHESTPHASE = "closed", CHEST_TIMER = null;/* 
    · 하루 한 번: 받은 날(S.questAllClearDate · S.life10Date)이 오늘(todayStr())이면 다시 뜨지 않습니다.
    · 상자 그림은 기존 선물상자(box_gift.webp / box_gift_open.webp) 그대로. */
 var CHEST_BONUS = {
-  allclear: {key:"questAllClearDate", pts:QUEST_ALL_CLEAR_PTS, cry:1,
+  allclear: {key:"questAllClearDate", pts:QUEST_ALL_CLEAR_PTS, cry:2,
              banner:"보상이 도착했어요!", title:"👑 오늘의 퀘스트 올클리어!", sub:"하루치 미션을 모두 끝냈어! 상자를 눌러 열어 볼까?",
              obanner:"선물상자를 열었어!", otitle:"🎁 퀘스트 올클리어 보너스!", osub:"오늘 미션 전부 완료! 정말 멋져 🎉",
-             label:"👑 오늘의 퀘스트 올클리어 선물상자 +" + QUEST_ALL_CLEAR_PTS + " EXP · 💎 수정 +1개"},
-  life10:   {key:"life10Date", pts:LIFE10_PTS, cry:1,
+             label:"👑 오늘의 퀘스트 올클리어 선물상자 +" + QUEST_ALL_CLEAR_PTS + " EXP · 💎 수정 +2개"},
+  life10:   {key:"life10Date", pts:LIFE10_PTS, cry:2,
              banner:"보상이 도착했어요!", title:"🌟 생활 루틴 10칸 달성!", sub:"오늘 생활 루틴 10번 채웠어! 상자를 눌러 열어 볼까?",
              obanner:"선물상자를 열었어!", otitle:"🎁 생활 루틴 10칸 보너스!", osub:"꾸준히 잘 지켰어! 최고야 🎉",
-             label:"🌟 생활 루틴 10칸 달성 선물상자 +" + LIFE10_PTS + " EXP · 💎 수정 +1개"}
+             label:"🌟 생활 루틴 10칸 달성 선물상자 +" + LIFE10_PTS + " EXP · 💎 수정 +2개"}
 };function chestBonusEnqueue(kind, day){
   var info = CHEST_BONUS[kind]; if(!info) return false;
   day = String(day || todayStr());
@@ -847,7 +850,8 @@ function chestBurstClear(){
     if(showAmt > 0) addPoints(showAmt, binfo.label);
     var bday = todayStr();
     S[binfo.key] = bday;
-    if(binfo.cry) crystalGiftAdd(bday, it.kind);
+    /* 💎 v3.6.125 — 올클리어 상자는 수정 2개(cry:2) → 키를 cry 개수만큼 (같은 날 중복은 키·날짜로 막힘 · v3.6.125 생활 10칸 상자도 cry:2) */
+    if(binfo.cry){ crystalGiftAdd(bday, it.kind); for(var _ci = 2; _ci <= binfo.cry; _ci++) crystalGiftAdd(bday, it.kind + ":ev" + _ci); }
     save();
     try{ syncPush(); }catch(e){}
   }
@@ -1251,7 +1255,11 @@ var QBOOK = [
    tok:/(^|[^A-Za-z])(?:\(\s*pw\s*\)|\[\s*pw\s*\]|pw(?![A-Za-z])|pathways)/gi},
   {key:"lemonade", label:"Lemonade War",   icon:"assets/icon_lemonade.webp", w:180, h:256,
    re:/(^|[^a-z])lw([^a-z]|$)|레모네이드|lemonade/i,
-   tok:/(^|[^A-Za-z])(?:\(\s*lw\s*\)|\[\s*lw\s*\]|lw(?![A-Za-z])|레모네이드|lemonade)/gi}
+   tok:/(^|[^A-Za-z])(?:\(\s*lw\s*\)|\[\s*lw\s*\]|lw(?![A-Za-z])|레모네이드|lemonade)/gi},
+  /* 🧮 v3.6.125 — 초등수학 3-1 그림으로 개념 잡는 초등수학 (류류님 사진) · `수3-1`·`수 3-1`·`수학 3-1`·`(수3-1)` 등 변형 허용 */
+  {key:"math31",   label:"초등수학 3-1",     icon:"assets/icon_math31.webp",   w:180, h:256,
+   re:/(?:수학?)\s*3\s*[-–—·ㆍ.]\s*1/,
+   tok:/(?:\(\s*수학?\s*3\s*[-–—·ㆍ.]\s*1\s*\)|\[\s*수학?\s*3\s*[-–—·ㆍ.]\s*1\s*\]|수학?\s*3\s*[-–—·ㆍ.]\s*1)/g}
 ];function questBook(m){
   var t = String((m && m.title) || "");
   for(var i = 0; i < QBOOK.length; i++){ if(QBOOK[i].re.test(t)) return QBOOK[i]; }

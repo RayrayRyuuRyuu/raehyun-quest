@@ -26,6 +26,10 @@ function manualResetGoal(){ return (S && S.goal && typeof S.goal === "object") ?
 function manualResetMs(){ var ms = Date.parse(String(manualResetGoal().manualResetAt || "")); return isFinite(ms) ? ms : 0; }
 function manualResetSeq(){ var n = Number(manualResetGoal().manualResetSeq); return (isFinite(n) && n > 0) ? Math.floor(n) : 0; }
 function manualResetCutoffMs(){ return Math.max(MANUAL_RESET_EPOCH_MS, manualResetMs()); }
+/* 🎄 v3.6.125 — 다이어리 `🔄 오늘 기록 리셋`(goal.todayResetAt) — 타자 탄 번호(tyRun)도 이 리셋에 맞춰 1탄부터 */
+function todayResetMs(){ var ms = Date.parse(String((S && S.goal && S.goal.todayResetAt) || "")); return isFinite(ms) ? ms : 0; }
+/* 🎄 v3.6.125 — 다이어리 `🔄 오늘 기록 리셋`(goal.todayResetAt) — 타자 탄 번호(tyRun)도 이 리셋에 맞춰 1탄부터 */
+function todayResetMs(){ var ms = Date.parse(String((S && S.goal && S.goal.todayResetAt) || "")); return isFinite(ms) ? ms : 0; }
 function afterManualReset(at){
   if(at === null || at === undefined || at === "") return false;
   var ms = (typeof at === "number") ? at : Date.parse(String(at));

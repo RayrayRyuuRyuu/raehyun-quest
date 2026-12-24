@@ -93,6 +93,8 @@ function shopItemHTML(b, avail, eq){
 }
 function shopFxItemHTML(f, avail, eq){
   var own = ownedFx(f.id), on = own && eq === f.id;
+  /* 🎄 v3.6.125 — 크리스마스 한정 이펙트: 기간 밖이고 아직 안 샀으면 목록에서 숨김 */
+  if(f.xmasOnly && !own && !((typeof xmasEventOn === "function") && xmasEventOn())) return "";
   var foot;
   if(on) foot = '<span class="shop-btn on" aria-current="true">장착 중</span>';
   else if(own) foot = '<button class="shop-btn equip" type="button" data-act="shopFxEquip" data-fx="' + f.id + '" aria-label="' + esc(f.name) + ' 장착하기">장착하기</button>';

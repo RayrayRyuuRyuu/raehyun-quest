@@ -683,15 +683,19 @@ function mobLogLoad(){
      · 첫 적용(옛 기록에 rseq 없음)은 지금 기록을 이어받아 tyRun = max(tp_ko.dayRun, tp_en.dayRun) */
   var seq = (typeof manualResetSeq === "function") ? manualResetSeq() : 0;
   var rms = (typeof manualResetMs === "function") ? manualResetMs() : 0;
-  if(log.rseq === undefined || log.rms === undefined){
-    log.rseq = seq; log.rms = rms;
+  /* 🎄 v3.6.125 — 다이어리 `🔄 오늘 기록 리셋`(goal.todayResetAt)도 함께 감시: log.rts = 마지막으로 본 todayResetAt(ms) */
+  var rts = (typeof todayResetMs === "function") ? todayResetMs() : 0;
+  if(log.rseq === undefined || log.rms === undefined || log.rts === undefined){
+    /* 첫 적용(옛 기록) — 지금 기록을 이어받고 현재 리셋 값만 기억(불필요한 리셋 없음) */
+    log.rseq = seq; log.rms = rms; log.rts = rts;
     if(typeof log.tyRun !== "number" || !isFinite(log.tyRun)){
       var mk = 0;
       ["tp_ko", "tp_en"].forEach(function(g){ if(log.games[g] && Number(log.games[g].dayRun) > mk) mk = Number(log.games[g].dayRun); });
       log.tyRun = mk;
     }
-  }else if(Number(log.rseq) !== seq || Number(log.rms) !== rms){
-    log.games = {}; log.tyRun = 0; log.rseq = seq; log.rms = rms;   /* 🔄 완료 리셋 → 탄 번호 1탄부터 다시 */
+  }else if(Number(log.rseq) !== seq || Number(log.rms) !== rms || Number(log.rts) !== rts){
+    /* 🔄 완료 리셋 또는 오늘 기록 리셋(둘 중 어느 쪽이든) → 탄 번호 1탄부터 다시 */
+    log.games = {}; log.tyRun = 0; log.rseq = seq; log.rms = rms; log.rts = rts;
   }
   if(typeof log.tyRun !== "number" || !isFinite(log.tyRun) || log.tyRun < 0) log.tyRun = 0;
   return log;
@@ -1890,6 +1894,12 @@ function tpRaidKind(dayRun){
   if(m === 2) return "boss";
   return "normal";
 }
+/* 🎯 v3.6.125 — 화면에 보이는 탄 번호는 1→2→3 반복(표시 탄 = (run-1)%3+1), 몇 번째 바퀴인지는 회차 = floor((run-1)/3)+1
+   예) run 1·2·3 → 1·2·3탄 (1회차) · run 4 → 🎯 1탄 (2회차) · run 7 → 🎯 1탄 (3회차)
+   · 내부 계산(run = tyRun+1)은 그대로 누적 번호 — 난이도·단어 밴드·수정 보상은 (run-1)%3 기준 1·2·3탄 그대로 */
+function tpStageNo(run){ var r = Math.max(1, Number(run) || 1); return ((r - 1) % 3) + 1; }
+function tpLapNo(run){ var r = Math.max(1, Number(run) || 1); return Math.floor((r - 1) / 3) + 1; }
+function tpStageName(run, en){ var s = tpStageNo(run), l = tpLapNo(run); return en ? ("Stage " + s + " (Lap " + l + ")") : (s + "탄 (" + l + "회차)"); }
 /* ⚡👑 v3.6.122 — 스테이지 전환 배너 문구
    · 1탄 클리어 → 2탄 진입: "⚡ 2탄 · 엘리트를 무찌르러 가자!" / "⚡ Stage 2 · Elite Incoming!"
    · 2탄 클리어 → 3탄 진입: "👑 3탄 · 보스가 나타났다!" / "👑 Stage 3 · Boss Alert!"
@@ -1910,17 +1920,17 @@ function tpStageBannerHide(){
   if(o && o.parentNode) o.parentNode.removeChild(o);
 }
 function tpStageText(kind, stage, mode){
-  var en = (mode === "en");
-  if(kind === "elite") return en ? ("⚡ Stage " + stage + " · Elite Incoming!") : ("⚡ " + stage + "탄 · 엘리트를 무찌르러 가자!");
-  if(kind === "boss") return en ? ("👑 Stage " + stage + " · Boss Alert!") : ("👑 " + stage + "탄 · 보스가 나타났다!");
+  var en = (mode === "en"), nm = tpStageName(stage, en);
+  if(kind === "elite") return en ? ("⚡ " + nm + " · Elite Incoming!") : ("⚡ " + nm + " · 엘리트를 무찌르러 가자!");
+  if(kind === "boss") return en ? ("👑 " + nm + " · Boss Alert!") : ("👑 " + nm + " · 보스가 나타났다!");
   return en ? "🎉 Boss defeated! Next adventure!" : "🎉 보스 격파! 다음 모험으로!";
 }
 function tpStageSub(kind, stage, mode){
-  /* 🔤 v3.6.122 — 탄별 단어 길이 규칙을 안내문에도 */
-  var en = (mode === "en");
-  if(kind === "elite") return en ? ("Stage " + stage + " · 4~6 letter words · Beat the Elite! (HP 3~5)") : (stage + "탄 · 4글자 단어 · HP 3~5 엘리트 괴물을 무찌르자!");
-  if(kind === "boss") return en ? ("Stage " + stage + " · 5~7 letter words + a sentence · Beat the Boss! (HP 10)") : (stage + "탄 · 4~5글자 단어 + 마지막 문장 · HP 10 보스를 마지막 일격으로!");
-  return en ? ("Stage " + stage + " · 3~5 letter words!") : (stage + "탄 · 2~3글자 쉬운 단어들이 기다려!");
+  /* 🔤 v3.6.122 — 탄별 단어 길이 규칙을 안내문에도 · 🎯 v3.6.125 — "1탄 (2회차)" 표시 */
+  var en = (mode === "en"), nm = tpStageName(stage, en);
+  if(kind === "elite") return en ? (nm + " · 4~6 letter words · Beat the Elite! (HP 3~5)") : (nm + " · 4글자 단어 · HP 3~5 엘리트 괴물을 무찌르자!");
+  if(kind === "boss") return en ? (nm + " · 5~7 letter words + a sentence · Beat the Boss! (HP 10)") : (nm + " · 4~5글자 단어 + 마지막 문장 · HP 10 보스를 마지막 일격으로!");
+  return en ? (nm + " · 3~5 letter words!") : (nm + " · 2~3글자 쉬운 단어들이 기다려!");
 }
 function tpStageBtnText(kind, stage, mode){
   var en = (mode === "en");
@@ -2864,7 +2874,8 @@ function tpGateHTML(){
   var isSent = (wkind === "sent");
   var isAdv = (wkind === "adv");
   var meanLong = isSent || mean.length > 16;
-  var stageLbl = (TP.raidKind === "boss" ? "👑 " + (TP.dayRun || 1) + "탄" : (TP.raidKind === "elite" ? "⚡ " + (TP.dayRun || 1) + "탄" : "🎯 " + (TP.dayRun || 1) + "탄"));
+  var _stName = tpStageName(TP.dayRun || 1, false);   /* 🎯 v3.6.125 — "1탄 (2회차)" 처럼 1·2·3탄 반복 + 회차 */
+  var stageLbl = (TP.raidKind === "boss" ? "👑 " + _stName : (TP.raidKind === "elite" ? "⚡ " + _stName : "🎯 " + _stName));
   var fbTxt = (TP.fb && !TP.fbOk) ? TP.fb : "";
   var ship = tpShipNow();
   var sparks = "";
@@ -2896,7 +2907,7 @@ function tpGateHTML(){
   return '<div class="' + spCls + '" id="tpSpace"'
     + ' data-i="' + TP.i + '" data-kind="' + foe.key + '" data-mob="' + (foe.id || foe.key) + '" data-tier="' + (foe.tier || (foe.boss ? "boss" : "normal")) + '" data-boss="' + (foe.boss ? "1" : "0") + '" data-elite="' + (isEliteFoe ? "1" : "0") + '"'
     + ' data-hp="' + hpShow + '" data-hpmax="' + hpMax + '" data-lethal="' + (lethalFx ? "1" : "0") + '" data-raid="' + (TP.raidKind || "") + '"'
-    + ' data-stage="' + (TP.dayRun || 1) + '" data-wkind="' + wkind + '" data-paused="' + (TP.paused ? "1" : "0") + '"'
+    + ' data-stage="' + tpStageNo(TP.dayRun || 1) + '" data-run="' + (TP.dayRun || 1) + '" data-lap="' + tpLapNo(TP.dayRun || 1) + '" data-wkind="' + wkind + '" data-paused="' + (TP.paused ? "1" : "0") + '"'
     + ' data-lane="' + (TP.laneI != null ? TP.laneI : 2) + '" data-lane-x="' + Math.round(lane * 100) + '"'
     + ' data-fx="' + (fx ? "hit" : "") + '" data-dur="' + dur.toFixed(1) + '"'
     + (fx ? ' data-prog="' + p.toFixed(2) + '"' : '')

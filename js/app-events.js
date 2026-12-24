@@ -166,6 +166,7 @@ async function handleAct(act, el){
     case "rqFold": rqComposeToggle(); break;                    /* ✏️ v3.6.45 작성 칸 접기/펼치기 */
     /* 💎 v3.6.75 — 요일 이벤트 팝업 */
     case "xmasClose": xmasPopClose(); break;   /* 🎄 v3.6.124 크리스마스 2배 첫 팝업 */
+    case "xmasSantaClaim": xmasSantaClaim(); break;   /* 🎄 v3.6.125 산타 할아버지의 편지 열기 */
     case "weekEvClose": weekEventPopClose(); break;
     case "weekEvSkip": weekEventMarkSkippedToday(); weekEventPopClose(); break;
     /* 🌱 v3.6.86 — 새 한자 수정 보상 안내 팝업 */
@@ -872,7 +873,8 @@ showView(bootView, false);
 swPaint();
 syncBoot();
 try{ setTimeout(function(){ if(typeof xmasPopMaybe === "function") xmasPopMaybe(); }, 900); }catch(e){}   /* 🎄 v3.6.124 첫 팝업(이벤트 기간·하루 한 번) */
-window.__questVersion = "3.6.124";
+try{ setTimeout(function(){ if(typeof xmasAttendCheck === "function") xmasAttendCheck(); }, 1600); }catch(e){}   /* 🎄 v3.6.125 출석 선물(25~27 매일 첫 열림) */
+window.__questVersion = "3.6.125";
 try{ bgmInit(); }catch(e){}          /* 🎵 v3.6.103 — 배경음(BGM) 준비 · 기본 꺼짐 · 🎵 켠 상태에서만 첫 제스처 뒤 SOUND && bgmOn() 일 때 재생 */
 /* 🧪 테스트 모드 · 👀 v3.6.76~77 구경 모드 — 상단 바를 띄우고, 첫 진입이면 서버 사본으로 한 번 채웁니다(읽기 1회·쓰기 0회) */
 if(TEST_MODE || GUEST_MODE){

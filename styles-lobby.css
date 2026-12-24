@@ -1866,3 +1866,19 @@ body.missions-mode .mcard.qcard.clear .qsp2{color:#FF8FB8;text-shadow:0 0 8px rg
 body.xmas-on .lobby .lb-dt.lb-orb .lb-x2{display:inline-flex}
 .tptro-cry .tptro-x2{margin-left:6px;padding:2px 8px;border-radius:99px;font-size:12px;font-weight:900;color:#5A0A14;background:linear-gradient(180deg,#FFE45C,#FF9F1C);border:1.5px solid #FFF3B0;vertical-align:middle}
 @media (prefers-reduced-motion: reduce){.lb-xmas,.lobby .lb-dt.lb-orb .lb-x2{animation:none}}
+
+/* ══════════ 🎄 v3.6.125 — 산타 편지 카드(.rqcard.santa) · 눈보라 오라(.fd-xmas_snow) ══════════ */
+.rqcard.santa{background:linear-gradient(168deg,#1E5A38 0%,#17402C 46%,#7A1020 100%);border:2px solid #FFD75E;box-shadow:0 6px 18px rgba(214,40,57,.32),inset 0 0 26px rgba(255,215,94,.12)}
+.rqcard.santa .rqkind{color:#FFE45C}
+.rqcard.santa .santa-body{position:relative;margin:8px 0 2px;padding:10px 12px;border-radius:14px;background:rgba(255,250,235,.95);color:#4A2410;
+  box-shadow:inset 0 0 0 1.5px rgba(255,215,94,.9),0 4px 10px rgba(0,0,0,.28)}
+.rqcard.santa .santa-body::before{content:"";position:absolute;inset:4px;border-radius:10px;border:1.5px dashed rgba(214,40,57,.35);pointer-events:none}
+.rqcard.santa .santa-body p{margin:0 0 7px;font-size:13.5px;line-height:1.62;font-weight:700;letter-spacing:-.2px}
+.rqcard.santa .santa-body p:last-child{margin-bottom:0}
+.rqcard.santa .santa-em{font-size:24px;text-align:center;letter-spacing:4px;margin-bottom:4px}
+.rqcard.santa .santa-sign{text-align:right;color:#8E0F1E;font-weight:900}
+.rqcard.santa .rqok.giftbtn{background:linear-gradient(180deg,#FFF3B0,#FFD24A 55%,#F09A1A);color:#5A0A14;border:1.5px solid #FFFBE0;font-weight:900}
+/* ❄️ 눈보라 오라 — 얼음 결정 그림을 더 밝고 차갑게, 회전 속도 빠르게 */
+.lb-fx.fd-xmas_snow{--fxh1:rgba(215,245,255,.75);--fxh2:rgba(110,175,255,.32);--fxspk:#FFFFFF;--fxspin:13s;--fxhp:2.6s}
+.lb-fx.fd-xmas_snow .fx-ringimg{filter:hue-rotate(12deg) brightness(1.22) saturate(1.1)}
+.lb-fx.fd-xmas_snow .fx-glow{background:radial-gradient(circle,rgba(225,248,255,.55),transparent 68%)}

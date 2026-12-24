@@ -744,9 +744,17 @@ function confirmLobbyBg(id){
 function fxLayerInnerHTML(fx){
   if(fx && fx.file){
     var fsrc = "assets/fx/" + fx.file + "?v=" + (window.__questVersion || "3.6.122");
-    return '<span class="fx-halo"></span>'
+    /* ✨ v3.6.127 — 살아 움직이는 이펙트: 회전 마법진 + 훑는 광택(sheen) + 퍼지는 링(pulse×2) + 불티/눈(embers×6)
+       + 궤도를 도는 입자 8개(mote×8 · 종별 글자) + 반짝임 점 4개 */
+    var fp = (fx && Array.isArray(fx.parts) && fx.parts.length) ? fx.parts : ["✦","✧","✦","✧","✦","✧","✦","✧"];
+    var fs = '<span class="fx-halo"></span>'
+      + '<span class="fx-sheen"></span>'
       + '<span class="fx-ringimg"><img src="' + esc(fsrc) + '" alt="" draggable="false"></span>'
-      + '<span class="fx-spark s1"></span><span class="fx-spark s2"></span><span class="fx-spark s3"></span><span class="fx-spark s4"></span>';
+      + '<span class="fx-pulse p1"></span><span class="fx-pulse p2"></span>';
+    for(var fe = 0; fe < 6; fe++) fs += '<span class="fx-ember e' + (fe + 1) + '"></span>';
+    for(var fm = 0; fm < 8; fm++) fs += '<span class="fx-mote m' + (fm + 1) + '"><i>' + esc(fp[fm % fp.length]) + '</i></span>';
+    fs += '<span class="fx-spark s1"></span><span class="fx-spark s2"></span><span class="fx-spark s3"></span><span class="fx-spark s4"></span>';
+    return fs;
   }
   var parts = (fx && Array.isArray(fx.parts) && fx.parts.length) ? fx.parts : ["✦","✧","✦","✧","✦","✧"];
   var s = '<span class="fx-glow"></span><span class="fx-ring r1"></span><span class="fx-ring r2"></span><span class="fx-ring r3"></span>';
@@ -801,7 +809,7 @@ function confirmLobbyFx(id){
   if(ownedFx(id)) return equipLobbyFx(id);
   /* 🎄 v3.6.125 — 크리스마스 한정 이펙트는 이벤트 기간(12/25~27)에만 살 수 있음 */
   if(f.xmasOnly && !((typeof xmasEventOn === "function") && xmasEventOn())){
-    toast("🎄 " + f.icon + " " + f.name + " 은(는) 크리스마스 이벤트(12/25~27) 때만 살 수 있어!");
+    toast("🎄 " + f.icon + " " + f.name + " 은(는) 크리스마스 이벤트(12/24~27) 때만 살 수 있어!");
     return false;
   }
   if(availableCrystals() < f.price) return buyLobbyFx(id);
@@ -1029,7 +1037,7 @@ function weekEventPwScopeCount(kind){
 /* 🎄 v3.6.124 — 크리스마스 💎 수정 2배 이벤트 (2026-12-25 ~ 12-27, 한국 날짜 기준 · todayStr() 과 같은 하루 경계)
    · 한자(새 한자 세트 nh: · 한자 복습 hjr:) 와 타자 도전(ty:) 완주 보상만 2배. Pathways·RP·편지 등은 그대로.
    · 12-24 까지·12-28 부터는 자동으로 꺼짐(날짜만 비교). */
-var XMAS_DAYS = ["2026-12-25", "2026-12-26", "2026-12-27"];
+var XMAS_DAYS = ["2026-12-24", "2026-12-25", "2026-12-26", "2026-12-27"];   /* v3.6.127 — 류류님 "지금부터 적용" → 12/24~27 (12/28 00:00 OFF) */
 function xmasDayKeyOf(d){
   /* 한국 날짜(UTC+9) 그대로 — 자정 00:00 에 25일 시작 · 28일 00:00 에 끝 */
   var x = d ? new Date(d.getTime() + 9 * 3600000) : new Date(Date.now() + 9 * 3600000);
@@ -1225,7 +1233,7 @@ function xmasSantaCardHTML(){
     +   '<p>크리스마스 3일 동안은 맛있는 거 많이 먹고, 가족과 웃음이 가득한 시간을 보내렴. 산타는 래현이를 언제나 응원한단다! 🎁</p>'
     +   '<p class="santa-sign">— 산타 할아버지가 🎅</p>'
     + '</div>'
-    + '<div class="rqfoot"><span class="rqmeta">🎄 12/25~27 한정 · 💎 수정 1개 동봉</span>'
+    + '<div class="rqfoot"><span class="rqmeta">🎄 12/24~27 한정 · 💎 수정 1개 동봉</span>'
     + (has ? '<span class="rqok gray">받았어 ✓</span>' : '<button class="rqok giftbtn" type="button" data-act="xmasSantaClaim">💌 편지 열어 보기!</button>')
     + '</div></div>';
 }

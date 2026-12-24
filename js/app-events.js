@@ -13,7 +13,8 @@ var MODAL_PUSH = 0;      /* ♻️ v3.6.69 — 우리가 쌓아 둔 팝업 칸 �
       || !!($("#badgeCert") && !$("#badgeCert").hidden)
       || !!($("#weekEvPop") && !$("#weekEvPop").hidden)
       || !!($("#nhCryPop") && !$("#nhCryPop").hidden)
-      || !!($("#badgeCelebPop") && !$("#badgeCelebPop").hidden);
+      || !!($("#badgeCelebPop") && !$("#badgeCelebPop").hidden)
+      || !!($("#xmasPop") && !$("#xmasPop").hidden);
 }function modalFlush(){
   /* 예약된 '칸 되돌리기'를 취소하고 그 칸을 지금 화면의 칸으로 넘겨받는다 */
   if(MODAL_TIMER){ clearTimeout(MODAL_TIMER); MODAL_TIMER = null; }
@@ -164,6 +165,7 @@ async function handleAct(act, el){
     case "rqHide": swHide(el.closest(".swrow")); break;
     case "rqFold": rqComposeToggle(); break;                    /* ✏️ v3.6.45 작성 칸 접기/펼치기 */
     /* 💎 v3.6.75 — 요일 이벤트 팝업 */
+    case "xmasClose": xmasPopClose(); break;   /* 🎄 v3.6.124 크리스마스 2배 첫 팝업 */
     case "weekEvClose": weekEventPopClose(); break;
     case "weekEvSkip": weekEventMarkSkippedToday(); weekEventPopClose(); break;
     /* 🌱 v3.6.86 — 새 한자 수정 보상 안내 팝업 */
@@ -810,6 +812,7 @@ document.addEventListener("compositionupdate", function(e){
   if(e.key !== "Escape") return;
   if($("#sheet") && !$("#sheet").hidden) modalBackOr(closeSheet);   /* ♻️ v3.6.69 — 확인 시트가 다른 모달 위에 떠 있으면 시트부터 닫는다 */
   else if($("#nhCryPop") && !$("#nhCryPop").hidden && typeof nhCryPopClose === "function") modalBackOr(nhCryPopClose);   /* 🌱 v3.6.86 한자 수정 보상 안내 */
+  else if($("#xmasPop") && !$("#xmasPop").hidden) modalBackOr(xmasPopClose);   /* 🎄 v3.6.124 크리스마스 첫 팝업 */
   else if($("#weekEvPop") && !$("#weekEvPop").hidden) modalBackOr(weekEventPopClose);   /* 💎 v3.6.75 요일 이벤트 팝업 */
   else if($("#badgeCelebPop") && !$("#badgeCelebPop").hidden) modalBackOr(badgeCelebClose);   /* 🎉 v3.6.73 새 뱃지 축하 팝업 */
   else if($("#quiz") && !$("#quiz").hidden) modalBackOr(closeQuiz);
@@ -868,7 +871,8 @@ showView(bootView, false);
 /* ✍️ v3.6.106 — navSeedHome(bootView) 는 없앴습니다: 이제 ensureBackGuard 가 손짓마다 제스처 가드를 맞춥니다 */
 swPaint();
 syncBoot();
-window.__questVersion = "3.6.123";
+try{ setTimeout(function(){ if(typeof xmasPopMaybe === "function") xmasPopMaybe(); }, 900); }catch(e){}   /* 🎄 v3.6.124 첫 팝업(이벤트 기간·하루 한 번) */
+window.__questVersion = "3.6.124";
 try{ bgmInit(); }catch(e){}          /* 🎵 v3.6.103 — 배경음(BGM) 준비 · 기본 꺼짐 · 🎵 켠 상태에서만 첫 제스처 뒤 SOUND && bgmOn() 일 때 재생 */
 /* 🧪 테스트 모드 · 👀 v3.6.76~77 구경 모드 — 상단 바를 띄우고, 첫 진입이면 서버 사본으로 한 번 채웁니다(읽기 1회·쓰기 0회) */
 if(TEST_MODE || GUEST_MODE){

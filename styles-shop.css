@@ -529,3 +529,35 @@ body.gm .tbar .tb-b.tb-out{background:#8fe3ff;color:#062a3d}
   .sw-vault .sw-ti{font-size:12.5px}
   .sw-vault .sw-tv{font-size:14px}
 }
+
+/* ══════════ 🎄 v3.6.124 — 크리스마스 첫 팝업 (.xmaspop) ══════════ */
+.xmaspop{position:fixed;inset:0;z-index:150;display:flex;align-items:center;justify-content:center;padding:calc(14px + env(safe-area-inset-top)) 12px calc(14px + env(safe-area-inset-bottom))}
+.xmaspop[hidden]{display:none !important}
+.xmaspop-dim{position:absolute;inset:0;background:radial-gradient(90% 60% at 50% 38%,rgba(40,10,20,.72) 0%,rgba(4,6,20,.9) 70%);backdrop-filter:blur(5px);-webkit-backdrop-filter:blur(5px)}
+.xmaspop-card{position:relative;width:min(92vw,382px);max-height:94dvh;overflow:hidden;padding:22px 16px 16px;border-radius:26px;text-align:center;
+  background:radial-gradient(120% 75% at 50% 0%,#2E7D46 0%,#17512E 34%,#8E0F1E 78%,#5A0714 100%);
+  border:3px solid #FFD75E;box-shadow:0 0 0 3px #7C0A17,0 18px 44px rgba(0,0,0,.6),inset 0 0 40px rgba(255,215,94,.18);
+  animation:xmasPopIn .38s cubic-bezier(.2,1.3,.35,1)}
+.xmaspop-card::before{content:"";position:absolute;inset:-40% -30% auto;height:90%;pointer-events:none;
+  background:conic-gradient(from 0deg,transparent 0 12deg,rgba(255,225,120,.16) 14deg 16deg,transparent 18deg 30deg);animation:xmasSpin 26s linear infinite}
+@keyframes xmasSpin{to{transform:rotate(360deg)}}
+@keyframes xmasPopIn{from{transform:scale(.82) translateY(14px);opacity:0}to{transform:none;opacity:1}}
+.xmaspop-x{position:absolute;top:10px;right:10px;z-index:5;width:34px;height:34px;border-radius:99px;background:rgba(90,10,20,.92);color:#FFE9A8;border:1.5px solid #FFD75E;font-size:15px;font-weight:900}
+.xmaspop-snow{position:absolute;color:#EAF6FF;font-size:15px;opacity:.9;pointer-events:none;text-shadow:0 0 8px rgba(190,230,255,.9);animation:xmasFlake 3.4s ease-in-out infinite}
+.xmaspop-snow.s1{left:10%;top:8%}.xmaspop-snow.s2{left:30%;top:3%;animation-delay:.5s;font-size:12px}.xmaspop-snow.s3{right:22%;top:10%;animation-delay:1s}
+.xmaspop-snow.s4{right:8%;top:32%;animation-delay:.3s;font-size:12px}.xmaspop-snow.s5{left:7%;top:44%;animation-delay:1.4s;font-size:13px}.xmaspop-snow.s6{right:16%;top:58%;animation-delay:.8s;font-size:12px}
+@keyframes xmasFlake{0%,100%{transform:translateY(0) rotate(0)}50%{transform:translateY(7px) rotate(18deg)}}
+.xmaspop-kick{position:relative;z-index:2;font-size:10px;font-weight:900;letter-spacing:2.5px;color:#FFE45C;text-shadow:0 0 10px rgba(255,210,60,.7)}
+.xmaspop-tree{position:relative;z-index:2;margin:8px auto 0;display:flex;align-items:flex-end;justify-content:center;gap:2px;line-height:1}
+.xmaspop-tree .xp-main{font-size:62px;filter:drop-shadow(0 0 14px rgba(255,225,120,.65));animation:xmasBob 1.8s ease-in-out infinite}
+.xmaspop-tree .xp-ear{font-size:30px;opacity:.92;animation:xmasBob 1.8s ease-in-out infinite .3s}
+.xmaspop-tree .xp-ear.r{animation-delay:.6s}
+@keyframes xmasBob{0%,100%{transform:translateY(0) rotate(-3deg)}50%{transform:translateY(-6px) rotate(3deg)}}
+.xmaspop-title{position:relative;z-index:2;margin:8px 0 4px;font-size:24px;line-height:1.25;font-weight:900;color:#FFF7D6;text-shadow:0 2px 0 #7C0A17,0 0 16px rgba(255,215,94,.6)}
+.xmaspop-sub{position:relative;z-index:2;font-size:15px;font-weight:800;line-height:1.45;color:#FFE9A8}
+.xmaspop-sub b{display:inline-block;font-size:22px;color:#FFE45C;text-shadow:0 0 12px rgba(255,210,60,.85)}
+.xmaspop-gift{position:relative;z-index:2;margin:8px 0 2px;font-size:20px;letter-spacing:6px;animation:xmasBob 2.2s ease-in-out infinite}
+.xmaspop-go{position:relative;z-index:2;margin-top:8px;width:100%;padding:13px 12px;border-radius:16px;font-size:16px;font-weight:900;color:#5A0A14;
+  background:linear-gradient(180deg,#FFF3B0 0%,#FFD24A 45%,#F09A1A 100%);border:2px solid #FFFBE0;box-shadow:0 5px 0 #A85A06,0 8px 18px rgba(0,0,0,.35)}
+.xmaspop-go:active{transform:translateY(2px);box-shadow:0 3px 0 #A85A06}
+@media (prefers-reduced-motion: reduce){.xmaspop-card,.xmaspop-card::before,.xmaspop-tree .xp-main,.xmaspop-tree .xp-ear,.xmaspop-snow,.xmaspop-gift{animation:none}}

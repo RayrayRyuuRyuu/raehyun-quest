@@ -2713,7 +2713,7 @@ var TPTRO_TIMER = null;function tptroHide(){
         ? "한 문제도 안 빠지고 다 맞혔어! 정말 대단해!"
         : "건너뛴 문제가 있어. 다 맞히면 🏆 +" + TYPE_SET_BONUS + " EXP!") + '</div>'
     + '<div class="tptro-pts' + (perfect ? "" : " off") + '">+' + TYPE_SET_BONUS + ' EXP</div>'
-    + (cry ? '<div class="tptro-cry">💎 수정 +' + Math.max(1, Number(cry) || 1) + '개</div>' : '')
+    + (cry ? '<div class="tptro-cry">💎 수정 +' + Math.max(1, Number(cry) || 1) + '개' + (((typeof xmasEventOn === "function") && xmasEventOn()) ? '<span class="tptro-x2">🎄 2배!</span>' : '') + '</div>' : '')
     + '</div>';
   document.body.appendChild(el);
   if(perfect){
@@ -2750,7 +2750,10 @@ var TPTRO_TIMER = null;function tptroHide(){
   /* 💎 v3.6.64 → v3.6.122 — 타자 도전 한 세트(10문제) 완주 보상: 탄 종류에 따라 일반 1개 · 엘리트 2개 · 보스 3개 (하루 제한 없음 · 판마다 새 키) */
   var cryN = (TP.raidKind === "boss") ? 3 : (TP.raidKind === "elite" ? 2 : 1);
   var cryKindLbl = (TP.raidKind === "boss") ? "보스" : (TP.raidKind === "elite" ? "엘리트" : "일반");
-  var cryGot = crystalGiftAward("ty:" + (TP.mode === "en" ? "en" : "ko") + ":" + Date.now().toString(36) + "-" + Math.random().toString(36).slice(2, 5), "⌨️ 타자 도전 " + cryKindLbl + " 10문제 완주", cryN);
+  /* 🎄 v3.6.124 — 크리스마스 2배 이벤트(12/25~27): 타자 도전 완주 수정 2배 (1탄 2 · 2탄 4 · 3탄 6개) */
+  var _xmas2 = (typeof xmasEventOn === "function") && xmasEventOn();
+  if(_xmas2) cryN = cryN * 2;
+  var cryGot = crystalGiftAward("ty:" + (TP.mode === "en" ? "en" : "ko") + ":" + Date.now().toString(36) + "-" + Math.random().toString(36).slice(2, 5), "⌨️ 타자 도전 " + cryKindLbl + " 10문제 완주" + (_xmas2 ? " 🎄×2" : ""), cryN);
   TP.cry = Number(cryGot) || 0;
   /* ⚡👑 v3.6.122 — 한 세트를 끝까지(1~10) 완주했으니 공용 탄 번호 +1 → 다음 세트는 다음 탄(1탄→2탄→3탄→4탄…) · 중간에 그만둔 판은 안 셈 */
   try{

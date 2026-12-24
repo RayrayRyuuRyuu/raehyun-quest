@@ -647,6 +647,7 @@ function backHome(){
 function closeTopOverlay(){
   if($("#sheet") && !$("#sheet").hidden){ closeSheet(); return true; }
   if($("#nhCryPop") && !$("#nhCryPop").hidden){ if(typeof nhCryPopClose === "function") nhCryPopClose(); return true; }   /* 🌱 v3.6.86 한자 수정 보상 안내 팝업 */
+  if($("#xmasPop") && !$("#xmasPop").hidden){ xmasPopClose(); return true; }   /* 🎄 v3.6.124 크리스마스 2배 첫 팝업 */
   if($("#weekEvPop") && !$("#weekEvPop").hidden){ weekEventPopClose(); return true; }   /* 💎 v3.6.75 요일 이벤트 팝업 */
   if($("#badgeCelebPop") && !$("#badgeCelebPop").hidden){ badgeCelebClose(); return true; }   /* 🎉 v3.6.73 새 뱃지 축하 팝업 */
   if($("#badgeCert") && !$("#badgeCert").hidden){ closeBadgeCert(); return true; }   /* 🖨️ v3.6.50 상장 */

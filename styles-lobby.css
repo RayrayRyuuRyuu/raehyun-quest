@@ -1840,3 +1840,29 @@ body.missions-mode .mcard.qcard.clear .qsp2{color:#FF8FB8;text-shadow:0 0 8px rg
    ═══════════════════════════════════════════════════════════════════ */
 .lobby .lb-fx{opacity:.78}
 .lobby .lb-orbit{opacity:.78}
+
+/* ══════════ 🎄 v3.6.124 — 크리스마스 💎 수정 2배 이벤트 (12/25~27 · body.xmas-on) ══════════ */
+.lb-xmas{position:relative;z-index:8;display:flex;align-items:center;justify-content:center;gap:6px;margin:2px auto 0;padding:6px 14px;border-radius:99px;
+  font-size:13px;font-weight:900;letter-spacing:-.2px;color:#FFF7D6;white-space:nowrap;
+  background:linear-gradient(180deg,#E8352F 0%,#B3121E 55%,#7C0A17 100%);
+  border:2px solid #FFD75E;box-shadow:0 0 0 2px rgba(124,10,23,.55),0 6px 18px rgba(255,90,60,.45),inset 0 1px 0 rgba(255,255,255,.35);
+  animation:xmasGlow 1.8s ease-in-out infinite}
+.lb-xmas[hidden]{display:none !important}
+.lb-xmas b{font-size:16px;color:#FFE45C;text-shadow:0 0 10px rgba(255,210,60,.8)}
+.lb-xmas span{font-size:11px;font-weight:800;color:#FFE9A8;opacity:.95}
+@keyframes xmasGlow{0%,100%{filter:brightness(1)}50%{filter:brightness(1.16)}}
+.xmas-ribbon{display:flex;align-items:center;justify-content:center;gap:5px;margin:8px 4px 6px;padding:7px 10px;border-radius:14px;text-align:center;
+  font-size:12px;font-weight:900;color:#FFF6D8;background:linear-gradient(90deg,#8E0F1E,#D62839 30%,#1F7A3D 70%,#0F5A2C);
+  border:1.5px solid #FFD75E;box-shadow:0 4px 14px rgba(214,40,57,.35)}
+.xmas-ribbon[hidden]{display:none !important}
+.xmas-ribbon b{color:#FFE45C}
+.xmas-ribbon .xr-tree{margin-left:3px;letter-spacing:1px}
+.st-xmas{display:flex;align-items:center;justify-content:center;margin:4px 12px 2px;padding:5px 10px;border-radius:99px;font-size:12px;font-weight:900;
+  color:#FFF6D8;background:linear-gradient(90deg,#B3121E,#D62839 45%,#1F7A3D);border:1.5px solid #FFD75E;box-shadow:0 3px 10px rgba(0,0,0,.35);text-align:center}
+.st-xmas[hidden]{display:none !important}
+/* 오브 ×2 배지 — 이벤트 기간에만 (한자·타자) */
+.lobby .lb-dt.lb-orb .lb-x2{display:none;background:linear-gradient(180deg,#FFE45C,#FF9F1C 55%,#D62839);color:#5A0A14;border:1.5px solid #FFF3B0;
+  text-shadow:none;font-size:11px;font-weight:900;padding:2px 7px;top:-12px;box-shadow:0 3px 10px rgba(214,40,57,.6);animation:xmasGlow 1.4s ease-in-out infinite}
+body.xmas-on .lobby .lb-dt.lb-orb .lb-x2{display:inline-flex}
+.tptro-cry .tptro-x2{margin-left:6px;padding:2px 8px;border-radius:99px;font-size:12px;font-weight:900;color:#5A0A14;background:linear-gradient(180deg,#FFE45C,#FF9F1C);border:1.5px solid #FFF3B0;vertical-align:middle}
+@media (prefers-reduced-motion: reduce){.lb-xmas,.lobby .lb-dt.lb-orb .lb-x2{animation:none}}

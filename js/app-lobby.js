@@ -1021,16 +1021,33 @@ function weekEventPwScopeCount(kind){
     return ws.length;
   }catch(e){ return 0; }
 }
+/* 🎄 v3.6.124 — 크리스마스 💎 수정 2배 이벤트 (2026-12-25 ~ 12-27, 한국 날짜 기준 · todayStr() 과 같은 하루 경계)
+   · 한자(새 한자 세트 nh: · 한자 복습 hjr:) 와 타자 도전(ty:) 완주 보상만 2배. Pathways·RP·편지 등은 그대로.
+   · 12-24 까지·12-28 부터는 자동으로 꺼짐(날짜만 비교). */
+var XMAS_DAYS = ["2026-12-25", "2026-12-26", "2026-12-27"];
+function xmasDayKeyOf(d){
+  /* 한국 날짜(UTC+9) 그대로 — 자정 00:00 에 25일 시작 · 28일 00:00 에 끝 */
+  var x = d ? new Date(d.getTime() + 9 * 3600000) : new Date(Date.now() + 9 * 3600000);
+  return x.getUTCFullYear() + "-" + String(x.getUTCMonth() + 1).padStart(2, "0") + "-" + String(x.getUTCDate()).padStart(2, "0");
+}
+function xmasEventOn(d){ return XMAS_DAYS.indexOf(xmasDayKeyOf(d)) >= 0; }
+function xmasKindOn(kind){
+  kind = String(kind || "");
+  return xmasEventOn() && (kind.indexOf("nh:") === 0 || kind.indexOf("hjr:") === 0 || kind.indexOf("ty:") === 0);
+}
 function weekEventAwardN(kind){
   kind = String(kind || "");
-  /* 🌱 v3.6.86 — 새 한자 세트 완주: 1회차 +5 · 2~4회차 +3 · 5회차 이상(다이아몬드) +5 */
+  /* 🌱 v3.6.86 — 새 한자 세트 완주: 1회차 +5 · 2~4회차 +3 · 5회차 이상(다이아몬드) +5
+     🎄 v3.6.124 — 크리스마스 2배 이벤트(12/25~27)에는 두 배 (1회차 10 · 2~4회차 6) */
   if(kind.indexOf("nh:") === 0){
     var nhM = /^nh:(\d+):r(\d+)$/.exec(kind);
-    if(nhM){ var nhRound = Number(nhM[2]) || 1; return (nhRound === 1 || nhRound >= 5) ? 5 : 3; }
-    return 5;
+    var nhBase = 5;
+    if(nhM){ var nhRound = Number(nhM[2]) || 1; nhBase = (nhRound === 1 || nhRound >= 5) ? 5 : 3; }
+    return xmasEventOn() ? nhBase * 2 : nhBase;
   }
-  /* 🀄 v3.6.90 — 한자 복습(복습 150자) 수정 보상: 고르기 10개마다 +2 · 훈음 쓰기 5개마다 +2 (키 hjr:pick|write:r<바퀴>:<개수>) */
-  if(kind.indexOf("hjr:") === 0) return 2;
+  /* 🀄 v3.6.90 — 한자 복습(복습 150자) 수정 보상: 고르기 10개마다 +2 · 훈음 쓰기 5개마다 +2 (키 hjr:pick|write:r<바퀴>:<개수>)
+     🎄 v3.6.124 — 크리스마스 2배 이벤트(12/25~27)에는 +4 */
+  if(kind.indexOf("hjr:") === 0) return xmasEventOn() ? 4 : 2;
   var ev = weekEventKindNow();
   var pwOn = (ev === "pw" || ev === "both");
   var rpOn = (ev === "rp" || ev === "both");
@@ -1054,7 +1071,7 @@ function crystalGiftAward(kind, label, amount){
   for(var ei = 2; ei <= n; ei++) crystalGiftAdd(day, String(kind || "") + ":ev" + ei);
   try{
     S.history.unshift({id:hid(), at:new Date().toISOString(), delta:0, cry:n,
-                       label:String(label || "퀘스트 완료") + " · 💎 수정 +" + n + "개"});
+                       label:String(label || "퀘스트 완료") + (xmasKindOn(kind) ? " · 🎄 크리스마스 2배" : "") + " · 💎 수정 +" + n + "개"});
     if(S.history.length > 400) S.history.length = 400;
   }catch(e){}
   save();
@@ -1126,10 +1143,52 @@ function weekEventPopMaybe(){
   if(!S) return false;
   if(VIEW !== "home") return false;
   var app = $("#app"); if(!app || app.hidden || document.body.classList.contains("gated")) return false;
+  /* 🎄 v3.6.124 — 크리스마스 기간에는 요일 이벤트 팝업보다 크리스마스 2배 팝업이 먼저(하루 한 번) */
+  if(typeof xmasEventOn === "function" && xmasEventOn()) return xmasPopMaybe();
   var kind = weekEventKindNow(); if(!kind) return false;        /* v3.6.79 — 매일 이벤트(토·일은 both) */
   if(weekEventSkippedToday()) return false;
   if(overlayOpen()) return false;                              /* 뱃지 축하 팝업 등이 먼저 닫힌 뒤에 */
   return weekEventPopOpen(kind);
+}
+/* 🎄 v3.6.124 — 첫 팝업 "🎄 메리크리스마스♡ 수정 2배 이벤트! (25~27일)" · 하루 한 번(첫 열림) · 닫아도 ×2 배너는 계속 */
+var XMAS_POP_KEY = "rq_xmas_pop_day";
+var XMAS_POP_SHOWN = false;
+function xmasPopSeenToday(){ try{ return localStorage.getItem(tkey(XMAS_POP_KEY)) === xmasDayKeyOf(); }catch(e){ return false; } }
+function xmasPopOpen(){
+  var pop = $("#xmasPop"); if(!pop) return false;
+  pop.hidden = false; pop.setAttribute("aria-hidden", "false");
+  document.body.style.overflow = "hidden";
+  XMAS_POP_SHOWN = true;
+  try{ localStorage.setItem(tkey(XMAS_POP_KEY), xmasDayKeyOf()); }catch(e){}
+  try{ pushModal(); }catch(e){}
+  try{ burst(30, ["🎄","🎁","❄️","✨","⭐","🎅"]); }catch(e){}
+  try{ if(typeof chime === "function") chime(true); }catch(e){}
+  return true;
+}
+function xmasPopMaybe(){
+  if(XMAS_POP_SHOWN) return false;
+  if(typeof xmasEventOn !== "function" || !xmasEventOn()) return false;
+  if(!S) return false;
+  if(VIEW !== "home") return false;
+  if(typeof xmasPopSeenToday === "function" && xmasPopSeenToday()) return false;
+  var app = $("#app"); if(!app || app.hidden || document.body.classList.contains("gated")) return false;
+  if(overlayOpen()) return false;
+  return xmasPopOpen();
+}
+function xmasPopClose(){
+  var pop = $("#xmasPop"); if(!pop || pop.hidden) return;
+  pop.hidden = true; pop.setAttribute("aria-hidden", "true");
+  var open = false;
+  try{ open = overlayOpen(); }catch(e){}
+  document.body.style.overflow = open ? "hidden" : "";
+  try{ modalConsume(); }catch(e){}
+}
+/* 🎄 v3.6.124 — 이벤트 기간에만 로비 배너 · 홈/미션/학습 칩 · 오브 ×2 배지 표시(body.xmas-on) */
+function renderXmasUI(){
+  var on = (typeof xmasEventOn === "function") && xmasEventOn();
+  try{ document.body.classList.toggle("xmas-on", on); }catch(e){}
+  var ids = ["xmasBar", "xmasRibbon", "stXmas"];
+  for(var i = 0; i < ids.length; i++){ var e = document.getElementById(ids[i]); if(e) e.hidden = !on; }
 }
 function weekEventPopClose(){
   var pop = $("#weekEvPop"); if(!pop || pop.hidden) return;
@@ -1649,6 +1708,8 @@ function hasNewUnit(book){
   /* 🎉 v3.6.73 — 홈을 그릴 때마다 새로 해금된 뱃지가 있는지 확인(저장을 거치지 않은 변화까지) */
   try{ if(typeof badgeCheckUnlocks === "function") badgeCheckUnlocks(); }catch(e){}
   try{ renderWeekEventUI(); }catch(e){}      /* 💎 v3.6.75 — 오늘 요일 이벤트 배지 */
+  try{ renderXmasUI(); }catch(e){}           /* 🎄 v3.6.124 — 크리스마스 2배 배너·칩 */
+  try{ if(typeof xmasPopMaybe === "function") xmasPopMaybe(); }catch(e){}   /* 🎄 첫 팝업(하루 한 번) */
   const path = bookWords("pathways");
   const rp = bookWords("reading_planet");
   const ps = pathRoundPeek(), rs = rpRoundPeek();

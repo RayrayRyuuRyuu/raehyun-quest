@@ -26,6 +26,10 @@ var MODAL_PUSH = 0;      /* ♻️ v3.6.69 — 우리가 쌓아 둔 팝업 칸 �
     MODAL_PUSH = 1;
     return;
   }
+  /* ✍️ v3.6.123 — 사용자 제스처(활성화) 밖에서 pushState 하면 크롬이 이 문서의 기록 칸을
+     '뒤로가기에서 건너뛸 칸'으로 표시해 앱이 꺼지게 됩니다. 그때는 칸을 만들지 않습니다
+     (팝업 닫기는 뒤로가기 popstate → closeTopOverlay 가 그대로 맡습니다). */
+  if(typeof navigator !== "undefined" && navigator.userActivation && !navigator.userActivation.isActive) return;
   try{
     history.pushState({view:VIEW, modal:1}, "", "#" + VIEW);
     MODAL_PUSH = (MODAL_PUSH || 0) + 1;
@@ -848,19 +852,23 @@ checkWalletMilestones();             /* 👛 v3.6.17 — 1,000P·10,000P 마일�
 loadAppeals();
 var bootView = "home";
 try{
-  bootView = rqSavedView();
-  /* 첫 칸은 **홈 바닥**으로 적어 두고, 보던 화면이 홈이 아니면 그 위에 한 칸 쌓습니다.
-     v3.6.26 — 칸마다 rq:1(우리 칸)·base:1(앱 바닥)을 붙여, 뒤로가기가 무엇을 건너뛰었는지 알아보게. */
-  history.replaceState({view:"home", base:1, rq:1}, "", "#home");
-  /* v3.6.26 — 그 위에 **지금 화면 한 칸**만 깔아 둔다(보던 화면이 홈이어도 같다).
-     기록은 늘 [홈 바닥][지금 화면] 두 칸 — 뒤로가기 한 번이면 바닥에 닿고, 한 번 더 누르면 나간다. */
-  history.pushState({view:bootView, rq:1}, "", "#" + bootView);
+  /* ✍️ v3.6.123 — 부팅 때는 **기록을 쌓지 않습니다**(pushState 금지). 제스처 없이 쌓은 칸은
+     크롬 History Manipulation Intervention 이 '뒤로가기에서 건너뛸 칸'으로 표시하고(맨 처음 칸까지),
+     건너뛸 칸밖에 없으면 폰 뒤로가기가 앱을 닫아 버립니다.
+     → 첫 화면은 언제나 **홈**이고, 지금 칸만 (replaceState — 표시가 붙지 않음) 앱의 바닥 칸(base:1)으로 적습니다.
+     새로고침처럼 기록에 보던 화면 state 가 남아 있으면 그 화면을 그대로 이어 봅니다(뒤에 아래 칸들이 그대로 있어 뒤로가기 안전). */
+  var _st0 = history.state;
+  if(_st0 && _st0.rq && _st0.view){
+    var _bv = String(_st0.view);
+    if(_bv === "typing" || RQ_VIEWS.indexOf(_bv) >= 0) bootView = _bv;
+  }
+  history.replaceState({view:bootView, rq:1, base:1}, "", "#" + bootView);
 }catch(e){ bootView = "home"; }
 showView(bootView, false);
 /* ✍️ v3.6.106 — navSeedHome(bootView) 는 없앴습니다: 이제 ensureBackGuard 가 손짓마다 제스처 가드를 맞춥니다 */
 swPaint();
 syncBoot();
-window.__questVersion = "3.6.122";
+window.__questVersion = "3.6.123";
 try{ bgmInit(); }catch(e){}          /* 🎵 v3.6.103 — 배경음(BGM) 준비 · 기본 꺼짐 · 🎵 켠 상태에서만 첫 제스처 뒤 SOUND && bgmOn() 일 때 재생 */
 /* 🧪 테스트 모드 · 👀 v3.6.76~77 구경 모드 — 상단 바를 띄우고, 첫 진입이면 서버 사본으로 한 번 채웁니다(읽기 1회·쓰기 0회) */
 if(TEST_MODE || GUEST_MODE){

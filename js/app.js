@@ -573,13 +573,13 @@ function showView(view, push){
     var _prev = history.state || null;
     var keep = {view:view, rq:1};
     if(_prev && _prev.view === view && _prev.hj) keep.hj = _prev.hj;
-    if(push && view !== "home" && !(_prev && _prev.view === view && !_prev.modal)){
-      /* 🧭 v3.6.90 — 화면을 열 때는 기록을 한 칸 **쌓는다**(pushState). 이 pushState 는 탭(사용자 제스처) 안에서
-         일어나므로 안드로이드 크롬이 뒤로가기에서 이 칸을 건너뛰지 않습니다(History Manipulation Intervention).
-         v3.6.26 은 replaceState 만 써서, 부팅 때 제스처 없이 쌓인 칸이 그대로 미션 화면이 되어
-         폰 뒤로가기가 앱을 닫았습니다. 같은 화면이 이미 적혀 있으면 겹쳐 쌓지 않습니다.
-         ✍️ v3.6.106 — 이 칸이 '사용자 제스처 안에서 쌓인 칸' 임을 g:1 로 적어 둡니다(ensureBackGuard 가 봄). */
-      keep.g = (typeof navigator !== "undefined" && navigator.userActivation) ? (navigator.userActivation.isActive ? 1 : 0) : 1;
+    /* ✍️ v3.6.123 — 기록을 쌓는 pushState 는 **사용자 제스처(활성화) 안에서만** 합니다.
+       크롬의 History Manipulation Intervention 은 제스처 없이 pushState 한 문서의 기록 칸을
+       (맨 처음 칸까지) '뒤로가기에서 건너뛸 칸'으로 표시해서, 폰 뒤로가기가 앱을 통째로 닫아 버립니다.
+       제스처가 확인되지 않으면 기록을 늘리지 않고 지금 칸만 바꿉니다(replaceState — 표시가 붙지 않음). */
+    var _act = (typeof navigator !== "undefined" && navigator.userActivation) ? !!navigator.userActivation.isActive : true;
+    if(push && view !== "home" && _act && !(_prev && _prev.view === view && !_prev.modal)){
+      keep.g = 1;
       history.pushState(keep, "", "#" + view);
     }else if(_prev && _prev.rq && _prev.view === view && !_prev.modal && !_prev.hj && (_prev.g || _prev.base)){
       /* ✍️ v3.6.106 — popstate 안에서 replaceState 를 다시 하면 제스처 표시(g:1)·바닥 표시가 사라져
@@ -670,6 +670,10 @@ function closeTopOverlay(){
 function ensureBackGuard(){
   try{
     if(typeof history === "undefined" || !history.pushState) return;
+    /* ✍️ v3.6.123 — 제스처(활성화)가 확인된 순간에만 기록을 건드립니다. 제스처 없이 pushState 하면
+       크롬이 이 문서의 기록 칸을 전부 '건너뛸 칸'으로 표시해(History Manipulation Intervention)
+       오히려 다음 뒤로가기가 앱 밖으로 나가 버립니다. */
+    if(typeof navigator !== "undefined" && navigator.userActivation && !navigator.userActivation.isActive) return;
     if(overlayOpen() || MODAL_PUSH || MODAL_TIMER) return;   /* 팝업이 떠 있으면 팝업 칸을 건드리지 않는다 */
     var st = history.state;
     if(st && (st.modal || st.hj)) return;                    /* 팝업 칸·한자 하위 칸도 그대로 */
@@ -691,6 +695,7 @@ function ensureBackGuard(){
     document.addEventListener("pointerdown", ensureBackGuard, true);
     document.addEventListener("touchstart", ensureBackGuard, true);
     document.addEventListener("keydown", ensureBackGuard, true);
+    document.addEventListener("click", ensureBackGuard, true);   /* ✍️ v3.6.123 — 터치 탭의 활성화는 click 에서 확정된다 */
   }catch(e){}
 })();
 window.addEventListener("popstate", function(e){

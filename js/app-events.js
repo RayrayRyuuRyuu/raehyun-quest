@@ -200,6 +200,7 @@ async function handleAct(act, el){
     case "shopEquip": equipLobbyBg(el.dataset.bg); break;
     case "shopFxBuy": confirmLobbyFx(el.dataset.fx); break;
     case "shopFxEquip": equipLobbyFx(el.dataset.fx); break;
+    case "shopFxUnequip": unequipLobbyFxAura(); break;   /* ✨ v3.6.131 — 추가 장착 오라 해제(기본 없음) */
     /* 🗣️ v3.6.81 — 💎 상점 목소리 구매 · 장착 · 미리 듣기 */
     case "shopVoiceBuy": confirmLobbyVoice(el.dataset.voice); break;
     case "shopVoiceEquip": equipLobbyVoice(el.dataset.voice); break;
@@ -875,7 +876,7 @@ swPaint();
 syncBoot();
 try{ setTimeout(function(){ if(typeof xmasPopMaybe === "function") xmasPopMaybe(); }, 900); }catch(e){}   /* 🎄 v3.6.124 첫 팝업(이벤트 기간·하루 한 번) */
 try{ setTimeout(function(){ if(typeof xmasAttendCheck === "function") xmasAttendCheck(); }, 1600); }catch(e){}   /* 🎄 v3.6.125 출석 선물(25~27 매일 첫 열림) */
-window.__questVersion = "3.6.130";
+window.__questVersion = "3.6.131";
 try{ bgmInit(); }catch(e){}          /* 🎵 v3.6.103 — 배경음(BGM) 준비 · 기본 꺼짐 · 🎵 켠 상태에서만 첫 제스처 뒤 SOUND && bgmOn() 일 때 재생 */
 /* 🧪 테스트 모드 · 👀 v3.6.76~77 구경 모드 — 상단 바를 띄우고, 첫 진입이면 서버 사본으로 한 번 채웁니다(읽기 1회·쓰기 0회) */
 if(TEST_MODE || GUEST_MODE){

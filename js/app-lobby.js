@@ -72,7 +72,11 @@ function crystalGiftAdoptServer(st){
    · crystalSpent() = 상점에서 산 배경 가격 합 + 회전 이펙트 가격 합(보유 목록 기준 계산 → 중복 차감 없음 · 서버 합집합만으로 잔액 일치)
    · availableCrystals() = crystalCount() - crystalSpent() → HUD 💎 · 무기고 · 상점의 "보유 수정" 표시 */
 function lobbyBgOf(id){ return LOBBY_BGS.filter(function(b){ return b.id === id; })[0] || LOBBY_BGS[0]; }
-function lobbyFxOf(id){ return LOBBY_FX.filter(function(f){ return f.id === id; })[0] || LOBBY_FX[0]; }
+/* ✨ v3.6.131 — 이펙트(LOBBY_FX)와 추가 장착 오라(LOBBY_FX_AURAS)를 모두 id 로 찾습니다 */
+function isFxAuraId(id){ id = String(id == null ? "" : id); return LOBBY_FX_AURAS.some(function(a){ return a.id === id; }); }
+function lobbyFxAuraOf(id){ id = String(id == null ? "" : id); return LOBBY_FX_AURAS.filter(function(a){ return a.id === id; })[0] || null; }
+function lobbyFxAnyOf(id){ id = String(id == null ? "" : id); return LOBBY_FX.filter(function(f){ return f.id === id; })[0] || lobbyFxAuraOf(id) || null; }
+function lobbyFxOf(id){ return LOBBY_FX.filter(function(f){ return f.id === id; })[0] || lobbyFxAuraOf(id) || LOBBY_FX[0]; }
 /* 🗣️ v3.6.81 — 💎 상점 목소리: 보유 목록(항상 default 포함 · 아는 id 만) · 장착 목소리 · 사용 수정 합 */
 function lobbyVoiceOf(id){ return VOICE_PACKS.filter(function(v){ return v.id === id; })[0] || VOICE_PACKS[0]; }
 function ownedVoiceList(){
@@ -437,7 +441,7 @@ function fxPaidValid(v){
 function fxPaidCopy(){
   var out = {}, box = (S && S.fxPaid && typeof S.fxPaid === "object" && !Array.isArray(S.fxPaid)) ? S.fxPaid : {};
   Object.keys(box).forEach(function(id){
-    if(!LOBBY_FX.some(function(f){ return f.id === id; })) return;
+    if(!LOBBY_FX.some(function(f){ return f.id === id; }) && !LOBBY_FX_AURAS.some(function(a){ return a.id === id; })) return;   /* ✨ v3.6.131 — 오라 가격도 함께 보존 */
     var n = fxPaidValid(box[id]);
     if(n !== null) out[id] = n;
   });
@@ -448,7 +452,7 @@ function fxPaidMerge(sources){
   (Array.isArray(sources) ? sources : [sources]).forEach(function(src){
     if(!src || typeof src !== "object" || Array.isArray(src)) return;
     Object.keys(src).forEach(function(id){
-      if(!LOBBY_FX.some(function(f){ return f.id === id; })) return;
+      if(!LOBBY_FX.some(function(f){ return f.id === id; }) && !LOBBY_FX_AURAS.some(function(a){ return a.id === id; })) return;   /* ✨ v3.6.131 — 오라 가격도 합치기 */
       var n = fxPaidValid(src[id]);
       if(n === null) return;
       if(typeof out[id] === "undefined" || n < out[id]) out[id] = n;   /* 여러 기기 값 중 작은 쪽(아이에게 유리하게) */
@@ -474,14 +478,21 @@ function ownedFxList(){
   if(!S) return ["star"];
   if(!Array.isArray(S.ownedFx)) S.ownedFx = ["star"];
   var out = ["star"];
-  S.ownedFx.forEach(function(x){ x = String(x == null ? "" : x); if(out.indexOf(x) < 0 && LOBBY_FX.some(function(f){ return f.id === x; })) out.push(x); });
+  /* ✨ v3.6.131 — 이펙트(LOBBY_FX) + 추가 장착 오라(LOBBY_FX_AURAS) 모두 S.ownedFx 한 목록에 쌓입니다 */
+  S.ownedFx.forEach(function(x){ x = String(x == null ? "" : x); if(out.indexOf(x) < 0 && (LOBBY_FX.some(function(f){ return f.id === x; }) || LOBBY_FX_AURAS.some(function(a){ return a.id === x; }))) out.push(x); });
   S.ownedFx = out;
   return out;
 }
 function ownedFx(id){ return ownedFxList().indexOf(String(id || "")) >= 0; }
 function equippedFxId(){
   var id = (S && typeof S.equippedFx === "string") ? S.equippedFx : "star";
-  if(ownedFxList().indexOf(id) < 0) id = "star";
+  if(ownedFxList().indexOf(id) < 0 || isFxAuraId(id)) id = "star";   /* ✨ v3.6.131 — 이펙트 슬롯에는 이펙트만(오라는 S.fxAura) */
+  return id;
+}
+/* ✨ v3.6.131 — 추가 장착 오라 슬롯(S.fxAura · 기본 없음 = "") */
+function equippedFxAuraId(){
+  var id = (S && typeof S.fxAura === "string") ? S.fxAura : "";
+  if(!id || ownedFxList().indexOf(id) < 0 || !isFxAuraId(id)) return "";
   return id;
 }
 function bgSpentCrystals(){ var n = 0; ownedBgList().forEach(function(id){ n += Number(lobbyBgOf(id).price) || 0; }); return n; }
@@ -619,14 +630,21 @@ function shopAdoptServer(st){
   if(shopSrv && Array.isArray(shopSrv.fxs)) addF = addF.concat(shopSrv.fxs);
   if(shopLoc && Array.isArray(shopLoc.fxs)) addF = addF.concat(shopLoc.fxs);
   var f = ownedFxList();
-  addF.forEach(function(x){ x = String(x == null ? "" : x); if(f.indexOf(x) < 0 && LOBBY_FX.some(function(q){ return q.id === x; })) f.push(x); });
+  addF.forEach(function(x){ x = String(x == null ? "" : x); if(f.indexOf(x) < 0 && (LOBBY_FX.some(function(q){ return q.id === x; }) || LOBBY_FX_AURAS.some(function(q){ return q.id === x; }))) f.push(x); });
   S.ownedFx = f;
   var srvFx = "";
   if(st && typeof st.equippedFx === "string" && st.equippedFx) srvFx = st.equippedFx;
   if(!srvFx && shopSrv && typeof shopSrv.eqFx === "string") srvFx = shopSrv.eqFx;
   var curF = (typeof S.equippedFx === "string") ? S.equippedFx : "";
-  if((!curF || curF === "star" || f.indexOf(curF) < 0) && srvFx && f.indexOf(srvFx) >= 0) S.equippedFx = srvFx;
-  if(f.indexOf(S.equippedFx) < 0) S.equippedFx = "star";
+  if((!curF || curF === "star" || f.indexOf(curF) < 0 || isFxAuraId(curF)) && srvFx && f.indexOf(srvFx) >= 0 && !isFxAuraId(srvFx)) S.equippedFx = srvFx;
+  if(f.indexOf(S.equippedFx) < 0 || isFxAuraId(S.equippedFx)) S.equippedFx = "star";
+  /* ✨ v3.6.131 — 추가 장착 오라 슬롯(S.fxAura) 합치기: 이 폰이 비어 있을 때만 서버 값을 이어받기(기본 없음 = "") */
+  var srvAura = "";
+  if(st && typeof st.fxAura === "string" && st.fxAura) srvAura = st.fxAura;
+  if(!srvAura && shopSrv && typeof shopSrv.eqFxAura === "string") srvAura = shopSrv.eqFxAura;
+  var curA = (typeof S.fxAura === "string") ? S.fxAura : "";
+  if(!curA && srvAura && f.indexOf(srvAura) >= 0 && isFxAuraId(srvAura)) S.fxAura = srvAura;
+  if(typeof S.fxAura !== "string" || (S.fxAura && (f.indexOf(S.fxAura) < 0 || !isFxAuraId(S.fxAura)))) S.fxAura = "";
   /* 💎 v3.6.73 — 회전 이펙트 실제 지불 수정(fxPaid) 합치기: 보유 이펙트만 · 여러 기기 값 중 작은 쪽(유리) */
   var paidM = fxPaidMerge([S.fxPaid, shopLoc && shopLoc.fxPaid, shopSrv && shopSrv.fxPaid, st && st.fxPaid]);
   var fpOut = {};
@@ -691,7 +709,7 @@ function shopAdoptServer(st){
   if((!curS || curS === "default" || shp.indexOf(curS) < 0) && srvS && shp.indexOf(srvS) >= 0) S.shipId = srvS;
   if(shp.indexOf(S.shipId) < 0) S.shipId = "default";
   if(!S.hanjaRound || typeof S.hanjaRound !== "object") S.hanjaRound = {round:1, done:{}};
-  S.hanjaRound.shop = {bgs: a.slice(), eqBg: S.equippedBg, fxs: f.slice(), eqFx: S.equippedFx, voices: vo.slice(), eqVoice: S.voiceId, ships: shp.slice(), eqShip: S.shipId, fus: fu.slice(), eqFus: S.equippedFusion || "", fusSpent: S.fusSpent, fusLog: fusionLogCopy(), fxPaid: fxPaidCopy(), savedFusions: S.savedFusions.slice()};
+  S.hanjaRound.shop = {bgs: a.slice(), eqBg: S.equippedBg, fxs: f.slice(), eqFx: S.equippedFx, eqFxAura: S.fxAura || "", voices: vo.slice(), eqVoice: S.voiceId, ships: shp.slice(), eqShip: S.shipId, fus: fu.slice(), eqFus: S.equippedFusion || "", fusSpent: S.fusSpent, fusLog: fusionLogCopy(), fxPaid: fxPaidCopy(), savedFusions: S.savedFusions.slice()};
 }
 function equipLobbyBg(id){
   id = String(id || "");
@@ -739,38 +757,54 @@ function confirmLobbyBg(id){
   return true;
 }
 /* ✨ v3.6.66 — 회전 이펙트 레이어(.lb-fx) · 상점 썸네일 미리보기(.fx-mini) 공용 마크업
-   ✨ v3.6.70 — 그림 마법진(file) 7종은 은은한 발광(.fx-halo) + 천천히 도는 그림 링(.fx-ringimg img) + 반짝임 점(.fx-spark ×4)
-   · 그림이 없는 star(기본 별빛 궤도)는 기존 CSS 궤도(.fx-glow / .fx-ring r1~r3 / .fx-orb o1~o6) 그대로 */
+   ✨ v3.6.70 — 그림 마법진(file) 7종은 은은한 발광(.fx-halo) + 천천히 도는 그림 링(.fx-ringimg img)
+   · 그림이 없는 star(기본 별빛 궤도)는 기존 CSS 궤도(.fx-glow / .fx-ring r1~r3 / .fx-orb o1~o6) 그대로
+   ✨ v3.6.131 — 이펙트에서 궤도 입자(.fx-mote)·반짝임(.fx-spark)·불티(.fx-ember)를 떼어 냄(회전·광택·퍼지는 링·종별 움직임은 유지 · fire 는 v3.6.130 그대로).
+   · 그 입자들은 추가 장착 '오라'(LOBBY_FX_AURAS · fxAuraInnerHTML) 전용 .fx-aorb/.fx-atw/.fx-adrift 로 되살렸습니다. */
+function fxAuraInnerHTML(fx){
+  /* ✨ v3.6.131 — 추가 장착 오라: 그림 없이 CSS·문자 입자만(희미한 빛 링 + 궤도 글자 + 반짝임 + 흩날리는/떠오르는 입자) */
+  var parts = (fx && Array.isArray(fx.parts) && fx.parts.length) ? fx.parts : ["✦","✧"];
+  var orbN = (fx && typeof fx.orb === "number") ? fx.orb : 8;
+  var drive = (fx && fx.drive === "fall") ? "fall" : "up";
+  var s = '<span class="fx-aglow"></span>';
+  if(orbN > 0){
+    s += '<span class="fx-aring r1"></span><span class="fx-aring r2"></span>';
+    for(var i = 0; i < orbN; i++) s += '<span class="fx-aorb a' + (i + 1) + '"><i>' + esc(parts[i % parts.length]) + '</i></span>';
+  }
+  for(var k = 0; k < 6; k++) s += '<span class="fx-atw k' + (k + 1) + '"></span>';
+  for(var d = 0; d < 8; d++){
+    var ch = (drive === "fall") ? ('<i>' + esc(parts[d % parts.length]) + '</i>') : '';
+    s += '<span class="fx-adrift d' + (d + 1) + ' fx-' + drive + '">' + ch + '</span>';
+  }
+  return s;
+}
 function fxLayerInnerHTML(fx){
+  if(fx && fx.aura) return fxAuraInnerHTML(fx);
   if(fx && fx.file){
     var fsrc = "assets/fx/" + fx.file + "?v=" + (window.__questVersion || "3.6.122");
     /* 🔥 v3.6.130 — 불꽃 소용돌이(fire)만 v3.6.127 이전 모습으로 되돌림: 천천히 도는 마법진 그림(fxSpinA 18s) + 은은한 발광(.fx-halo)만.
-       일렁임(fxFlameFlicker)·광택·퍼지는 링·불티·궤도 입자·반짝임을 넣지 않습니다(다른 이펙트는 v3.6.127 그대로 · 흑적 오라 불씨 aura_flame 도 그대로) */
+       일렁임(fxFlameFlicker)·광택·퍼지는 링·불티·궤도 입자·반짝임을 넣지 않습니다 */
     if(fx.id === "fire"){
       return '<span class="fx-halo"></span>'
         + '<span class="fx-ringimg"><img src="' + esc(fsrc) + '" alt="" draggable="false"></span>';
     }
-    /* ✨ v3.6.127 — 살아 움직이는 이펙트: 회전 마법진 + 훑는 광택(sheen) + 퍼지는 링(pulse×2) + 불티/눈(embers×6)
-       + 궤도를 도는 입자 8개(mote×8 · 종별 글자) + 반짝임 점 4개 (v3.6.130 fire 제외) */
-    var fp = (fx && Array.isArray(fx.parts) && fx.parts.length) ? fx.parts : ["✦","✧","✦","✧","✦","✧","✦","✧"];
-    var fs = '<span class="fx-halo"></span>'
+    /* ✨ v3.6.127 → v3.6.131 — 살아 움직이는 이펙트: 회전 마법진 + 훑는 광택(sheen) + 퍼지는 링(pulse×2)
+       · v3.6.127 에서 얹은 불티(.fx-ember)·궤도 입자(.fx-mote)·반짝임(.fx-spark)은 v3.6.131 에서 떼어 냄(회전·광택·링·종별 움직임은 유지 · fire 제외) */
+    return '<span class="fx-halo"></span>'
       + '<span class="fx-sheen"></span>'
       + '<span class="fx-ringimg"><img src="' + esc(fsrc) + '" alt="" draggable="false"></span>'
       + '<span class="fx-pulse p1"></span><span class="fx-pulse p2"></span>';
-    for(var fe = 0; fe < 6; fe++) fs += '<span class="fx-ember e' + (fe + 1) + '"></span>';
-    for(var fm = 0; fm < 8; fm++) fs += '<span class="fx-mote m' + (fm + 1) + '"><i>' + esc(fp[fm % fp.length]) + '</i></span>';
-    fs += '<span class="fx-spark s1"></span><span class="fx-spark s2"></span><span class="fx-spark s3"></span><span class="fx-spark s4"></span>';
-    return fs;
   }
   var parts = (fx && Array.isArray(fx.parts) && fx.parts.length) ? fx.parts : ["✦","✧","✦","✧","✦","✧"];
   var s = '<span class="fx-glow"></span><span class="fx-ring r1"></span><span class="fx-ring r2"></span><span class="fx-ring r3"></span>';
   for(var i = 0; i < 6; i++) s += '<span class="fx-orb o' + (i + 1) + '"><i>' + esc(parts[i % parts.length]) + '</i></span>';
   return s;
 }
-/* ⚔️🔥🐉💎 v3.6.122 — fxLayerClass: style:"static"(무기 오라·동반자 괴도 4종)이면 fx-static 을 붙여 회전(fxSpinA)을 끄고 둥둥(fxFloatA)으로 */
+/* ⚔️🔥🐉💎 v3.6.122 — fxLayerClass: style:"static"(무기 오라·동반자 궤도 4종)이면 fx-static 을 붙여 회전(fxSpinA)을 끄고 둥둥(fxFloatA)으로
+   ✨ v3.6.131 — 오라(aura:true)는 fx-aura-layer 를 함께 붙입니다(로비 별도 슬롯 #lobbyFxAura · CSS 가 별도로 숨김) */
 function fxLayerClass(fx, mini){
   fx = fx || {};
-  return "lb-fx fd-" + String(fx.id || "star") + ((fx.style === "static") ? " fx-static" : "") + (mini ? " fx-mini" : "");
+  return "lb-fx" + (fx.aura ? " fx-aura-layer" : "") + " fd-" + String(fx.id || "star") + ((fx.style === "static") ? " fx-static" : "") + (mini ? " fx-mini" : "");
 }
 function fxLayerHTML(id, mini){
   var fx = lobbyFxOf(id);
@@ -779,18 +813,33 @@ function fxLayerHTML(id, mini){
 function equipLobbyFx(id){
   id = String(id || "");
   if(!ownedFx(id)) return false;
-  S.equippedFx = id;
+  if(isFxAuraId(id)) S.fxAura = id;                   /* ✨ v3.6.131 — 오라는 추가 장착 슬롯(이펙트는 그대로) */
+  else S.equippedFx = id;
   save();
   try{ renderShop(); renderHome(); renderGauge(); }catch(e){}
   var f = lobbyFxOf(id);
-  toast(f.icon + " " + f.name + " 장착!");
+  toast(f.icon + " " + f.name + " 장착!" + (isFxAuraId(id) ? " (이펙트와 함께!)" : ""));
   return true;
 }
+function unequipLobbyFxAura(){
+  if(!S) return false;
+  if(!S.fxAura) return false;
+  S.fxAura = "";
+  save();
+  try{ renderShop(); renderHome(); renderGauge(); }catch(e){}
+  toast("✨ 오라를 해제했어!");
+  return true;
+}
+function equipLobbyFxAura(id){ return equipLobbyFx(id); }   /* 별칭: 오라 카드 장착 버튼(shopFxEquip)과 같은 흐름 */
 function buyLobbyFx(id){
   id = String(id || "");
-  var f = LOBBY_FX.filter(function(x){ return x.id === id; })[0];
+  var f = lobbyFxAnyOf(id);
   if(!f) return false;
   if(ownedFx(id)) return equipLobbyFx(id);            /* 이미 산 이펙트는 다시 사지 않고 무료 장착 */
+  if(f.xmasGift){
+    toast("🎄 " + f.icon + " " + f.name + " 은 크리스마스 이벤트(12/25~27) 첫 접속 선물이야!");
+    return false;
+  }
   var avail = availableCrystals();
   if(avail < f.price){
     toast("💎 수정이 부족해! " + f.icon + " " + f.name + " · 수정 " + f.price + "개 필요 (지금 " + avail + "개)");
@@ -800,7 +849,8 @@ function buyLobbyFx(id){
   var a = ownedFxList().slice();
   if(a.indexOf(id) < 0) a.push(id);
   S.ownedFx = a;
-  S.equippedFx = id;                                   /* 구매 완료 → 바로 장착 */
+  if(isFxAuraId(id)) S.fxAura = id;                     /* ✨ v3.6.131 — 오라 구매 → 오라 슬롯에 바로 장착(이펙트 유지) */
+  else S.equippedFx = id;                               /* 이펙트 구매 완료 → 바로 장착 */
   if(!S.fxPaid || typeof S.fxPaid !== "object" || Array.isArray(S.fxPaid)) S.fxPaid = {};
   S.fxPaid[id] = Number(f.price) || 0;                 /* 💎 v3.6.73 — 실제로 낸 수정 기록(이후 가격이 바뀌어도 이 금액으로) */
   save();
@@ -810,9 +860,13 @@ function buyLobbyFx(id){
 }
 function confirmLobbyFx(id){
   id = String(id || "");
-  var f = LOBBY_FX.filter(function(x){ return x.id === id; })[0];
+  var f = lobbyFxAnyOf(id);
   if(!f) return false;
   if(ownedFx(id)) return equipLobbyFx(id);
+  if(f.xmasGift){
+    toast("🎄 " + f.icon + " " + f.name + " 은 크리스마스 이벤트(12/25~27) 첫 접속 선물이야!");
+    return false;
+  }
   /* 🎄 v3.6.125 — 크리스마스 한정 이펙트는 이벤트 기간(12/25~27)에만 살 수 있음 */
   if(f.xmasOnly && !((typeof xmasEventOn === "function") && xmasEventOn())){
     toast("🎄 " + f.icon + " " + f.name + " 은(는) 크리스마스 이벤트(12/25~27) 때만 살 수 있어!");
@@ -1214,15 +1268,37 @@ function xmasPopClose(){
 /* 🎄 v3.6.125 — 크리스마스 출석 선물 (25~27 매일 첫 열림 💎1 · 3일 모두 받으면 보너스 💎1) */
 function xmasAttendHas(day){ return crystalGiftKeys().some(function(k){ return String(k).indexOf(":xm:att:" + day) >= 0; }); }
 function xmasAttendBonusHas(){ return crystalGiftKeys().some(function(k){ return String(k).indexOf(":xm:att:bonus") >= 0; }); }
+/* 🎄 v3.6.131 — 크리스마스 오라 접속 선물: 이벤트(12/25~27 KST) 중 처음 열었을 때 ownedFx 에 추가 · 이미 있으면 중복 0 · 12/24·12/28 은 지급 없음 */
+function xmasAuraGiftCheck(silent){
+  if(!S || typeof xmasEventOn !== "function" || !xmasEventOn()) return false;
+  if(ownedFx("xmas_aura")) return false;
+  if(!lobbyFxAuraOf("xmas_aura")) return false;
+  var a = ownedFxList().slice();
+  if(a.indexOf("xmas_aura") < 0) a.push("xmas_aura");
+  S.ownedFx = a;
+  save();
+  try{ renderShop(); renderHome(); renderGauge(); }catch(e){}
+  if(!silent){
+    try{ burst(34, ["🎄","❄","⭐","🎁","✨"]); if(typeof chime === "function") chime(true); }catch(e){}
+    toast("🎄 크리스마스 접속 선물! 크리스마스 오라를 받았어!");
+  }
+  return true;
+}
 function xmasAttendCheck(){
   if(!S || typeof xmasEventOn !== "function" || !xmasEventOn()) return false;
   var day = xmasDayKeyOf();
+  var got = 0;
   if(!xmasAttendHas(day)){
-    var got = crystalGiftAward("xm:att:" + day, "🎄 크리스마스 출석 선물 (" + (Number(day.slice(8)) || "") + "일)", 1);
-    if(got){
-      try{ burst(22, ["🎁","🎄","❄️","💎","✨"]); if(typeof chime === "function") chime(true); }catch(e){}
-      toast("🎁 크리스마스 출석 선물! 💎 수정 +1개 받았어!");
-    }
+    got = crystalGiftAward("xm:att:" + day, "🎄 크리스마스 출석 선물 (" + (Number(day.slice(8)) || "") + "일)", 1);
+  }
+  /* 🎄 v3.6.131 — 크리스마스 오라도 같은 첫 열림에 선물(그날 💎1 과 함께 · 이미 가졌으면 다시 안 줌) */
+  var gotAura = xmasAuraGiftCheck(true);
+  if(gotAura){
+    try{ burst(34, ["🎄","❄","⭐","🎁","✨","💎"]); if(typeof chime === "function") chime(true); }catch(e){}
+    toast(got ? "🎄 크리스마스 접속 선물! 크리스마스 오라 + 💎 수정 +1개 받았어!" : "🎄 크리스마스 접속 선물! 크리스마스 오라를 받았어!");
+  } else if(got){
+    try{ burst(22, ["🎁","🎄","❄️","💎","✨"]); if(typeof chime === "function") chime(true); }catch(e){}
+    toast("🎁 크리스마스 출석 선물! 💎 수정 +1개 받았어!");
   }
   if(XMAS_EVENT_DAYS.every(xmasAttendHas) && !xmasAttendBonusHas()){
     var gb = crystalGiftAward("xm:att:bonus", "🏆 크리스마스 3일 모두 출석 보너스", 1);
@@ -1375,6 +1451,20 @@ function renderLobbyHud(sp){
     fxEl.setAttribute("data-fx", fxId);
     fxEl.className = fxLayerClass(lobbyFxOf(fxId));
     fxEl.innerHTML = fxLayerInnerHTML(lobbyFxOf(fxId));
+  }
+  /* ✨ v3.6.131 — 추가 장착 오라 슬롯(#lobbyFxAura · S.fxAura): 이펙트와 따로 렌더 · 없으면 비워두고 숨김 */
+  var auraId = equippedFxAuraId();
+  if(lobEl && lobEl.getAttribute("data-fx-aura") !== auraId) lobEl.setAttribute("data-fx-aura", auraId);
+  var auraEl = $("#lobbyFxAura");
+  if(auraEl && auraEl.getAttribute("data-fx") !== auraId){
+    auraEl.setAttribute("data-fx", auraId);
+    if(auraId){
+      auraEl.className = fxLayerClass(lobbyFxAuraOf(auraId));
+      auraEl.innerHTML = fxLayerInnerHTML(lobbyFxAuraOf(auraId));
+    } else {
+      auraEl.className = "lb-fx fx-aura-layer";
+      auraEl.innerHTML = "";
+    }
   }
   var expPill = $("#hudExpPill"); if(expPill) expPill.setAttribute("aria-label", "총 경험치 " + fmtP(pts) + " EXP");
   /* 🏅 v3.6.50 — 우측 퀵 `용사의 뱃지` 부제 = 해금 N/100 · 🎉 v3.6.73 — 24시간 안에 딴 뱃지가 있으면 NEW 반짝임 */

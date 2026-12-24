@@ -1038,6 +1038,10 @@ function rpArenaInnerHTML(el, wd, scOpt, hp, boss, mon, wpn, hit, hurt, combo, p
   try{ if(typeof equippedBgId === "function") bgId = equippedBgId(); if(typeof lobbyBgOf === "function") bgObj = lobbyBgOf(bgId); }catch(e){}
   var fxHtml = "";
   try{ if(fxObj && typeof fxLayerInnerHTML === "function") fxHtml = fxLayerInnerHTML(fxObj); }catch(e){}
+  /* ✨ v3.6.131 — 추가 장착 오라(#lobbyFxAura 와 같은 슬롯 · S.fxAura)도 아레나에 함께 */
+  var auraId = "", auraObj = null, auraHtml = "";
+  try{ if(typeof equippedFxAuraId === "function") auraId = equippedFxAuraId(); if(auraId && typeof lobbyFxAuraOf === "function") auraObj = lobbyFxAuraOf(auraId); }catch(e){}
+  try{ if(auraObj && typeof fxLayerInnerHTML === "function") auraHtml = fxLayerInnerHTML(auraObj); }catch(e){}
   var bgFile = (bgObj && bgObj.file) || "bg_altar.webp";
   var evChip = "";
   try{ evChip = scOpt ? stWeekEventChip("rp", scOpt) : ""; }catch(e){}
@@ -1047,6 +1051,7 @@ function rpArenaInnerHTML(el, wd, scOpt, hp, boss, mon, wpn, hit, hurt, combo, p
   return ''
     + '<div class="rp-arena-bg" aria-hidden="true" style="background-image:url(\'assets/bg/' + esc(bgFile) + '?v=' + esc(ver) + '\')"></div>'
     + '<div class="rp-arena-fx lb-fx fd-' + esc(fxId) + ((fxObj && fxObj.style === "static") ? " fx-static" : "") + '" aria-hidden="true">' + fxHtml + '</div>'
+    + (auraObj ? '<div class="rp-arena-fx lb-fx fx-aura-layer fd-' + esc(auraId) + '" aria-hidden="true">' + auraHtml + '</div>' : '')
     + '<div class="rp-hud">'
     +   '<span class="rp-hud-l">' + evChip + '</span>'
     +   '<span class="rpttl">Reading Planet · 단어 쓰기</span>'

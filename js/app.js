@@ -143,6 +143,8 @@ function mkWord(src, book){
     /* ✨ v3.6.66 — 💎 상점 회전 이펙트: 산 이펙트 목록(기본 star 는 항상 포함) · 지금 장착한 이펙트 */
     ownedFx: ["star"],
     equippedFx: "star",
+    /* ✨ v3.6.131 — 추가 장착 오라 슬롯(이펙트와 따로 · 기본 없음 = "") · 오라 id 도 ownedFx 에 함께 쌓임 */
+    fxAura: "",
     /* 🗣️ v3.6.81 — 💎 상점 목소리: 산 목소리 목록(기본 default 는 항상 포함) · 지금 장착한 목소리 */
     ownedVoices: ["default"],
     voiceId: "default",
@@ -203,14 +205,15 @@ function mkWord(src, book){
     return out;
   })(st.ownedBgs);
   if(typeof st.equippedBg !== "string" || st.ownedBgs.indexOf(st.equippedBg) < 0) st.equippedBg = "altar";
-  /* ✨ v3.6.66 — 상점 회전 이펙트: 산 이펙트 목록(항상 star 포함 · 아는 id 만) · 장착 이펙트 */
+  /* ✨ v3.6.66 → v3.6.131 — 상점 이펙트 + 추가 장착 오라: 산 목록(항상 star 포함 · 아는 id 만) · 장착 이펙트 · 장착 오라 */
   if(!Array.isArray(st.ownedFx)) st.ownedFx = ["star"];
   st.ownedFx = (function(a){
     var out = ["star"];
-    a.forEach(function(x){ x = String(x == null ? "" : x); if(out.indexOf(x) < 0 && LOBBY_FX.some(function(f){ return f.id === x; })) out.push(x); });
+    a.forEach(function(x){ x = String(x == null ? "" : x); if(out.indexOf(x) < 0 && (LOBBY_FX.some(function(f){ return f.id === x; }) || LOBBY_FX_AURAS.some(function(f){ return f.id === x; }))) out.push(x); });
     return out;
   })(st.ownedFx);
-  if(typeof st.equippedFx !== "string" || st.ownedFx.indexOf(st.equippedFx) < 0) st.equippedFx = "star";
+  if(typeof st.equippedFx !== "string" || st.ownedFx.indexOf(st.equippedFx) < 0 || !LOBBY_FX.some(function(f){ return f.id === st.equippedFx; })) st.equippedFx = "star";
+  if(typeof st.fxAura !== "string" || (st.fxAura && (st.ownedFx.indexOf(st.fxAura) < 0 || !LOBBY_FX_AURAS.some(function(a){ return a.id === st.fxAura; })))) st.fxAura = "";
   /* 🗣️ v3.6.81 — 상점 목소리: 산 목소리 목록(항상 default 포함 · 아는 id 만) · 장착 목소리 */
   if(!Array.isArray(st.ownedVoices)) st.ownedVoices = ["default"];
   st.ownedVoices = (function(a){
@@ -269,7 +272,7 @@ function mkWord(src, book){
   st.fxPaid = (function(o){
     var out = {};
     Object.keys(o).forEach(function(id){
-      if(!LOBBY_FX.some(function(f){ return f.id === id; })) return;
+      if(!LOBBY_FX.some(function(f){ return f.id === id; }) && !LOBBY_FX_AURAS.some(function(a){ return a.id === id; })) return;   /* ✨ v3.6.131 — 오라 가격도 보존 */
       var n = fxPaidValid(o[id]);
       if(n !== null) out[id] = n;
     });
@@ -359,7 +362,7 @@ function guestMissionSeed(){
   if(!st || typeof st !== "object" || st.guestFullDemo) return false;
   /* ① 상점 전체 보유 — 배경 · 회전 이펙트 · 합성 무기 */
   st.ownedBgs = LOBBY_BGS.map(function(b){ return b.id; });
-  st.ownedFx = LOBBY_FX.map(function(f){ return f.id; });
+  st.ownedFx = LOBBY_FX.concat(LOBBY_FX_AURAS).map(function(f){ return f.id; });   /* ✨ v3.6.131 — 이펙트 + 추가 장착 오라 전부 보유 */
   st.ownedVoices = VOICE_PACKS.map(function(v){ return v.id; });   /* 🗣️ v3.6.81 — 목소리 3종도 전부 보유 */
   st.ownedShips = SHIP_SKINS.map(function(s){ return s.id; });     /* 🚀 v3.6.88 — 우주선 스킨 4종도 전부 보유 */
   st.ownedFusions = WEAPON_FUSIONS.map(function(f){ return f.id; });
@@ -372,7 +375,8 @@ function guestMissionSeed(){
   st.fusLog = log;
   st.fusSpent = Math.max(Math.max(0, Math.round(Number(st.fusSpent) || 0)), floor);
   if(typeof st.equippedBg !== "string" || st.ownedBgs.indexOf(st.equippedBg) < 0) st.equippedBg = "altar";
-  if(typeof st.equippedFx !== "string" || st.ownedFx.indexOf(st.equippedFx) < 0) st.equippedFx = "star";
+  if(typeof st.equippedFx !== "string" || st.ownedFx.indexOf(st.equippedFx) < 0 || !LOBBY_FX.some(function(f){ return f.id === st.equippedFx; })) st.equippedFx = "star";
+  if(typeof st.fxAura !== "string" || (st.fxAura && (st.ownedFx.indexOf(st.fxAura) < 0 || !LOBBY_FX_AURAS.some(function(a){ return a.id === st.fxAura; })))) st.fxAura = "";   /* ✨ v3.6.131 — 오라 슬롯(기본 없음) */
   if(typeof st.equippedFusion !== "string" || st.ownedFusions.indexOf(st.equippedFusion) < 0) st.equippedFusion = null;
   if(typeof st.voiceId !== "string" || st.ownedVoices.indexOf(st.voiceId) < 0) st.voiceId = "default";
   if(typeof st.shipId !== "string" || st.ownedShips.indexOf(st.shipId) < 0) st.shipId = "default";
@@ -382,11 +386,12 @@ function guestMissionSeed(){
   var old = (st.hanjaRound.shop && typeof st.hanjaRound.shop === "object") ? st.hanjaRound.shop : {};
   /* 서버 사본의 상점 미러에 있던 장착 상태(배경 · 이펙트 · 합성 무기 · 목소리)가 아직 안 채워졌으면 이어받습니다 */
   if(st.equippedBg === "altar" && old.eqBg && old.eqBg !== "altar" && st.ownedBgs.indexOf(old.eqBg) >= 0) st.equippedBg = old.eqBg;
-  if(st.equippedFx === "star" && old.eqFx && old.eqFx !== "star" && st.ownedFx.indexOf(old.eqFx) >= 0) st.equippedFx = old.eqFx;
+  if(st.equippedFx === "star" && old.eqFx && old.eqFx !== "star" && st.ownedFx.indexOf(old.eqFx) >= 0 && LOBBY_FX.some(function(f){ return f.id === old.eqFx; })) st.equippedFx = old.eqFx;
+  if(!st.fxAura && old.eqFxAura && st.ownedFx.indexOf(old.eqFxAura) >= 0 && LOBBY_FX_AURAS.some(function(a){ return a.id === old.eqFxAura; })) st.fxAura = old.eqFxAura;
   if(!st.equippedFusion && old.eqFus && st.ownedFusions.indexOf(old.eqFus) >= 0) st.equippedFusion = old.eqFus;
   if(st.voiceId === "default" && old.eqVoice && old.eqVoice !== "default" && st.ownedVoices.indexOf(old.eqVoice) >= 0) st.voiceId = old.eqVoice;
   if(st.shipId === "default" && old.eqShip && old.eqShip !== "default" && st.ownedShips.indexOf(old.eqShip) >= 0) st.shipId = old.eqShip;   /* 🚀 v3.6.88 */
-  st.hanjaRound.shop = {bgs: st.ownedBgs.slice(), eqBg: st.equippedBg, fxs: st.ownedFx.slice(), eqFx: st.equippedFx,
+  st.hanjaRound.shop = {bgs: st.ownedBgs.slice(), eqBg: st.equippedBg, fxs: st.ownedFx.slice(), eqFx: st.equippedFx, eqFxAura: st.fxAura || "",
                         voices: st.ownedVoices.slice(), eqVoice: st.voiceId, ships: st.ownedShips.slice(), eqShip: st.shipId,
                         fus: st.ownedFusions.slice(), eqFus: st.equippedFusion || "", fusSpent: st.fusSpent,
                         fusLog: (function(){ var o = {}; Object.keys(log).forEach(function(k){ o[k] = {o:1, t:now}; }); return o; })(),
@@ -410,7 +415,7 @@ function testFullOpen(st){
   if(typeof TEST_MODE === "undefined" || !TEST_MODE) return false;
   if(!st || typeof st !== "object" || st.testFullDemo) return false;
   st.ownedBgs = LOBBY_BGS.map(function(b){ return b.id; });
-  st.ownedFx = LOBBY_FX.map(function(f){ return f.id; });
+  st.ownedFx = LOBBY_FX.concat(LOBBY_FX_AURAS).map(function(f){ return f.id; });   /* ✨ v3.6.131 — 이펙트 + 추가 장착 오라 전부 보유 */
   st.ownedVoices = VOICE_PACKS.map(function(v){ return v.id; });
   st.ownedShips = SHIP_SKINS.map(function(s){ return s.id; });
   st.ownedFusions = WEAPON_FUSIONS.map(function(f){ return f.id; });
@@ -420,7 +425,8 @@ function testFullOpen(st){
   st.fusLog = log;
   st.fusSpent = Math.max(Math.max(0, Math.round(Number(st.fusSpent) || 0)), floor);
   if(typeof st.equippedBg !== "string" || st.ownedBgs.indexOf(st.equippedBg) < 0) st.equippedBg = "altar";
-  if(typeof st.equippedFx !== "string" || st.ownedFx.indexOf(st.equippedFx) < 0) st.equippedFx = "star";
+  if(typeof st.equippedFx !== "string" || st.ownedFx.indexOf(st.equippedFx) < 0 || !LOBBY_FX.some(function(f){ return f.id === st.equippedFx; })) st.equippedFx = "star";
+  if(typeof st.fxAura !== "string" || (st.fxAura && (st.ownedFx.indexOf(st.fxAura) < 0 || !LOBBY_FX_AURAS.some(function(a){ return a.id === st.fxAura; })))) st.fxAura = "";
   if(typeof st.equippedFusion !== "string" || st.ownedFusions.indexOf(st.equippedFusion) < 0) st.equippedFusion = null;
   if(typeof st.voiceId !== "string" || st.ownedVoices.indexOf(st.voiceId) < 0) st.voiceId = "default";
   if(typeof st.shipId !== "string" || st.ownedShips.indexOf(st.shipId) < 0) st.shipId = "default";
@@ -537,7 +543,7 @@ function mirrorExtras(){
        ♻️ v3.6.69 — 합성 소모 누적 수정(fusSpent) · 합성 무기별 마지막 변경 로그(fusLog: 최신 변경이 이김 — 분해가 되살아나지 않음)
        ✨ v3.6.106 — 영구 소장 합성 무기 목록(savedFusions)도 함께 미러링(최상위 S.savedFusions 와 같은 목록) */
     S.savedFusions = savedFusionList().slice();
-    S.hanjaRound.shop = {bgs: ownedBgList().slice(), eqBg: equippedBgId(), fxs: ownedFxList().slice(), eqFx: equippedFxId(), voices: ownedVoiceList().slice(), eqVoice: equippedVoiceId(), ships: ownedShipList().slice(), eqShip: equippedShipId(), fus: ownedFusionList().slice(), eqFus: equippedFusionId() || "", fusSpent: fusionSpentCrystals(), fusLog: fusionLogCopy(), fxPaid: fxPaidCopy(), savedFusions: savedFusionList().slice()};
+    S.hanjaRound.shop = {bgs: ownedBgList().slice(), eqBg: equippedBgId(), fxs: ownedFxList().slice(), eqFx: equippedFxId(), eqFxAura: (typeof equippedFxAuraId === "function" ? (equippedFxAuraId() || "") : ""), voices: ownedVoiceList().slice(), eqVoice: equippedVoiceId(), ships: ownedShipList().slice(), eqShip: equippedShipId(), fus: ownedFusionList().slice(), eqFus: equippedFusionId() || "", fusSpent: fusionSpentCrystals(), fusLog: fusionLogCopy(), fxPaid: fxPaidCopy(), savedFusions: savedFusionList().slice()};
     /* 🎉 v3.6.73 — 뱃지 해금 시각도 hanjaRound.bea 로 미러링해 다른 폰·태블릿에서 이어받습니다 */
     if(typeof badgeEarnedCopy === "function") S.hanjaRound.bea = badgeEarnedCopy();
     /* 🎉 v3.6.83 — 뱃지 NEW 확인 시각(badgeSeenCut)도 hanjaRound.bsn 으로 미러링 */

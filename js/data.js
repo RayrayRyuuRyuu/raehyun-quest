@@ -971,6 +971,22 @@ const LOBBY_FX = [
   /* 🎄 v3.6.125 — 크리스마스 한정 이펙트: 12/25~27 에만 💎5개로 살 수 있음(이미 산 사람은 이벤트 뒤에도 계속 씀 · 얼음 결정 그림 재활용 + CSS 눈보라) */
   {id:"xmas_snow",    name:"눈보라 오라",         icon:"❄️", price:5,  desc:"크리스마스 한정! 눈송이가 휘몰아치는 눈보라", file:"fx_ice.webp", cat:"한정 이펙트", xmasOnly:true, parts:["❄","❅","✧","❆","✦","❄","✧","❅"]}
 ];
+/* ✨ v3.6.131 — 💎 상점 '오라' 7종 (추가 장착 슬롯 · 그림 없이 CSS·문자 입자만 · 모두 💎15 · 크리스마스 오라는 접속 선물)
+   · 이펙트 슬롯(S.equippedFx: 마법진·무기 오라)과 따로 S.fxAura 에 장착 → 로비에서 이펙트 위에 겹쳐서 함께 보입니다.
+     예) 번개 룬 링(이펙트) + 별가루 오라(오라) → 둘 다 화면에 함께.
+   · v3.6.127 이펙트에 얹었다가 v3.6.131 에서 떼어 낸 궤도 입자·반짝임·불티를 오라 전용(.fx-aorb · .fx-atw · .fx-adrift)으로 되살렸습니다.
+   · orb: 궤도를 도는 글자 수(0이면 궤도 없음) · drive: "up" 위로 떠오름 / "fall" 아래로 흩날림 · parts: 궤도·흩날리는 글자
+   · aura:true 인 항목은 LOBBY_FX 와 같은 S.ownedFx 에 쌓이고 crystalSpent() 에도 가격이 포함됩니다. */
+const LOBBY_FX_AURAS = [
+  {id:"stardust",  name:"별가루 오라",     icon:"✨", price:15, aura:true, orb:12, drive:"up",   desc:"반짝이는 별가루가 무기 주변을 흩날려요",     parts:["✦","✧","★","✧","✦","⋆","✧","✦","★","✧","✦","✧"]},
+  {id:"ember",     name:"불티 오라",       icon:"🔥", price:15, aura:true, orb:0,  drive:"up",   desc:"작은 불티가 무기 위로 날아올라요",         parts:["✦","✧"]},
+  {id:"petal",     name:"꽃잎 오라",       icon:"🌸", price:15, aura:true, orb:8,  drive:"fall", desc:"분홍 꽃잎이 돌며 흩날려요",               parts:["🌸","✿","❀","✿","🌸","❀","✿","❀"]},
+  {id:"snow",      name:"눈꽃 오라",       icon:"❄️", price:15, aura:true, orb:8,  drive:"fall", desc:"눈송이가 사뿐히 돌며 흩날려요",           parts:["❄","❅","❆","✧","❄","✧","❅","❆"]},
+  {id:"spark",     name:"전기 오라",       icon:"⚡", price:15, aura:true, orb:8,  drive:"up",   desc:"지지직 번개 잔가닥이 튀어요",             parts:["⚡","✦","⚡","✧","⚡","✦","✧","⚡"]},
+  {id:"moonbeam",  name:"달빛 오라",       icon:"🌙", price:15, aura:true, orb:8,  drive:"up",   desc:"은은한 달빛 입자가 무기를 감싸요",         parts:["☾","✦","✧","★","✧","✦","☾","✧"]},
+  /* 🎄 v3.6.131 — 크리스마스 오라: 12/25~27 첫 접속 선물(구매 불가 · 이벤트 뒤에도 보유하면 계속 장착) */
+  {id:"xmas_aura", name:"크리스마스 오라", icon:"🎄", price:0,  aura:true, orb:8,  drive:"fall", xmasGift:true, desc:"눈송이·별·선물이 무기 주변을 돌며 흩날려요", parts:["❄","🎁","⭐","🎄","✨","❄","⭐","🎁"]}
+];
 /* 🗣️ v3.6.88 — 💎 상점 목소리: 기본 TTS(무료) + 진짜 사람 목소리 녹음 팩 (v3.6.95 🎀 피피 · 🤵 영국 신사 · 🌟 밝은 원어민 쌤 전부 6수정 통일 · v3.6.103 🧒 남자아이 친구 · 👧 여자아이 친구 6수정 추가 — 총 5팩)
    · 구매한 목소리는 S.ownedVoices 에 쌓이고, 상점 소모량 crystalSpent() = 보유 배경 + 이펙트 + 합성 + 우주선 + 목소리 가격 합 (중복 차감 없음)
    · speak(text, lang) 는 장착한 목소리(S.voiceId) 설정대로 영어를 읽어 줍니다 — 한자 훈음(ko-KR)은 기본 그대로.

@@ -257,7 +257,10 @@ function isRoundScope(v){ return !!v && typeof v === "object" && !!v.done && typ
     var _ss = (o.shop && typeof o.shop === "object") ? o.shop : null;
     if(_ls || _ss){
       var _okId = function(x){ return LOBBY_BGS.some(function(b){ return b.id === x; }); };
-      var _okFx = function(x){ return (typeof LOBBY_FX !== "undefined") && LOBBY_FX.some(function(f){ return f.id === x; }); };
+      var _okFxEffect = function(x){ return (typeof LOBBY_FX !== "undefined") && LOBBY_FX.some(function(f){ return f.id === x; }); };
+      var _okFxAura = function(x){ return (typeof LOBBY_FX_AURAS !== "undefined") && LOBBY_FX_AURAS.some(function(a){ return a.id === x; }); };
+      /* ✨ v3.6.131 — 이펙트 목록(fxs)에 추가 장착 오라(LOBBY_FX_AURAS)도 함께 쌓임 */
+      var _okFx = function(x){ return _okFxEffect(x) || _okFxAura(x); };
       var _okFus = function(x){ return (typeof WEAPON_FUSIONS !== "undefined") && WEAPON_FUSIONS.some(function(f){ return f.id === x; }); };
       /* ✨ v3.6.106 — 영구 소장한 합성 무기(savedFusions): 아는 합성 무기 id 만 · 합집합(어느 기기에서든 사라지지 않음) */
       var _savedFus = unionIdsArr(_ss && _ss.savedFusions, _ls && _ls.savedFusions, 100).filter(_okFus);
@@ -270,7 +273,11 @@ function isRoundScope(v){ return !!v && typeof v === "object" && !!v.done && typ
       if(_fxs.indexOf("star") < 0) _fxs.unshift("star");
       var _lfx = (_ls && typeof _ls.eqFx === "string") ? _ls.eqFx : "";
       var _sfx = (_ss && typeof _ss.eqFx === "string") ? _ss.eqFx : "";
-      var _eqfx = (_lfx && _lfx !== "star" && _fxs.indexOf(_lfx) >= 0) ? _lfx : ((_sfx && _fxs.indexOf(_sfx) >= 0) ? _sfx : "star");
+      var _eqfx = (_lfx && _lfx !== "star" && _fxs.indexOf(_lfx) >= 0 && _okFxEffect(_lfx)) ? _lfx : ((_sfx && _fxs.indexOf(_sfx) >= 0 && _okFxEffect(_sfx)) ? _sfx : "star");
+      /* ✨ v3.6.131 — 추가 장착 오라 슬롯(eqFxAura · 기본 없음 ""): 이 폰에 오라가 있으면 유지, 비어 있으면 서버 값 채택 */
+      var _lfxa = (_ls && typeof _ls.eqFxAura === "string") ? _ls.eqFxAura : "";
+      var _sfxa = (_ss && typeof _ss.eqFxAura === "string") ? _ss.eqFxAura : "";
+      var _eqfxa = (_lfxa && _fxs.indexOf(_lfxa) >= 0 && _okFxAura(_lfxa)) ? _lfxa : ((_sfxa && _fxs.indexOf(_sfxa) >= 0 && _okFxAura(_sfxa)) ? _sfxa : "");
       /* ♻️ v3.6.69 — 합성 무기는 fusLog(최신 변경 우선)로 병합 · fus 배열은 호환용으로 계속 미러 · fusSpent 는 더 큰 값(한 번 쓴 수정은 줄지 않음) */
       var _fusM = mergeFusState([_ss, _ls]);
       var _fus = _fusM.owned;
@@ -297,7 +304,7 @@ function isRoundScope(v){ return !!v && typeof v === "object" && !!v.done && typ
       var _lv = (_ls && typeof _ls.eqVoice === "string") ? _ls.eqVoice : "";
       var _sv = (_ss && typeof _ss.eqVoice === "string") ? _ss.eqVoice : "";
       var _eqv = (_lv && _lv !== "default" && _voices.indexOf(_lv) >= 0) ? _lv : ((_sv && _voices.indexOf(_sv) >= 0) ? _sv : "default");
-      o.shop = {bgs: _bgs, eqBg: _eq, fxs: _fxs, eqFx: _eqfx, fus: _fus, eqFus: _eqfus, fusSpent: _fusSpent, fusLog: _fusM.log, fxPaid: _fxPaid, ships: _ships, eqShip: _eqsh, voices: _voices, eqVoice: _eqv, savedFusions: _savedFus};
+      o.shop = {bgs: _bgs, eqBg: _eq, fxs: _fxs, eqFx: _eqfx, eqFxAura: _eqfxa, fus: _fus, eqFus: _eqfus, fusSpent: _fusSpent, fusLog: _fusM.log, fxPaid: _fxPaid, ships: _ships, eqShip: _eqsh, voices: _voices, eqVoice: _eqv, savedFusions: _savedFus};
     }
   }
   /* 🎉 v3.6.73 — 뱃지 해금 시각(bea): 아는 뱃지만 · 둘 다 있으면 더 이른 시각(처음 딴 때)이 이깁니다 */

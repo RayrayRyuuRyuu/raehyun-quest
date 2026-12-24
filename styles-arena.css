@@ -321,7 +321,9 @@
   .rp-bub, .rp-bub-ally.flash, .rp-skills .rpskill.voice.on{animation:none !important}
   .battle-stage.rp-arena .rp-arena-fx .fx-halo,.battle-stage.rp-arena .rp-arena-fx .fx-ringimg,
   .battle-stage.rp-arena .rp-arena-fx .fx-ring,.battle-stage.rp-arena .rp-arena-fx .fx-orb,
-  .battle-stage.rp-arena .rp-arena-fx .fx-spark{animation:none !important}
+  .battle-stage.rp-arena .rp-arena-fx .fx-aglow,.battle-stage.rp-arena .rp-arena-fx .fx-aring,
+  .battle-stage.rp-arena .rp-arena-fx .fx-aorb,.battle-stage.rp-arena .rp-arena-fx .fx-aorb i,
+  .battle-stage.rp-arena .rp-arena-fx .fx-atw,.battle-stage.rp-arena .rp-arena-fx .fx-adrift{animation:none !important}
 }
 
 /* ═══════════════════════════════════════════════════════════════════

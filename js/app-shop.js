@@ -91,23 +91,31 @@ function shopItemHTML(b, avail, eq){
     +   foot
     + '</div></div>';
 }
-function shopFxItemHTML(f, avail, eq){
+function shopFxItemHTML(f, avail, eq, isAura){
   var own = ownedFx(f.id), on = own && eq === f.id;
-  /* 🎄 v3.6.125 — 크리스마스 한정 이펙트: 기간 밖이고 아직 안 샀으면 목록에서 숨김 */
-  if(f.xmasOnly && !own && !((typeof xmasEventOn === "function") && xmasEventOn())) return "";
+  /* 🎄 v3.6.125 — 크리스마스 한정 이펙트: 기간 밖이고 아직 안 샀으면 목록에서 숨김
+     🎄 v3.6.131 — 크리스마스 오라(접속 선물)는 아직 없으면 목록에서 숨김(이벤트 중에도 구매 불가 · 이벤트 기간 첫 접속 때 자동 보유) */
+  var xmasOn = (f.xmasOnly && (typeof xmasEventOn === "function") && xmasEventOn());
+  if(f.xmasOnly && !own && !xmasOn) return "";
+  if(f.xmasGift && !own) return "";
   var foot;
-  if(on) foot = '<span class="shop-btn on" aria-current="true">장착 중</span>';
+  if(on && isAura) foot = '<button class="shop-btn on auraon" type="button" data-act="shopFxUnequip" data-fx="' + f.id + '" aria-label="' + esc(f.name) + ' 오라 해제">장착 중 · 해제</button>';
+  else if(on) foot = '<span class="shop-btn on" aria-current="true">장착 중</span>';
   else if(own) foot = '<button class="shop-btn equip" type="button" data-act="shopFxEquip" data-fx="' + f.id + '" aria-label="' + esc(f.name) + ' 장착하기">장착하기</button>';
   else foot = '<button class="shop-btn buy' + (avail < f.price ? " lack" : "") + '" type="button" data-act="shopFxBuy" data-fx="' + f.id + '" aria-label="' + esc(f.name) + ' 수정 ' + f.price + '개로 구매">💎 ' + f.price + '개로 구매</button>';
   var tag = on ? '<span class="shop-eq">장착 중</span>' : (own ? '<span class="shop-own">보유</span>' : '<span class="shop-lock">🔒</span>');
-  var xmasOn = (f.xmasOnly && (typeof xmasEventOn === "function") && xmasEventOn());
-  return '<div class="shop-item fx-item' + (on ? " equipped" : "") + (own ? " owned" : "") + (xmasOn ? " xmas-item" : "") + '" data-fx="' + f.id + '" data-owned="' + (own ? "1" : "0") + '">'
-    + (xmasOn ? '<span class="shop-xmas-ribbon" aria-label="크리스마스 한정 이벤트"><i>🎄</i> 크리스마스 한정! <i>✨</i></span>' : '')
+  var priceTx = f.xmasGift ? "🎄 첫 접속 선물" : (f.price ? ("💎 수정 " + f.price + "개") : "무료 · 기본");
+  var ribbon = "";
+  if(xmasOn) ribbon = '<span class="shop-xmas-ribbon" aria-label="크리스마스 한정 이벤트"><i>🎄</i> 크리스마스 한정! <i>✨</i></span>';
+  else if(f.xmasGift) ribbon = '<span class="shop-xmas-ribbon gift" aria-label="크리스마스 접속 선물"><i>🎄</i> 크리스마스 접속 선물! <i>🎁</i></span>';
+  return '<div class="shop-item fx-item' + (on ? " equipped" : "") + (own ? " owned" : "") + (isAura ? " fx-aura-item" : "") + (xmasOn ? " xmas-item" : "") + (f.xmasGift ? " xmas-item gift-item" : "") + '" data-fx="' + f.id + '" data-fx-slot="' + (isAura ? "aura" : "fx") + '" data-owned="' + (own ? "1" : "0") + '">'
+    + ribbon
     + '<div class="shop-thumb fx-thumb" data-act="shopZoom" data-zoom-kind="fx" data-zoom-id="' + f.id + '" role="button" tabindex="0" aria-label="' + esc(f.name) + ' 크게 보기">' + fxLayerHTML(f.id, true) + '<span class="shop-zoomhint" aria-hidden="true">🔍</span>' + tag + '</div>'
     + '<div class="shop-info">'
     +   '<b class="shop-name"><span class="si">' + f.icon + '</span>' + esc(f.name) + '</b>'
+    +   (isAura ? '<span class="shop-joinbadge" aria-label="이펙트와 함께 장착">✨ 함께 장착</span>' : '')
     +   '<span class="shop-desc">' + esc(f.desc) + '</span>'
-    +   '<span class="shop-price">' + (f.price ? ("💎 수정 " + f.price + "개") : "무료 · 기본") + '</span>'
+    +   '<span class="shop-price">' + priceTx + '</span>'
     +   foot
     + '</div></div>';
 }
@@ -215,14 +223,19 @@ function renderShop(){
       var rest = fxOrder.filter(function(f){ return !f.xmasOnly; });
       fxOrder = hot.concat(rest);
     }
-    fxg.innerHTML = fxOrder.map(function(f){ return shopFxItemHTML(f, avail, eqFx); }).join("");
+    var fxHtml = fxOrder.map(function(f){ return shopFxItemHTML(f, avail, eqFx, false); }).join("");
+    /* ✨ v3.6.131 — 추가 장착 '오라' 구역: 이펙트와 따로 한 개 더 장착(둘 다 로비에 함께 보임) */
+    var eqAura = (typeof equippedFxAuraId === "function") ? equippedFxAuraId() : "";
+    fxHtml += '<div class="shop-fx-sep" id="shopFxAuraSep"><b>✨ 추가 장착 · 오라</b><span>이펙트와 함께 최대 하나 더! 마법진 위에 겹쳐서 빛나요</span></div>';
+    fxHtml += LOBBY_FX_AURAS.map(function(f){ return shopFxItemHTML(f, avail, eqAura, true); }).join("");
+    fxg.innerHTML = fxHtml;
   }
   var sg = $("#shipGrid");
   if(sg){ var eqShip = equippedShipId(); sg.innerHTML = SHIP_SKINS.map(function(s){ return shopShipItemHTML(s, avail, eqShip); }).join(""); }
   var vg = $("#voiceGrid");
   if(vg){ var eqV = equippedVoiceId(); vg.innerHTML = VOICE_PACKS.map(function(v){ return shopVoiceItemHTML(v, avail, eqV); }).join(""); }
   /* 🗂️ v3.6.110 — 탭 숫자 배지(배경 6 · 이펙트 8 · 우주선 7 · 목소리 6) 최신화 + 현재 탭 적용 */
-  var cnts = {bg: LOBBY_BGS.length, fx: LOBBY_FX.length, ship: SHIP_SKINS.length, voice: VOICE_PACKS.length};
+  var cnts = {bg: LOBBY_BGS.length, fx: LOBBY_FX.length + LOBBY_FX_AURAS.length, ship: SHIP_SKINS.length, voice: VOICE_PACKS.length};   /* ✨ v3.6.131 — 이펙트 + 추가 장착 오라(7) */
   Object.keys(cnts).forEach(function(k){ var e = $("#shopCnt" + k.charAt(0).toUpperCase() + k.slice(1)); if(e) e.textContent = String(cnts[k]); });
   shopTabSet(activeShopTab, {scroll:false});
 }
@@ -256,8 +269,8 @@ function shopZoomData(kind, id){
             img:"assets/bg/" + b.file + "?v=" + ver};
   }
   if(kind === "fx"){
-    var f = LOBBY_FX.filter(function(x){ return x.id === id; })[0]; if(!f) return null;
-    return {kind:"fx", id:id, icon:f.icon, name:f.name, desc:f.desc, price:Number(f.price) || 0};
+    var f = lobbyFxAnyOf(id); if(!f) return null;   /* ✨ v3.6.131 — 이펙트 + 추가 장착 오라 모두 크게 보기 */
+    return {kind:"fx", id:id, icon:f.icon, name:f.name, desc:f.desc, price:Number(f.price) || 0, aura:!!f.aura, xmasGift:!!f.xmasGift};
   }
   if(kind === "ship"){
     var sh = SHIP_SKINS.filter(function(x){ return x.id === id; })[0]; if(!sh) return null;
@@ -280,7 +293,7 @@ function openShopZoom(kind, id){
   var tt = $("#zoomTitle"), ds = $("#zoomDesc"), pr = $("#zoomPrice");
   if(tt) tt.textContent = d.icon + " " + d.name;
   if(ds) ds.textContent = d.desc || "";
-  if(pr) pr.textContent = d.price ? ("💎 수정 " + d.price + "개") : "무료 · 기본";
+  if(pr) pr.textContent = d.xmasGift ? "🎄 크리스마스 첫 접속 선물" : (d.price ? ("💎 수정 " + d.price + "개") : "무료 · 기본");
   pop.dataset.kind = d.kind; pop.dataset.id = d.id;
   pop.hidden = false;
   document.body.style.overflow = "hidden";

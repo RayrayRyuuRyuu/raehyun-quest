@@ -1833,6 +1833,7 @@ function tpStageBannerShow(kind, stage, mode, hold){
       tpCollideCancel();
       var inp0 = document.getElementById("tyin");
       if(inp0 && document.activeElement === inp0){ try{ inp0.blur(); }catch(e){} }   /* 배너 동안 키보드가 올라와 있지 않게 */
+      try{ var mb0 = document.getElementById("mobSay"); if(mb0 && mb0.parentNode) mb0.parentNode.removeChild(mb0); }catch(e){}   /* 남아 있던 말풍선 정리 */
     }
     var el = document.createElement("div");
     el.id = "tpStageBanner";

@@ -967,7 +967,9 @@ const LOBBY_FX = [
   {id:"galaxy",  name:"은하 소용돌이",   icon:"🌌", price:10, desc:"우주를 닮은 은하 회오리",     file:"fx_galaxy.webp", parts:["✦","✧","★","✧","✦","★","✧","✦"]},
   /* 🐉💎 v3.6.122 — 동반자 궤도 2종 (비회전 · 둥둥+발광) · v3.6.132 — 무기 오라 2종(aura_sword·aura_flame)은 뺌 */
   {id:"pet_dragons",  name:"쌍둥이 수호 드래곤", icon:"🐉", price:15, desc:"푸른 용·황금 용이 좌우를 지키는 궤도",   file:"fx_pet_dragons.webp",  style:"static", cat:"동반자 궤도", parts:["🐉","🐲","✦","✧","🐉","🐲","✦","✧"]},
-  {id:"pet_crystals", name:"부유 수호 수정",     icon:"💎", price:15, desc:"보라·시안 수정과 황금 깃털이 둥둥",       file:"fx_pet_crystals.webp", style:"static", cat:"동반자 궤도", parts:["💎","✦","✧","💎","✦","✧","💎","✦"]},
+  /* 💎 v3.6.133 — 부유 수호 수정 리디자인: 그림(fx_pet_crystals.webp) 대신 CSS/SVG 다면체 수정 6개(보라·하늘·분홍)가
+     천천히 공전하고 금빛 깃털 3개가 함께 떠돌며 도는 레이어(custom:"crystals" → fxPetCrystalsHTML) · 이미지 0장 */
+  {id:"pet_crystals", name:"부유 수호 수정",     icon:"💎", price:15, desc:"다면체 수정과 금빛 깃털이 천천히 공전해요", custom:"crystals", cat:"동반자 궤도", parts:["💎","✦","✧"]},
   /* 🌀 v3.6.132 — 나선형 프리미엄 3종 (각 💎15 · 그림 0장 · spiral:true → js/fx-spiral.js 렌더러)
      orbit_rings: CSS 3D 수평 궤도 링 3겹(금·청록·보라 · 앞/뒤 절반 분리로 무기를 감쌈)
      helix_aura : canvas 2D 금빛 혜성 입자가 나선(1.6바퀴)을 그리며 아래→위로 상승

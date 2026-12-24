@@ -1769,7 +1769,7 @@ body.missions-mode .mcard.qcard.clear .qsp2{color:#FF8FB8;text-shadow:0 0 8px rg
    · 로비(#lobbyFx) · 상점 썸네일(.fx-mini) · 크게 보기(.zoom-fxwrap) · 아레나(.rp-arena-fx) 모두 같은 규칙
    · .fx-halo 는 기존 fxHaloPulse 로 호흡 (v3.6.127 반짝임 .fx-spark 는 v3.6.131 에서 제거) */
 .lb-fx.fd-pet_dragons{--fxh1:rgba(96,176,255,.5);--fxh2:rgba(255,200,70,.22);--fxspk:#FFF3C4;--fxhp:4.2s;--fxfl:4.4s}
-.lb-fx.fd-pet_crystals{--fxh1:rgba(172,124,255,.52);--fxh2:rgba(90,220,255,.24);--fxspk:#E9D8FF;--fxhp:4.6s;--fxfl:4.0s}
+/* 💎 fd-pet_crystals 는 v3.6.133 부터 그림 대신 SVG 수정·금빛 깃털 레이어(아래 v3.6.133 섹션 · .fx-pc-*) */
 .lb-fx.fx-static .fx-ringimg{animation:fxFloatA var(--fxfl,4s) ease-in-out infinite}
 @keyframes fxFloatA{
   0%,100%{transform:translate(-50%,-50%) translateY(-4px);opacity:.86;filter:drop-shadow(0 0 8px var(--fxh1, rgba(140,190,255,.55)))}
@@ -1949,9 +1949,7 @@ body.xmas-event .lobby .lb-dt.lb-orb .lb-x2{display:inline-flex}   /* v3.6.128 �
 /* 🔥 v3.6.130 — 불꽃 소용돌이(fd-fire)는 v3.6.127 이전 그대로: 위쪽 .fd-fire 기본값(--fxspin:18s · fxSpinA) + .fx-halo 만. --fxsh/--fxpu 없음 */
 /* 🐉 쌍둥이 수호 드래곤: 도는 궤도 위에서 드래곤 두 마리가 나란히 선회 */
 .lb-fx.fd-pet_dragons{--fxspin:34s;--fxsh:8s;--fxpu:3.4s}
-/* 💎 부유 수호 수정: 수정들이 궤도를 돌며 반짝 · 역회전 마법진 */
-.lb-fx.fd-pet_crystals{--fxspin:24s;--fxsh:6s;--fxpu:3s}
-.lb-fx.fd-pet_crystals .fx-ringimg{animation-direction:reverse}
+/* 💎 부유 수호 수정 — v3.6.133 리디자인(SVG 다면체 수정 + 금빛 깃털 · 아래 v3.6.133 섹션) */
 /* ❄️ 얼음 결정 궤도: 역회전 + 반짝이는 결정 입자 */
 .lb-fx.fd-ice{--fxsh:7s;--fxpu:3.4s}
 /* ⚡ 번개 룬 링: 번쩍이는 지지직(불규칙) */
@@ -2149,4 +2147,77 @@ body.xmas-event .lobby .lb-dt.lb-orb .lb-x2{display:inline-flex}   /* v3.6.128 �
   color:#fff;text-shadow:0 0 5px #fff,0 0 10px var(--c),0 0 20px var(--c),0 0 34px var(--c)}
 @media (prefers-reduced-motion: reduce){
   .sfx-rw .sfx-spin{animation:none !important}
+}
+
+/* ═══════════════════════════════════════════════════════════════════
+   💎 v3.6.133 — 부유 수호 수정 리디자인: 다면체 수정 6개 + 금빛 깃털 3개 (SVG · 이미지 0장)
+   · .fx-pc-c(수정 6): 크기·각도가 다른 다면체 — 바깥 궤도 3(violet·sky·pink) 정방향 · 안쪽 궤도 3 역방향.
+   · .fx-pc-f(금빛 깃털 3): 수정들 바깥을 천천히 떠돌며 도는 금빛 깃털(SVG path · 광택·반짝임).
+   · 궤도(.fx-pc-c/.fx-pc-f)가 도는 동안 > i 가 반대로 돌아 수정·깃털은 세워진 채 공전(fxPcBack) · svg 는 살랑(fxPcSway).
+   · 로비 #lobbyFx · 상점 썸네일(.fx-mini) · 크게 보기 · 아레나 모두 같은 .lb-fx 규칙 위에 그립니다.
+   ═══════════════════════════════════════════════════════════════════ */
+.lb-fx.fd-pet_crystals{--pcu:calc(var(--fxsz) * .82)}   /* 수정·깃털 궤도를 기존 320 박스 안에 넉넉히 (우측 퀵메뉴와 덜 겹치게) */
+.fx-pc-glow{position:absolute;left:50%;top:50%;width:94%;height:94%;border-radius:50%;transform:translate(-50%,-50%);
+  background:radial-gradient(closest-side, rgba(160,130,255,.34) 0%, rgba(90,200,255,.14) 46%, rgba(0,0,0,0) 72%);
+  filter:blur(14px);opacity:.82;pointer-events:none;animation:fxAuraGlow 4.6s ease-in-out infinite}
+.fx-pc-ring{position:absolute;left:50%;top:50%;border-radius:50%;pointer-events:none;border:1px dashed rgba(205,190,255,.42)}
+.fx-pc-ring.r1{width:88%;height:34%;transform:translate(-50%,-50%) rotate(-7deg);animation:fxPcRing 6s ease-in-out infinite}
+.fx-pc-ring.r2{width:62%;height:24%;transform:translate(-50%,-50%) rotate(8deg);border-color:rgba(150,225,255,.36);animation:fxPcRing 7.5s ease-in-out infinite reverse}
+@keyframes fxPcRing{0%,100%{opacity:.32}50%{opacity:.8}}
+.fx-pc-c,.fx-pc-f{position:absolute;left:50%;top:50%;width:0;height:0;pointer-events:none;will-change:transform;
+  transform:rotate(var(--ang,0deg));animation:fxPcOrbit var(--dur,24s) linear infinite;animation-direction:var(--dir,normal);
+  animation-delay:calc(var(--dur,24s) * var(--ph,0) * -1)}   /* --ph: 궤도마다 시작 위치를 달리해 한쪽에 몰리지 않게 */
+@keyframes fxPcOrbit{from{transform:rotate(0deg)}to{transform:rotate(360deg)}}
+.fx-pc-c > i,.fx-pc-f > i{position:absolute;left:0;top:0;width:0;height:0;display:block;
+  transform:translateY(calc(var(--pcu) * var(--r,.4) * -1));
+  animation:fxPcBack var(--dur,24s) linear infinite;animation-direction:var(--dir,normal);
+  animation-delay:calc(var(--dur,24s) * var(--ph,0) * -1)}
+@keyframes fxPcBack{from{transform:translateY(calc(var(--pcu) * var(--r,.4) * -1)) rotate(0deg)}to{transform:translateY(calc(var(--pcu) * var(--r,.4) * -1)) rotate(-360deg)}}
+.fx-pc-c svg,.fx-pc-f svg{position:absolute;left:0;top:0;display:block;transform-origin:50% 50%;pointer-events:none;overflow:visible;
+  transform:translate(-50%,-50%) rotate(var(--tilt,0deg));animation:fxPcSway var(--sway,4.6s) ease-in-out infinite}
+@keyframes fxPcSway{0%,100%{transform:translate(-50%,-50%) rotate(var(--tilt,0deg)) scale(.97)}50%{transform:translate(-50%,-50%) rotate(calc(var(--tilt,0deg) + var(--sw,10deg))) scale(1.05)}}
+.fx-pc-c .fx-pc-svg{width:calc(var(--pcu) * var(--sz,.13));height:auto}
+.fx-pc-f .fx-pc-fsvg{width:calc(var(--pcu) * var(--sz,.2));height:auto}
+/* ── 수정 색(보라·하늘·분홍) · 궤도 ── */
+.fx-pc-c.c1{--r:.40;--dur:24s;--ang:20deg;--ph:.05;--sz:.17;--tilt:-12deg;--sw:9deg;--cl:#D7C6FF;--ch:#FFFFFF;--cm:#9A78FF;--cd:#4E33B8;--cg:rgba(160,120,255,.95)}
+.fx-pc-c.c2{--r:.43;--dur:30s;--ang:140deg;--ph:.36;--sz:.13;--tilt:18deg;--sw:-10deg;--cl:#BDEBFF;--ch:#FFFFFF;--cm:#58C8FF;--cd:#1E6FB8;--cg:rgba(110,210,255,.95)}
+.fx-pc-c.c3{--r:.38;--dur:27s;--ang:260deg;--ph:.68;--sz:.11;--tilt:8deg;--sw:12deg;--cl:#FFD0EA;--ch:#FFFFFF;--cm:#FF7FC4;--cd:#A83278;--cg:rgba(255,130,200,.95)}
+.fx-pc-c.c4{--r:.27;--dur:17s;--dir:reverse;--ang:80deg;--ph:.14;--sz:.14;--tilt:-20deg;--sw:-8deg;--cl:#C8E9FF;--ch:#FFFFFF;--cm:#7CB8FF;--cd:#3556C8;--cg:rgba(120,170,255,.95)}
+.fx-pc-c.c5{--r:.30;--dur:20s;--dir:reverse;--ang:200deg;--ph:.52;--sz:.105;--tilt:14deg;--sw:11deg;--cl:#E3D4FF;--ch:#FFFFFF;--cm:#B48CFF;--cd:#6A3BD6;--cg:rgba(180,140,255,.95)}
+.fx-pc-c.c6{--r:.24;--dur:15s;--dir:reverse;--ang:320deg;--ph:.84;--sz:.09;--tilt:-6deg;--sw:10deg;--cl:#E6FAFF;--ch:#FFFFFF;--cm:#A6E6FF;--cd:#4E86B8;--cg:rgba(160,230,255,.95)}
+.fx-pc-c .pc-f1{fill:var(--cl,#D7C6FF)}
+.fx-pc-c .pc-f2{fill:var(--ch,#FFFFFF);opacity:.92}
+.fx-pc-c .pc-f3{fill:var(--cm,#9A78FF)}
+.fx-pc-c .pc-f4{fill:var(--cd,#4E33B8)}
+.fx-pc-c .pc-f5{fill:#FFFFFF;opacity:.5}
+.fx-pc-c .pc-edge{fill:none;stroke:rgba(255,255,255,.7);stroke-width:1.3;stroke-linejoin:round}
+.fx-pc-c .fx-pc-svg{filter:drop-shadow(0 0 calc(var(--pcu) * .022) var(--cg, rgba(160,120,255,.95))) drop-shadow(0 0 calc(var(--pcu) * .01) rgba(255,255,255,.7))}
+/* ── 금빛 깃털 ── */
+.fx-pc-f.f1{--r:.47;--dur:38s;--ang:55deg;--ph:.20;--sz:.215;--tilt:-18deg;--sw:8deg;--fg1:#FFD86B;--fg2:#FFF6CC;--fg3:#B98A2E}
+.fx-pc-f.f2{--r:.35;--dur:30s;--dir:reverse;--ang:195deg;--ph:.60;--sz:.17;--tilt:22deg;--sw:-9deg;--fg1:#FFE79A;--fg2:#FFFBE0;--fg3:#C99A3A}
+.fx-pc-f.f3{--r:.42;--dur:44s;--ang:305deg;--ph:.82;--sz:.19;--tilt:-8deg;--sw:10deg;--fg1:#FFCF5C;--fg2:#FFF1B8;--fg3:#A87824}
+.fx-pc-f .pc-fe-body{fill:var(--fg1,#FFD86B)}
+.fx-pc-f .pc-fe-hi{fill:var(--fg2,#FFF6CC);opacity:.75}
+.fx-pc-f .pc-fe-shaft{fill:none;stroke:var(--fg3,#B98A2E);stroke-width:1.5;stroke-linecap:round}
+.fx-pc-f .pc-fe-barb{fill:none;stroke:var(--fg3,#B98A2E);stroke-width:1;stroke-linecap:round;opacity:.75}
+.fx-pc-f .fx-pc-fsvg{filter:drop-shadow(0 0 calc(var(--pcu) * .026) rgba(255,205,100,.95)) drop-shadow(0 0 calc(var(--pcu) * .012) rgba(255,246,204,.9))}
+/* ── 반짝임 8개 ── */
+.fx-pc-sp{position:absolute;width:calc(var(--pcu) * .026);height:calc(var(--pcu) * .026);min-width:3px;min-height:3px;border-radius:50%;
+  background:radial-gradient(circle, #FFFFFF 0%, var(--spsc,#E9D8FF) 40%, rgba(255,255,255,0) 74%);opacity:0;pointer-events:none;
+  animation:fxAuraTwinkle var(--fxtw,2.8s) ease-in-out infinite;animation-delay:var(--fkdl,0s)}
+.fx-pc-sp.s1{left:16%;top:22%;--fxtw:2.4s;--fkdl:-.3s;--spsc:#FFF1B8}
+.fx-pc-sp.s2{left:82%;top:28%;--fxtw:3.1s;--fkdl:-1.2s;--spsc:#E9D8FF}
+.fx-pc-sp.s3{left:74%;top:78%;--fxtw:2.7s;--fkdl:-2.0s;--spsc:#BFEFFF}
+.fx-pc-sp.s4{left:20%;top:72%;--fxtw:3.4s;--fkdl:-.8s;--spsc:#FFD9F1}
+.fx-pc-sp.s5{left:48%;top:10%;--fxtw:2.9s;--fkdl:-2.5s;--spsc:#FFF6CC}
+.fx-pc-sp.s6{left:52%;top:90%;--fxtw:3.2s;--fkdl:-1.7s;--spsc:#E9D8FF}
+.fx-pc-sp.s7{left:88%;top:55%;--fxtw:2.5s;--fkdl:-.5s;--spsc:#FFF1B8}
+.fx-pc-sp.s8{left:12%;top:48%;--fxtw:3.0s;--fkdl:-2.2s;--spsc:#BFEFFF}
+/* ── 썸네일(.fx-mini) · reduced-motion ── */
+.lb-fx.fx-mini .fx-pc-ring{display:none}
+.lb-fx.fx-mini .fx-pc-sp{display:none}
+.lb-fx.fx-mini .fx-pc-glow{filter:blur(5px)}
+@media (prefers-reduced-motion: reduce){
+  .fx-pc-glow,.fx-pc-ring,.fx-pc-c,.fx-pc-c > i,.fx-pc-f,.fx-pc-f > i,.fx-pc-c svg,.fx-pc-f svg,.fx-pc-sp{animation:none !important}
+  .fx-pc-sp{display:none}
 }

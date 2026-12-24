@@ -778,8 +778,31 @@ function fxAuraInnerHTML(fx){
   }
   return s;
 }
+/* 💎 v3.6.133 — 부유 수호 수정: 다면체 수정 6개(보라·하늘·분홍) + 금빛 깃털 3개 (SVG · 이미지 0장) */
+function fxPetCrystalsHTML(){
+  var cry = '<svg class="fx-pc-svg" viewBox="0 0 40 64" aria-hidden="true" focusable="false">'
+    + '<polygon class="pc-f1" points="20,2 7,16 20,31"/>'
+    + '<polygon class="pc-f2" points="20,2 33,16 20,31"/>'
+    + '<polygon class="pc-f3" points="7,16 12,54 20,62 20,31"/>'
+    + '<polygon class="pc-f4" points="33,16 20,31 20,62 28,54"/>'
+    + '<polygon class="pc-f5" points="20,5 22,31 20,58 18,31"/>'
+    + '<path class="pc-edge" d="M20 2 L7 16 L12 54 L20 62 L28 54 L33 16 Z"/>'
+    + '</svg>';
+  var fea = '<svg class="fx-pc-fsvg" viewBox="0 0 64 36" aria-hidden="true" focusable="false">'
+    + '<path class="pc-fe-body" d="M61 4 C41 4 21 12 5 31 C13 29 18 27 22 24 L19 22 C25 20 29 18 33 15 L30 13 C35 11 39 9 43 8 L40 6 C46 5 54 4 61 4 Z"/>'
+    + '<path class="pc-fe-hi" d="M56 6 C41 8 25 15 13 27 C26 24 44 17 56 6 Z"/>'
+    + '<path class="pc-fe-shaft" d="M62 3 C45 12 24 21 3 33"/>'
+    + '<path class="pc-fe-barb" d="M45 11 C43 8 40 8 36 9 M35 16 C33 13 30 13 26 14 M27 21 C25 18 22 18 18 19 M19 26 C17 23 14 24 11 25"/>'
+    + '</svg>';
+  var s = '<span class="fx-pc-glow"></span><span class="fx-pc-ring r1"></span><span class="fx-pc-ring r2"></span>';
+  for(var i = 1; i <= 6; i++) s += '<span class="fx-pc-c c' + i + '"><i>' + cry + '</i></span>';
+  for(var j = 1; j <= 3; j++) s += '<span class="fx-pc-f f' + j + '"><i>' + fea + '</i></span>';
+  for(var k = 1; k <= 8; k++) s += '<span class="fx-pc-sp s' + k + '"></span>';
+  return s;
+}
 function fxLayerInnerHTML(fx){
   if(fx && fx.spiral) return "";   /* 🌀 v3.6.132 — 나선형 3종은 전용 레이어(#lobbySpiralBack/Front) · js/fx-spiral.js 렌더러가 그림 */
+  if(fx && fx.custom === "crystals") return fxPetCrystalsHTML();   /* 💎 v3.6.133 — 부유 수호 수정 리디자인 */
   if(fx && fx.aura) return fxAuraInnerHTML(fx);
   if(fx && fx.file){
     var fsrc = "assets/fx/" + fx.file + "?v=" + (window.__questVersion || "3.6.122");

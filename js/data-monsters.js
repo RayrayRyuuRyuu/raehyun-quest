@@ -2,12 +2,13 @@
 /* ═══════════════════════════════════════════════════════════════════
    👾💬 v3.6.122 (2026-12-24) — 괴물 도감 데이터 (별도 경량 파일)
    ① 4개 게임별 **완전 분리** 괴물 풀 (서로 1마리도 안 겹침!)
-      · tp_ko   — 🇰🇷 타자 한국어 (#tpSpace · KO) : 우주 생물 16종 (일반 10 · 엘리트 3 · 👑보스 3)
-      · tp_en   — 🇺🇸 타자 영어 (#tpSpace · EN)  : 메카·사이버 함대 16종 (일반 10 · 엘리트 4 · 👑보스 2)
-      · pathways — 📘 Pathways (#pwArena)         : 판타지 괴물 4종 (일반 2 · 엘리트 1 · 👑보스 1)
-      · rp      — 🪐 Reading Planet (#rpArena)    : 판타지 괴물 3종 (일반 1 · 엘리트 1 · 👑보스 1)
+      · tp_ko   — 🇰🇷 타자 한국어 (#tpSpace · KO) : 우주 생물 26종 (일반 15 · 엘리트 6 · 👑보스 5)
+      · tp_en   — 🇺🇸 타자 영어 (#tpSpace · EN)  : 메카·사이버 함대 26종 (일반 15 · 엘리트 7 · 👑보스 4)
+      · pathways — 📘 Pathways (#pwArena)         : 판타지 괴물 14종 (일반 7 · 엘리트 4 · 👑보스 3)
+      · rp      — 🪐 Reading Planet (#rpArena)    : 판타지 괴물 13종 (일반 6 · 엘리트 4 · 👑보스 3)
       ※ v3.6.116 — 확장팩 2탄 10종 추가 (tp_ko +4 · tp_en +6 · 256px 경량 WebP 165.9KB)
       ※ v3.6.122 — 확장팩 3탄 10종 추가 · 일반 괴물 각 10종 완성 (tp_ko 일반 +4 · tp_en 일반 +6 · 256px 경량 WebP 137.8KB)
+      ※ v3.6.129 — 확장팩 4탄: 4개 게임 각 +10종 (풀마다 일반 +5 · 엘리트 +3 · 보스 +2) → tp_ko 26(15/6/5) · tp_en 26(15/7/4) · pathways 14(7/4/3) · rp 13(6/4/3) · 256px WebP 40종
    ② 미니 말풍선 대사 — 게임별 등장(enter) · 피격(hurt) · 사망(death)
       · tp_ko : 한국어 (enter 30 · hurt 26 · death 30)
       · tp_en : **영어 전용** ("Bring it on!" · "Ouch!" · "Nooo!") — enter 32 · hurt 26 · death 32
@@ -16,7 +17,7 @@
    · 이 파일은 window.RQ_MONSTERS 전역 하나만 만듭니다. (다른 코드 건드리지 않음)
    ═══════════════════════════════════════════════════════════════════ */
 window.RQ_MONSTERS = {
-  version: "3.6.122",
+  version: "3.6.129",
   tiers: { normal: "일반", elite: "엘리트", boss: "보스" },
   pools: {
     tp_ko: {
@@ -37,7 +38,17 @@ window.RQ_MONSTERS = {
         { id: "ko_crystal_moth", folder: "assets/space/", file: "ko_crystal_moth.webp", name: "수정 나방", tier: "elite" },
         { id: "ko_boss_mother", folder: "assets/space/", file: "alien_boss.webp", name: "왕관 모함", tier: "boss" },
         { id: "ko_boss_kraken", folder: "assets/space/", file: "alien_boss_kraken.webp", name: "우주 크라켄 제왕", tier: "boss" },
-        { id: "ko_boss_dragon", folder: "assets/space/", file: "ko_boss_dragon.webp", name: "성운 드래곤 군주", tier: "boss" }
+        { id: "ko_boss_dragon", folder: "assets/space/", file: "ko_boss_dragon.webp", name: "성운 드래곤 군주", tier: "boss" },
+        { id: "ko_nebula_hamster", folder: "assets/space/", file: "ko_nebula_hamster.webp", name: "성운 햄스터", tier: "normal" },
+        { id: "ko_meteor_hedgehog", folder: "assets/space/", file: "ko_meteor_hedgehog.webp", name: "유성 고슴도치", tier: "normal" },
+        { id: "ko_ring_penguin", folder: "assets/space/", file: "ko_ring_penguin.webp", name: "고리 펭귄", tier: "normal" },
+        { id: "ko_galaxy_turtle", folder: "assets/space/", file: "ko_galaxy_turtle.webp", name: "은하 거북", tier: "normal" },
+        { id: "ko_space_rabbit", folder: "assets/space/", file: "ko_space_rabbit.webp", name: "우주복 토끼", tier: "normal" },
+        { id: "ko_plasma_mantis", folder: "assets/space/", file: "ko_plasma_mantis.webp", name: "플라즈마 사마귀", tier: "elite" },
+        { id: "ko_sun_peacock", folder: "assets/space/", file: "ko_sun_peacock.webp", name: "태양 공작", tier: "elite" },
+        { id: "ko_comet_walrus", folder: "assets/space/", file: "ko_comet_walrus.webp", name: "혜성 바다코끼리", tier: "elite" },
+        { id: "ko_boss_mammoth", folder: "assets/space/", file: "ko_boss_mammoth.webp", name: "일식 매머드 대왕", tier: "boss" },
+        { id: "ko_boss_whale", folder: "assets/space/", file: "ko_boss_whale.webp", name: "초신성 우주고래", tier: "boss" }
       ]
     },
     tp_en: {
@@ -58,7 +69,17 @@ window.RQ_MONSTERS = {
         { id: "en_volt_viper", folder: "assets/space/", file: "en_volt_viper.webp", name: "볼트 바이퍼 메카", tier: "elite" },
         { id: "en_omega_crab", folder: "assets/space/", file: "en_omega_crab.webp", name: "오메가 크랩 요새", tier: "elite" },
         { id: "en_boss_mothership", folder: "assets/space/", file: "alien_boss_mothership.webp", name: "데스 타이탄 모선", tier: "boss" },
-        { id: "en_boss_dreadnought", folder: "assets/space/", file: "en_boss_dreadnought.webp", name: "사이버 드레드노트", tier: "boss" }
+        { id: "en_boss_dreadnought", folder: "assets/space/", file: "en_boss_dreadnought.webp", name: "사이버 드레드노트", tier: "boss" },
+        { id: "en_hexa_drone", folder: "assets/space/", file: "en_hexa_drone.webp", name: "육각 방패 드론", tier: "normal" },
+        { id: "en_arc_welder", folder: "assets/space/", file: "en_arc_welder.webp", name: "아크 용접 봇", tier: "normal" },
+        { id: "en_mirror_tank", folder: "assets/space/", file: "en_mirror_tank.webp", name: "미러 스텔스 탱크", tier: "normal" },
+        { id: "en_turbo_buggy", folder: "assets/space/", file: "en_turbo_buggy.webp", name: "터보 바기", tier: "normal" },
+        { id: "en_sonic_orb", folder: "assets/space/", file: "en_sonic_orb.webp", name: "초음파 구체 봇", tier: "normal" },
+        { id: "en_titan_gatling", folder: "assets/space/", file: "en_titan_gatling.webp", name: "타이탄 개틀링 메카", tier: "elite" },
+        { id: "en_storm_carrier", folder: "assets/space/", file: "en_storm_carrier.webp", name: "스톰 항공모함", tier: "elite" },
+        { id: "en_prism_sniper", folder: "assets/space/", file: "en_prism_sniper.webp", name: "프리즘 저격 메카", tier: "elite" },
+        { id: "en_boss_colossus", folder: "assets/space/", file: "en_boss_colossus.webp", name: "콜로서스 제왕 메카", tier: "boss" },
+        { id: "en_boss_hyperion", folder: "assets/space/", file: "en_boss_hyperion.webp", name: "하이페리온 요새모선", tier: "boss" }
       ]
     },
     pathways: {
@@ -67,7 +88,17 @@ window.RQ_MONSTERS = {
         { id: "pw_rune_golem", folder: "assets/monsters/", file: "mon_1.webp", name: "룬 골렘", tier: "normal" },
         { id: "pw_phoenix_knight", folder: "assets/monsters/", file: "mon_3.webp", name: "불사조 기사", tier: "normal" },
         { id: "pw_frost_wolf", folder: "assets/monsters/", file: "mob_frost_wolf.webp", name: "서리 늑대 기사", tier: "elite" },
-        { id: "pw_boss_hydra", folder: "assets/monsters/", file: "mob_boss_hydra.webp", name: "삼두 불꽃 히드라", tier: "boss" }
+        { id: "pw_boss_hydra", folder: "assets/monsters/", file: "mob_boss_hydra.webp", name: "삼두 불꽃 히드라", tier: "boss" },
+        { id: "pw_moss_troll", folder: "assets/monsters/", file: "pw_moss_troll.webp", name: "이끼 트롤", tier: "normal" },
+        { id: "pw_gale_harpy", folder: "assets/monsters/", file: "pw_gale_harpy.webp", name: "돌풍 하피", tier: "normal" },
+        { id: "pw_cinder_imp", folder: "assets/monsters/", file: "pw_cinder_imp.webp", name: "불씨 임프", tier: "normal" },
+        { id: "pw_bramble_boar", folder: "assets/monsters/", file: "pw_bramble_boar.webp", name: "가시 멧돼지", tier: "normal" },
+        { id: "pw_crystal_stag", folder: "assets/monsters/", file: "pw_crystal_stag.webp", name: "수정 사슴", tier: "normal" },
+        { id: "pw_thunder_griffin", folder: "assets/monsters/", file: "pw_thunder_griffin.webp", name: "천둥 그리핀", tier: "elite" },
+        { id: "pw_obsidian_minotaur", folder: "assets/monsters/", file: "pw_obsidian_minotaur.webp", name: "흑요석 미노타우로스", tier: "elite" },
+        { id: "pw_venom_basilisk", folder: "assets/monsters/", file: "pw_venom_basilisk.webp", name: "맹독 바실리스크", tier: "elite" },
+        { id: "pw_boss_ent", folder: "assets/monsters/", file: "pw_boss_ent.webp", name: "고대 세계수 정령", tier: "boss" },
+        { id: "pw_boss_wyrm", folder: "assets/monsters/", file: "pw_boss_wyrm.webp", name: "심해 왕룡", tier: "boss" }
       ]
     },
     rp: {
@@ -75,7 +106,17 @@ window.RQ_MONSTERS = {
       monsters: [
         { id: "rp_arcane_dragon", folder: "assets/monsters/", file: "mon_2.webp", name: "아케인 드래곤", tier: "normal" },
         { id: "rp_sand_scorpion", folder: "assets/monsters/", file: "mob_sand_scorpion.webp", name: "황금 사막 전갈", tier: "elite" },
-        { id: "rp_boss_shadow_knight", folder: "assets/monsters/", file: "mob_boss_shadow_knight.webp", name: "심연의 흑기사", tier: "boss" }
+        { id: "rp_boss_shadow_knight", folder: "assets/monsters/", file: "mob_boss_shadow_knight.webp", name: "심연의 흑기사", tier: "boss" },
+        { id: "rp_dune_fennec", folder: "assets/monsters/", file: "rp_dune_fennec.webp", name: "사막 페넥 여우", tier: "normal" },
+        { id: "rp_star_owl", folder: "assets/monsters/", file: "rp_star_owl.webp", name: "별빛 부엉이", tier: "normal" },
+        { id: "rp_amber_beetle", folder: "assets/monsters/", file: "rp_amber_beetle.webp", name: "호박 딱정벌레", tier: "normal" },
+        { id: "rp_mirage_jackal", folder: "assets/monsters/", file: "rp_mirage_jackal.webp", name: "신기루 자칼", tier: "normal" },
+        { id: "rp_glow_mushroom", folder: "assets/monsters/", file: "rp_glow_mushroom.webp", name: "발광 버섯 정령", tier: "normal" },
+        { id: "rp_sun_scarab", folder: "assets/monsters/", file: "rp_sun_scarab.webp", name: "태양 스카라베", tier: "elite" },
+        { id: "rp_sand_wyvern", folder: "assets/monsters/", file: "rp_sand_wyvern.webp", name: "모래 비룡", tier: "elite" },
+        { id: "rp_moon_priest", folder: "assets/monsters/", file: "rp_moon_priest.webp", name: "달빛 사제", tier: "elite" },
+        { id: "rp_boss_sphinx", folder: "assets/monsters/", file: "rp_boss_sphinx.webp", name: "황금 스핑크스 여왕", tier: "boss" },
+        { id: "rp_boss_pharaoh", folder: "assets/monsters/", file: "rp_boss_pharaoh.webp", name: "고대 파라오 골렘", tier: "boss" }
       ]
     }
   },
@@ -112,7 +153,17 @@ window.RQ_MONSTERS = {
         "준비됐어? 내가 먼저 간다!",
         "우주 괴물 특공대 출동!",
         "타자 천재라고 소문났더라?",
-        "자, 한 판 붙어 보실까!"
+        "자, 한 판 붙어 보실까!",
+        "성운 햄스터, 별가루를 뿌릴게!",
+        "유성 고슴도치가 뾰족하게 간다!",
+        "고리 펭귄의 미끄럼 타기 시작!",
+        "은하 거북은 느려도 단단해!",
+        "우주복 토끼, 준비 완료!",
+        "플라즈마 사마귀 앞발이 번쩍!",
+        "태양 공작이 깃을 활짝 폈다!",
+        "혜성 바다코끼리, 얼음 돌격!",
+        "일식 매머드 대왕이 온다!",
+        "초신성 우주고래가 노래한다!"
       ],
       hurt: [
         "아얏!",
@@ -140,7 +191,17 @@ window.RQ_MONSTERS = {
         "방금 건 좀 아팠어…",
         "으엑, 모래가 들어갔어!",
         "앗! 내 왕관이 흔들렸어!",
-        "히잉, 조금 더 버티면 돼!"
+        "히잉, 조금 더 버티면 돼!",
+        "앗, 별가루가 흩어져!",
+        "뾰족이가 무뎌졌어!",
+        "미끄러졌다!",
+        "껍질이 간질간질!",
+        "우주복에 구멍 났어!",
+        "앞발이 흔들려!",
+        "깃털이 부석부석!",
+        "얼음이 녹아 가!",
+        "상아가 시려!",
+        "노랫소리가 갈라져!"
       ],
       death: [
         "꾸에엑… 타자가 너무 빨라!",
@@ -172,7 +233,17 @@ window.RQ_MONSTERS = {
         "내 은하에… 발자국 남기지 마…",
         "춥다… 우주가 이렇게 차가웠나…",
         "오늘의 영웅은… 너야…!",
-        "지구 최고 타자… 인정하고 간다…!"
+        "지구 최고 타자… 인정하고 간다…!",
+        "성운이 사르르 풀려…",
+        "유성이 뚝, 꺼졌다…",
+        "고리가 빙글 돌다 멈췄어…",
+        "은하 등껍질이 잠들었어…",
+        "우주복에서 별이 새어 나와…",
+        "사마귀가 뒤집혔어…!",
+        "공작이 깃을 접었다…",
+        "바다코끼리가 얼음이 됐어…",
+        "일식이 끝났다… 다음엔 달을 데려올게!",
+        "고래가 별바다로 돌아간다…"
       ]
     },
     tp_en: {
@@ -208,7 +279,17 @@ window.RQ_MONSTERS = {
         "I'll blast your keyboard!",
         "Three, two, one... go!",
         "Warning! Danger ahead!",
-        "I never miss!"
+        "I never miss!",
+        "Nebula hamster rolls out!",
+        "Spiky meteor hedgehog incoming!",
+        "Ring penguin slides in!",
+        "Galaxy turtle takes its time!",
+        "Space rabbit is ready to hop!",
+        "Plasma mantis raises its blades!",
+        "Sun peacock spreads its feathers!",
+        "Comet walrus charges on ice!",
+        "Eclipse mammoth king has arrived!",
+        "Supernova whale sings a battle song!"
       ],
       hurt: [
         "Ouch!",
@@ -236,7 +317,17 @@ window.RQ_MONSTERS = {
         "Hey, watch the paint!",
         "Yowch! Still going!",
         "One more hit...? Oh no!",
-        "Bzzt! Rude!"
+        "Bzzt! Rude!",
+        "My stardust is scattering!",
+        "My spikes went soft!",
+        "Whoa, I slipped!",
+        "Hey, my shell tickles!",
+        "There is a hole in my suit!",
+        "My blades are shaking!",
+        "My feathers are bent!",
+        "My ice is melting!",
+        "My tusks are cold!",
+        "My song cracked!"
       ],
       death: [
         "Nooo!",
@@ -270,7 +361,17 @@ window.RQ_MONSTERS = {
         "I need a recharge!",
         "Beep... system off...",
         "You're too fast for me!",
-        "Next time I'll win!"
+        "Next time I'll win!",
+        "The nebula melts away...",
+        "My meteor fizzled out...",
+        "My ring stopped spinning...",
+        "My galaxy shell is sleeping...",
+        "Stars are leaking out of my suit...",
+        "I flipped upside down...!",
+        "I folded my feathers...",
+        "I turned into an ice cube...",
+        "The eclipse is over... next time I bring the moon!",
+        "Back to the starry sea I go..."
       ]
     },
     pathways: {
@@ -304,7 +405,17 @@ window.RQ_MONSTERS = {
         "오늘은 영어 운명을 걸고 싸우자!",
         "룬을 읽고, 뜻을 말하고, 나를 이겨 봐!",
         "마법서가 펼쳐지고… 대결이 시작된다!",
-        "자, 영영 뜻으로 도전해 볼까!"
+        "자, 영영 뜻으로 도전해 볼까!",
+        "이끼 트롤, 쿵쿵 걸어온다!",
+        "돌풍 하피가 날개를 펼쳤다!",
+        "불씨 임프, 장난 시작!",
+        "가시 멧돼지가 달려온다!",
+        "수정 사슴의 뿔이 반짝!",
+        "천둥 그리핀의 날개가 번쩍!",
+        "흑요석 미노타우로스가 도끼를 들었다!",
+        "맹독 바실리스크, 쉿— 하고 온다!",
+        "고대 세계수 정령이 깨어났다!",
+        "심해 왕룡이 파도를 일으킨다!"
       ],
       hurt: [
         "윽! 룬빛이 흔들려!",
@@ -326,7 +437,17 @@ window.RQ_MONSTERS = {
         "불꽃이 사그라들 뻔했어!",
         "크윽, 한 발 남았어!",
         "따끔해! 룬의 반격이다!",
-        "제법인데, 마법사!"
+        "제법인데, 마법사!",
+        "이끼가 찢어졌어!",
+        "바람이 흔들려!",
+        "불씨가 꺼질 것 같아!",
+        "가시가 부러졌어!",
+        "뿔이 울려!",
+        "날개가 저려!",
+        "도끼가 무거워!",
+        "아얏, 비늘이야!",
+        "잎사귀가 떨어져!",
+        "물보라가 흩어져!"
       ],
       death: [
         "크아악… 룬빛이 꺼져…",
@@ -358,7 +479,17 @@ window.RQ_MONSTERS = {
         "마법서의 마지막 장… '졌다'…",
         "다음 대결… 기대한다…",
         "내 운명의 룬이… '승리'를 가리키네…",
-        "멋진 도전이었다… 룬의 축복을…!"
+        "멋진 도전이었다… 룬의 축복을…!",
+        "이끼가 흙으로 돌아가…",
+        "돌풍이 잦아든다…",
+        "불씨가 연기로…",
+        "멧돼지가 쿨쿨 잠들었어…",
+        "수정 뿔이 반짝이다 꺼져…",
+        "천둥이 멎었다…",
+        "미궁의 문이 닫힌다…",
+        "독안개가 걷혀…",
+        "나무가 다시 잠들었어…",
+        "왕룡이 깊은 바다로 돌아간다…"
       ]
     },
     rp: {
@@ -392,7 +523,17 @@ window.RQ_MONSTERS = {
         "뜻을 외운 자만이 나를 이긴다!",
         "마지막 별빛이 반짝… 대결 시작!",
         "아케인 드래곤, 포효 준비 완료!",
-        "자, 오늘의 단어를 맞혀 봐!"
+        "자, 오늘의 단어를 맞혀 봐!",
+        "사막 페넥 여우, 귀를 쫑긋!",
+        "별빛 부엉이가 눈을 반짝!",
+        "호박 딱정벌레가 반짝반짝!",
+        "신기루 자칼이 나타났다!",
+        "발광 버섯 정령, 폴짝!",
+        "태양 스카라베가 날아오른다!",
+        "모래 비룡이 모래바람을 일으킨다!",
+        "달빛 사제가 기도를 올린다!",
+        "황금 스핑크스 여왕이 묻는다!",
+        "고대 파라오 골렘이 일어났다!"
       ],
       hurt: [
         "아얏! 별빛이 흔들려!",
@@ -414,7 +555,17 @@ window.RQ_MONSTERS = {
         "크윽, 한 방 남았어!",
         "제법이군, 작은 마법사!",
         "아얏, 날개가 뜨거워!",
-        "흥, 다시 써 봐!"
+        "흥, 다시 써 봐!",
+        "꼬리가 파르르!",
+        "깃털이 부들부들!",
+        "껍질에 금이 가!",
+        "신기루가 흔들려!",
+        "모자가 흘러내렸다!",
+        "날개가 젖었어!",
+        "비늘이 따끔!",
+        "후드가 벗겨졌어!",
+        "석상이 흔들려!",
+        "돌가루가 우수수!"
       ],
       death: [
         "크르릉… 별빛이 흐려진다…",
@@ -446,7 +597,17 @@ window.RQ_MONSTERS = {
         "아케인 드래곤… 잠이 든다…",
         "심연도… 네 실력에는… 못 이기네…",
         "내 마법진… 꺼졌어…",
-        "멋진 실력이야… 별빛과 함께…!"
+        "멋진 실력이야… 별빛과 함께…!",
+        "모래 속으로 사라진다…",
+        "별빛이 깜빡이다 꺼져…",
+        "호박빛이 흐려진다…",
+        "신기루처럼 사라지네…",
+        "버섯이 다시 쏙 들어갔어…",
+        "태양이 구름 뒤로…",
+        "모래 성이 무너졌다…",
+        "달빛이 흐르며 스며든다…",
+        "스핑크스의 수수께끼가 풀렸다…!",
+        "파라오가 다시 잠들었어…"
       ]
     }
   }

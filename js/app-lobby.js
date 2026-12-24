@@ -1241,8 +1241,25 @@ function xmasSantaClaim(){
 function renderXmasUI(){
   var on = (typeof xmasEventOn === "function") && xmasEventOn();
   try{ document.body.classList.toggle("xmas-on", on); }catch(e){}
-  var ids = ["xmasBar", "xmasRibbon", "stXmas"];
+  var ids = ["xmasBar", "xmasRibbon", "stXmas", "xmDecor", "xmMdeco", "xmasSnow"];
   for(var i = 0; i < ids.length; i++){ var e = document.getElementById(ids[i]); if(e) e.hidden = !on; }
+  if(on) xmasSnowInit();
+}
+/* 🎄 v3.6.125(시안) — 눈송이 28개 (깊이별 크기·속도·좌우 흔들림 · 탭 통과 · reduced-motion 이면 끔) */
+var XMAS_SNOW_DONE = false;
+function xmasSnowInit(){
+  if(XMAS_SNOW_DONE) return;
+  var box = document.getElementById("xmasSnow"); if(!box) return;
+  var rm = false; try{ rm = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches; }catch(e){}
+  if(rm){ box.innerHTML = ""; return; }
+  XMAS_SNOW_DONE = true;
+  var glyph = ["❄","❅","❆","✦","❄","✧"], html = "";
+  for(var i = 0; i < 28; i++){
+    var d = Math.round(70 + Math.random() * 110) / 10;          /* 7~18초 */
+    var sz = (i % 3 === 0) ? (15 + Math.round(Math.random() * 7)) : (9 + Math.round(Math.random() * 5));
+    html += '<i style="--x:' + Math.round(Math.random() * 100) + 'vw;--s:' + sz + 'px;--d:' + d + 's;--dl:-' + Math.round(Math.random() * 180) / 10 + 's;--dx:' + (10 + Math.round(Math.random() * 26)) + 'px;--o:' + (Math.round((0.45 + Math.random() * 0.5) * 100) / 100) + '">' + glyph[i % glyph.length] + '</i>';
+  }
+  box.innerHTML = html;
 }
 function weekEventPopClose(){
   var pop = $("#weekEvPop"); if(!pop || pop.hidden) return;

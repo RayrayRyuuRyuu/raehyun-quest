@@ -968,8 +968,8 @@ const LOBBY_FX = [
   /* 🐉💎 v3.6.122 — 동반자 궤도 2종 (비회전 · 둥둥+발광) */
   {id:"pet_dragons",  name:"쌍둥이 수호 드래곤", icon:"🐉", price:15, desc:"푸른 용·황금 용이 좌우를 지키는 궤도",   file:"fx_pet_dragons.webp",  style:"static", cat:"동반자 궤도"},
   {id:"pet_crystals", name:"부유 수호 수정",     icon:"💎", price:15, desc:"보라·시안 수정과 황금 깃털이 둥둥",       file:"fx_pet_crystals.webp", style:"static", cat:"동반자 궤도"},
-  /* 🎄 v3.6.125 — 크리스마스 한정 이펙트: 12/25~27 에만 💎2개로 살 수 있음(이미 산 사람은 이벤트 뒤에도 계속 씀 · 얼음 결정 그림 재활용 + CSS 눈보라) */
-  {id:"xmas_snow",    name:"눈보라 오라",         icon:"❄️", price:2,  desc:"크리스마스 한정! 눈송이가 휘몰아치는 눈보라", file:"fx_ice.webp", cat:"한정 이펙트", xmasOnly:true}
+  /* 🎄 v3.6.125 — 크리스마스 한정 이펙트: 12/25~27 에만 💎5개로 살 수 있음(이미 산 사람은 이벤트 뒤에도 계속 씀 · 얼음 결정 그림 재활용 + CSS 눈보라) */
+  {id:"xmas_snow",    name:"눈보라 오라",         icon:"❄️", price:5,  desc:"크리스마스 한정! 눈송이가 휘몰아치는 눈보라", file:"fx_ice.webp", cat:"한정 이펙트", xmasOnly:true}
 ];
 /* 🗣️ v3.6.88 — 💎 상점 목소리: 기본 TTS(무료) + 진짜 사람 목소리 녹음 팩 (v3.6.95 🎀 피피 · 🤵 영국 신사 · 🌟 밝은 원어민 쌤 전부 6수정 통일 · v3.6.103 🧒 남자아이 친구 · 👧 여자아이 친구 6수정 추가 — 총 5팩)
    · 구매한 목소리는 S.ownedVoices 에 쌓이고, 상점 소모량 crystalSpent() = 보유 배경 + 이펙트 + 합성 + 우주선 + 목소리 가격 합 (중복 차감 없음)

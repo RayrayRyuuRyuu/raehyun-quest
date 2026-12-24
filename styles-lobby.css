@@ -1882,3 +1882,45 @@ body.xmas-on .lobby .lb-dt.lb-orb .lb-x2{display:inline-flex}
 .lb-fx.fd-xmas_snow{--fxh1:rgba(215,245,255,.75);--fxh2:rgba(110,175,255,.32);--fxspk:#FFFFFF;--fxspin:13s;--fxhp:2.6s}
 .lb-fx.fd-xmas_snow .fx-ringimg{filter:hue-rotate(12deg) brightness(1.22) saturate(1.1)}
 .lb-fx.fd-xmas_snow .fx-glow{background:radial-gradient(circle,rgba(225,248,255,.55),transparent 68%)}
+/* ══════════ 🎄 v3.6.126 — 크리스마스 꾸미기 (body.xmas-on · 12/25~27 · 그림 에셋: xmas_tree/xmas_gifts/xmas_hat/xmas_lights.webp) ══════════ */
+/* ① 눈송이 — 화면 전체 고정 레이어, 탭은 그대로 통과 */
+.xm-snow{position:fixed;inset:0;z-index:78;pointer-events:none;overflow:hidden}
+.xm-snow[hidden]{display:none !important}
+.xm-snow i{position:absolute;top:-8vh;left:var(--x,50vw);font-style:normal;font-size:var(--s,14px);color:#F4FBFF;opacity:var(--o,.85);
+  text-shadow:0 0 8px rgba(190,230,255,.85),0 0 2px #fff;will-change:transform;animation:xmFall var(--d,10s) linear var(--dl,0s) infinite}
+@keyframes xmFall{
+  0%{transform:translate3d(0,-10vh,0) rotate(0deg)}
+  35%{transform:translate3d(var(--dx,18px),32vh,0) rotate(120deg)}
+  70%{transform:translate3d(calc(var(--dx,18px) * -0.7),70vh,0) rotate(240deg)}
+  100%{transform:translate3d(var(--dx,18px),112vh,0) rotate(360deg)}
+}
+/* ② 로비 장식 — 트리(말풍선 왼쪽) · 선물(오른쪽) · 산타 모자(창 끝) · 눈 더미 · 따뜻한 조명 */
+.lobby > .xm-deco{position:fixed;inset:0;z-index:7;pointer-events:none;overflow:hidden}
+.xm-deco[hidden]{display:none !important}
+.xm-deco::before{content:"";position:absolute;inset:0;
+  background:radial-gradient(75% 42% at 50% 16%,rgba(255,122,96,.18),transparent 62%),
+             radial-gradient(52% 36% at 8% 62%,rgba(70,210,130,.16),transparent 66%),
+             radial-gradient(52% 36% at 92% 62%,rgba(255,205,90,.12),transparent 66%)}
+.lobby > .xm-deco > .xm-tree{position:absolute;left:2px;top:180px;width:60px;height:auto;transform-origin:50% 100%;
+  filter:drop-shadow(0 0 14px rgba(255,225,120,.55)) drop-shadow(0 8px 10px rgba(0,0,0,.55));animation:xmSway 3.2s ease-in-out infinite}
+@keyframes xmSway{0%,100%{transform:rotate(-4deg) scale(1)}50%{transform:rotate(4deg) scale(1.05)}}
+.lobby > .xm-deco > .xm-gifts{position:absolute;right:0;top:202px;width:62px;height:auto;
+  filter:drop-shadow(0 0 12px rgba(255,190,120,.45)) drop-shadow(0 6px 8px rgba(0,0,0,.55));animation:xmBob2 2.8s ease-in-out infinite}
+.lobby > .xm-deco > .xm-hat{position:absolute;left:50%;top:262px;width:48px;height:auto;transform:translateX(-62%) rotate(-14deg);
+  filter:drop-shadow(0 0 10px rgba(255,120,110,.5)) drop-shadow(0 4px 5px rgba(0,0,0,.55));animation:xmBob2 2.6s ease-in-out infinite}
+@keyframes xmBob2{0%,100%{transform:translateY(0) rotate(-2deg)}50%{transform:translateY(-5px) rotate(3deg)}}
+.lobby > .xm-deco > .xm-hat{animation-name:xmHatBob}
+@keyframes xmHatBob{0%,100%{transform:translateX(-62%) rotate(-14deg) translateY(0)}50%{transform:translateX(-62%) rotate(-11deg) translateY(-4px)}}
+.xm-mound{position:absolute;left:-4%;right:-4%;bottom:-10px;height:34px;border-radius:50% 50% 0 0/100% 100% 0 0;
+  background:radial-gradient(120% 100% at 50% 0%,rgba(255,255,255,.92),rgba(214,236,255,.62) 55%,rgba(190,220,255,0) 85%);filter:blur(1px);opacity:.85}
+/* ③ 미션 화면 장식 — 그림 전구 줄 + 따뜻한 색감 */
+.xm-mdeco{position:relative;z-index:2;margin:2px 6px 2px;pointer-events:none;height:44px;overflow:visible}
+.xm-mdeco[hidden]{display:none !important}
+.xm-mdeco .xm-garland{display:block;width:100%;height:auto;
+  filter:drop-shadow(0 0 8px rgba(255,220,140,.6)) drop-shadow(0 4px 5px rgba(0,0,0,.35));animation:xmBlinkGlow 2.4s ease-in-out infinite}
+@keyframes xmBlinkGlow{0%,100%{filter:drop-shadow(0 0 7px rgba(255,220,140,.55)) drop-shadow(0 4px 5px rgba(0,0,0,.35));}50%{filter:drop-shadow(0 0 15px rgba(255,225,150,.9)) drop-shadow(0 4px 5px rgba(0,0,0,.35));}}
+.xmas-on #pane-missions .pane-head.mishead{background-image:radial-gradient(90% 120% at 50% 0%,rgba(214,40,57,.22),transparent 70%)}
+.xmas-on #pane-missions .lifebar{border-color:rgba(255,215,94,.75);box-shadow:0 0 0 1px rgba(214,40,57,.45),0 4px 14px rgba(214,40,57,.25)}
+.xmas-on #pane-missions .qhud{border-color:rgba(255,215,94,.6)}
+.xmas-on .lobby .lb-top{filter:drop-shadow(0 0 12px rgba(255,120,90,.22))}
+@media (prefers-reduced-motion: reduce){.xm-snow i,.lobby > .xm-deco > .xm-tree,.lobby > .xm-deco > .xm-gifts,.lobby > .xm-deco > .xm-hat,.xm-mdeco .xm-garland{animation:none}}

@@ -955,7 +955,7 @@ const LOBBY_BGS = [
      - 그림은 assets/fx/fx_*.webp (512×512 투명 WebP · 가운데 80×80 알파 0) · style 이 "static" 이면 .lb-fx.fx-static 이 붙어 fxSpinA 대신 fxFloatA(위아래 ±4px 둥둥 + 숨 쉬듯 발광)가 돌아갑니다. */
 const LOBBY_FX = [
   {id:"star",    name:"별빛 궤도",       icon:"✨", price:0,  desc:"반짝이는 기본 궤도",         parts:["✦","✧","✦","✧","✦","✧"]},
-  {id:"fire",    name:"불꽃 소용돌이",   icon:"🔥", price:10, desc:"활활 타오르는 불꽃 회오리",   file:"fx_fire.webp", parts:["🔥","✦","✧","🔥","✦","🔥","✧","✦"]},
+  {id:"fire",    name:"불꽃 소용돌이",   icon:"🔥", price:10, desc:"활활 타오르는 불꽃 회오리",   file:"fx_fire.webp"},   /* 🔥 v3.6.130 — fire 만 v3.6.127 이전(마법진 회전만 · parts 없음) */
   {id:"ice",     name:"얼음 결정 궤도",  icon:"❄️", price:10, desc:"눈송이 얼음 결정이 빙글빙글", file:"fx_ice.webp", parts:["❄","✦","❅","✧","❆","✦","❄","✧"]},
   {id:"bolt",    name:"번개 룬 링",      icon:"⚡", price:10, desc:"지지직 번쩍이는 번개 마법진", file:"fx_bolt.webp", parts:["⚡","✦","✧","⚡","✦","✧","⚡","✦"]},
   {id:"moon",    name:"달빛 마법진",     icon:"🌙", price:10, desc:"은은한 달빛 룬 마법진",       file:"fx_moon.webp", parts:["✦","✧","☾","✦","★","✧","✦","☾"]},

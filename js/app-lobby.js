@@ -744,8 +744,14 @@ function confirmLobbyBg(id){
 function fxLayerInnerHTML(fx){
   if(fx && fx.file){
     var fsrc = "assets/fx/" + fx.file + "?v=" + (window.__questVersion || "3.6.122");
+    /* 🔥 v3.6.130 — 불꽃 소용돌이(fire)만 v3.6.127 이전 모습으로 되돌림: 천천히 도는 마법진 그림(fxSpinA 18s) + 은은한 발광(.fx-halo)만.
+       일렁임(fxFlameFlicker)·광택·퍼지는 링·불티·궤도 입자·반짝임을 넣지 않습니다(다른 이펙트는 v3.6.127 그대로 · 흑적 오라 불씨 aura_flame 도 그대로) */
+    if(fx.id === "fire"){
+      return '<span class="fx-halo"></span>'
+        + '<span class="fx-ringimg"><img src="' + esc(fsrc) + '" alt="" draggable="false"></span>';
+    }
     /* ✨ v3.6.127 — 살아 움직이는 이펙트: 회전 마법진 + 훑는 광택(sheen) + 퍼지는 링(pulse×2) + 불티/눈(embers×6)
-       + 궤도를 도는 입자 8개(mote×8 · 종별 글자) + 반짝임 점 4개 */
+       + 궤도를 도는 입자 8개(mote×8 · 종별 글자) + 반짝임 점 4개 (v3.6.130 fire 제외) */
     var fp = (fx && Array.isArray(fx.parts) && fx.parts.length) ? fx.parts : ["✦","✧","✦","✧","✦","✧","✦","✧"];
     var fs = '<span class="fx-halo"></span>'
       + '<span class="fx-sheen"></span>'

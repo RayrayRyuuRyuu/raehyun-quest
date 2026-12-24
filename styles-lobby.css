@@ -2039,3 +2039,16 @@ body.xmas-event .lobby .lb-dt.lb-orb .lb-x2{display:inline-flex}   /* v3.6.128 �
   .lb-fx .fx-ember,.lb-fx.fd-xmas_snow .fx-ember{display:none}
   .lb-fx.fx-static .fx-ringimg{animation:fxSpinA var(--fxspin,30s) linear infinite}
 }
+
+/* ══════════ 🎄 v3.6.128 — 상점 이펙트 탭: 크리스마스 이벤트(12/25~27) '눈보라 오라' 맨 위 + 리본 스티커 ══════════ */
+.shop-item.fx-item.xmas-item{position:relative;margin-top:13px;border-color:#FFD75E;
+  background:linear-gradient(180deg,#5E1224 0%,#2A0E2A 46%,#101236 100%);
+  box-shadow:0 0 0 1.5px rgba(255,215,94,.55),0 6px 18px rgba(214,40,57,.38),inset 0 1px 0 rgba(255,240,190,.25)}
+.shop-item.fx-item.xmas-item.equipped{border-color:#FFE45C;box-shadow:0 0 16px rgba(255,200,70,.6),0 0 0 1.5px rgba(255,215,94,.6)}
+.shop-xmas-ribbon{position:absolute;left:50%;top:-12px;transform:translateX(-50%);z-index:3;display:inline-flex;align-items:center;gap:4px;white-space:nowrap;
+  padding:3px 12px 3.5px;border-radius:99px;font-size:11px;font-weight:900;letter-spacing:-.2px;color:#FFF6D8;
+  background:linear-gradient(90deg,#D62839 0%,#B3121E 50%,#1F7A3D 100%);border:1.5px solid #FFD75E;
+  box-shadow:0 3px 10px rgba(214,40,57,.5),inset 0 1px 0 rgba(255,255,255,.35);animation:shopXmasTwinkle 1.6s ease-in-out infinite}
+.shop-xmas-ribbon i{font-style:normal;font-size:12px}
+@keyframes shopXmasTwinkle{0%,100%{filter:brightness(1);transform:translateX(-50%) scale(1)}50%{filter:brightness(1.18);transform:translateX(-50%) scale(1.04)}}
+@media (prefers-reduced-motion: reduce){.shop-xmas-ribbon{animation:none}}

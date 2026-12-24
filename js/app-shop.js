@@ -100,7 +100,9 @@ function shopFxItemHTML(f, avail, eq){
   else if(own) foot = '<button class="shop-btn equip" type="button" data-act="shopFxEquip" data-fx="' + f.id + '" aria-label="' + esc(f.name) + ' 장착하기">장착하기</button>';
   else foot = '<button class="shop-btn buy' + (avail < f.price ? " lack" : "") + '" type="button" data-act="shopFxBuy" data-fx="' + f.id + '" aria-label="' + esc(f.name) + ' 수정 ' + f.price + '개로 구매">💎 ' + f.price + '개로 구매</button>';
   var tag = on ? '<span class="shop-eq">장착 중</span>' : (own ? '<span class="shop-own">보유</span>' : '<span class="shop-lock">🔒</span>');
-  return '<div class="shop-item fx-item' + (on ? " equipped" : "") + (own ? " owned" : "") + '" data-fx="' + f.id + '" data-owned="' + (own ? "1" : "0") + '">'
+  var xmasOn = (f.xmasOnly && (typeof xmasEventOn === "function") && xmasEventOn());
+  return '<div class="shop-item fx-item' + (on ? " equipped" : "") + (own ? " owned" : "") + (xmasOn ? " xmas-item" : "") + '" data-fx="' + f.id + '" data-owned="' + (own ? "1" : "0") + '">'
+    + (xmasOn ? '<span class="shop-xmas-ribbon" aria-label="크리스마스 한정 이벤트"><i>🎄</i> 크리스마스 한정! <i>✨</i></span>' : '')
     + '<div class="shop-thumb fx-thumb" data-act="shopZoom" data-zoom-kind="fx" data-zoom-id="' + f.id + '" role="button" tabindex="0" aria-label="' + esc(f.name) + ' 크게 보기">' + fxLayerHTML(f.id, true) + '<span class="shop-zoomhint" aria-hidden="true">🔍</span>' + tag + '</div>'
     + '<div class="shop-info">'
     +   '<b class="shop-name"><span class="si">' + f.icon + '</span>' + esc(f.name) + '</b>'
@@ -204,7 +206,17 @@ function renderShop(){
   var eq = equippedBgId();
   grid.innerHTML = LOBBY_BGS.map(function(b){ return shopItemHTML(b, avail, eq); }).join("");
   var fxg = $("#fxGrid");
-  if(fxg){ var eqFx = equippedFxId(); fxg.innerHTML = LOBBY_FX.map(function(f){ return shopFxItemHTML(f, avail, eqFx); }).join(""); }
+  if(fxg){
+    var eqFx = equippedFxId();
+    /* 🎄 v3.6.128 — 크리스마스 이벤트(12/25~27) 중에는 '눈보라 오라' 카드를 목록 맨 위로 (나머지 순서 그대로) */
+    var fxOrder = LOBBY_FX.slice();
+    if((typeof xmasEventOn === "function") && xmasEventOn()){
+      var hot = fxOrder.filter(function(f){ return f.xmasOnly; });
+      var rest = fxOrder.filter(function(f){ return !f.xmasOnly; });
+      fxOrder = hot.concat(rest);
+    }
+    fxg.innerHTML = fxOrder.map(function(f){ return shopFxItemHTML(f, avail, eqFx); }).join("");
+  }
   var sg = $("#shipGrid");
   if(sg){ var eqShip = equippedShipId(); sg.innerHTML = SHIP_SKINS.map(function(s){ return shopShipItemHTML(s, avail, eqShip); }).join(""); }
   var vg = $("#voiceGrid");

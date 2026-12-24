@@ -193,7 +193,7 @@ function kidSeenMergeLocal(){
   return '<div class="rqcard chest' + (kind === "treasure" ? " treasure" : "") + ' isnew" data-chest="' + esc(g.id) + '">'
     + '<div class="rqrow"><span class="rqkind">' + ttl + '</span>'
     + '<span class="rqrowR"><span class="rqnewb">NEW</span></span></div>'
-    + '<div class="chestrow"><img class="chestmini" src="' + (kind === "treasure" ? ("box_treasure.webp?v=" + (window.__questVersion || "3.6.119")) : ("box_gift.webp?v=" + (window.__questVersion || "3.6.119"))) + '" alt="">'
+    + '<div class="chestrow"><img class="chestmini" src="' + (kind === "treasure" ? ("box_treasure.webp?v=" + (window.__questVersion || "3.6.120")) : ("box_gift.webp?v=" + (window.__questVersion || "3.6.120"))) + '" alt="">'
     + '<div class="rqmomp"><span class="rqpts">+' + fmtP(amt) + ' EXP</span>'
     + '<span class="rqwhy">' + (kind === "treasure" ? "10,000 EXP 달성! 보물상자를 열어 봐!" : "1,000 EXP 달성! 선물상자를 열어 봐!") + '</span></div></div>'
     + '<div class="rqfoot"><span class="rqmeta">' + (isNaN(ms) ? "" : whenStr(ms)) + '</span>'
@@ -641,8 +641,8 @@ function lifeTenTotal(){
   if(msg){ msg.hidden = true; msg.textContent = ""; }
   if(btn) btn.textContent = "열기!";
   var ic = $("#chestImgClosed"), io = $("#chestImgOpen");
-  if(ic) ic.src = isTreasure ? ("box_treasure.webp?v=" + (window.__questVersion || "3.6.119")) : ("box_gift.webp?v=" + (window.__questVersion || "3.6.119"));
-  if(io) io.src = isTreasure ? ("box_treasure_open.webp?v=" + (window.__questVersion || "3.6.119")) : ("box_gift_open.webp?v=" + (window.__questVersion || "3.6.119"));
+  if(ic) ic.src = isTreasure ? ("box_treasure.webp?v=" + (window.__questVersion || "3.6.120")) : ("box_gift.webp?v=" + (window.__questVersion || "3.6.120"));
+  if(io) io.src = isTreasure ? ("box_treasure_open.webp?v=" + (window.__questVersion || "3.6.120")) : ("box_gift_open.webp?v=" + (window.__questVersion || "3.6.120"));
   var stage = $("#chestStage");
   if(stage) stage.setAttribute("aria-label", (isTreasure ? "보물상자" : (isPipi ? "피피 칭찬 선물상자" : "선물상자")) + " 열기");
 }/* 🎁 v3.6.63 — 상자 입구에서 💎 수정(SVG)·⚡ 번개(SVG)가 뿅! 솟아오르는 연출 + 아래 결과 칩 pop-in
@@ -1289,8 +1289,8 @@ function renderQuestHud(mis){
   const cleared = mis.filter(misCleared);
   const wait = mis.filter(misWaiting);
   const clearedN = cleared.length, waitN = wait.length;
-  const exp = cleared.reduce((a, m) => a + Math.max(0, Math.round(Number(m.pts) || 0)), 0);
-  const expMax = mis.reduce((a, m) => a + Math.max(0, Math.round(Number(m.pts) || 0)), 0);
+  const exp = cleared.reduce((a, m) => a + misRewardPts(m), 0);   /* 🎓 v3.6.120 — 학원 미션은 체크해서 받은 실제 EXP */
+  const expMax = mis.reduce((a, m) => a + misMaxPts(m), 0);
   const left = Math.max(0, mis.length - clearedN - waitN);   /* ⏳ 확인 중은 도전을 마친 것 (홈 카운트와 같은 규칙) */
   const nEl = $("#qhudN"); if(nEl) nEl.textContent = clearedN + "/" + mis.length;
   const expEl = $("#qhudExp"); if(expEl) expEl.textContent = fmtP(exp);
@@ -1313,6 +1313,7 @@ function missionCardHTML(m, i, today){
   const kind = questKind(m);
   const kcls = "k-" + kind.key;
   const pts = Math.max(0, Math.round(Number(m.pts) || 0));
+  const acad = isAcademyMission(m);   /* 🎓 v3.6.120 — 제목에 '학원'이 든 미션: 완료! → 체크 시트 */
   const coin = qRewardCoin(pts);
   /* v3.6.41 — 왼쪽 큰 메달은 퀘스트 종류 아이콘(⚔️·🗡️·🐦‍🔥·👑·💎), 교재 표지는 제목 글줄 안 인라인 그림으로 */
   const bt = bookTitleInfo(m.title);
@@ -1324,11 +1325,12 @@ function missionCardHTML(m, i, today){
     /* 완료 — 회색 톤으로 내려앉고 ✨ 보상 획득! 칩 + 기울어진 CLEAR! 스탬프
        🛡️ v3.6.42 — 완료 카드를 0.5초 길게 누르면 완료를 풀고 포인트를 회수합니다(data-mislong) */
     const isToday = misClearedToday(m, today);
+    const got = misRewardPts(m);   /* 🎓 v3.6.120 — 실제 받은 EXP (학원은 고른 항목 합계) */
     return '<article class="mcard qcard clear ' + kcls + '" data-id="' + esc(m.id) + '" data-mislong="1" data-cleared="' + (isToday ? 'today' : 'past') + '"'
       + ' title="0.5초 길게 누르면 완료를 취소할 수 있어"'
-      + ' aria-label="' + esc(m.title) + ' · ' + (isToday ? '오늘 클리어! +' : '클리어! +') + fmtP(pts) + ' EXP">'
+      + ' aria-label="' + esc(m.title) + ' · ' + (isToday ? '오늘 클리어! +' : '클리어! +') + fmtP(got) + ' EXP">'
       + crest + '<div class="qbody">' + kindBadge + title
-      + '<span class="qgot"><span class="ci">✨</span>보상 획득! <b>' + coin + ' +' + fmtP(pts) + ' EXP</b></span>'
+      + '<span class="qgot"><span class="ci">✨</span>보상 획득! <b>' + coin + ' +' + fmtP(got) + ' EXP</b></span>'
       + '</div>'
       + '<div class="qside"><div class="qstamp-wrap" aria-hidden="true">'
       + '<span class="qspark qsp1">✦</span><span class="qspark qsp2">✦</span>'
@@ -1347,11 +1349,13 @@ function missionCardHTML(m, i, today){
       + ' aria-pressed="true" aria-label="완료 취소: ' + esc(m.title) + '" title="누르면 완료 취소">↩️ 취소</button>'
       + '</div></article>';
   }
-  /* 미완료 — 크림 카드 + 완료! 3D 버튼 */
-  return '<article class="mcard qcard ' + kcls + '" data-id="' + esc(m.id) + '">'
-    + crest + '<div class="qbody">' + kindBadge + title + '</div>'
+  /* 미완료 — 크림 카드 + 완료! 3D 버튼 (🎓 학원 미션은 체크 시트를 먼저 띄운다는 작은 안내) */
+  return '<article class="mcard qcard ' + kcls + (acad ? ' acad' : '') + '" data-id="' + esc(m.id) + '">'
+    + crest + '<div class="qbody">' + kindBadge + title
+    + (acad ? '<span class="qacad">🎓 누르면 체크 시트 — 고른 항목마다 EXP (최대 +' + fmtP(academyMaxPts()) + ')</span>' : '')
+    + '</div>'
     + '<div class="qside">'
-    + '<span class="qreward"><span class="ci">' + coin + '</span>+' + fmtP(pts) + ' EXP</span>'
+    + '<span class="qreward"><span class="ci">' + coin + '</span>' + (acad ? ('최대 +' + fmtP(academyMaxPts()) + ' EXP') : ('+' + fmtP(pts) + ' EXP')) + '</span>'
     + '<button type="button" class="qgo" data-act="clearMission" data-id="' + esc(m.id) + '"'
     + ' aria-pressed="false" aria-label="미션 완료: ' + esc(m.title) + '" title="누르면 완료">완료!</button>'
     + '</div></article>';
@@ -1796,7 +1800,132 @@ function mealPickOf(pts){
   MEAL_SEL = {};
   closeSheet();
   lifeAdd("meal", el, totalPts);
-}/* ══ 🌿 v3.6.21 — 생활 타일 0.5초 길게 누르기 = 그 항목의 오늘 완료 1건(가장 최근) 취소
+}
+/* ══ 🎓 v3.6.120 — 학원 미션 체크 시트 (류류님: "학원도 퀘스트 완료하면 참석/최선/글씨/칭찬/이동X …") ══
+   · 제목에 "학원"이 들어간 미션(소문·공백 무시)의 '완료!'를 누르면 바로 완료하지 않고 이 시트를 먼저 띄웁니다.
+   · 가로 1열 직사각형 버튼 5개 — 참석 100 · 최선 100 · 글씨 50 · 칭찬 50 · 이동X 50 (누르면 켜짐/다시 누르면 꺼짐)
+   · 켜진 항목의 EXP 합계를 지급하고 항목 이름이 포인트 내역에 남습니다. 하나도 안 고르면 완료 안 됨 · 닫으면 완료 안 됨.
+   · 완료 후 0.5초 길게 눌러 취소하면 그때 지급한 합계를 그대로 회수합니다. */
+var ACADEMY_PICKS = [
+  {id:"attend", pts:100, short:"참석",  name:"참석했어요",      sub:"수업에 빠짐없이 참석!"},
+  {id:"best",   pts:100, short:"최선",  name:"최선을 다했어요",  sub:"오늘도 최선을 다했어요!"},
+  {id:"hand",   pts:50,  short:"글씨",  name:"글씨 칭찬받았어요", sub:"글씨를 예쁘게 써서 칭찬받았어요!"},
+  {id:"praise", pts:50,  short:"칭찬",  name:"칭찬받았어요",     sub:"선생님께 칭찬을 받았어요!"},
+  {id:"stay",   pts:50,  short:"이동X", name:"이동하지 않았어요", sub:"화장실·물 먹으러 가지 않고 자리에 쏙!"}
+];
+var ACAD_SEL = {};   /* 이번 시트에서 켜 둔 항목 id */
+var ACAD_MID = "";   /* 시트를 연 미션 id */
+function academyMaxPts(){ return ACADEMY_PICKS.reduce(function(s, p){ return s + p.pts; }, 0); }   /* 350 */
+function isAcademyMission(m){
+  try{ return String((m && m.title) || "").toLowerCase().replace(/\s+/g, "").indexOf("학원") >= 0; }catch(e){ return false; }
+}
+/* 지급한 실제 EXP — 학원 시트로 완료한 미션은 m.awardPts(또는 이 폰 기억 rq_misaward_v1) · 나머지는 m.pts */
+function misAwardMap(){ try{ var o = JSON.parse(localStorage.getItem(tkey("rq_misaward_v1")) || "{}"); return (o && typeof o === "object") ? o : {}; }catch(e){ return {}; } }
+function misAwardSet(id, pts){ try{ var o = misAwardMap(); if(pts == null){ delete o[String(id)]; } else { o[String(id)] = Math.max(0, Math.round(Number(pts) || 0)); } localStorage.setItem(tkey("rq_misaward_v1"), JSON.stringify(o)); }catch(e){} }
+function misRewardPts(m){
+  var p = Math.max(0, Math.round(Number(m && m.pts) || 0));
+  if(!m) return p;
+  if(m.awardPts != null && m.awardPts !== "" && isFinite(Number(m.awardPts))) return Math.max(0, Math.round(Number(m.awardPts) || 0));
+  var o = misAwardMap();
+  if(o[String(m.id)] != null && isFinite(Number(o[String(m.id)]))) return Math.max(0, Math.round(Number(o[String(m.id)]) || 0));
+  return p;
+}
+function misMaxPts(m){ var p = Math.max(0, Math.round(Number(m && m.pts) || 0)); return isAcademyMission(m) ? Math.max(p, academyMaxPts()) : p; }
+function acadPickSum(){ return ACADEMY_PICKS.reduce(function(s, p){ return s + (ACAD_SEL[p.id] ? p.pts : 0); }, 0); }
+function acadPickSync(){
+  var btns = document.querySelectorAll("#sheetBody .ac-btn");
+  for(var i = 0; i < btns.length; i++){
+    var on = !!ACAD_SEL[btns[i].getAttribute("data-v")];
+    btns[i].classList.toggle("on", on);
+    btns[i].setAttribute("aria-pressed", on ? "true" : "false");
+  }
+  var sum = acadPickSum();
+  var sumEl = document.querySelector("#sheetBody .ac-sum");
+  if(sumEl){ sumEl.innerHTML = '<span class="ci" aria-hidden="true">⚡</span>합계 <b>+' + sum + ' EXP</b>'; sumEl.classList.toggle("zero", sum === 0); }
+  var det = document.querySelector("#sheetBody .ac-detail");
+  if(det){
+    var sel = ACADEMY_PICKS.filter(function(p){ return !!ACAD_SEL[p.id]; });
+    det.innerHTML = sel.length ? sel.map(function(p){ return '<span class="ac-dchip">' + esc(p.name) + ' <b>+' + p.pts + '</b></span>'; }).join("")
+                              : '<span class="ac-dhint">받은 모습을 눌러서 골라 줘! 하나 이상 골라야 완료돼.</span>';
+  }
+  var btn = document.querySelector("#sheetBody .ms-confirm");
+  if(btn){
+    btn.disabled = (sum === 0);
+    btn.textContent = sum > 0 ? ("✨ 완료! +" + sum + " EXP 받기") : "하나 이상 골라 줘!";
+  }
+}
+function academyPickHTML(){
+  return '<div class="mealsheet acadsheet">'
+    + '<div class="ms-lead"><span class="ms-sub">오늘 학원에서 한 모습을 모두 눌러 줘! 누른 것만 EXP로 받아</span></div>'
+    + '<div class="ac-row" role="group" aria-label="학원에서 한 모습 고르기">'
+    + ACADEMY_PICKS.map(function(p){
+        return '<button class="ac-btn" type="button" data-act="lifeAcademyPick" data-v="' + p.id + '" aria-pressed="false" aria-label="' + esc(p.name + ' · ' + p.pts + ' EXP') + '">'
+          + '<span class="ac-tick" aria-hidden="true">✓</span>'
+          + '<b class="ac-lb">' + esc(p.short) + '</b>'
+          + '<span class="ac-pt">' + p.pts + '</span>'
+          + '</button>';
+      }).join("")
+    + '</div>'
+    + '<div class="ac-sum zero" aria-live="polite"></div>'
+    + '<div class="ac-detail" aria-live="polite"></div>'
+    + '<div class="ac-note">이동X = 화장실·물 먹으러 가지 않고 자리에 쏙!</div>'
+    + '<div class="ms-actions">'
+    + '<button class="ms-confirm" type="button" data-act="lifeAcademyConfirm" disabled>하나 이상 골라 줘!</button>'
+    + '<button class="ms-cancel" type="button" data-close="1">그만두기</button>'
+    + '</div>'
+    + '</div>';
+}
+function openAcademyPick(mid){
+  var m = S.missions.find(function(x){ return x.id === mid; });
+  if(!m || misCleared(m) || misWaiting(m)) return false;
+  ACAD_MID = String(mid); ACAD_SEL = {};
+  openSheet("🎓 학원 얼마나 잘했어?", academyPickHTML());
+  try{ acadPickSync(); }catch(e){}
+  return true;
+}
+function lifeAcademyPick(v){
+  var p = ACADEMY_PICKS.filter(function(x){ return x.id === v; })[0]; if(!p) return;
+  if(ACAD_SEL[p.id]) delete ACAD_SEL[p.id]; else ACAD_SEL[p.id] = true;
+  acadPickSync();
+}
+function lifeAcademyConfirm(){
+  var sel = ACADEMY_PICKS.filter(function(p){ return !!ACAD_SEL[p.id]; });
+  if(!sel.length){ acadPickSync(); return; }
+  var mid = ACAD_MID, total = acadPickSum(), names = sel.map(function(p){ return p.name; });
+  ACAD_SEL = {}; ACAD_MID = "";
+  try{ closeSheet(); }catch(e){}
+  missionCompleteNow(mid, {pts: total, detail: names.join(" · ")});
+}
+/* 🎓 v3.6.120 — 미션 완료 공통 처리 (일반 미션 = m.pts · 학원 미션 = opt.pts 합계)
+   v3.6.42 의 기존 흐름 그대로: clearedAt 을 지금 시각(ISO)으로 적고 addPoints(+NP) · 저장 · 축하 · syncPush · 올클리어 상자 확인 */
+function missionCompleteNow(id, opt){
+  const m = S.missions.find(x=>x.id===id); if(!m) return false;
+  if(misCleared(m)) return false;
+  if(misWaiting(m)) return false;
+  opt = opt || {};
+  const t = todayStr();
+  const hasOpt = (opt.pts != null && isFinite(Number(opt.pts)));
+  const pts = Math.max(0, Math.round(Number(hasOpt ? opt.pts : m.pts) || 0));
+  const nowIso = new Date().toISOString();
+  m.clearedAt = nowIso;
+  m.openAt = t;
+  m.pendingAt = null; m.pendingTs = null;
+  if(hasOpt){ m.awardPts = pts; misAwardSet(m.id, pts); }                /* 🎓 학원 — 실제 지급한 합계를 기억 (취소 때 그대로 회수) */
+  else { try{ delete m.awardPts; }catch(e){} misAwardSet(m.id, null); }
+  if(pts > 0){
+    addPoints(pts, "✅ 미션 완료 · " + (m.title || "미션") + (opt.detail ? " · " + opt.detail : ""),
+      {id:"mokk" + String(m.id||"") + Date.now().toString(36) + Math.random().toString(36).slice(2,4),
+       fly:{x:innerWidth/2, y:innerHeight*0.42}});
+  }
+  save(); renderMissions(); renderHome();
+  chime(true); burst(16, ["🎉","⭐","✨","⚡"]);
+  praisePop(praiseNext(), (opt.detail ? ("🎓 " + opt.detail + " · ") : "미션 클리어! ") + "+" + fmtP(pts) + " EXP 바로 받았어!");
+  if(SYNC.timer){ clearTimeout(SYNC.timer); SYNC.timer = null; }
+  syncPush();
+  questAllClearCheck();     /* 👑 v3.6.47 — 오늘의 퀘스트를 모두 끝낸 직후 한 번만 올클리어 상자 도착 */
+  return true;
+}
+/* ══ 🌿 v3.6.21 — 생활 타일 0.5초 길게 누르기 = 그 항목의 오늘 완료 1건(가장 최근) 취소
    🛡️ v3.6.42 — 바로 완료한 건(status:'ok' · auto)은 받은 포인트도 그 자리에서 회수(addPoints(-award)).
    옛 확인 대기(status:'pending')는 예전처럼 지우고 무덤돌만 남깁니다.
    짧은 탭과 부딪치지 않게: 누르고 0.5초가 지나면 취소를 실행하고, 손을 뗀 뒤 따라오는 클릭은
@@ -1879,10 +2008,12 @@ function lifeCancelLast(k){
 function misUndoDone(id){
   const m = S.missions.find(x=>x.id===id); if(!m) return;
   if(!misCleared(m)) return;
-  const pts = Math.max(0, Math.round(Number(m.pts) || 0));
+  const pts = misRewardPts(m);   /* 🎓 v3.6.120 — 학원 미션은 체크 시트로 지급한 합계를 그대로 회수 */
   const title = m.title || "미션";
   m.clearedAt = "";
   m.openAt = null;
+  try{ delete m.awardPts; }catch(e){}
+  misAwardSet(m.id, null);
   if(pts > 0) addPoints(-pts, "↩️ 미션 완료 취소 · " + title, {id: hid()});
   save(); renderMissions(); renderHome();
   try{ if(navigator.vibrate) navigator.vibrate(18); }catch(e){}

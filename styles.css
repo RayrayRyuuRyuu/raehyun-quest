@@ -2246,6 +2246,53 @@ body.gated #app,body.gated #ptsBadge{display:none !important}
   .ms-confirm{font-size:18px}.ms-actions .ms-cancel{font-size:15px;padding:0 18px}
 }
 
+/* ══════════════════════════════════════════════════════════════════
+   🎓 v3.6.120 — 학원 미션 체크 시트 (.acadsheet · 가로 1열 직사각형 버튼 5개)
+   · 참석 100 · 최선 100 · 글씨 50 · 칭찬 50 · 이동X 50 — 누르면 켜짐(밝은 테두리 + ✓) · 다시 누르면 꺼짐
+   · 합계 큰 글씨 · 켠 항목 요약 칩 · 완료! 버튼 · 390px 한 줄에 5개가 다 들어가게 글씨를 짧게
+   ══════════════════════════════════════════════════════════════════ */
+.acadsheet{gap:8px}
+.ac-row{display:flex;align-items:stretch;gap:5px;width:100%}
+.ac-btn{position:relative;flex:1 1 0;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;
+  min-height:74px;padding:12px 2px 6px;border-radius:14px;cursor:pointer;touch-action:manipulation;box-sizing:border-box;
+  background:linear-gradient(178deg,#fffdf2 0%,#fff3cd 100%);border:2px solid #f3d678;
+  box-shadow:0 4px 0 #ddb74a,0 6px 12px rgba(150,110,10,.14),inset 0 2px 0 rgba(255,255,255,.95);
+  color:#3b2c6b;transition:transform .07s ease,box-shadow .07s ease,background .12s ease,border-color .12s ease}
+.ac-btn .ac-lb{display:block;font-size:15px;font-weight:900;letter-spacing:-.6px;line-height:1.1;white-space:nowrap}
+.ac-btn .ac-pt{display:inline-flex;align-items:center;gap:1px;height:20px;padding:0 7px;border-radius:99px;font-size:11.5px;font-weight:900;letter-spacing:-.3px;color:#6b4400;
+  background:linear-gradient(180deg,#fff7c0 0%,#ffd23f 46%,#ffae08 100%);border:1px solid #e39b00;box-shadow:0 1.5px 0 #c98400,inset 0 1px 0 rgba(255,255,255,.92)}
+.ac-btn .ac-pt:before{content:"⚡";font-size:9px;line-height:1;margin-right:1px}
+.ac-btn .ac-tick{position:absolute;top:3px;right:3px;width:15px;height:15px;border-radius:50%;display:grid;place-items:center;font-size:10.5px;font-weight:900;line-height:1;color:#fff;
+  background:linear-gradient(180deg,#ffad1f,#ed7a00);border:1.5px solid #c96400;opacity:0;transform:scale(.4);transition:opacity .12s ease,transform .12s ease}
+.ac-btn.on{background:linear-gradient(178deg,#fff6c4 0%,#ffe07a 100%);border-color:#f09500;
+  box-shadow:0 4px 0 #c47700,0 0 0 2.5px rgba(255,196,60,.55),0 6px 14px rgba(160,110,10,.24),inset 0 2px 0 rgba(255,255,255,.95)}
+.ac-btn.on .ac-tick{opacity:1;transform:none}
+.ac-btn.on .ac-lb{color:#5b2d00}
+.ac-btn.on .ac-pt{background:linear-gradient(180deg,#fff3a0 0%,#ffc21a 46%,#ff9e00 100%);border-color:#d47b00}
+.ac-btn:active{transform:translateY(2px);box-shadow:0 2px 0 #ddb74a,inset 0 2px 0 rgba(255,255,255,.9)}
+.ac-sum{margin-top:2px;text-align:center;font-size:22px;font-weight:900;letter-spacing:-.5px;line-height:1.15;color:#5b2d00}
+.ac-sum .ci{font-size:17px;margin-right:3px}
+.ac-sum b{color:#d2400a}
+.ac-sum.zero{color:#a39dbb}
+.ac-sum.zero b{color:#a39dbb}
+.ac-detail{display:flex;flex-wrap:wrap;justify-content:center;gap:4px 5px;min-height:22px}
+.ac-dchip{display:inline-flex;align-items:center;gap:2px;padding:3px 8px;border-radius:99px;font-size:10.5px;font-weight:900;letter-spacing:-.2px;color:#5b2d00;
+  background:rgba(255,214,90,.36);border:1px solid rgba(230,170,40,.6);white-space:nowrap}
+.ac-dchip b{color:#d2400a}
+.ac-dhint{font-size:11px;font-weight:800;color:#8b7f9e;letter-spacing:-.2px;text-align:center}
+.ac-note{text-align:center;font-size:10.5px;font-weight:800;color:#8b7f9e;letter-spacing:-.2px;line-height:1.25}
+.acadsheet .ms-actions{margin-top:1px}
+@media (max-width:359px){ .ac-btn .ac-lb{font-size:13.5px;letter-spacing:-.7px} .ac-row{gap:4px} .ac-btn{padding-left:1px;padding-right:1px} }
+@media (min-width:600px){
+  .ac-row{gap:8px}.ac-btn{min-height:86px;border-radius:18px}.ac-btn .ac-lb{font-size:19px}.ac-btn .ac-pt{height:24px;font-size:13.5px;padding:0 9px}
+  .ac-btn .ac-tick{width:19px;height:19px;font-size:13px;top:5px;right:5px}
+  .ac-sum{font-size:28px}.ac-dchip{font-size:13px;padding:4px 10px}.ac-note{font-size:12.5px}
+}
+/* 미션 카드 — 학원(선택형) 작은 안내 알약 (확인 대기 .qwait 와 같은 톤, 푸른빛) */
+.qacad{display:inline-flex;align-items:center;gap:3px;font-size:11px;font-weight:900;letter-spacing:-.1px;margin-top:4px;padding:3px 8px;border-radius:999px;
+  color:#D8F6FF;background:rgba(90,200,255,.14);border:1.5px solid rgba(120,210,255,.55);box-shadow:0 1.5px 0 rgba(0,0,0,.3)}
+@media (max-width:380px){ .qacad{font-size:10px;padding:2px 7px} }
+
 /* ═══ ⌨️ v3.6.38~40 — 타자 연습 (🇰🇷 한국어 · 🇺🇸 영어 · 1자모 · 1글자 = +1P) ═══
    폰·태블릿 화면 자판으로 단어를 그대로 치는 도전. 큰 입력칸(24px)·큰 확인 버튼(44px 이상).
    키보드가 올라와도 단어·입력칸이 같이 보이도록 카드를 위쪽에 붙이고(tpKb) 스크롤을 허용합니다. */

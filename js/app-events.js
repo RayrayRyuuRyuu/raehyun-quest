@@ -318,27 +318,15 @@ async function handleAct(act, el){
        옛 '엄마 확인 대기(pendingAt)' 흐름은 남아 있지만 새로 만들지 않습니다(옛 기록 호환용). */
     case "clearMission": {
       const m = S.missions.find(x=>x.id===id); if(!m) return;
-      const t = todayStr();
       if(misCleared(m)) return;          /* v3.6.33 — 이미 클리어(엄마가 🔄 완료 리셋해야 풀림) */
       if(misWaiting(m)){ break; }        /* 옛 확인 대기 기록은 그대로 ↩️ 취소로만 풀려요 */
-      const pts = Math.max(0, Math.round(Number(m.pts) || 0));
-      const nowIso = new Date().toISOString();
-      m.clearedAt = nowIso;
-      m.openAt = t;
-      m.pendingAt = null; m.pendingTs = null;
-      if(pts > 0){
-        addPoints(pts, "✅ 미션 완료 · " + (m.title || "미션"),
-          {id:"mokk" + String(m.id||"") + Date.now().toString(36) + Math.random().toString(36).slice(2,4),
-           fly:{x:innerWidth/2, y:innerHeight*0.42}});
-      }
-      save(); renderMissions(); renderHome();
-      chime(true); burst(16, ["🎉","⭐","✨","⚡"]);
-      praisePop(praiseNext(), "미션 클리어! +" + fmtP(pts) + " EXP 바로 받았어!");
-      if(SYNC.timer){ clearTimeout(SYNC.timer); SYNC.timer = null; }
-      syncPush();
-      questAllClearCheck();     /* 👑 v3.6.47 — 오늘의 퀘스트를 모두 끝낸 직후 한 번만 올클리어 상자 도착 */
+      if(isAcademyMission(m)){ openAcademyPick(m.id); break; }   /* 🎓 v3.6.120 — 제목에 '학원'이 든 미션은 체크 시트를 먼저 (고른 항목 합계로 완료) */
+      missionCompleteNow(m.id);          /* ✅ 바로 완료(CLEAR!) + 바로 포인트 지급(v3.6.42) */
       break;
     }
+    /* 🎓 v3.6.120 — 학원 체크 시트: 항목 토글 · 완료(고른 항목 합계 지급 + 미션 완료) */
+    case "lifeAcademyPick": lifeAcademyPick(el.dataset.v || ""); break;
+    case "lifeAcademyConfirm": lifeAcademyConfirm(); break;
     /* ↩️ 미션 완료 취소(옛 확인 대기용) — v3.6.42 부터 새 '완료!'는 바로 클리어되므로
        클리어된 미션은 misUndoDone(완료 카드 0.5초 길게 누르기)으로 취소합니다. */
     case "cancelMission": {
@@ -733,7 +721,7 @@ document.addEventListener("compositionstart", function(e){
 }, true);/* v3.6.40 — 모바일 한글 자판: 자모 하나 칠 때마다 "타닥" (compositionupdate · 30ms 디바운스) */
 document.addEventListener("compositionupdate", function(e){
   if(!e.target || e.target.id !== "tyin") return;
-  if(!TP.started || TP.done || TP.locked || TP.paused) return;   /* ⚔️ v3.6.119 — 탄 전환 버튼 배너를 기다리는 동안은 타자 채점·소리 대기 */
+  if(!TP.started || TP.done || TP.locked || TP.paused) return;   /* ⚔️ v3.6.120 — 탄 전환 버튼 배너를 기다리는 동안은 타자 채점·소리 대기 */
   var v = String(e.target.value || "");
   var it = tpItem();
   if(it && it.w && tpSame(v, it.w)){                  /* 🚀 v3.6.86 — 한글 IME 조합 중에도 정답과 일치하면 즉시 자동 발사 */
@@ -768,7 +756,7 @@ document.addEventListener("compositionupdate", function(e){
     return;
   }
   if(/\s$/.test(val)){                           /* 스페이스바 = 확인! 끝 공백은 지우고 .trim() 으로 바로 채점 (타자음 없음) */
-    /* 🔤 v3.6.119 — 속담·격려 문장(kind==="sent")은 스페이스도 글자로 입력 (문장 중간 공백에서 오답 처리되지 않게) */
+    /* 🔤 v3.6.120 — 속담·격려 문장(kind==="sent")은 스페이스도 글자로 입력 (문장 중간 공백에서 오답 처리되지 않게) */
     var _its = (typeof TP !== "undefined" && TP.started && !TP.done && !TP.paused) ? tpItem() : null;
     if(!(_its && _its.kind === "sent")){
       e.target.value = val.replace(/\s+$/, "");
@@ -789,13 +777,13 @@ document.addEventListener("compositionupdate", function(e){
   tpOnInput(val);
 }, true);document.addEventListener("keydown", function(e){
   if(!e.target || e.target.id !== "tyin") return;
-  if(TP.paused) return;                         /* ⚔️ v3.6.119 — 버튼 배너를 기다리는 동안은 키보드 입력을 받지 않음 */
+  if(TP.paused) return;                         /* ⚔️ v3.6.120 — 버튼 배너를 기다리는 동안은 키보드 입력을 받지 않음 */
   if(e.key === "Backspace" || e.key === "Delete"){
     TP.muteUntil = Date.now() + 80;              /* 지우는 키에는 타자음 없음 */
     return;
   }
   if(e.key === " " || e.code === "Space"){
-    /* 🔤 v3.6.119 — 속담·격려 문장은 스페이스를 그대로 입력 (조합 중이어도 조합 확정+공백만 · 확인·오답 아님) */
+    /* 🔤 v3.6.120 — 속담·격려 문장은 스페이스를 그대로 입력 (조합 중이어도 조합 확정+공백만 · 확인·오답 아님) */
     var _itk = (typeof TP !== "undefined" && TP.started && !TP.done && !TP.paused) ? tpItem() : null;
     if(_itk && _itk.kind === "sent") return;
     if(e.isComposing || TP.composing){ TP.pendingSubmit = true; return; }   /* 조합 중 스페이스 → 조합 확정 뒤 확인 */
@@ -872,7 +860,7 @@ showView(bootView, false);
 /* ✍️ v3.6.106 — navSeedHome(bootView) 는 없앴습니다: 이제 ensureBackGuard 가 손짓마다 제스처 가드를 맞춥니다 */
 swPaint();
 syncBoot();
-window.__questVersion = "3.6.119";
+window.__questVersion = "3.6.120";
 try{ bgmInit(); }catch(e){}          /* 🎵 v3.6.103 — 배경음(BGM) 준비 · 기본 꺼짐 · 🎵 켠 상태에서만 첫 제스처 뒤 SOUND && bgmOn() 일 때 재생 */
 /* 🧪 테스트 모드 · 👀 v3.6.76~77 구경 모드 — 상단 바를 띄우고, 첫 진입이면 서버 사본으로 한 번 채웁니다(읽기 1회·쓰기 0회) */
 if(TEST_MODE || GUEST_MODE){

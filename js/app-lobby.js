@@ -109,12 +109,12 @@ function equippedShipId(){
 function equippedShipObj(){ return lobbyShipOf(equippedShipId()); }
 function shipFileURL(id){
   var s = lobbyShipOf(id);
-  return "assets/space/" + s.file + "?v=" + (window.__questVersion || "3.6.120");
+  return "assets/space/" + s.file + "?v=" + (window.__questVersion || "3.6.121");
 }
 function shipSpentCrystals(){ var n = 0; ownedShipList().forEach(function(id){ n += Number(lobbyShipOf(id).price) || 0; }); return n; }
 function shipParkedURL(id){
   var s = lobbyShipOf(id);
-  return "assets/space/" + (s.parked || s.file) + "?v=" + (window.__questVersion || "3.6.120");
+  return "assets/space/" + (s.parked || s.file) + "?v=" + (window.__questVersion || "3.6.121");
 }
 /* 🚀 v3.6.103 — 로비 주차장: 보유 우주선 중 최대 2대 주차(v3.6.110) · 우주선마다 독립 버튼 · id별 곡선 궤적 4종 · 비행 크기 1.5배 · 격납고 넣기/꺼내기 */
 var LB_SHIP_TRAJ = {
@@ -743,7 +743,7 @@ function confirmLobbyBg(id){
    · 그림이 없는 star(기본 별빛 궤도)는 기존 CSS 궤도(.fx-glow / .fx-ring r1~r3 / .fx-orb o1~o6) 그대로 */
 function fxLayerInnerHTML(fx){
   if(fx && fx.file){
-    var fsrc = "assets/fx/" + fx.file + "?v=" + (window.__questVersion || "3.6.120");
+    var fsrc = "assets/fx/" + fx.file + "?v=" + (window.__questVersion || "3.6.121");
     return '<span class="fx-halo"></span>'
       + '<span class="fx-ringimg"><img src="' + esc(fsrc) + '" alt="" draggable="false"></span>'
       + '<span class="fx-spark s1"></span><span class="fx-spark s2"></span><span class="fx-spark s3"></span><span class="fx-spark s4"></span>';
@@ -753,7 +753,7 @@ function fxLayerInnerHTML(fx){
   for(var i = 0; i < 6; i++) s += '<span class="fx-orb o' + (i + 1) + '"><i>' + esc(parts[i % parts.length]) + '</i></span>';
   return s;
 }
-/* ⚔️🔥🐉💎 v3.6.120 — fxLayerClass: style:"static"(무기 오라·동반자 괴도 4종)이면 fx-static 을 붙여 회전(fxSpinA)을 끄고 둥둥(fxFloatA)으로 */
+/* ⚔️🔥🐉💎 v3.6.121 — fxLayerClass: style:"static"(무기 오라·동반자 괴도 4종)이면 fx-static 을 붙여 회전(fxSpinA)을 끄고 둥둥(fxFloatA)으로 */
 function fxLayerClass(fx, mini){
   fx = fx || {};
   return "lb-fx fd-" + String(fx.id || "star") + ((fx.style === "static") ? " fx-static" : "") + (mini ? " fx-mini" : "");
@@ -1049,7 +1049,7 @@ function crystalGiftAward(kind, label, amount){
   if(crystalGiftKeys().indexOf(baseKey) >= 0) return false;   /* 같은 완주는 한 번만 */
   var n = weekEventAwardN(kind);
   var am = Math.floor(Number(amount) || 0);
-  if(am > 0) n = am;   /* 💎 v3.6.120 — 호출 쪽이 개수를 정할 때 (타자 도전: 일반 1 · 엘리트 2 · 보스 3개) — 안 넘기면 기존 그대로 */
+  if(am > 0) n = am;   /* 💎 v3.6.121 — 호출 쪽이 개수를 정할 때 (타자 도전: 일반 1 · 엘리트 2 · 보스 3개) — 안 넘기면 기존 그대로 */
   crystalGiftAdd(day, kind);
   for(var ei = 2; ei <= n; ei++) crystalGiftAdd(day, String(kind || "") + ":ev" + ei);
   try{
@@ -1244,7 +1244,7 @@ function renderLobbyHud(sp){
   var img = $("#lobbyWeapon");
   if(img){
     var wKey = eqFus ? eqFus.id : String(eqTier);
-    var src = "assets/weapons/" + w.file + "?v=" + (window.__questVersion || "3.6.120");   /* ⚔️ v3.6.59 — 무기 일러스트 교체분이 캐시에 묶이지 않게 버전 쿼리 */
+    var src = "assets/weapons/" + w.file + "?v=" + (window.__questVersion || "3.6.121");   /* ⚔️ v3.6.59 — 무기 일러스트 교체분이 캐시에 묶이지 않게 버전 쿼리 */
     if(img.getAttribute("data-w") !== wKey){ img.setAttribute("src", src); img.setAttribute("data-w", wKey); }
     img.alt = w.name;
   }
@@ -1428,7 +1428,7 @@ function toast(msg, anchor){
    · 자동재생 정책 → 로드 직후·꺼짐 상태에서는 재생 금지, 첫 사용자 제스처(pointerdown·touchstart·keydown, once)에서 SOUND && bgmOn() 일 때만 play
    · 탭 숨김(visibilitychange hidden)=pause / 다시 보이면(SOUND && bgmOn() & 이미 열림) resume · 말소리(TTS·녹음 mp3) 중에는 볼륨을 살짝 낮췄다가(bgmDuck) 돌아옴 */
 var RQ_BGM = null, RQ_BGM_VOL = 0.30, RQ_BGM_DUCK = 1, RQ_BGM_PLAYING = false, RQ_BGM_GESTURED = false, RQ_BGM_FADE = null, RQ_BGM_FADE_TO = 0;
-function bgmURL(){ return "assets/audio/bgm.mp3?v=" + ((typeof window !== "undefined" && window.__questVersion) || "3.6.120"); }
+function bgmURL(){ return "assets/audio/bgm.mp3?v=" + ((typeof window !== "undefined" && window.__questVersion) || "3.6.121"); }
 function bgmEnsure(){
   if(RQ_BGM) return RQ_BGM;
   try{

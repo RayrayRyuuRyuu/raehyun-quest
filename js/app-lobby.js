@@ -779,6 +779,7 @@ function fxAuraInnerHTML(fx){
   return s;
 }
 function fxLayerInnerHTML(fx){
+  if(fx && fx.spiral) return "";   /* 🌀 v3.6.132 — 나선형 3종은 전용 레이어(#lobbySpiralBack/Front) · js/fx-spiral.js 렌더러가 그림 */
   if(fx && fx.aura) return fxAuraInnerHTML(fx);
   if(fx && fx.file){
     var fsrc = "assets/fx/" + fx.file + "?v=" + (window.__questVersion || "3.6.122");
@@ -804,11 +805,29 @@ function fxLayerInnerHTML(fx){
    ✨ v3.6.131 — 오라(aura:true)는 fx-aura-layer 를 함께 붙입니다(로비 별도 슬롯 #lobbyFxAura · CSS 가 별도로 숨김) */
 function fxLayerClass(fx, mini){
   fx = fx || {};
-  return "lb-fx" + (fx.aura ? " fx-aura-layer" : "") + " fd-" + String(fx.id || "star") + ((fx.style === "static") ? " fx-static" : "") + (mini ? " fx-mini" : "");
+  return "lb-fx" + (fx.aura ? " fx-aura-layer" : "") + (fx.spiral ? " fx-spiral-host" : "") + " fd-" + String(fx.id || "star") + ((fx.style === "static") ? " fx-static" : "") + (mini ? " fx-mini" : "");
 }
 function fxLayerHTML(id, mini){
   var fx = lobbyFxOf(id);
+  /* 🌀 v3.6.132 — 나선형 3종: 썸네일은 대표 프레임(dataURL 캐시) · 크게 보기는 이 자리에 라이브 캔버스/링을 붙입니다 */
+  if(fx && fx.spiral && typeof RQSpiral !== "undefined"){
+    if(mini) return '<div class="' + fxLayerClass(fx, true) + ' fx-spiral-thumb" aria-hidden="true"><img src="' + RQSpiral.thumb(fx.id) + '" alt="" draggable="false"></div>';
+    return '<div class="' + fxLayerClass(fx, false) + ' fx-spiral-zoom" data-spiral-zoom="' + esc(fx.id) + '" aria-hidden="true"></div>';
+  }
   return '<div class="' + fxLayerClass(fx, mini) + '" aria-hidden="true">' + fxLayerInnerHTML(fx) + '</div>';
+}
+/* 🌀 v3.6.132 — 로비 나선형 레이어(#lobbySpiralBack/Front) 동기화: 나선형이 아니면 비우고, 나선형이면 무기 기준으로 배치 */
+function lobbySpiralSync(fxId){
+  var back = $("#lobbySpiralBack"), front = $("#lobbySpiralFront");
+  if(typeof RQSpiral === "undefined" || !RQSpiral.is(fxId)){
+    if(back) back.innerHTML = "";
+    if(front) front.innerHTML = "";
+    try{ if(typeof RQSpiral !== "undefined") RQSpiral.unmountLobby(); }catch(e){}
+    return;
+  }
+  var show = document.querySelector("#lobby .lb-show"), wp = $("#lobbyWeapon"), pod = document.querySelector("#lobby .lb-podium");
+  if(!show || !wp || !back || !front) return;
+  RQSpiral.mountLobby(fxId, {show: show, weapon: wp, podium: pod, back: back, front: front});
 }
 function equipLobbyFx(id){
   id = String(id || "");
@@ -1466,6 +1485,8 @@ function renderLobbyHud(sp){
       auraEl.innerHTML = "";
     }
   }
+  /* 🌀 v3.6.132 — 나선형 이펙트(수평 궤도 링 · 나선 오라 · 이중 나선)는 무기 앞/뒤 레이어에 따로 그림 */
+  try{ lobbySpiralSync(fxId); }catch(e){}
   var expPill = $("#hudExpPill"); if(expPill) expPill.setAttribute("aria-label", "총 경험치 " + fmtP(pts) + " EXP");
   /* 🏅 v3.6.50 — 우측 퀵 `용사의 뱃지` 부제 = 해금 N/100 · 🎉 v3.6.73 — 24시간 안에 딴 뱃지가 있으면 NEW 반짝임 */
   var bqs = $("#badgeQuickSub");

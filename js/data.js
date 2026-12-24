@@ -943,7 +943,10 @@ const LOBBY_BGS = [
   {id:"olympus",   name:"천상 올림포스 신전",    icon:"🏛️", price:35, file:"bg_olympus.webp",  desc:"구름 바다 위 찬란한 황금 신전"},
   {id:"celestial", name:"우주 별하늘 궁전",      icon:"🌌", price:35, file:"bg_celestial.webp", desc:"은하수 위 황금 천구 링의 성채"}
 ];
-/* ✨ v3.6.66 → v3.6.122 — 💎 상점 이펙트 12종 (가격 = 수정 소모량, 기본 star 는 무료 · 기본 해금)
+/* ✨ v3.6.66 → v3.6.132 — 💎 상점 이펙트 14종 (가격 = 수정 소모량, 기본 star 는 무료 · 기본 해금)
+   · v3.6.132 — aura_sword(청백 검기 오라)·aura_flame(흑적 오라 불씨) 제거(상점 목록·에셋 정리 · 보유 정리)
+     + 🌀 나선형 프리미엄 3종 추가(각 💎15 · spiral:true → CSS 3D 링 / canvas 나선 렌더러 js/fx-spiral.js 가 그림 없이 그림):
+       orbit_rings(수평 궤도 링) · helix_aura(나선 오라) · twin_helix(이중 나선)
    · 로비 무기 주변의 빙글빙글 도는 궤도/마법진 레이어(.lb-fx)를 이 id 로 바꿔 끼웁니다.
    · 구매한 이펙트는 S.ownedFx 에 쌓이고, 상점 소모량 crystalSpent() = 보유 배경 가격 합 + 보유 이펙트 가격 합.
    · v3.6.70: star 를 뺀 7종은 마법진 일러스트(file = assets/fx/ 파일명 · 512×512 RGBA WebP)를 천천히 회전시켜 보여 줍니다.
@@ -962,12 +965,16 @@ const LOBBY_FX = [
   {id:"rainbow", name:"무지개 소용돌이", icon:"🌈", price:10, desc:"일곱 빛깔 무지개 회오리",     file:"fx_rainbow.webp", parts:["✦","✧","★","✦","✧","✦","★","✧"]},
   {id:"royal",   name:"황금 룬 마법진",  icon:"👑", price:10, desc:"황금빛 별 마법진",           file:"fx_royal.webp", parts:["✦","✧","♛","✦","★","✧","✦","♛"]},
   {id:"galaxy",  name:"은하 소용돌이",   icon:"🌌", price:10, desc:"우주를 닮은 은하 회오리",     file:"fx_galaxy.webp", parts:["✦","✧","★","✧","✦","★","✧","✦"]},
-  /* ⚔️🔥 v3.6.122 — 무기 오라 2종 (비회전 · 둥둥+발광) */
-  {id:"aura_sword",   name:"청백 검기 오라",     icon:"⚔️", price:15, desc:"날카로운 청백 검기 실선과 빛가루",         file:"fx_aura_sword.webp",   style:"static", cat:"무기 오라", parts:["⚔","✦","✧","⚔","✦","✧","⚔","✦"]},
-  {id:"aura_flame",   name:"흑적 오라 불씨",     icon:"🔥", price:15, desc:"좌우로 타오르는 붉은·황금 불꽃 리본",       file:"fx_aura_flame.webp",   style:"static", cat:"무기 오라", parts:["🔥","✦","✧","🔥","✦","✧","🔥","✦"]},
-  /* 🐉💎 v3.6.122 — 동반자 궤도 2종 (비회전 · 둥둥+발광) */
+  /* 🐉💎 v3.6.122 — 동반자 궤도 2종 (비회전 · 둥둥+발광) · v3.6.132 — 무기 오라 2종(aura_sword·aura_flame)은 뺌 */
   {id:"pet_dragons",  name:"쌍둥이 수호 드래곤", icon:"🐉", price:15, desc:"푸른 용·황금 용이 좌우를 지키는 궤도",   file:"fx_pet_dragons.webp",  style:"static", cat:"동반자 궤도", parts:["🐉","🐲","✦","✧","🐉","🐲","✦","✧"]},
   {id:"pet_crystals", name:"부유 수호 수정",     icon:"💎", price:15, desc:"보라·시안 수정과 황금 깃털이 둥둥",       file:"fx_pet_crystals.webp", style:"static", cat:"동반자 궤도", parts:["💎","✦","✧","💎","✦","✧","💎","✦"]},
+  /* 🌀 v3.6.132 — 나선형 프리미엄 3종 (각 💎15 · 그림 0장 · spiral:true → js/fx-spiral.js 렌더러)
+     orbit_rings: CSS 3D 수평 궤도 링 3겹(금·청록·보라 · 앞/뒤 절반 분리로 무기를 감쌈)
+     helix_aura : canvas 2D 금빛 혜성 입자가 나선(1.6바퀴)을 그리며 아래→위로 상승
+     twin_helix : canvas 2D 불꽃🔥+드래곤🐉 두 가닥 리본이 180° 엇갈려 1.6바퀴 감싸 오름 */
+  {id:"orbit_rings", name:"수평 궤도 링",     icon:"🪐", price:15, desc:"금빛·청록·보라 궤도 링 3겹이 무기를 감싸 돌아요", spiral:true, cat:"나선 이펙트"},
+  {id:"helix_aura",  name:"나선 오라",       icon:"💫", price:15, desc:"금빛 혜성 입자가 나선을 그리며 감아 올라요",     spiral:true, cat:"나선 이펙트"},
+  {id:"twin_helix",  name:"이중 나선",       icon:"☄️", price:15, desc:"불꽃과 드래곤 두 가닥이 180° 엇갈려 감싸 올라요", spiral:true, cat:"나선 이펙트"},
   /* 🎄 v3.6.125 — 크리스마스 한정 이펙트: 12/25~27 에만 💎5개로 살 수 있음(이미 산 사람은 이벤트 뒤에도 계속 씀 · 얼음 결정 그림 재활용 + CSS 눈보라) */
   {id:"xmas_snow",    name:"눈보라 오라",         icon:"❄️", price:5,  desc:"크리스마스 한정! 눈송이가 휘몰아치는 눈보라", file:"fx_ice.webp", cat:"한정 이펙트", xmasOnly:true, parts:["❄","❅","✧","❆","✦","❄","✧","❅"]}
 ];

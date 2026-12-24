@@ -287,6 +287,11 @@ function openShopZoom(kind, id){
     stage.innerHTML = '<div class="zoom-bgimg" aria-hidden="true" style="background-image:url(&quot;' + esc(d.img) + '&quot;)"></div>';
   }else if(d.kind === "fx"){
     stage.innerHTML = '<div class="zoom-fxwrap" aria-hidden="true">' + fxLayerHTML(d.id, false) + '</div>';
+    /* 🌀 v3.6.132 — 나선형 이펙트는 크게 보기 안에서 라이브로(링 3D / 나선 캔버스) */
+    try{
+      var zsp = stage.querySelector('.fx-spiral-zoom');
+      if(zsp && typeof RQSpiral !== "undefined") RQSpiral.mountStage(zsp, d.id);
+    }catch(e){}
   }else{
     stage.innerHTML = '<div class="zoom-shipwrap" style="--sglow:' + esc(d.glow) + '"><img src="' + esc(d.img) + '" alt="' + esc(d.name) + '" draggable="false"></div>';
   }
@@ -303,6 +308,7 @@ function openShopZoom(kind, id){
 function closeItemZoom(){
   var pop = $("#itemZoom"); if(!pop || pop.hidden) return false;
   pop.hidden = true;
+  try{ var zsp = document.querySelector("#zoomStage .fx-spiral-zoom"); if(zsp && typeof RQSpiral !== "undefined") RQSpiral.unmountStage(zsp); }catch(e){}
   try{ var st = $("#zoomStage"); if(st) st.innerHTML = ""; }catch(e){}
   document.body.style.overflow = ($("#quiz").hidden && $("#speak").hidden && $("#typer").hidden && $("#sheet").hidden
     && $("#armoryPop").hidden && $("#shopPop").hidden && $("#fusionPop").hidden && $("#badgePop").hidden) ? "" : "hidden";

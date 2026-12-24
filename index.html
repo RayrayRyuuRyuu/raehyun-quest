@@ -1,4 +1,4 @@
-<!-- 래현 퀘스트 v3.6.131 (2026-12-24) — ✨ 이펙트에서 별가루(궤도 입자·반짝임·불티) 떼어 냄(회전·광택·퍼지는 링·종별 움직임 유지 · fire 그대로) + 추가 장착 "오라" 7종 신규(별가루·불티·꽃잎·눈꽃·전기·달빛 💎15 · 크리스마스 오라는 12/25~27 첫 접속 선물) · 이펙트 슬롯(S.equippedFx)과 오라 슬롯(S.fxAura) 분리해 함께 장착 · 상점 이펙트 탭에 "✨ 추가 장착 · 오라" 구역 -->
+<!-- 래현 퀘스트 v3.6.132 (2026-12-24) — 🌀 나선형 이펙트 3종(💎15 · 그림 없이 CSS 3D/canvas): 수평 궤도 링(orbit_rings) · 나선 오라(helix_aura) · 이중 나선(twin_helix) · ⚔️ 청백 검기 오라(aura_sword)·🔥 흑적 오라 불씨(aura_flame) 제거(상점 목록·에셋 정리 · 보유자 자동 정리/기본 별빛) · 로비 무기 앞/뒤 레이어(#lobbySpiralBack/Front) · 썸네일 대표 프레임·라이트박스·아레나 · reduced-motion 정지·백그라운드 rAF 정지 -->
 <!-- 래현 퀘스트 v3.6.129 (2026-12-24) — 👾 괴물 도감 대확장(4개 게임 각 +10종): tp_ko 26(15/6/5) · tp_en 26(15/7/4) · pathways 14(7/4/3) · rp 13(6/4/3) · 256px 경량 WebP 40종/assets/space·assets/monsters · 풀별 대사 추가(등장·피격·사망) -->
 <!-- 래현 퀘스트 v3.6.121 (2026-12-24) — 👑 타자 도전 보스 괴물 더 크게: 일반(90·108)은 그대로 두고 보스 배율만 올림 — 폰 ×2.0(90→180px) · 태블릿 ×1.9(120→228px) · 태블릿 가로 ×1.85(96→178px) · 키보드 열림 ×1.55(56→87px) · 태블릿 키보드 ×1.8(68→122px) · 작은 폰 ×1.95(80→156px, 세로 650 이하 화면은 ×1.6 128px) · tp-tiny ×1.6(40→64px) · 레이저·폭발·쇼크웨이브·HIT 팝업·피격 플래시·카드 위치·좌우 보정은 실측 높이(offsetHeight) 기준 자동 추적 -->
 <!-- 래현 퀘스트 v3.6.120 (2026-12-24) — 🎓 학원 미션 체크 시트: 제목에 "학원"이 든 미션의 완료! 를 누르면 바로 완료하지 않고 체크 시트(가로 1열 직사각형 버튼 5개 — 참석 100 · 최선 100 · 글씨 50 · 칭찬 50 · 이동X 50) 를 먼저 띄움 · 누른 항목 합계 EXP 지급 + 항목 이름이 포인트 내역에 남음 · 하나도 안 고르면/닫으면 완료 안 됨 · 완료 후 길게 눌러 취소하면 지급한 합계 그대로 회수 · 미션 카드에 "체크 시트 — 최대 +350" 작은 안내 · 이동X = 화장실·물 먹으러 가지 않고 자리에 쏙! -->
@@ -35,12 +35,12 @@
 <!-- 👑 v3.6.94 — 왕실 금박 상장 글씨체: Cinzel(영문 왕실 세리프) · Gowun Batang(본문) · Noto Serif KR(제목·강조) -->
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&family=Gowun+Batang:wght@400;700&family=Noto+Sans+KR:wght@400;500;700;800;900&family=Noto+Serif+KR:wght@700;900&display=swap">
 <!-- 🀄 v3.6.105~106 — 한자 학습 화면 글씨체: 획 굵기가 일정한 고딕(Noto Sans KR · 한자 없는 글자는 Noto Sans TC 폴백) · 상장(.bdg-c*)은 세리프 그대로 -->
-<link rel="stylesheet" href="styles.css?v=3.6.131">
-<link rel="stylesheet" href="styles-lobby.css?v=3.6.131">
-<link rel="stylesheet" href="styles-shop.css?v=3.6.131">
-<link rel="stylesheet" href="styles-study.css?v=3.6.131">
-<link rel="stylesheet" href="styles-arena.css?v=3.6.131">
-<link rel="stylesheet" href="styles-wide.css?v=3.6.131">
+<link rel="stylesheet" href="styles.css?v=3.6.132">
+<link rel="stylesheet" href="styles-lobby.css?v=3.6.132">
+<link rel="stylesheet" href="styles-shop.css?v=3.6.132">
+<link rel="stylesheet" href="styles-study.css?v=3.6.132">
+<link rel="stylesheet" href="styles-arena.css?v=3.6.132">
+<link rel="stylesheet" href="styles-wide.css?v=3.6.132">
 </head>
 <body>
 <!-- 🔒 로그인 게이트 (v3.6.31) — 로그인하기 전에는 퀘스트 화면·이름·포인트가 보이지 않습니다 -->
@@ -94,8 +94,8 @@
         <div class="lb-deco lb-moon" aria-hidden="true"></div>
         <!-- 🎄 v3.6.125(시안) 크리스마스 꾸미기 — 트리 · 선물 · 전구 줄 · 눈 더미 (body.xmas-on 일 때만) -->
         <div class="xm-deco" id="xmDecor" aria-hidden="true" hidden>
-          <img class="xm-tree" src="assets/xmas_tree.webp?v=3.6.131" alt="" draggable="false">
-          <img class="xm-gifts" src="assets/xmas_gifts.webp?v=3.6.131" alt="" draggable="false">
+          <img class="xm-tree" src="assets/xmas_tree.webp?v=3.6.132" alt="" draggable="false">
+          <img class="xm-gifts" src="assets/xmas_gifts.webp?v=3.6.132" alt="" draggable="false">
           <div class="xm-mound"></div>
         </div>
 
@@ -170,8 +170,8 @@
               <span class="lb-ship-glow" aria-hidden="true"></span>
               <span class="lb-ship-body">
                 <span class="lb-ship-models" aria-hidden="true">
-                  <img class="lb-ship-img lb-ship-parked-img" src="assets/space/ship_parked.webp?v=3.6.131" alt="래현 호" draggable="false">
-                  <img class="lb-ship-img lb-ship-fly-img" src="assets/space/ship.webp?v=3.6.131" alt="" draggable="false">
+                  <img class="lb-ship-img lb-ship-parked-img" src="assets/space/ship_parked.webp?v=3.6.132" alt="래현 호" draggable="false">
+                  <img class="lb-ship-img lb-ship-fly-img" src="assets/space/ship.webp?v=3.6.132" alt="" draggable="false">
                 </span>
                 <span class="lb-ship-jets" aria-hidden="true"><i></i><i></i></span>
                 <span class="lb-ship-trail" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></span>
@@ -203,8 +203,11 @@
             <div class="lb-aura2" id="lobbyAuraFx" aria-hidden="true"><span class="ax-halo"></span><span class="ax-core"></span><span class="ax-ring r1"></span><span class="ax-ring r2"></span><span class="ax-ring r3"></span></div>
             <div class="lb-wglow" id="lobbyWglow" aria-hidden="true"></div>
             <div class="lb-motes" id="lobbyMotes" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
-            <img class="lb-weapon" id="lobbyWeapon" src="assets/weapons/w01.webp?v=3.6.131" alt="나무 막대" width="77" height="1024" data-act="armoryOpen" role="button" tabindex="0" aria-label="무기고 열기">
+            <img class="lb-weapon" id="lobbyWeapon" src="assets/weapons/w01.webp?v=3.6.132" alt="나무 막대" width="77" height="1024" data-act="armoryOpen" role="button" tabindex="0" aria-label="무기고 열기">
             <div class="lb-podium"></div>
+            <!-- 🌀 v3.6.132 — 나선형 이펙트(수평 궤도 링 · 나선 오라 · 이중 나선) 전용 앞/뒤 레이어: 뒤(z1)는 무기 아래, 앞(z3)은 무기 위(명패 z4 아래) -->
+            <div class="lb-spiral lb-spiral-back" id="lobbySpiralBack" aria-hidden="true"></div>
+            <div class="lb-spiral lb-spiral-front" id="lobbySpiralFront" aria-hidden="true"></div>
             <button class="lb-wtag" id="lobbyWtag" type="button" data-act="armoryOpen" aria-label="무기고 열기">Lv.1 나무 막대 +1강</button>
             <button class="lb-armhint" id="lobbyArmHint" type="button" data-act="armoryOpen" aria-label="무기고 열기"><span>⚔️</span> 무기고 <i>▸</i></button>
             <!-- 💎 v3.6.65 — 무기고 ▶ 바로 위 💎 상점 ▶ (터치 영역 44px · 무기/명패/단상/말풍선과 겹침 0) -->
@@ -258,7 +261,7 @@
             <span class="lb-orbwrap">
               <span class="lb-ev3" id="pathEv" hidden>💎💎💎</span>
               <span class="lb-new" id="pathNew" hidden>NEW</span>
-              <span class="lb-di"><img src="assets/icon_pathways.webp?v=3.6.131" alt=""></span>
+              <span class="lb-di"><img src="assets/icon_pathways.webp?v=3.6.132" alt=""></span>
             </span>
             <b>Pathways</b><i id="pathProg">오늘 0개</i>
             <span class="lb-dtbar" hidden><i id="pathBar"></i></span>
@@ -267,7 +270,7 @@
             <span class="lb-orbwrap">
               <span class="lb-new" id="rpNew" hidden>NEW</span>
               <span class="lb-ev3" id="rpEv" hidden>💎💎💎</span>
-              <span class="lb-di"><img src="assets/icon_rp.webp?v=3.6.131" alt=""></span>
+              <span class="lb-di"><img src="assets/icon_rp.webp?v=3.6.132" alt=""></span>
             </span>
             <b>Reading Planet</b><i id="rpProg">오늘 0개</i>
             <span class="lb-dtbar" hidden><i id="rpBar"></i></span>
@@ -283,7 +286,7 @@
           <button class="lb-dt lb-orb typing" type="button" data-act="go" data-view="typing" aria-label="타자 도전">
             <span class="lb-orbwrap">
               <span class="lb-ev3 lb-x2" aria-hidden="true">💎×2</span>
-              <span class="lb-di"><img class="ty-orb-ship" id="tyOrbImg" src="assets/space/ship.webp?v=3.6.131" alt=""></span>
+              <span class="lb-di"><img class="ty-orb-ship" id="tyOrbImg" src="assets/space/ship.webp?v=3.6.132" alt=""></span>
             </span>
             <b>타자 도전</b><i id="tyProg">오늘 0개</i>
             <span class="lb-dtbar" hidden><i id="tyGoBar"></i></span>
@@ -326,7 +329,7 @@
       <div class="xmas-ribbon" id="xmasRibbon" hidden role="note">🎄 <b>💎 수정 ×2 이벤트</b> · 12/25~27 한자·타자 완주! <span class="xr-tree" aria-hidden="true">🎅🎁❄️</span></div>
       <!-- 🎄 v3.6.125(시안) 크리스마스 전구 줄 · 트리 장식 (이벤트 기간에만) -->
       <div class="xm-mdeco" id="xmMdeco" aria-hidden="true" hidden>
-        <img class="xm-garland" src="assets/xmas_lights.webp?v=3.6.131" alt="" draggable="false">
+        <img class="xm-garland" src="assets/xmas_lights.webp?v=3.6.132" alt="" draggable="false">
       </div>
       <!-- 🌟 v3.6.36 데일리 버프 · 생활 루틴 (N/10) — 시안 life_tiles_rpg.html 그대로 -->
       <div class="lifebar" id="lifeBar" aria-label="데일리 버프 생활 루틴">
@@ -471,8 +474,8 @@
         <i class="chest-sp s2" aria-hidden="true">⭐</i>
         <i class="chest-sp s3" aria-hidden="true">✨</i>
         <i class="chest-sp s4" aria-hidden="true">🌟</i>
-        <img class="chest-img chest-img-closed" id="chestImgClosed" src="box_gift.webp?v=3.6.131" alt="">
-        <img class="chest-img chest-img-open" id="chestImgOpen" src="box_gift_open.webp?v=3.6.131" alt="">
+        <img class="chest-img chest-img-closed" id="chestImgClosed" src="box_gift.webp?v=3.6.132" alt="">
+        <img class="chest-img chest-img-open" id="chestImgOpen" src="box_gift_open.webp?v=3.6.132" alt="">
         <span class="chest-burst" id="chestBurst" aria-hidden="true"></span>
       </button>
       <div class="chest-title" id="chestTitle">🎁 선물상자가 도착했어!</div>
@@ -500,7 +503,7 @@
     <div class="arm-tip">🎁 선물상자 = <b>+1강 강화</b> · ⚔️ <b>5,000 EXP마다 무기 진화</b> (무기 20단계 · Lv.51~100 방패 10종 · Lv.100 ★ 초월의 방패 ★) · 1,000 EXP = Lv.1</div>
   </div>
 </div>
-<!-- 🖼️ v3.6.65 💎 상점 (로비 배경 미리보기 · 구매 · 장착) + ✨ v3.6.66 → v3.6.131 이펙트 13종(star·fire~galaxy 7·무기 오라·동반자 4·눈보라 오라) + 추가 장착 오라 7종 -->
+<!-- 🖼️ v3.6.65 💎 상점 (로비 배경 미리보기 · 구매 · 장착) + ✨ v3.6.66 → v3.6.132 이펙트 14종(star·fire~galaxy 7·동반자 2·나선 3·눈보라 오라) + 추가 장착 오라 7종 -->
 <div id="shopPop" class="shoppop" hidden role="dialog" aria-modal="true" aria-labelledby="shopTitle">
   <div class="shop-dim" data-act="shopClose"></div>
   <div class="shop-card">
@@ -531,10 +534,10 @@
         </div>
       </div>
     </div>
-    <!-- 🗂️ v3.6.110 → v3.6.131 — 상점 상단 세그먼트 4탭 (배경 9 | 이펙트 20 = 이펙트 13 + 추가 장착 오라 7 | 우주선 7 | 목소리 6) · 하나의 어두운 둥근 트랙 안에 쏙 · 선택 탭 = 입체 골드 + 진한 다크 브라운 글씨 -->
+    <!-- 🗂️ v3.6.110 → v3.6.132 — 상점 상단 세그먼트 4탭 (배경 9 | 이펙트 21 = 이펙트 14 + 추가 장착 오라 7 | 우주선 7 | 목소리 6) · 하나의 어두운 둥근 트랙 안에 쏙 · 선택 탭 = 입체 골드 + 진한 다크 브라운 글씨 -->
     <div class="shop-tabs" id="shopTabs" role="tablist" aria-label="상점 분류">
       <button class="shop-tab on" type="button" role="tab" id="shopTabBg" data-act="shopTab" data-tab="bg" aria-selected="true" aria-controls="shopPaneBg"><span class="st-ic" aria-hidden="true">🏰</span><span class="st-nm">배경</span><i class="st-n" id="shopCntBg">9</i></button>
-      <button class="shop-tab" type="button" role="tab" id="shopTabFx" data-act="shopTab" data-tab="fx" aria-selected="false" aria-controls="shopPaneFx"><span class="st-ic" aria-hidden="true">✨</span><span class="st-nm">이펙트</span><i class="st-n" id="shopCntFx">20</i></button>
+      <button class="shop-tab" type="button" role="tab" id="shopTabFx" data-act="shopTab" data-tab="fx" aria-selected="false" aria-controls="shopPaneFx"><span class="st-ic" aria-hidden="true">✨</span><span class="st-nm">이펙트</span><i class="st-n" id="shopCntFx">21</i></button>
       <button class="shop-tab" type="button" role="tab" id="shopTabShip" data-act="shopTab" data-tab="ship" aria-selected="false" aria-controls="shopPaneShip"><span class="st-ic" aria-hidden="true">🚀</span><span class="st-nm">우주선</span><i class="st-n" id="shopCntShip">7</i></button>
       <button class="shop-tab" type="button" role="tab" id="shopTabVoice" data-act="shopTab" data-tab="voice" aria-selected="false" aria-controls="shopPaneVoice"><span class="st-ic" aria-hidden="true">🎙️</span><span class="st-nm">목소리</span><i class="st-n" id="shopCntVoice">6</i></button>
     </div>
@@ -698,17 +701,18 @@
 <input type="file" id="importFile" accept="application/json,.json" hidden>
 
 
-<script defer src="js/data.js?v=3.6.131"></script>
-<script defer src="js/data-monsters.js?v=3.6.131"></script>
-<script defer src="js/sync.js?v=3.6.131"></script>
-<script defer src="js/study.js?v=3.6.131"></script>
-<script defer src="js/study-hanja.js?v=3.6.131"></script>
-<script defer src="js/study-speak.js?v=3.6.131"></script>
-<script defer src="js/missions.js?v=3.6.131"></script>
-<script defer src="js/badges.js?v=3.6.131"></script>
-<script defer src="js/app.js?v=3.6.131"></script>
-<script defer src="js/app-lobby.js?v=3.6.131"></script>
-<script defer src="js/app-shop.js?v=3.6.131"></script>
-<script defer src="js/app-events.js?v=3.6.131"></script>
+<script defer src="js/data.js?v=3.6.132"></script>
+<script defer src="js/fx-spiral.js?v=3.6.132"></script>
+<script defer src="js/data-monsters.js?v=3.6.132"></script>
+<script defer src="js/sync.js?v=3.6.132"></script>
+<script defer src="js/study.js?v=3.6.132"></script>
+<script defer src="js/study-hanja.js?v=3.6.132"></script>
+<script defer src="js/study-speak.js?v=3.6.132"></script>
+<script defer src="js/missions.js?v=3.6.132"></script>
+<script defer src="js/badges.js?v=3.6.132"></script>
+<script defer src="js/app.js?v=3.6.132"></script>
+<script defer src="js/app-lobby.js?v=3.6.132"></script>
+<script defer src="js/app-shop.js?v=3.6.132"></script>
+<script defer src="js/app-events.js?v=3.6.132"></script>
 </body>
 </html>

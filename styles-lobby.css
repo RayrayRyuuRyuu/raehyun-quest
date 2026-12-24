@@ -1763,15 +1763,11 @@ body.missions-mode .mcard.qcard.clear .qsp2{color:#FF8FB8;text-shadow:0 0 8px rg
 /* ── 🌌 galaxy — 은하 소용돌이 (💎10): 보라·파랑·분홍 은하 마법진 · 34s 정회전 ── */
 .lb-fx.fd-galaxy{--fxh1:rgba(140,100,255,.55);--fxh2:rgba(63,168,255,.24);--fxspk:#C9B6FF;--fxspin:34s;--fxhp:4.6s}
 
-/* ── ⚔️🔥🐉💎 v3.6.122 — 신규 무기 오라·동반자 궤도 4종 (style:"static" · 절대 회전 없음!) ──
+/* ── 🐉💎 v3.6.122 — 동반자 궤도 2종 (style:"static" · v3.6.132 — aura_sword·aura_flame 은 제거) ──
    · 기존 마법진 링 7종(fire~galaxy)은 .fx-ringimg 가 fxSpinA 로 계속 회전하지만,
-     이 4종(aura_sword · aura_flame · pet_dragons · pet_crystals)은 .lb-fx.fx-static 이 붙어 fxSpinA 를 끄고
-     fxFloatA 로 은은하게 위아래 ±4px 둥둥 + 숨 쉬듯 발광(opacity .86~1 · drop-shadow)만 합니다.
+     이 2종(pet_dragons · pet_crystals)은 .lb-fx.fx-static 이 붙어 v3.6.127 부터 fxSpinDrift 로 천천히 회전합니다.
    · 로비(#lobbyFx) · 상점 썸네일(.fx-mini) · 크게 보기(.zoom-fxwrap) · 아레나(.rp-arena-fx) 모두 같은 규칙
-   · .fx-halo 는 기존 fxHaloPulse 로 호흡 — 모두 회전 없음 (v3.6.127 반짝임 .fx-spark 는 v3.6.131 에서 제거)
-   · aura_flame 은 원본이 어두워(평균 밝기 37) img 에 brightness(1.25) saturate(1.1) 보정 */
-.lb-fx.fd-aura_sword{--fxh1:rgba(120,225,255,.58);--fxh2:rgba(70,140,255,.22);--fxspk:#E8FBFF;--fxhp:3.8s;--fxfl:3.8s}
-.lb-fx.fd-aura_flame{--fxh1:rgba(255,96,44,.52);--fxh2:rgba(255,176,48,.22);--fxspk:#FFD27A;--fxhp:3.1s;--fxfl:4.0s}
+   · .fx-halo 는 기존 fxHaloPulse 로 호흡 (v3.6.127 반짝임 .fx-spark 는 v3.6.131 에서 제거) */
 .lb-fx.fd-pet_dragons{--fxh1:rgba(96,176,255,.5);--fxh2:rgba(255,200,70,.22);--fxspk:#FFF3C4;--fxhp:4.2s;--fxfl:4.4s}
 .lb-fx.fd-pet_crystals{--fxh1:rgba(172,124,255,.52);--fxh2:rgba(90,220,255,.24);--fxspk:#E9D8FF;--fxhp:4.6s;--fxfl:4.0s}
 .lb-fx.fx-static .fx-ringimg{animation:fxFloatA var(--fxfl,4s) ease-in-out infinite}
@@ -1779,7 +1775,6 @@ body.missions-mode .mcard.qcard.clear .qsp2{color:#FF8FB8;text-shadow:0 0 8px rg
   0%,100%{transform:translate(-50%,-50%) translateY(-4px);opacity:.86;filter:drop-shadow(0 0 8px var(--fxh1, rgba(140,190,255,.55)))}
   50%{transform:translate(-50%,-50%) translateY(4px);opacity:1;filter:drop-shadow(0 0 16px var(--fxh1, rgba(140,190,255,.55))) drop-shadow(0 0 28px var(--fxh2, rgba(120,120,255,.24)))}
 }
-.lb-fx.fd-aura_flame .fx-ringimg img{filter:brightness(1.25) saturate(1.1)}
 .lb-fx.fx-mini.fx-static .fx-ringimg{animation-name:fxFloatAmini}
 @keyframes fxFloatAmini{
   0%,100%{transform:translate(-50%,-50%) translateY(-2px);opacity:.86;filter:drop-shadow(0 0 4px var(--fxh1, rgba(140,190,255,.55)))}
@@ -1923,10 +1918,9 @@ body.xmas-event .lobby .lb-dt.lb-orb .lb-x2{display:inline-flex}   /* v3.6.128 �
      + (v3.6.127 한정) 불티·눈(.fx-ember ×6) + 궤도를 도는 입자(.fx-mote ×8) + 반짝임(.fx-spark ×4)
    · ✨ v3.6.131 — 불티·궤도 입자·반짝임 레이어는 이펙트에서 떼어 냄(회전·광택·퍼지는 링·종별 움직임은 유지).
      그 입자들은 추가 장착 '오라'(아래 v3.6.131 섹션 · .fx-aorb/.fx-atw/.fx-adrift)로 되살아났습니다.
-   · static 4종(aura_sword · aura_flame · pet_dragons · pet_crystals)도 이제 **회전**(fxSpinDrift)
-   · 불꽃은 일렁임(fxFlameFlicker), 번개는 번쩍임, 무지개는 색이 흐름
+   · static 2종(pet_dragons · pet_crystals)도 이제 **회전**(fxSpinDrift)  (v3.6.132 — aura_sword·aura_flame 제거)
+   · 번개는 번쩍임, 무지개는 색이 흐름
    · 🔥 v3.6.130 — 불꽃 소용돌이(fd-fire)만 이 업그레이드 이전 모습으로 되돌림: 18s 회전 마법진(fxSpinA) + 은은한 발광(.fx-halo)만.
-     일렁임·광택·퍼지는 링·불티·궤도 입자·반짝임은 fire 에서 모두 빠짐(아래 규칙에서 fd-fire 제외). 흑적 오라 불씨(fd-aura_flame)는 그대로
    · 성능: 전부 transform/opacity(+작은 filter) 애니메이션 · prefers-reduced-motion 이면 정지
    ═══════════════════════════════════════════════════════════════════ */
 /* ① 훑고 지나가는 광택 */
@@ -1952,14 +1946,7 @@ body.xmas-event .lobby .lb-dt.lb-orb .lb-x2{display:inline-flex}   /* v3.6.128 �
   100%{transform:translate(-50%,-50%) rotate(360deg) translateY(0)}
 }
 /* ── 종별 살아 있는 움직임 ── */
-/* 🔥 흑적 오라 불씨: 일렁임 + 위로 날아가는 불티 (✅ v3.6.130 — 불꽃 소용돌이 fd-fire 는 여기서 빠짐: v3.6.127 이전처럼 18s 회전만) */
-.lb-fx.fd-aura_flame .fx-ringimg img{animation:fxFlameFlicker 1.1s ease-in-out infinite;will-change:transform,filter}
-@keyframes fxFlameFlicker{0%,100%{transform:scale(1,1) translateY(0);filter:brightness(1.08) saturate(1.15)}22%{transform:scale(1.035,.96) translateY(-1px);filter:brightness(1.3) saturate(1.25)}45%{transform:scale(.97,1.04) translateY(1px);filter:brightness(.96) saturate(1.05)}70%{transform:scale(1.025,.975) translateY(-1px);filter:brightness(1.22) saturate(1.2)}}
-.lb-fx.fd-aura_flame{--fxspin:20s;--fxsh:6s;--fxpu:3s}
-/* 🔥 v3.6.130 — 불꽃 소용돌이(fd-fire)는 v3.6.127 이전 그대로: 위쪽 .fd-fire 기본값(--fxspin:18s · fxSpinA) + .fx-halo 만. --fxsh/--fxpu·일렁임 없음 */
-/* ⚔️ 청백 검기 오라: 빠른 검광 훑기(2겹) + 칼날 입자 빠르게 선회 */
-.lb-fx.fd-aura_sword{--fxspin:16s;--fxsh:2.4s;--fxpu:2.2s}
-.lb-fx.fd-aura_sword .fx-sheen{opacity:.95;filter:blur(1px) drop-shadow(0 0 6px rgba(150,230,255,.9))}
+/* 🔥 v3.6.130 — 불꽃 소용돌이(fd-fire)는 v3.6.127 이전 그대로: 위쪽 .fd-fire 기본값(--fxspin:18s · fxSpinA) + .fx-halo 만. --fxsh/--fxpu 없음 */
 /* 🐉 쌍둥이 수호 드래곤: 도는 궤도 위에서 드래곤 두 마리가 나란히 선회 */
 .lb-fx.fd-pet_dragons{--fxspin:34s;--fxsh:8s;--fxpu:3.4s}
 /* 💎 부유 수호 수정: 수정들이 궤도를 돌며 반짝 · 역회전 마법진 */
@@ -1989,7 +1976,7 @@ body.xmas-event .lobby .lb-dt.lb-orb .lb-x2{display:inline-flex}   /* v3.6.128 �
 @media (min-width:600px){ .shop-item.fx-item .shop-thumb.fx-thumb{width:104px;height:122px} .shop-item.fx-item .lb-fx.fx-mini{width:100px;height:100px;--fxsz:100px} }
 @media (prefers-reduced-motion: reduce){
   .lb-fx .fx-sheen,.lb-fx .fx-pulse,
-  .lb-fx.fd-aura_flame .fx-ringimg img,.lb-fx.fd-bolt .fx-ringimg img,.lb-fx.fd-rainbow .fx-ringimg img{animation:none !important}
+  .lb-fx.fd-bolt .fx-ringimg img,.lb-fx.fd-rainbow .fx-ringimg img{animation:none !important}
   .lb-fx.fx-static .fx-ringimg{animation:fxSpinA var(--fxspin,30s) linear infinite}
 }
 
@@ -2124,3 +2111,42 @@ body.xmas-event .lobby .lb-dt.lb-orb .lb-x2{display:inline-flex}   /* v3.6.128 �
 .shop-btn.on.auraon::after{content:"✕";font-size:10px;font-weight:900;opacity:.75}
 
 /* 같은 규칙을 아레나(.rp-arena-fx)에도 — 오라 레이어가 이펙트 위에 겹쳐 보임 (위치·크기는 .rp-arena-fx.lb-fx 공용 규칙 그대로) */
+
+/* ═══════════════════════════════════════════════════════════════════
+   🌀 v3.6.132 — 나선형 이펙트 3종 (수평 궤도 링 · 나선 오라 · 이중 나선 · 각 💎15)
+   · 로비: 무기 앞/뒤 레이어(#lobbySpiralBack z1 · #lobbySpiralFront z3 — .lb-show 안)에 그립니다.
+     #lobbyFx 는 .lobby .fx-spiral-host 로 숨김 · 상점 썸네일은 대표 프레임 img · 라이트박스/아레나는 라이브.
+   · A(orbit_rings) 는 CSS 3D(perspective + rotateX + rotateZ 회전), B/C 는 js/fx-spiral.js canvas 2D.
+   ═══════════════════════════════════════════════════════════════════ */
+.lobby .lb-fx.fx-spiral-host{display:none}
+.lb-spiral{position:absolute;inset:0;pointer-events:none;perspective:var(--sfx-persp,820px);perspective-origin:50% 46%}
+.lb-spiral-back{z-index:1}
+.lb-spiral-front{z-index:3}
+.lb-spiral .sfx-cv{position:absolute;inset:0;width:100%;height:100%;display:block;pointer-events:none}
+.lb-fx.fx-spiral-thumb{display:flex;align-items:center;justify-content:center}
+.lb-fx.fx-spiral-thumb img{display:block;width:100%;height:100%;object-fit:contain;pointer-events:none;user-select:none;-webkit-user-drag:none}
+.fx-spiral-zoom .sfx-stage-cv{display:block;width:100%;height:100%}
+.lb-spiral .sfx-stage-cv{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);display:block}
+/* ── A · 수평 궤도 링 (CSS 3D) ── */
+.lb-spiral .sfx-rw{position:absolute;left:var(--sfx-cx,50%);top:var(--sfx-ry,50%);width:var(--w);height:var(--w);
+  margin-left:calc(var(--w) / -2);margin-top:calc(var(--w) / -2);
+  transform:translateY(var(--ty,0px)) rotateX(var(--tilt));transform-style:preserve-3d}
+.lb-spiral-back .sfx-rw{clip-path:inset(0 0 50% 0);opacity:.52;filter:brightness(.82) saturate(.85)}
+.lb-spiral-front .sfx-rw{clip-path:inset(50% 0 0 0);filter:drop-shadow(0 0 calc(var(--sfx-k,1) * 7px) var(--c)) drop-shadow(0 0 calc(var(--sfx-k,1) * 2px) var(--c2)) brightness(1.12)}
+.sfx-rw .sfx-spin{position:absolute;inset:0;border-radius:50%;animation:sfxRingSpin var(--t) linear infinite;animation-direction:var(--dir,normal);will-change:transform}
+@keyframes sfxRingSpin{from{transform:rotate(0deg)}to{transform:rotate(360deg)}}
+.sfx-rw .sfx-ln{position:absolute;inset:0;border-radius:50%;border:calc(var(--sfx-k,1) * 2.5px) solid var(--c);
+  box-shadow:0 0 calc(var(--sfx-k,1) * 10px) var(--c),0 0 calc(var(--sfx-k,1) * 3px) var(--c2)}
+.sfx-rw .sfx-tk{position:absolute;inset:calc(var(--sfx-k,1) * 14px);border-radius:50%;
+  background:repeating-conic-gradient(from 0deg,var(--c2) 0deg 1.6deg,transparent 1.6deg 9deg);
+  -webkit-mask:radial-gradient(closest-side,transparent 78%,#000 81%,#000 97%,transparent 100%);
+  mask:radial-gradient(closest-side,transparent 78%,#000 81%,#000 97%,transparent 100%);
+  opacity:.82}
+.sfx-rw .sfx-sp{position:absolute;left:50%;top:50%;width:0;height:0}
+.sfx-rw .sfx-sp i{position:absolute;left:0;top:0;display:block;width:calc(var(--sfx-k,1) * 24px);height:calc(var(--sfx-k,1) * 24px);
+  margin-left:calc(var(--sfx-k,1) * -12px);margin-top:calc(var(--sfx-k,1) * -12px);
+  line-height:calc(var(--sfx-k,1) * 24px);font-size:calc(var(--sfx-k,1) * 18px);font-style:normal;text-align:center;
+  color:#fff;text-shadow:0 0 5px #fff,0 0 10px var(--c),0 0 20px var(--c),0 0 34px var(--c)}
+@media (prefers-reduced-motion: reduce){
+  .sfx-rw .sfx-spin{animation:none !important}
+}

@@ -1038,6 +1038,7 @@ function rpArenaInnerHTML(el, wd, scOpt, hp, boss, mon, wpn, hit, hurt, combo, p
   try{ if(typeof equippedBgId === "function") bgId = equippedBgId(); if(typeof lobbyBgOf === "function") bgObj = lobbyBgOf(bgId); }catch(e){}
   var fxHtml = "";
   try{ if(fxObj && typeof fxLayerInnerHTML === "function") fxHtml = fxLayerInnerHTML(fxObj); }catch(e){}
+  var fxSpiral = !!(fxObj && fxObj.spiral);   /* 🌀 v3.6.132 — 나선형 이펙트는 아레나에서 라이브 canvas/링으로 */
   /* ✨ v3.6.131 — 추가 장착 오라(#lobbyFxAura 와 같은 슬롯 · S.fxAura)도 아레나에 함께 */
   var auraId = "", auraObj = null, auraHtml = "";
   try{ if(typeof equippedFxAuraId === "function") auraId = equippedFxAuraId(); if(auraId && typeof lobbyFxAuraOf === "function") auraObj = lobbyFxAuraOf(auraId); }catch(e){}
@@ -1050,7 +1051,7 @@ function rpArenaInnerHTML(el, wd, scOpt, hp, boss, mon, wpn, hit, hurt, combo, p
      영어 뜻은 아레나 아래 넓은 네모 카드(#stBody .rp-defcard · .rp-defbig)에 큼직하게 보여 줍니다. */
   return ''
     + '<div class="rp-arena-bg" aria-hidden="true" style="background-image:url(\'assets/bg/' + esc(bgFile) + '?v=' + esc(ver) + '\')"></div>'
-    + '<div class="rp-arena-fx lb-fx fd-' + esc(fxId) + ((fxObj && fxObj.style === "static") ? " fx-static" : "") + '" aria-hidden="true">' + fxHtml + '</div>'
+    + '<div class="rp-arena-fx lb-fx fd-' + esc(fxId) + ((fxObj && fxObj.style === "static") ? " fx-static" : "") + '"' + (fxSpiral ? ' data-spiral="' + esc(fxId) + '"' : '') + ' aria-hidden="true">' + fxHtml + '</div>'
     + (auraObj ? '<div class="rp-arena-fx lb-fx fx-aura-layer fd-' + esc(auraId) + '" aria-hidden="true">' + auraHtml + '</div>' : '')
     + '<div class="rp-hud">'
     +   '<span class="rp-hud-l">' + evChip + '</span>'
@@ -1142,6 +1143,7 @@ function battleStagePaint(el, o){
     el.className = cls + " rp-arena" + (typeof RPV !== "undefined" && RPV.phase === "miss" && RPV.id === o.word.id ? " vmiss" : "");
     el.removeAttribute("aria-hidden");
     el.innerHTML = rpArenaInnerHTML(el, o.word, o.sc, hp, boss, mon, w, hit, hurt, combo, pop, ver);
+    try{ if(typeof RQSpiral !== "undefined") RQSpiral.mountArena(el); }catch(e){}   /* 🌀 v3.6.132 */
     return;
   }
   el.setAttribute("aria-hidden", "true");

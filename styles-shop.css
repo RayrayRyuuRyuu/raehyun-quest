@@ -561,3 +561,7 @@ body.gm .tbar .tb-b.tb-out{background:#8fe3ff;color:#062a3d}
   background:linear-gradient(180deg,#FFF3B0 0%,#FFD24A 45%,#F09A1A 100%);border:2px solid #FFFBE0;box-shadow:0 5px 0 #A85A06,0 8px 18px rgba(0,0,0,.35)}
 .xmaspop-go:active{transform:translateY(2px);box-shadow:0 3px 0 #A85A06}
 @media (prefers-reduced-motion: reduce){.xmaspop-card,.xmaspop-card::before,.xmaspop-tree .xp-main,.xmaspop-tree .xp-ear,.xmaspop-snow,.xmaspop-gift{animation:none}}
+
+.xmaspop-never{position:relative;z-index:2;display:inline-block;margin-top:10px;padding:6px 10px;background:none;border:none;border-bottom:1px dashed rgba(255,233,168,.75);
+  color:#FFE9A8;font-size:12px;font-weight:800;letter-spacing:-.2px;cursor:pointer;opacity:.92}
+.xmaspop-never:active{opacity:.6}

@@ -809,7 +809,7 @@ function confirmLobbyFx(id){
   if(ownedFx(id)) return equipLobbyFx(id);
   /* 🎄 v3.6.125 — 크리스마스 한정 이펙트는 이벤트 기간(12/25~27)에만 살 수 있음 */
   if(f.xmasOnly && !((typeof xmasEventOn === "function") && xmasEventOn())){
-    toast("🎄 " + f.icon + " " + f.name + " 은(는) 크리스마스 이벤트(12/24~27) 때만 살 수 있어!");
+    toast("🎄 " + f.icon + " " + f.name + " 은(는) 크리스마스 이벤트(12/25~27) 때만 살 수 있어!");
     return false;
   }
   if(availableCrystals() < f.price) return buyLobbyFx(id);
@@ -1037,13 +1037,20 @@ function weekEventPwScopeCount(kind){
 /* 🎄 v3.6.124 — 크리스마스 💎 수정 2배 이벤트 (2026-12-25 ~ 12-27, 한국 날짜 기준 · todayStr() 과 같은 하루 경계)
    · 한자(새 한자 세트 nh: · 한자 복습 hjr:) 와 타자 도전(ty:) 완주 보상만 2배. Pathways·RP·편지 등은 그대로.
    · 12-24 까지·12-28 부터는 자동으로 꺼짐(날짜만 비교). */
-var XMAS_DAYS = ["2026-12-24", "2026-12-25", "2026-12-26", "2026-12-27"];   /* v3.6.127 — 류류님 "지금부터 적용" → 12/24~27 (12/28 00:00 OFF) */
+/* 🎄 v3.6.128 — 날짜 규칙 두 개로 분리 (류류님 "오늘은 맛보기(구경만)"):
+   · XMAS_DECOR_DAYS(꾸미기: body.xmas-on — 트리·선물·전구줄·눈·조명) = 12/24~27
+   · XMAS_EVENT_DAYS(2배·첫 팝업·출석 선물·산타 편지·눈보라 오라·×2 배너/칩/배지 = body.xmas-event) = 12/25~27
+   둘 다 한국 날짜 자정 경계 · 12/28 00:00 OFF */
+var XMAS_DECOR_DAYS = ["2026-12-24", "2026-12-25", "2026-12-26", "2026-12-27"];
+var XMAS_EVENT_DAYS = ["2026-12-25", "2026-12-26", "2026-12-27"];
+var XMAS_DAYS = XMAS_EVENT_DAYS;   /* 예전 이름 호환 */
 function xmasDayKeyOf(d){
   /* 한국 날짜(UTC+9) 그대로 — 자정 00:00 에 25일 시작 · 28일 00:00 에 끝 */
   var x = d ? new Date(d.getTime() + 9 * 3600000) : new Date(Date.now() + 9 * 3600000);
   return x.getUTCFullYear() + "-" + String(x.getUTCMonth() + 1).padStart(2, "0") + "-" + String(x.getUTCDate()).padStart(2, "0");
 }
-function xmasEventOn(d){ return XMAS_DAYS.indexOf(xmasDayKeyOf(d)) >= 0; }
+function xmasEventOn(d){ return XMAS_EVENT_DAYS.indexOf(xmasDayKeyOf(d)) >= 0; }
+function xmasDecorOn(d){ return XMAS_DECOR_DAYS.indexOf(xmasDayKeyOf(d)) >= 0; }
 function xmasKindOn(kind){
   kind = String(kind || "");
   return xmasEventOn() && (kind.indexOf("nh:") === 0 || kind.indexOf("hjr:") === 0 || kind.indexOf("ty:") === 0);
@@ -1164,15 +1171,17 @@ function weekEventPopMaybe(){
   return weekEventPopOpen(kind);
 }
 /* 🎄 v3.6.124 — 첫 팝업 "🎄 메리크리스마스♡ 수정 2배 이벤트! (25~27일)" · 하루 한 번(첫 열림) · 닫아도 ×2 배너는 계속 */
-var XMAS_POP_KEY = "rq_xmas_pop_day";
+var XMAS_POP_KEY = "rq_xmas_pop_day";        /* (예전 하루 1회 키 — v3.6.128 부터 안 씀) */
+var XMAS_POP_NEVER = "rq_xmasPop_never";     /* 🎄 v3.6.128 — "다시 보지 않기" 누르면 이벤트 기간 내내 안 뜸 */
 var XMAS_POP_SHOWN = false;
-function xmasPopSeenToday(){ try{ return localStorage.getItem(tkey(XMAS_POP_KEY)) === xmasDayKeyOf(); }catch(e){ return false; } }
+function xmasPopSeenToday(){ try{ return localStorage.getItem(tkey(XMAS_POP_NEVER)) === "1"; }catch(e){ return false; } }   /* 이제 '다시 보지 않기' 뜻 */
+function xmasPopNeverSet(){ try{ localStorage.setItem(tkey(XMAS_POP_NEVER), "1"); }catch(e){} }
+function xmasPopNever(){ try{ return localStorage.getItem(tkey(XMAS_POP_NEVER)) === "1"; }catch(e){ return false; } }
 function xmasPopOpen(){
   var pop = $("#xmasPop"); if(!pop) return false;
   pop.hidden = false; pop.setAttribute("aria-hidden", "false");
   document.body.style.overflow = "hidden";
   XMAS_POP_SHOWN = true;
-  try{ localStorage.setItem(tkey(XMAS_POP_KEY), xmasDayKeyOf()); }catch(e){}
   try{ pushModal(); }catch(e){}
   try{ burst(30, ["🎄","🎁","❄️","✨","⭐","🎅"]); }catch(e){}
   try{ if(typeof chime === "function") chime(true); }catch(e){}
@@ -1183,7 +1192,7 @@ function xmasPopMaybe(){
   if(typeof xmasEventOn !== "function" || !xmasEventOn()) return false;
   if(!S) return false;
   if(VIEW !== "home") return false;
-  if(typeof xmasPopSeenToday === "function" && xmasPopSeenToday()) return false;
+  if(typeof xmasPopNever === "function" && xmasPopNever()) return false;   /* 🎄 v3.6.128 — "다시 보지 않기" 누를 때까지 열 때마다 계속 */
   var app = $("#app"); if(!app || app.hidden || document.body.classList.contains("gated")) return false;
   if(overlayOpen()) return false;
   return xmasPopOpen();
@@ -1209,7 +1218,7 @@ function xmasAttendCheck(){
       toast("🎁 크리스마스 출석 선물! 💎 수정 +1개 받았어!");
     }
   }
-  if(XMAS_DAYS.every(xmasAttendHas) && !xmasAttendBonusHas()){
+  if(XMAS_EVENT_DAYS.every(xmasAttendHas) && !xmasAttendBonusHas()){
     var gb = crystalGiftAward("xm:att:bonus", "🏆 크리스마스 3일 모두 출석 보너스", 1);
     if(gb){
       try{ burst(30, ["🏆","🎁","💎","🎄","✨"]); if(typeof chime === "function") chime(true); }catch(e){}
@@ -1233,7 +1242,7 @@ function xmasSantaCardHTML(){
     +   '<p>크리스마스 3일 동안은 맛있는 거 많이 먹고, 가족과 웃음이 가득한 시간을 보내렴. 산타는 래현이를 언제나 응원한단다! 🎁</p>'
     +   '<p class="santa-sign">— 산타 할아버지가 🎅</p>'
     + '</div>'
-    + '<div class="rqfoot"><span class="rqmeta">🎄 12/24~27 한정 · 💎 수정 1개 동봉</span>'
+    + '<div class="rqfoot"><span class="rqmeta">🎄 12/25~27 한정 · 💎 수정 1개 동봉</span>'
     + (has ? '<span class="rqok gray">받았어 ✓</span>' : '<button class="rqok giftbtn" type="button" data-act="xmasSantaClaim">💌 편지 열어 보기!</button>')
     + '</div></div>';
 }
@@ -1247,10 +1256,13 @@ function xmasSantaClaim(){
 }
 /* 🎄 v3.6.124 — 이벤트 기간에만 로비 배너 · 홈/미션/학습 칩 · 오브 ×2 배지 표시(body.xmas-on) */
 function renderXmasUI(){
-  var on = (typeof xmasEventOn === "function") && xmasEventOn();
-  try{ document.body.classList.toggle("xmas-on", on); }catch(e){}
-  var ids = ["xmasBar", "xmasRibbon", "stXmas", "xmDecor", "xmMdeco", "xmasSnow"];
-  for(var i = 0; i < ids.length; i++){ var e = document.getElementById(ids[i]); if(e) e.hidden = !on; }
+  var on = (typeof xmasDecorOn === "function") ? xmasDecorOn() : ((typeof xmasEventOn === "function") && xmasEventOn());   /* 꾸미기 12/24~27 */
+  var ev = (typeof xmasEventOn === "function") && xmasEventOn();                                                             /* 이벤트 12/25~27 */
+  try{ document.body.classList.toggle("xmas-on", on); document.body.classList.toggle("xmas-event", ev); }catch(e){}
+  var dIds = ["xmDecor", "xmMdeco", "xmasSnow"];
+  for(var i = 0; i < dIds.length; i++){ var e = document.getElementById(dIds[i]); if(e) e.hidden = !on; }
+  var eIds = ["xmasBar", "xmasRibbon", "stXmas"];
+  for(var j = 0; j < eIds.length; j++){ var e2 = document.getElementById(eIds[j]); if(e2) e2.hidden = !ev; }
   if(on) xmasSnowInit();
 }
 /* 🎄 v3.6.125(시안) — 눈송이 28개 (깊이별 크기·속도·좌우 흔들림 · 탭 통과 · reduced-motion 이면 끔) */

@@ -1863,7 +1863,7 @@ body.missions-mode .mcard.qcard.clear .qsp2{color:#FF8FB8;text-shadow:0 0 8px rg
 /* 오브 ×2 배지 — 이벤트 기간에만 (한자·타자) */
 .lobby .lb-dt.lb-orb .lb-x2{display:none;background:linear-gradient(180deg,#FFE45C,#FF9F1C 55%,#D62839);color:#5A0A14;border:1.5px solid #FFF3B0;
   text-shadow:none;font-size:11px;font-weight:900;padding:2px 7px;top:-12px;box-shadow:0 3px 10px rgba(214,40,57,.6);animation:xmasGlow 1.4s ease-in-out infinite}
-body.xmas-on .lobby .lb-dt.lb-orb .lb-x2{display:inline-flex}
+body.xmas-event .lobby .lb-dt.lb-orb .lb-x2{display:inline-flex}   /* v3.6.128 — ×2 배지는 이벤트 기간(12/25~27)에만 */
 .tptro-cry .tptro-x2{margin-left:6px;padding:2px 8px;border-radius:99px;font-size:12px;font-weight:900;color:#5A0A14;background:linear-gradient(180deg,#FFE45C,#FF9F1C);border:1.5px solid #FFF3B0;vertical-align:middle}
 @media (prefers-reduced-motion: reduce){.lb-xmas,.lobby .lb-dt.lb-orb .lb-x2{animation:none}}
 

@@ -2323,7 +2323,7 @@
   box-shadow:0 4px 12px rgba(0,0,0,.5), 0 0 12px rgba(255,150,50,.4);}
 @media (max-width:360px){ .mob-say{font-size:11px; max-width:min(44vw, 150px);} }
 @media (prefers-reduced-motion: reduce){ .mob-say{transition:opacity .22s ease; transform:none;} }
-/* 💬 v3.6.121 — 타자 게임 괴물 말풍선은 늘 같은 한 자리(상단 HUD 칩 바로 아래 · 가로 가운데).
+/* 💬 v3.6.122 — 타자 게임 괴물 말풍선은 늘 같은 한 자리(상단 HUD 칩 바로 아래 · 가로 가운데).
    tpLaneLayout 이 그 자리(--tp-say-band)를 비워 두고 괴물을 출발시켜 괴물·카드·우주선·HUD 를 가리지 않는다 */
 .mob-say.tp-fixed{max-width:min(86vw, 300px); padding:5px 12px 6px; border-radius:12px; font-size:13px; line-height:1.3;
   box-shadow:0 4px 14px rgba(0,0,0,.5), 0 0 12px rgba(90,170,255,.4)}
@@ -2333,7 +2333,7 @@
 @media (prefers-reduced-motion: reduce){ .mob-say.tp-fixed{transition:opacity .22s ease; transform:none;} }
 
 /* ═══════════════════════════════════════════════════════════════════
-   🚀💬 v3.6.121 — 래현 호(우주선) 말풍선 (.tp-ssay)
+   🚀💬 v3.6.122 — 래현 호(우주선) 말풍선 (.tp-ssay)
    · 타자 무대 우주선 바로 옆(오른쪽 우선 · 자리가 없으면 왼쪽)에 꼬리 달린 밝은 시안 버블 · 약 2초 떴다가 스르륵
    · 완주 화면(.tp-ssay-done)에서는 우주선 바로 위(가운데)에 꼬리가 위를 향하고 2.2초 뒤 사라짐
    ═══════════════════════════════════════════════════════════════════ */
@@ -2375,7 +2375,7 @@
    ═══════════════════════════════════════════════════════════════════ */
 .overlay.study.typing{--tp-ship-size:76px; --tp-alien-h:90px; --tp-word-fs:28px; --tp-card-gap:9px; --tp-ship-pad:6px;
   --tp-boss-k:2.0; --tp-elite-k:1.2; --tp-say-band:50px}
-/* 🧍 v3.6.121 — 탄 등급별 괴물 덩치: 일반 ×1 · ⚡엘리트 ×1.2 (그대로) · 👑보스 ×2.0 (폰 180 · 태블릿 228 · 키보드 87px)
+/* 🧍 v3.6.122 — 탄 등급별 괴물 덩치: 일반 ×1 · ⚡엘리트 ×1.2 (그대로) · 👑보스 ×2.0 (폰 180 · 태블릿 228 · 키보드 87px)
    (tpLaneLayout 이 img.offsetHeight 실측 → 시작점·도착점·레이저·조준각·카드·폭발이 모두 자동으로 따라감) */
 .overlay.study.typing .tp-space{--tp-k:1; --tp-alien-size:calc(var(--tp-alien-h) * var(--tp-k))}
 .overlay.study.typing .tp-space.elite{--tp-k:var(--tp-elite-k, 1.2)}
@@ -2616,7 +2616,7 @@
 }
 
 /* ═══════════════════════════════════════════════════════════════════
-   👑⚡ v3.6.121 (2026-12-24) — 괴물 HP 레이드 (일반 HP 1 · 엘리트 HP 3~5 · 👑보스 HP 10)
+   👑⚡ v3.6.122 (2026-12-24) — 괴물 HP 레이드 (일반 HP 1 · 엘리트 HP 3~5 · 👑보스 HP 10)
    ① 상단 가운데 HP 바(.tp-shp · #tpHpBar) — 👑 보스 / ⚡ 엘리트 · 맞을 때마다 매끈하게 줄어듦(tpHpDrop) · 30% 이하 붉게 깜빡(tpHpLow)
    ② HP 가 남아 있으면(.hit.survive) 괴물이 폭발해 사라지지 않고 피격 플래시 + 미세 흔들림(tpAlienSurvive · tpSurviveShake) + 작은 스파크
    ③ HP 0 (.hit.kill) → 기존 폭발(tpAlienHit · tpBoom) · 👑보스 마지막 일격만 황금 대방사형 대폭발(tp-sbossboom) + tpBossShake
@@ -2692,7 +2692,7 @@
 }
 
 /* ═══════════════════════════════════════════════════════════════════
-   ⌨️🔤⏭️ v3.6.121 (2026-12-24) — 타자 도전: 고급 어휘(사자성어·고급 영단어) · 속담/격려 문장 · 작은 글씨 한국어 뜻 · 스테이지 전환 배너
+   ⌨️🔤⏭️ v3.6.122 (2026-12-24) — 타자 도전: 고급 어휘(사자성어·고급 영단어) · 속담/격려 문장 · 작은 글씨 한국어 뜻 · 스테이지 전환 배너
    ① .tp-sword.adv  — 고급 어휘(금빛 글로우) · .tp-sword.sent — 속담·격려 1문장(여러 줄 허용 · 가운데 정렬 · 자동 축소)
    ② .tp-sfoe-mean.wr — 긴 뜻(문장 뜻 등)은 줄바꿈 허용 (잘림 0)
    ③ .tp-chip.tp-stage — 🎯 1탄 / ⚡ 2탄 / 👑 3탄 탄 배지
@@ -2733,7 +2733,7 @@
 .tp-stageb.boss .tp-stageb-main{color:#FFF0C4; text-shadow:0 2px 0 rgba(0,0,0,.55), 0 0 16px rgba(255,180,60,.9)}
 .tp-stageb.normal .tp-stageb-box{border-color:rgba(90,240,200,.8); box-shadow:0 10px 34px rgba(0,0,0,.6), 0 0 30px rgba(60,220,180,.45)}
 .tp-stageb.normal .tp-stageb-main{color:#DBFFF4; text-shadow:0 2px 0 rgba(0,0,0,.55), 0 0 16px rgba(70,230,190,.85)}
-/* ⚔️ v3.6.121 — 배너 안의 "무찌르러 가자" 버튼 (실제 <button>) · 탄별 색 · 살짝 맥박 · 누름 효과 · 6초 자동 시작 막대 */
+/* ⚔️ v3.6.122 — 배너 안의 "무찌르러 가자" 버튼 (실제 <button>) · 탄별 색 · 살짝 맥박 · 누름 효과 · 6초 자동 시작 막대 */
 .tp-stageb-btn{display:inline-flex; align-items:center; justify-content:center; gap:.3em; width:auto;
   min-width:min(80vw, 300px); max-width:100%; min-height:60px; margin-top:16px; padding:12px 24px; box-sizing:border-box;
   font-family:inherit; font-size:clamp(19px, 5.6vw, 27px); font-weight:900; letter-spacing:-.4px; line-height:1.15; white-space:nowrap; word-break:keep-all;
@@ -2766,7 +2766,7 @@
 @keyframes tpStagebPop{0%{transform:scale(.72) translateY(12px)} 60%{transform:scale(1.05) translateY(0)} 100%{transform:scale(1)}}
 @keyframes tpStagebBtnPulse{0%,100%{transform:scale(1)} 50%{transform:scale(1.035)}}
 @keyframes tpStagebDrain{0%{transform:scaleX(1)} 100%{transform:scaleX(0)}}
-/* ⚔️ v3.6.121 — "무찌르러 가자" 버튼 배너를 기다리는 동안 괴물·단어 카드 하강 정지 (CSS animation-play-state) */
+/* ⚔️ v3.6.122 — "무찌르러 가자" 버튼 배너를 기다리는 동안 괴물·단어 카드 하강 정지 (CSS animation-play-state) */
 .overlay.study.typing .tp-space.tp-hold .tp-sfoe,
 .overlay.study.typing .tp-space.tp-hold .tp-scard{animation-play-state:paused}
 @media (prefers-reduced-motion: reduce){

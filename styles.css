@@ -586,6 +586,7 @@ main{padding:10px 12px 0}
 @keyframes up{from{transform:translateY(40px);opacity:.6}to{transform:none;opacity:1}}
 .sheet-head{display:flex;align-items:center;padding:14px 16px 10px;border-bottom:1px solid var(--line);flex:0 0 auto}
 .sheet-head h3{margin:0;font-size:16px;font-weight:900;letter-spacing:-.3px;color:#1e293b}
+.sheet-head h3:empty{display:none}   /* 👑 v3.6.122 — 제목 없는 시트(학원 체크 시트)는 제목 줄을 감추고 X 만 */
 .sheet-head .x{margin-left:auto;width:32px;height:32px;border-radius:10px;background:#f4f2ff;color:#334155;font-weight:900}
 /* 🍚 v3.6.72 — 다크 모드(missions-mode·mail-mode·lobby-mode)에서도 흰 시트 제목·닫기 버튼이 또렷하게 */
 body.missions-mode .sheet,body.mail-mode .sheet,body.lobby-mode .sheet{color:#2A2620}
@@ -2247,7 +2248,7 @@ body.gated #app,body.gated #ptsBadge{display:none !important}
 }
 
 /* ══════════════════════════════════════════════════════════════════
-   🎓 v3.6.121 — 학원 미션 체크 시트 (.acadsheet · 가로 1열 직사각형 버튼 5개)
+   🎓 v3.6.122 — 학원 미션 체크 시트 (.acadsheet · 가로 1열 직사각형 버튼 5개)
    · 참석 100 · 최선 100 · 글씨 50 · 칭찬 50 · 이동X 50 — 누르면 켜짐(밝은 테두리 + ✓) · 다시 누르면 꺼짐
    · 합계 큰 글씨 · 켠 항목 요약 칩 · 완료! 버튼 · 390px 한 줄에 5개가 다 들어가게 글씨를 짧게
    ══════════════════════════════════════════════════════════════════ */

@@ -788,7 +788,7 @@ function nhBootPull(){
   Object.keys(R).forEach(function(k){
     var sc = R[k] || {};
     n += Object.keys(sc.done || {}).length || 0;
-    if((Number(sc.round) || 1) > 1) n += 1;   /* 🔁 v3.6.121 — 새 한 판으로 리셋한 바퀴 수(round>1)도 진도로 쳐서 서버 옛 사본으로 덮이지 않게 */
+    if((Number(sc.round) || 1) > 1) n += 1;   /* 🔁 v3.6.122 — 새 한 판으로 리셋한 바퀴 수(round>1)도 진도로 쳐서 서버 옛 사본으로 덮이지 않게 */
     if(k !== "paths" && k !== "pathways" && k !== "reading_planet") n += 1;
   });
   return n > 0;
